@@ -170,7 +170,7 @@ public enum BackupService {
 
     // MARK: - Restore
 
-    public static func restoreBackup(url: URL, userDB: UserDatabase, packs: PackManager, now: Date = Date()) throws -> RestoreResult {
+    public static func restoreBackup(url: URL, sourceName: String? = nil, userDB: UserDatabase, packs: PackManager, now: Date = Date()) throws -> RestoreResult {
         let fm = FileManager.default
         let preview = previewBackup(url: url, packs: packs)
         guard preview.valid, let manifest = preview.manifest else {
@@ -224,7 +224,7 @@ public enum BackupService {
                     // 恢复后外部服务保持关闭，许可与凭据重新确认
                     try db.execute(sql: "UPDATE permission SET value = '0', generation = generation + 1, updated_at = ?", arguments: [now.timeIntervalSince1970])
                     try db.execute(sql: "UPDATE usage_record SET status = 'pending_verification' WHERE status = 'reserved'")
-                    try db.execute(sql: "DELETE FROM preference WHERE key IN ('breakpoint', 'mode', 'only_local')")
+                    try db.execute(sql: "DELETE FROM preference WHERE key IN ('breakpoint', 'mode', 'only_local', 'ollama_enabled', 'ollama_last_probe', 'ollama_model', 'online_key_present')")
                     try db.execute(sql: "INSERT INTO preference(key, value, updated_at) VALUES ('mode', 'basic', ?), ('only_local', '1', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", arguments: [now.timeIntervalSince1970, now.timeIntervalSince1970])
                     return .commit
                 }
@@ -233,14 +233,16 @@ public enum BackupService {
             throw NSError(domain: "EnglishOS.Backup", code: 4, userInfo: [NSLocalizedDescriptionKey: "恢复失败，已保留原学习记录：\(error.localizedDescription)"])
         }
 
-        // 4) 恢复后核对
+        // 4) 恢复后核对；设备上的在线密钥视为需要重新确认的凭据，一并清除
+        KeychainStore.delete(account: KeychainStore.onlineAccount)
         let restoredCount = (try? userDB.queue.read { db in
             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM learning_record WHERE submitted_at IS NOT NULL") ?? 0
         }) ?? 0
         let today = DayClock.dayKey(for: now)
         userDB.rebuildDailyStatistics()
+        let ledgerName = (sourceName?.isEmpty == false ? sourceName! : url.lastPathComponent)
         try? userDB.queue.write { db in
-            try db.execute(sql: "INSERT INTO backup_ledger(path, kind, local_day, created_at) VALUES (?, 'restore', ?, ?)", arguments: [url.lastPathComponent, today, now.timeIntervalSince1970])
+            try db.execute(sql: "INSERT INTO backup_ledger(path, kind, local_day, created_at) VALUES (?, 'restore', ?, ?)", arguments: [ledgerName, today, now.timeIntervalSince1970])
         }
         _ = restoredCount
         return RestoreResult(success: true, message: "已恢复学习备份。缺失课包的内容保留记录，导入课包后自动重新关联。", rollbackBackupPath: rollbackURL, restoredRecords: restoredCount, missingPacks: preview.missingPacks)
@@ -258,12 +260,13 @@ public enum BackupService {
             try db.execute(sql: "DELETE FROM app_meta WHERE key NOT IN ('schema_version', 'created_at')")
             try db.execute(sql: "INSERT INTO user_profile(id, display_name, created_at, updated_at) VALUES ('default', '本机学习者', ?, ?)", arguments: [now.timeIntervalSince1970, now.timeIntervalSince1970])
         }
-        // 删除保存的录音、备份与临时文件；保留已安装课包
+        // 删除保存的录音、备份、临时文件与本地保存的在线密钥；保留已安装课包
         for dir in [packs.recordingsDirectory, packs.backupsDirectory, packs.stagingDirectory] {
             if let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
                 for item in items { try? fm.removeItem(at: item) }
             }
         }
+        KeychainStore.delete(account: KeychainStore.onlineAccount)
         try? userDB.queue.writeWithoutTransaction { db in
             try db.checkpoint(.truncate)
         }

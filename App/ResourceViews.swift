@@ -654,13 +654,21 @@ struct BackupRestoreView: View {
                 store.alertMessage = "无法选择备份文件：\(error.localizedDescription)"
             }
         }
-        .alert("清空所有个人学习记录？", isPresented: Binding(get: { store.clearConfirmStage == 1 }, set: { if !$0 { store.clearConfirmStage = 0 } })) {
+        .alert("清空所有个人学习记录？", isPresented: Binding(
+            get: { store.clearConfirmStage == 1 },
+            set: { newValue in if !newValue && store.clearConfirmStage == 1 { store.clearConfirmStage = 0 } }
+        )) {
             Button("取消", role: .cancel) { store.clearConfirmStage = 0 }
-            Button("继续", role: .destructive) { store.clearConfirmStage = 2 }
+            Button("继续", role: .destructive) {
+                DispatchQueue.main.async { store.clearConfirmStage = 2 }
+            }
         } message: {
             Text("将清除应用内个人学习库、收藏、笔记、保存的录音、诊断缓存与可回退副本；内置课包保留。不会删除你已导出到外部的文件。")
         }
-        .alert("再次确认：清空后无法恢复", isPresented: Binding(get: { store.clearConfirmStage == 2 }, set: { if !$0 { store.clearConfirmStage = 0 } })) {
+        .alert("再次确认：清空后无法恢复", isPresented: Binding(
+            get: { store.clearConfirmStage == 2 },
+            set: { newValue in if !newValue && store.clearConfirmStage == 2 { store.clearConfirmStage = 0 } }
+        )) {
             Button("取消", role: .cancel) { store.clearConfirmStage = 0 }
             Button("确认清空个人数据", role: .destructive) {
                 store.clearConfirmStage = 0

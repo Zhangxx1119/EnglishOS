@@ -221,7 +221,9 @@ extension AppStore {
     func openListening(lessonId: String?, questionId: String?) {
         if let existing = listening {
             let matches = questionId == nil || existing.question.id == questionId
-            if matches {
+            let active = existing.receipt == nil || existing.receipt?.classification == .retry
+            let explicitReturn = questionId != nil && existing.question.id == questionId
+            if matches && (active || explicitReturn) {
                 clockSource = "lesson"
                 clockRefId = existing.question.lessonId
                 startClockIfNeeded()
@@ -392,7 +394,9 @@ extension AppStore {
     func openClassroom(lessonId: String?, questionId: String?) {
         if let existing = classroom {
             let matches = questionId == nil || existing.question.id == questionId
-            if matches {
+            let active = existing.receipt == nil || existing.receipt?.classification == .retry
+            let explicitReturn = questionId != nil && existing.question.id == questionId
+            if matches && (active || explicitReturn) {
                 clockSource = "lesson"
                 clockRefId = existing.question.lessonId
                 startClockIfNeeded()
@@ -734,7 +738,9 @@ extension AppStore {
     func openWriting(lessonId: String?, questionId: String?) {
         if let existing = writing {
             let matches = questionId == nil || existing.question.id == questionId
-            if matches {
+            let active = existing.receipt == nil || existing.receipt?.classification == .retry
+            let explicitReturn = questionId != nil && existing.question.id == questionId
+            if matches && (active || explicitReturn) {
                 clockSource = "lesson"
                 clockRefId = existing.question.lessonId
                 startClockIfNeeded()
@@ -858,7 +864,9 @@ extension AppStore {
     func openReading(lessonId: String?, questionId: String?) {
         if let existing = reading {
             let matches = questionId == nil || existing.question.id == questionId
-            if matches {
+            let active = existing.receipt == nil || existing.receipt?.classification == .retry
+            let explicitReturn = questionId != nil && existing.question.id == questionId
+            if matches && (active || explicitReturn) {
                 clockSource = "lesson"
                 clockRefId = existing.question.lessonId
                 startClockIfNeeded()

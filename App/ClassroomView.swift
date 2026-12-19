@@ -290,9 +290,11 @@ struct ClassroomView: View {
                     .foregroundStyle(Theme.accentStrong)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let accepted = s.question.payload.acceptedAnswers, !accepted.isEmpty {
+            let normalizedModel = WordNormalizer.normalize(s.question.payload.modelAnswer ?? "")
+            let variants = (s.question.payload.acceptedAnswers ?? []).filter { WordNormalizer.normalize($0) != normalizedModel }
+            if !variants.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    ForEach(accepted.prefix(3), id: \.self) { variant in
+                    ForEach(variants.prefix(3), id: \.self) { variant in
                         Text("· \(variant)").font(.system(size: 13)).foregroundStyle(Theme.textSecondary)
                     }
                 }

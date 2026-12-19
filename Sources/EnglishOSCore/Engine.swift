@@ -101,8 +101,8 @@ public final class EnglishOSEngine {
         BackupService.previewBackup(url: url, packs: packs)
     }
 
-    public func restoreBackup(url: URL, now: Date = Date()) throws -> RestoreResult {
-        try BackupService.restoreBackup(url: url, userDB: userDB, packs: packs, now: now)
+    public func restoreBackup(url: URL, sourceName: String? = nil, now: Date = Date()) throws -> RestoreResult {
+        try BackupService.restoreBackup(url: url, sourceName: sourceName, userDB: userDB, packs: packs, now: now)
     }
 
     public func clearPersonalData(now: Date = Date()) throws {

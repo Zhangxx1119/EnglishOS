@@ -103,7 +103,7 @@ public enum ReportService {
         let rangeLabel = days.map { "过去 \($0) 天" } ?? "全部记录"
         let filterLabel = "\(rangeLabel) · \(difficultyLabel) · 只看新的检查题"
 
-        // 洞察：先肯定能独立完成的，再给下一步
+        // 洞察：先肯定能独立完成的，再给出与实际推荐一致的下一步
         let mastery = learning.allMasteryRows()
         let intentMastery = mastery.filter { $0.targetKind == "intent" }
         let positive = records.reversed().first(where: { ($0.classification == .independent) && !$0.disputed })
@@ -111,9 +111,16 @@ public enum ReportService {
         var body: String
         var nextAbility: Ability?
 
+        func weakTitle(forKnowledgePointId id: String?, in rows: [MasteryRow]) -> String? {
+            guard let id else { return nil }
+            guard let row = rows.first(where: { $0.targetId == id && ($0.level == .needsRetrain || $0.level == .needsHelp) }) else { return nil }
+            return catalog.knowledgePoint(id: row.targetId)?.title
+        }
+
         if totalValid == 0 {
             headline = "还没有本周的有效检查记录。"
             body = "先用 5 分钟完成一次听力练习，系统会按能力分别记录。"
+            nextAbility = .listening
         } else {
             if let pos = positive, let kp = catalog.knowledgePoint(id: pos.knowledgePointId) {
                 headline = "你能独立完成「\(kp.title)」了。"
@@ -126,17 +133,27 @@ public enum ReportService {
             } else if let unassessed = skills.first(where: { $0.valid == 0 }) {
                 nextAbility = unassessed.ability
             }
-            if let weakmastery = intentMastery.first(where: { $0.level == .needsRetrain || $0.level == .needsHelp }), let kp = catalog.knowledgePoint(id: weakmastery.targetId) {
-                body = "下一步，先练「\(kp.title)」，换一条新材料再试一次。"
-                if let ab = Ability(rawValue: weakmastery.ability) { nextAbility = ab }
-            } else if let ab = nextAbility, let task = learning.suggestedTask(for: ab, catalog: catalog) {
-                body = "下一步，练一次「\(ab.reportLabel)」：\(task.title)。"
+            if let weakmastery = intentMastery.first(where: { $0.level == .needsRetrain || $0.level == .needsHelp }), let ab = Ability(rawValue: weakmastery.ability) {
+                nextAbility = ab
+            }
+            let candidate = nextAbility.flatMap { learning.suggestedTask(for: $0, catalog: catalog) }
+                ?? learning.suggestedTask(for: .speaking, catalog: catalog)
+                ?? learning.suggestedTask(for: .listening, catalog: catalog)
+            if let task = candidate, let ab = nextAbility ?? task.ability {
+                let taskKP = task.questionId.flatMap { catalog.question(id: $0)?.knowledgePointId }
+                if task.isPracticeRefresher {
+                    body = "下一步，练一次「\(ab.reportLabel)」：当前新材料已用完，先做复练巩固。"
+                } else if let kpTitle = weakTitle(forKnowledgePointId: taskKP, in: intentMastery) {
+                    body = "下一步，先练「\(kpTitle)」，换一条新材料再试一次。"
+                } else {
+                    var title = task.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let endings = ["。", "？", "！", "?", "!"]
+                    if !endings.contains(where: { title.hasSuffix($0) }) { title += "。" }
+                    body = "下一步，练一次「\(ab.reportLabel)」：\(title)"
+                }
             } else {
                 body = "继续保持：到期复习会自动排进今天。"
             }
-        }
-        if totalValid == 0 {
-            nextAbility = .listening
         }
         let action = nextAbility.flatMap { learning.suggestedTask(for: $0, catalog: catalog) } ?? learning.suggestedTask(for: .speaking, catalog: catalog) ?? learning.suggestedTask(for: .listening, catalog: catalog)
 

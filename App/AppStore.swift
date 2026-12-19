@@ -99,6 +99,7 @@ final class AppStore: ObservableObject {
     @Published var dayBudgetMinutes: Int = 60
     @Published var showCustomMinutesSheet: Bool = false
     @Published var customMinutesText: String = ""
+    @Published var customMinutesError: String? = nil
 
     // MARK: Audio
     @Published var audio = AudioState()
@@ -173,6 +174,7 @@ final class AppStore: ObservableObject {
     // MARK: Backup
     @Published var backupPreview: BackupPreview?
     @Published var backupPreviewCopyURL: URL?
+    @Published var backupPreviewSourceName: String?
     @Published var backupPreviewExpanded: Bool = false
     @Published var lastBackupSummary: BackupSummary?
     @Published var restoreResult: RestoreResult?
@@ -390,11 +392,12 @@ final class AppStore: ObservableObject {
 
     func applyCustomMinutes() {
         if let value = Int(customMinutesText.trimmingCharacters(in: .whitespaces)), value >= 5, value <= 180 {
+            customMinutesError = nil
             applySessionMinutes(value)
+            showCustomMinutesSheet = false
         } else {
-            showToast("请输入 5–180 之间的分钟数")
+            customMinutesError = "请输入 5–180 之间的分钟数"
         }
-        showCustomMinutesSheet = false
     }
 
     func toggleCannotSpeak() {
@@ -847,6 +850,14 @@ final class AppStore: ObservableObject {
         engine.userDB.setPreference("only_local", value ? "1" : "0")
         if value {
             engine.userDB.bumpAllPermissionGenerations()
+            if mode == .onlineAI {
+                mode = .basic
+                engine.userDB.setPreference("mode", RunMode.basic.rawValue)
+                onlyLocal = value
+                refreshCapabilities()
+                showToast("已开启仅本机：已切回基础离线，停止一切外部请求")
+                return
+            }
         }
         onlyLocal = value
         refreshCapabilities()
@@ -912,7 +923,8 @@ final class AppStore: ObservableObject {
         udb.setPreference("budget_daily", String(doubleValue(budgetDaily)))
         udb.setPreference("budget_monthly", String(doubleValue(budgetMonthly)))
         if !onlineAPIKeyInput.isEmpty {
-            if KeychainStore.set(onlineAPIKeyInput, account: "online_api_key") {
+            if KeychainStore.set(onlineAPIKeyInput, account: KeychainStore.onlineAccount) {
+                udb.setPreference("online_key_present", "1")
                 onlineKeyPresent = true
                 onlineAPIKeyInput = ""
             } else {
@@ -925,7 +937,8 @@ final class AppStore: ObservableObject {
     }
 
     func deleteOnlineKey() {
-        KeychainStore.delete(account: "online_api_key")
+        KeychainStore.delete(account: KeychainStore.onlineAccount)
+        engine.userDB.setPreference("online_key_present", "0")
         onlineKeyPresent = false
         onlineAPIKeyInput = ""
         showToast("已删除保存的 API 密钥")
@@ -987,6 +1000,7 @@ final class AppStore: ObservableObject {
         }
         backupPreviewCopyURL = copyURL
         backupPreview = engine.previewBackup(url: copyURL)
+        backupPreviewSourceName = url.lastPathComponent
         backupPreviewExpanded = false
         restoreResult = nil
     }
@@ -995,6 +1009,7 @@ final class AppStore: ObservableObject {
         if let copy = backupPreviewCopyURL { try? FileManager.default.removeItem(at: copy) }
         backupPreviewCopyURL = nil
         backupPreview = nil
+        backupPreviewSourceName = nil
         backupPreviewExpanded = false
     }
 
@@ -1003,10 +1018,16 @@ final class AppStore: ObservableObject {
         isRestoring = true
         defer { isRestoring = false }
         do {
-            let result = try engine.restoreBackup(url: copy)
+            let result = try engine.restoreBackup(url: copy, sourceName: backupPreviewSourceName)
+            // 恢复成功后回到管理页，清除预览与暂存副本
+            try? FileManager.default.removeItem(at: copy)
+            backupPreviewCopyURL = nil
+            backupPreview = nil
+            backupPreviewSourceName = nil
+            backupPreviewExpanded = false
+            resetTransientStateAfterDataChange()
             restoreResult = result
             backupMessage = result.message
-            resetTransientStateAfterDataChange()
             refreshHome()
             refreshReport()
             refreshResources()
@@ -1020,6 +1041,8 @@ final class AppStore: ObservableObject {
 
     func clearPersonalDataAndReset() {
         do {
+            // 先停止计时并清空内存会话，再清空数据库，避免清空后又有计时落库
+            resetTransientStateAfterDataChange()
             try engine.clearPersonalData()
             resetTransientStateAfterDataChange()
             refreshHome()
@@ -1045,6 +1068,18 @@ final class AppStore: ObservableObject {
         engine.learning.clearBreakpoint()
         evidenceAbility = nil
         evidenceItems = []
+        lastBackupSummary = nil
+        backupMessage = nil
+        restoreResult = nil
+        backupPreview = nil
+        backupPreviewCopyURL = nil
+        backupPreviewSourceName = nil
+        backupPreviewExpanded = false
+        lookupQuery = ""
+        lookupResult = nil
+        dictionaryNote = ""
+        dictionaryWordMastery = [:]
+        resourceMessage = nil
         refreshFavoritesAndLookups()
         refreshCourses()
         refreshReviewQueue()

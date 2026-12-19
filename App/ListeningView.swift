@@ -327,6 +327,7 @@ struct ListeningView: View {
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(s.selected.isEmpty || s.isSubmitting)
                 .opacity(s.selected.isEmpty ? 0.55 : 1)
+                .accessibilityIdentifier("listening.submit")
             } else {
                 Button("回到今天") { store.goToRoot(.today) }
                     .buttonStyle(SecondaryButtonStyle())

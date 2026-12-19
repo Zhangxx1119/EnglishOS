@@ -122,9 +122,10 @@ public enum Evaluator {
             }
         }
 
-        let requiredCount = rules.filter { $0.trap != true && $0.required }.count
-        let metCount = points.filter { $0.status == "met" }.count
-        let pointSummary = "信息点 \(metCount)/\(max(requiredCount, 1))"
+        let requiredRules = rules.filter { $0.trap != true && $0.required }
+        let requiredIDs = Set(requiredRules.map { $0.id })
+        let metRequired = points.filter { $0.status == "met" && requiredIDs.contains($0.id) }.count
+        let pointSummary = "信息点 \(metRequired)/\(max(requiredRules.count, 1))"
 
         // 关键事实说反：优先于其他缺失
         if !violated.isEmpty {

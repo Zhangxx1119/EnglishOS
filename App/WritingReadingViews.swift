@@ -157,6 +157,9 @@ struct WritingView: View {
                 if let tag = receipt.tag, !tag.isEmpty {
                     StatusBadge(text: tag, foreground: Theme.amberText, background: Theme.amberBg)
                         .accessibilityIdentifier("writing.feedbackTag")
+                } else if receipt.effectiveClassification == .retry {
+                    StatusBadge(text: "待复练", foreground: Theme.amberText, background: Theme.amberBg)
+                        .accessibilityIdentifier("writing.feedbackTag")
                 }
                 Text(receipt.feedbackTitle)
                     .font(.system(size: 21, weight: .bold))
@@ -522,6 +525,7 @@ struct ReadingView: View {
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(s.selected.isEmpty || s.isSubmitting)
                     .opacity(s.selected.isEmpty ? 0.55 : 1)
+                    .accessibilityIdentifier("reading.submit")
             } else {
                 Button("回到今天") { store.goToRoot(.today) }
                     .buttonStyle(SecondaryButtonStyle())

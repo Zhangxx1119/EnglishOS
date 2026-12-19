@@ -7,6 +7,8 @@ import GRDB
 
 public enum KeychainStore {
     private static let service = "com.xuexin.EnglishOS"
+    /// 在线服务 API 密钥在钥匙串中的账户名；测试可替换为独立账户避免触碰真实条目。
+    public static var onlineAccount = "online_api_key"
 
     public static func set(_ value: String, account: String) -> Bool {
         let data = Data(value.utf8)
@@ -271,7 +273,8 @@ public final class AICoordinator {
 
     public var onlineBaseURL: String { userDB.preference("online_base_url") ?? "" }
     public var onlineModel: String { userDB.preference("online_model") ?? "" }
-    public var onlineKeyPresent: Bool { KeychainStore.get(account: "online_api_key")?.isEmpty == false }
+    /// 只读取偏好表中的存在标志，避免能力检查/离线检查时触发钥匙串授权弹窗。
+    public var onlineKeyPresent: Bool { userDB.boolPreference("online_key_present", default: false) }
 
     public func storedProbe() -> LocalProbeResult? {
         userDB.preference("ollama_last_probe").flatMap { JSONCoding.decode(LocalProbeResult.self, fromString: $0) }
@@ -412,7 +415,7 @@ public final class AICoordinator {
             try broker.authorizeOnlineRequest(to: url, estimatedCost: estimated)
             let generation = userDB.currentPermissionGeneration()
             try broker.reserve(requestId: requestID, service: "online_llm", task: task, reservedCost: estimated, generation: generation)
-            guard let key = KeychainStore.get(account: "online_api_key"), !key.isEmpty else {
+            guard let key = KeychainStore.get(account: KeychainStore.onlineAccount), !key.isEmpty else {
                 broker.releaseReservation(requestId: requestID)
                 throw NetworkGateError.notConfigured("API 密钥")
             }

@@ -69,6 +69,7 @@ struct TodayView: View {
             }
             TagChip(text: isCustomSelected ? "自定义 · \(store.sessionMinutes) 分钟" : "自定义", isSelected: isCustomSelected) {
                 store.customMinutesText = isCustomSelected ? String(store.sessionMinutes) : ""
+                store.customMinutesError = nil
                 store.showCustomMinutesSheet = true
             }
         }

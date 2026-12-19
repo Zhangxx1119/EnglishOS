@@ -534,7 +534,9 @@ struct DictionaryView: View {
     }
 
     private func emptyResult(_ result: DictionaryLookupResult) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        let normalizedQuery = store.lookupQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        let alreadyPending = store.pendingLookups.contains { $0.query == normalizedQuery }
+        return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 14) {
                 IconTile(symbol: "questionmark.circle", size: 44, tint: Theme.amberText, fill: Theme.amberBg)
                 VStack(alignment: .leading, spacing: 5) {
@@ -548,8 +550,10 @@ struct DictionaryView: View {
                 }
             }
             HStack(spacing: 10) {
-                Button("加入待查清单") { store.dictionaryAddPending() }
+                Button(alreadyPending ? "已在待查清单" : "加入待查清单") { store.dictionaryAddPending() }
                     .buttonStyle(PrimaryButtonStyle())
+                    .disabled(alreadyPending)
+                    .opacity(alreadyPending ? 0.55 : 1)
                     .accessibilityIdentifier("dictionary.addPending")
                 if !result.suggestions.isEmpty {
                     Text("近似词：").font(.system(size: 13)).foregroundStyle(Theme.textTertiary)

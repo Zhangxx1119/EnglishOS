@@ -5,6 +5,11 @@ final class CoreTests: XCTestCase {
     private var tempRoots: [URL] = []
     private let calendar = Calendar.current
 
+    override func setUp() {
+        super.setUp()
+        KeychainStore.onlineAccount = "online_api_key_unit_tests"
+    }
+
     override func tearDown() {
         for root in tempRoots { try? FileManager.default.removeItem(at: root) }
         tempRoots = []
@@ -717,5 +722,80 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(g2, g1 + 1)
         udb.bumpAllPermissionGenerations()
         XCTAssertEqual(udb.permission("ai.text")?.generation, g2 + 1)
+    }
+
+    // MARK: - 回归：摘要、洞察一致性与恢复重置
+
+    func testSummaryCountsOnlyRequiredPoints() throws {
+        let engine = try makeEngine()
+        let q02 = try XCTUnwrap(engine.catalog.question(id: "q.b01_02.sp"))
+        let out02 = Evaluator.evaluate(question: q02, answer: .text("Sorry, could you say that again?"), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(out02.classification, .independent)
+        XCTAssertEqual(out02.pointSummary, "信息点 1/1")
+
+        let q01 = try XCTUnwrap(engine.catalog.question(id: "q.b01_01.sp"))
+        let out01 = Evaluator.evaluate(question: q01, answer: .text("Sure, I'll check the file now."), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(out01.pointSummary, "信息点 3/3")
+    }
+
+    func testReportInsightMatchesRecommendedTask() throws {
+        let engine = try makeEngine()
+        let d0 = date(dayOffset: 0)
+        // 首次独立 + 同知识点换材料后需要提示：推荐应指向同知识点的未做新材料
+        try submitQuestion(engine, "q.b01_01.l1", answer: .choice([0]), at: d0)
+        try submitQuestion(engine, "q.b01_01.l2", answer: .choice([0]), help: [.slow], at: d0)
+        let report = engine.report(days: 7, difficulty: "basic", now: d0)
+        let kp = try XCTUnwrap(engine.catalog.knowledgePoint(id: "kp.b01_01.listening"))
+        XCTAssertTrue(report.headline.contains("听清同事要做什么"), "headline=\(report.headline)")
+        XCTAssertFalse(report.headline.contains("「听清「"))
+        let action = try XCTUnwrap(report.nextAction)
+        XCTAssertEqual(action.questionId, "q.b01_01.l3")
+        XCTAssertFalse(action.isPracticeRefresher)
+        XCTAssertTrue(report.body.contains("先练「\(kp.title)」"), "body=\(report.body)")
+
+        // 同一知识点的听力变体全部用完：推荐落到下一课新知识点，文案不再声称换同知识点新材料
+        try submitQuestion(engine, "q.b01_01.l3", answer: .choice([0]), help: [.slow], at: d0)
+        let report2 = engine.report(days: 7, difficulty: "basic", now: d0)
+        let action2 = try XCTUnwrap(report2.nextAction)
+        XCTAssertEqual(action2.questionId, "q.b01_02.l1")
+        XCTAssertFalse(report2.body.contains("先练「\(kp.title)」"), "body=\(report2.body)")
+        XCTAssertTrue(report2.body.contains("听清见面的地点"), "body=\(report2.body)")
+        XCTAssertFalse(report2.body.contains("。\n") )
+        XCTAssertFalse(report2.body.hasSuffix("。。"))
+    }
+
+    func testRestoreResetsExternalStateAndKeepsSourceName() throws {
+        let engine = try makeEngine()
+        let when = date(dayOffset: 0)
+        let udb = engine.userDB
+        try submitQuestion(engine, "q.b01_01.l1", answer: .choice([0]), at: when)
+        udb.setPreference("only_local", "0")
+        udb.setPreference("mode", RunMode.onlineAI.rawValue)
+        udb.setPreference("ollama_enabled", "1")
+        udb.setPreference("online_base_url", "https://api.example.com/v1")
+        udb.setPreference("online_key_present", "1")
+        _ = udb.setPermission("ai.text", value: "1")
+        let summary = try engine.exportBackup(now: when)
+
+        // 备份后把本机改回仅本机基础离线；恢复后应沿用备份里的个人数据，但外部服务状态必须重置
+        udb.setPreference("only_local", "1")
+        udb.setPreference("mode", RunMode.basic.rawValue)
+        let result = try engine.restoreBackup(url: summary.url, sourceName: summary.fileName, now: when)
+        XCTAssertTrue(result.success)
+        XCTAssertTrue(udb.boolPreference("only_local", default: false))
+        XCTAssertEqual(udb.preference("mode"), "basic")
+        XCTAssertFalse(udb.boolPreference("ollama_enabled", default: false))
+        XCTAssertNil(udb.preference("ollama_last_probe"))
+        XCTAssertFalse(udb.boolPreference("online_key_present", default: false))
+        XCTAssertEqual(udb.permission("ai.text")?.value, "0")
+        XCTAssertTrue(engine.backupHistory().first?.path == summary.fileName)
+
+        // 清空个人数据会移除设置与功能开关，保留课包
+        udb.setPreference("ollama_enabled", "1")
+        try engine.clearPersonalData(now: when)
+        XCTAssertNil(udb.preference("ollama_enabled"))
+        XCTAssertNil(udb.preference("mode"))
+        XCTAssertTrue(engine.learning.formalRecords().isEmpty)
+        XCTAssertTrue(engine.packs.activationRows(status: "active").contains { $0.packId == "B01" })
     }
 }

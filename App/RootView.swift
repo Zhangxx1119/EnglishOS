@@ -118,10 +118,16 @@ struct CustomMinutesSheet: View {
                     .padding(.vertical, 9)
                     .background(Theme.cardMuted)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.border))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(store.customMinutesError == nil ? Theme.border : Theme.danger.opacity(0.6)))
                     .focused($fieldFocused)
                     .onSubmit { store.applyCustomMinutes() }
                 Text("分钟").font(Theme.bodyFont).foregroundStyle(Theme.textSecondary)
+            }
+            if let error = store.customMinutesError {
+                Text(error)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Theme.danger)
+                    .accessibilityIdentifier("customMinutes.error")
             }
             HStack {
                 Spacer()
@@ -134,7 +140,10 @@ struct CustomMinutesSheet: View {
         .padding(26)
         .frame(width: 360)
         .background(Theme.card)
-        .onAppear { fieldFocused = true }
+        .onAppear {
+            store.customMinutesError = nil
+            fieldFocused = true
+        }
     }
 }
 

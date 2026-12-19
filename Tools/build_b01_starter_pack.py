@@ -347,7 +347,7 @@ def build(out_zip: Path):
 
     # --- 知识点 ---
     KPS = [
-        ("kp.b01_01.listening", "B01-01", "listening", "听清「要我做什么」"),
+        ("kp.b01_01.listening", "B01-01", "listening", "听清同事要做什么"),
         ("kp.b01_01.speaking", "B01-01", "speaking", "答应现在就查"),
         ("kp.b01_01.reading", "B01-01", "reading", "看懂文字里的请求"),
         ("kp.b01_01.writing", "B01-01", "writing", "写一句答应的话"),

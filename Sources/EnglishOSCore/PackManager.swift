@@ -88,31 +88,23 @@ public final class PackManager {
     /// 应用启动时调用：加载全部活动包；损坏时回退到上一个完整版本，必要时从内置包修复。
     public func bootstrap(builtinZipURL: URL?) {
         startupWarnings = []
+        let active = activationRows(status: "active")
+        // 即使所有活动库都损坏，也先尝试各自的上一代，不能用起步包覆盖可回退版本。
+        for row in active where loadPack(row) == nil {
+            if rollbackLast(packId: row.packId, silent: true) != nil {
+                startupWarnings.append("课包 \(row.packId) 已回退至上一完整版本")
+            } else {
+                startupWarnings.append("课包 \(row.packId) 无法读取，需修复或重新导入")
+            }
+        }
         loadCatalog()
-        if catalog.isEmpty {
-            if let builtinZipURL {
-                do {
-                    _ = try installPack(from: builtinZipURL)
-                } catch {
-                    startupWarnings.append("内置起步包安装失败：\(error.localizedDescription)")
-                }
-            }
-            return
-        }
-        // 校验活动包是否可读，失败则回退
-        var needReload = false
-        for row in activationRows(status: "active") {
-            if loadPack(row) == nil {
-                startupWarnings.append("课包 \(row.packId) 当前版本无法读取，尝试回退")
-                if rollbackLast(packId: row.packId, silent: true) == nil {
-                    if let builtinZipURL, row.packId == PackManager.builtinPackId {
-                        _ = try? reinstallBuiltin(from: builtinZipURL)
-                    }
-                }
-                needReload = true
+        if let builtinZipURL, !catalog.packs.contains(where: { $0.activation.packId == Self.builtinPackId }) {
+            do {
+                _ = try installPack(from: builtinZipURL)
+            } catch {
+                startupWarnings.append("内置起步包安装失败：\(error.localizedDescription)")
             }
         }
-        if needReload { loadCatalog() }
     }
 
     public func loadCatalog() {
@@ -128,8 +120,27 @@ public final class PackManager {
         let dbURL = dir.appendingPathComponent(PackFormat.databaseName)
         guard fm.fileExists(atPath: dbURL.path) else { return nil }
         guard let db = try? ContentDatabase(databaseURL: dbURL, mediaRoot: dir) else { return nil }
-        guard (try? db.integrityCheck()) == true else { return nil }
+        guard db.info.packId == row.packId, db.info.packVersion == row.packVersion,
+              (try? db.integrityCheck()) == true else { return nil }
         return LoadedPack(activation: row, database: db)
+    }
+
+    /// 复用同版快照和手动回退前，核对磁盘上的文件，避免复用缺音频的快照。
+    private func verifiedSnapshot(_ row: PackActivationRow) -> LoadedPack? {
+        guard let pack = loadPack(row) else { return nil }
+        let dir = pack.database.mediaRoot
+        guard let data = try? Data(contentsOf: dir.appendingPathComponent(PackFormat.manifestName)),
+              Hashing.sha256Hex(data) == row.manifestSha,
+              let manifest = JSONCoding.decode(PackManifest.self, from: data),
+              manifest.packId == row.packId, manifest.packVersion == row.packVersion,
+              let media = try? pack.database.allMedia() else { return nil }
+        let paths = Set(manifest.files.filter { $0.kind == "media" }.map { $0.path })
+        guard media.allSatisfy({ paths.contains($0.relPath) }) else { return nil }
+        for entry in manifest.files {
+            guard Self.isSafeRelativePath(entry.path),
+                  Hashing.sha256Hex(ofFileAt: dir.appendingPathComponent(entry.path)) == entry.sha256 else { return nil }
+        }
+        return pack
     }
 
     // MARK: - Install
@@ -138,6 +149,10 @@ public final class PackManager {
 
     @discardableResult
     public func installPack(from sourceURL: URL) throws -> PackInstallResult {
+        try installPack(from: sourceURL, forceRepair: false)
+    }
+
+    private func installPack(from sourceURL: URL, forceRepair: Bool) throws -> PackInstallResult {
         let runID = UUID().uuidString.prefix(8)
         let staging = stagingDirectory.appendingPathComponent("install-\(runID)", isDirectory: true)
         try fm.createDirectory(at: staging, withIntermediateDirectories: true)
@@ -176,7 +191,7 @@ public final class PackManager {
             throw PackError.clientTooOld(required: manifest.minClientVersion)
         }
         // 依赖包
-        let activePackIDs = Set(activationRows(status: "active").map { $0.packId })
+        let activePackIDs = Set(catalog.packs.map { $0.activation.packId })
         for dep in manifest.requiredPacks where dep != manifest.packId && !activePackIDs.contains(dep) {
             throw PackError.missingDependency(dep)
         }
@@ -186,6 +201,9 @@ public final class PackManager {
         var totalBytes: Int64 = 0
         for file in manifest.files {
             guard PackManager.isSafeRelativePath(file.path) else { throw PackError.unsafePath(file.path) }
+            guard mediaFiles[file.path] == nil else {
+                throw PackError.invalidManifest("清单路径重复：\(file.path)")
+            }
             let fileURL = extracted.appendingPathComponent(file.path)
             guard fm.fileExists(atPath: fileURL.path) else { throw PackError.missingFile(file.path) }
             let attrs = try fm.attributesOfItem(atPath: fileURL.path)
@@ -194,9 +212,9 @@ public final class PackManager {
             let sha = Hashing.sha256Hex(ofFileAt: fileURL) ?? ""
             if sha != file.sha256 { throw PackError.hashMismatch(file.path) }
             totalBytes += Int64(file.bytes)
-            if file.path != PackFormat.contentName { mediaFiles[file.path] = file }
+            mediaFiles[file.path] = file
         }
-        guard let contentFile = manifest.files.first(where: { $0.path == PackFormat.contentName }) else {
+        guard mediaFiles[PackFormat.contentName]?.kind == "content" else {
             throw PackError.invalidManifest("清单中没有 content.json")
         }
         let contentURL = extracted.appendingPathComponent(PackFormat.contentName)
@@ -207,22 +225,30 @@ public final class PackManager {
         // 媒体记录必须都在清单中
         for media in content.media {
             guard PackManager.isSafeRelativePath(media.relPath) else { throw PackError.unsafePath(media.relPath) }
-            if mediaFiles[media.relPath] == nil {
-                // 清单文件集合按内容清单补算（文件本身已在 extracted 中）
-                let fileURL = extracted.appendingPathComponent(media.relPath)
-                guard fm.fileExists(atPath: fileURL.path) else { throw PackError.missingFile(media.relPath) }
-                let attrs = try fm.attributesOfItem(atPath: fileURL.path)
-                let size = (attrs[.size] as? NSNumber)?.intValue ?? 0
-                let sha = Hashing.sha256Hex(ofFileAt: fileURL) ?? ""
-                mediaFiles[media.relPath] = ManifestFile(path: media.relPath, sha256: sha, bytes: size, kind: "media")
-                totalBytes += Int64(size)
+            guard mediaFiles[media.relPath]?.kind == "media" else {
+                throw PackError.invalidManifest("音频未经清单校验：\(media.relPath)")
             }
         }
-        // 媒体文件字节数复用清单校验结果
-        if let mediaData = try? Data(contentsOf: extracted.appendingPathComponent(PackFormat.contentName)),
-           let fullContent = JSONCoding.decode(PackContent.self, from: mediaData) {
-            let issues = PackBuilder.validate(fullContent, availableMediaRelPaths: Set(mediaFiles.keys))
-            if !issues.isEmpty { throw PackError.validationFailed(issues) }
+        let issues = PackBuilder.validate(content, availableMediaRelPaths: Set(mediaFiles.keys))
+        guard issues.isEmpty else { throw PackError.validationFailed(issues) }
+
+        // 空的主题目录不能替换课程。独立词典等非 Bxx 资源不受此限制。
+        if manifest.packId.range(of: "^B[0-9]{2}$", options: .regularExpression) != nil {
+            let lessons = content.lessons.filter { $0.courseId == manifest.packId && $0.installed }
+            let checked = Set(content.questions.filter {
+                $0.status == "published" && $0.variantRole == "check"
+            }.map { $0.lessonId })
+            guard content.courses.contains(where: { $0.id == manifest.packId && $0.installed }),
+                  !lessons.isEmpty, lessons.allSatisfy({ checked.contains($0.id) }) else {
+                throw PackError.validationFailed(["主题缺少可用课时或正式检查题"])
+            }
+        }
+        let sha = Hashing.sha256Hex(manifestData)
+        if !forceRepair, let current = activationRows(status: "active").first(where: {
+            $0.packId == manifest.packId && $0.manifestSha == sha
+        }), verifiedSnapshot(current) != nil {
+            return PackInstallResult(packId: current.packId, packVersion: current.packVersion,
+                generation: current.generation, title: manifest.title, note: "本机已安装相同课包")
         }
 
         // 空间检查（展开资源 + 新库）
@@ -252,7 +278,6 @@ public final class PackManager {
             if !missing.isEmpty { throw PackError.validationFailed(missing.map { "缺少媒体文件：\($0)" }) }
 
             let relPath = "packs/\(dirName)"
-            let sha = Hashing.sha256Hex(manifestData)
             let now = Date().timeIntervalSince1970
             try userDB.queue.write { db in
                 // 旧 active → previous，更早的 previous → superseded
@@ -271,7 +296,7 @@ public final class PackManager {
 
     @discardableResult
     public func reinstallBuiltin(from builtinZipURL: URL) throws -> PackInstallResult {
-        try installPack(from: builtinZipURL)
+        try installPack(from: builtinZipURL, forceRepair: true)
     }
 
     /// 回退到上一个完整版本；个人学习记录不受影响。
@@ -282,11 +307,17 @@ public final class PackManager {
               let previous = rows.first(where: { $0.packId == packId && $0.status == "previous" }) else {
             return nil
         }
-        guard loadPack(previous) != nil else { return nil }
+        guard verifiedSnapshot(previous) != nil else { return nil }
         let now = Date().timeIntervalSince1970
-        try? userDB.queue.write { db in
-            try db.execute(sql: "UPDATE pack_activation SET status = 'previous', activated_at = ? WHERE id = ?", arguments: [now, active.id])
-            try db.execute(sql: "UPDATE pack_activation SET status = 'active', activated_at = ? WHERE id = ?", arguments: [now, previous.id])
+        do {
+            try userDB.queue.write { db in
+                try db.execute(sql: "UPDATE pack_activation SET status = 'previous', activated_at = ? WHERE id = ? AND status = 'active'", arguments: [now, active.id])
+                guard db.changesCount == 1 else { throw PackManagerError.noActivePack }
+                try db.execute(sql: "UPDATE pack_activation SET status = 'active', activated_at = ? WHERE id = ? AND status = 'previous'", arguments: [now, previous.id])
+                guard db.changesCount == 1 else { throw PackManagerError.noActivePack }
+            }
+        } catch {
+            return nil
         }
         loadCatalog()
         return PackInstallResult(packId: previous.packId, packVersion: previous.packVersion, generation: previous.generation, title: previous.packVersion, note: "已回退到 \(previous.packVersion)")
@@ -317,9 +348,9 @@ public final class PackManager {
         } catch {
             throw PackManagerError.extractFailed(error.localizedDescription)
         }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         if process.terminationStatus != 0 {
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
             let msg = String(data: data, encoding: .utf8) ?? "ditto 退出码 \(process.terminationStatus)"
             throw PackManagerError.extractFailed(msg)
         }
@@ -327,7 +358,7 @@ public final class PackManager {
 
     public static func isSafeRelativePath(_ path: String) -> Bool {
         guard !path.isEmpty, !path.hasPrefix("/"), !path.contains("\\") else { return false }
-        let parts = path.split(separator: "/")
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
         return !parts.contains("..") && !parts.contains(".") && parts.allSatisfy { !$0.isEmpty }
     }
 

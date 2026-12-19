@@ -1,0 +1,59 @@
+B05-01|讲日常作息用一般现在时。用 at 加时刻，用 before 或 after 交代先后。
+I wake up at seven.|我七点醒来。
+I have breakfast at home.|我在家吃早饭。
+I walk to work after breakfast.|我吃完早餐走路上班。
+I take the bus before eight.|八点前坐公交车|八点后坐公交车|八点前走路上班
+When do you leave home on weekdays?|工作日你什么时候出门？|说你通常八点出门。|[I usually/I normally] [leave home/head out] [at eight/at 8].|我通常八点出门。|nine
+I get up at six. I exercise before I eat breakfast.|六点起床|先锻炼再吃早饭|吃完饭才锻炼
+给朋友发消息，说你每天早饭后散步。|[I] [go for a walk/walk] [after breakfast] [every day/daily].|我每天早餐后散步。|before
+
+B05-02|half past 是过了半小时，a quarter to 表示还差十五分钟到下一个整点。
+It's half past nine.|九点半了。
+It's a quarter to eight.|现在是七点四十五分。
+My watch is slow.|我的表慢了。
+The train leaves at a quarter to five.|火车四点四十五分出发|火车五点十五分出发|火车五点四十五分出发
+What time does the movie start?|电影几点开始？|告诉朋友电影六点半开始。|[It starts/The movie starts] [at six thirty/at 6:30].|电影六点半开始。|seven
+Doors open at five fifteen. The show starts half an hour later.|五点十五分开门|演出五点四十五分开始|五点半演出结束
+发消息告诉朋友末班车晚上九点十五分开。|[The last bus] [leaves/departs] [at nine fifteen/at 9:15] [tonight/this evening].|末班车今晚九点十五分开。|morning
+
+B05-03|once 和 twice 表示一次和两次。次数后加 a week 说明每周的频率。
+I cook twice a week.|我每周做两次饭。
+We often eat together.|我们经常一起吃饭。
+I never skip lunch.|我从不省掉午饭。
+She swims three times a week.|她每周游三次泳|她每三周游一次泳|她每周跑三次步
+How often do you play tennis?|你多久打一次网球？|回答你每周打一次网球。|[I play/I play tennis] [once a week/once per week].|我每周打一次网球。|twice/never
+I shop on Tuesdays and Fridays. The market is closed on Sunday.|每周购物两次|周日市场关门|周日去市场
+告诉朋友自己每月去两次图书馆。|[I] [visit/go to] [the library] [twice a month/two times a month].|我每月去两次图书馆。|week
+
+B05-04|问路可以用 How do I get to…? 听指路时先找地标，再辨别左右。
+Turn left at the bank.|到银行时左转。
+Go straight to the bridge.|直走到桥边。
+The park is on your right.|公园在你的右手边。
+Turn right after the hotel.|过了酒店后右转|到酒店前右转|过了酒店后左转
+Can I help you find something?|你想找什么地方？|向对方问去火车站的路。|[How do I get to/Where is] [the train station/the railway station]?|请问怎么去火车站？
+Walk past the school, then take the first left. The shop is opposite the park.|先走过学校|商店在公园对面|在学校前右转
+写一条指路消息，让朋友在桥边左转。|[Turn/Take a] [left] [at the bridge/by the bridge].|在桥边左转。|right
+
+B05-05|想比较两个选项时，用 prefer A to B。先说自己更喜欢的那一个。
+I prefer tea to coffee.|比起咖啡，我更喜欢茶。
+I like quiet places.|我喜欢安静的地方。
+I'd rather walk.|我更想走路。
+I'd rather sit outside today.|今天更想坐在室外|今天想坐在里面|今天不想坐下
+Would you like juice or water?|你想要果汁还是水？|礼貌地表示你想喝水。|[Water], [please/thanks].|请给我水。|juice
+Kai likes music but avoids crowded rooms. He wants to sit near the door.|Kai 喜欢音乐|他想坐在门边|他喜欢拥挤的房间
+告诉朋友你比起商场更喜欢公园。|[I prefer] [parks/the park] [to] [malls/the mall].|比起商场我更喜欢公园。
+
+B05-06|邀请对方用 Would you like to 加动词。给出时间和活动，方便对方答复。
+Would you like to join us?|你想和我们一起吗？
+Let's go for a walk.|我们去散步吧。
+Are you free this weekend?|这个周末有空吗？
+Would you like to have lunch on Saturday?|邀请周六一起吃午饭|邀请周日一起吃午饭|邀请周六一起吃晚饭
+I have no plans for Sunday.|我周日没有安排。|邀请对方星期天和你去博物馆。|[Would you like to/Do you want to] [visit/go to] [the museum] [on Sunday/this Sunday]?|周日想一起去博物馆吗？|Saturday
+We're going to the lake at ten. Bring a hat if you come.|十点去湖边|建议带帽子|要求自带午饭
+邀请同事明天下班后一起喝咖啡。|[Would you like to/Do you want to] [get coffee/have coffee] [after work] [tomorrow]?|明天下班后想一起喝咖啡吗？|today/before
+
+B05-X|和朋友安排半天活动。先听安排，再核对交通和集合点。
+Let's rent bikes at the park at nine on Sunday.|周日九点在公园租车骑行|周六九点在公园租车|周日十点去坐船
+How do you want to get to the park?|你想怎么去公园？|说你想坐公交去公园。|[I'd like to/I want to] [take the bus/go by bus] [to the park].|我想坐公交去公园。|walk
+The bike shop is near the east gate. We need to return the bikes by noon.|租车店靠近东门|最迟中午还车|下午两点前还车即可
+告诉朋友周日九点在公园东门见。|[Let's meet/See you] [at the east gate] [of the park] [at nine/at 9] [on Sunday/this Sunday].|周日九点在公园东门见。|west/Saturday

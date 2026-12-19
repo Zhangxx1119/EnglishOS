@@ -23,8 +23,8 @@ def pt(pid, label, anyof, kind, hint=None, required=True, trap=False):
     return d
 
 
-def build(out_zip: Path):
-    b = PackBuilder(
+def build(out_zip: Path, *, builder=None):
+    b = builder or PackBuilder(
         pack_id="B02", version="1.0.0",
         title="B02 拼读体验包（示例）",
         summary="示例主题扩展包：B02《把声音和文字连起来》第 1 课「拼读姓名」，含 2 道听力检查、1 道口头回应与词卡。用于演示从磁盘导入主题包。",
@@ -57,7 +57,7 @@ def build(out_zip: Path):
     ]
     for i, (en, zh, note) in enumerate(teaching):
         sid = f"s.B02-01.t{i + 1}"
-        aid = b.sentence(sid, en, zh, "B02-01", "teaching")
+        aid = b.sentence(sid, en, zh, "B02-01", "teaching", source_id="src.englishos.b02.demo")
         for lesson in b.content["lessons"]:
             if lesson["id"] == "B02-01":
                 lesson["teaching"].append({"id": f"teach.B02-01.{i + 1}", "en": en, "zh": zh, "note": note, "audioId": aid, "voice": "Samantha"})
@@ -71,7 +71,7 @@ def build(out_zip: Path):
 
     def listening(qid, fam, seq, stem, audio_text, audio_zh, options, feedback, explanation, success):
         sid = "s." + qid
-        aid = b.sentence(sid, audio_text, audio_zh, "B02-01", "check_audio")
+        aid = b.sentence(sid, audio_text, audio_zh, "B02-01", "check_audio", source_id="src.englishos.b02.demo")
         b.content["questions"].append({
             "id": qid, "lessonId": "B02-01", "knowledgePointId": "kp.b02_01.listening", "ability": "listening",
             "kind": "listening_choice", "difficulty": "basic", "seq": seq, "sourceFamily": fam, "variantRole": "check",
@@ -92,11 +92,11 @@ def build(out_zip: Path):
               "逐个字母听：J、A、C、K。J 和 G 容易混，C 和 K 要分清。", "听对了：J-A-C-K。")
 
     sid = "s.q.b02_01.sp.prompt"
-    aid = b.sentence(sid, "Can you spell your name?", "你能拼一下你的名字吗？", "B02-01", "check_audio")
+    aid = b.sentence(sid, "Can you spell your name?", "你能拼一下你的名字吗？", "B02-01", "check_audio", source_id="src.englishos.b02.demo")
     board = []
     for i, (en, zh, wid) in enumerate([("Sure. J-A-C-K.", "当然。J-A-C-K。", "spell")]):
         bid = f"s.q.b02_01.sp.board.{i + 1}"
-        baid = b.sentence(bid, en, zh, "B02-01", "board")
+        baid = b.sentence(bid, en, zh, "B02-01", "board", source_id="src.englishos.b02.demo")
         board.append({"en": en, "zh": zh, "audioId": baid, "wordId": wid})
     points = [
         pt("agree", "答应对方", [r"\b(sure|okay|ok|yes|no problem|of course|i can|of course i can)\b"], "commitment", hint="先答应对方，比如 Sure."),
@@ -122,7 +122,7 @@ def build(out_zip: Path):
         b.content["answerVariants"].append({"id": f"av.q.b02_01.sp.{i + 1}", "questionId": "q.b02_01.sp", "text": a, "note": "可接受变体"})
 
     # 词卡
-    b.sentence("s.ex.spell", "Can you spell your name?", "你能拼一下你的名字吗？", "B02-01", "example")
+    b.sentence("s.ex.spell", "Can you spell your name?", "你能拼一下你的名字吗？", "B02-01", "example", source_id="src.englishos.b02.demo")
     b.word("spell", "spell", "动词", "/spel/",
            [{"cn": "拼写，拼读", "en": "to say or write the letters of a word in order", "keywords": ["拼写", "拼读", "拼"]}],
            forms=[("spells", "third_person"), ("spelled", "past"), ("spelled", "past_participle"), ("spelling", "gerund")],

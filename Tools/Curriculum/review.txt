@@ -1,0 +1,48 @@
+B02-01|Her last name is Fox. F-O-X.|姓拼作 F-O-X|姓拼作 F-O-S|姓拼作 V-O-X
+B02-02|The label says T-V.|标记为 T-V|标记为 D-V|标记为 V-T
+B02-03|Please take a seat by the door.|请在门边坐下|请把纸放在门边|请坐到窗边去
+B02-04|Our team has nineteen members.|团队有十九人|团队有九十人|团队有九人
+B02-05|The package arrives on August twelfth.|八月十二日到|八月二十日到|七月十二日到
+B02-06|Write to jobs at example dot net.|写给 jobs@example.net|写给 jobs@example.org|写给 job@example.net
+B03-01|I'm Rose. I work in sales.|Rose 做销售|Rose 做设计|Rose 做测试
+B03-02|We answer questions in the morning.|上午回答问题|上午整理文件|下午回答问题
+B03-03|Your coat is behind the door.|外套在门后|外套在门外|外套在桌下
+B03-04|That bike is ours.|自行车是我们的|自行车是你们的|自行车是她的
+B03-05|I don't have your phone number.|我没有你的电话号码|我不想给你打电话|我的手机不在身边
+B03-06|Which bus goes to the airport?|问哪辆公交车去机场|问去机场要多久|问机场有多远
+B04-01|The office will open an hour late today.|办公室今天推迟一小时开放|办公室今天提前一小时开放|办公室今天关闭
+B04-02|Can we meet outside the main entrance?|建议在正门外见|建议在正门内见|建议在后门外见
+B04-03|How about a call at half past eight?|建议八点半通话|建议七点半通话|建议八点整碰面
+B04-04|I'm not available until Thursday.|周四才有空|周四之前都有空|周二就有空
+B04-05|Could you hold the door for me?|请帮我扶着门|请帮我锁门|请把门关上
+B04-06|Thanks for the ride. Have a safe trip home.|感谢搭车，祝回家路上平安|邀请明天一起坐车|请对方在家等
+B05-01|I read for a few minutes before bed.|睡前读几分钟书|醒来后马上读书|午饭前看书
+B05-02|The museum closes at a quarter past four.|博物馆四点十五分关门|博物馆三点四十五分关门|博物馆四点半关门
+B05-03|We visit our grandparents every other week.|我们每隔一周去看祖父母一次|我们每周去两次|我们每月只去一次
+B05-04|Go past the bridge and turn left at the light.|过桥后在信号灯处左转|过桥前在信号灯处右转|过桥后在信号灯处右转
+B05-05|I prefer the window seat to the aisle seat.|更喜欢靠窗的座位|更喜欢靠过道的座位|不想坐下
+B05-06|Do you want to go swimming after class?|邀请下课后去游泳|邀请课前去跑步|邀请上游泳课
+B06-01|Those tickets are eight dollars each.|票价每张八美元|所有票共八美元|每张十八美元
+B06-02|I'd like some rice with chicken, please.|想点鸡肉配米饭|只要米饭不要肉|想点鸡肉面
+B06-03|Two boxes of six, please.|两盒，每盒六个|六盒，每盒两个|两盒一共六个
+B06-04|Can I try these shoes in a smaller size?|想试小一码的鞋|想试大一码的鞋|想换一件小号外套
+B06-05|Could I swap this blue pen for a black one?|把蓝笔换成黑笔|把黑笔换成蓝笔|想退掉两支笔
+B06-06|I paid for two coffees. Why are there three on the bill?|付了两杯咖啡的钱，账单却列了三杯|账单上少列了一杯咖啡|实际上点了三杯茶
+B07-01|I'm an analyst on the pricing team.|定价团队的分析师|定价团队的测试人员|支付团队的分析师
+B07-02|Max writes the release notes. I publish them.|Max 撰写发布说明，我负责发布|我撰写说明，Max 发布|Max 负责所有工作
+B07-03|Could you share the original spreadsheet instead of a screenshot?|需要原始表格|只要一张截图|需要合并两个文件
+B07-04|I got the email but there's no attachment.|邮件已到，缺附件|附件打不开|邮件未收到
+B07-05|You'll find the recording in the training channel.|录音在培训频道里|录音在邮件附件里|录音已删除
+B07-06|The first page has no title.|第一页缺标题|最后一页缺页码|整份文件缺第一页
+B08-01|We're trying to reproduce the issue on a different device.|正在另一台设备上尝试复现|已经在所有设备修复|准备更换故障设备
+B08-02|The team finished moving the images on Tuesday.|团队周二迁完了图片|团队周二才开始迁图片|团队周四删除了图片
+B08-03|We didn't change the production settings.|未更改生产配置|生产配置已更改|测试配置已删除
+B08-04|I'll review your changes after this call.|通话结束后会评审改动|已经评审完毕|通话前会提交改动
+B08-05|The old service stopped yesterday. The new one starts tomorrow.|旧服务昨天停止，新服务明天启动|新服务昨天已启动|两个服务今天一起停止
+B08-06|Why did the second test take longer?|问第二次测试耗时更久的原因|问第二次测试的开始时间|问共测试了几次
+B15-01|Search is slower than usual, but checkout still works.|搜索变慢，结算仍可用|无法结算，搜索正常|两个功能都不可用
+B15-02|We've reviewed the logs and ruled out a disk failure.|已检查日志，排除了磁盘故障|已证实磁盘损坏|还没有检查日志
+B15-03|The graph shows more retries. We don't know what's causing them.|图表显示重试增多，原因待查|已证实网络导致重试|重试次数正在下降
+B15-04|We have the accounts now. We're still waiting for test data.|已有账号，仍在等测试数据|已有数据，仍在等账号|账号和数据都齐了
+B15-05|Could you send a sample response with the private details removed?|请发一份去除隐私信息的响应样例|请发一份完整客户名单|请删除全部响应日志
+B15-06|I'll report back in twenty minutes, even if we haven't found the cause.|二十分钟后同步，即使还没找到原因|保证二十分钟内解决|只有找到原因才会同步

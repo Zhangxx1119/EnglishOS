@@ -43,7 +43,7 @@ public enum OfflineChecker {
         for course in installed {
             var issues: [String] = []
             let lessons = course.lessons.filter { $0.installed }
-            var lessonNames: [String] = []
+            if lessons.isEmpty { issues.append("没有可用课时") }
             for lesson in lessons {
                 for item in lesson.teaching {
                     if let audioId = item.audioId, catalog.mediaFileURL(id: audioId) == nil {
@@ -64,14 +64,18 @@ public enum OfflineChecker {
                         }
                     }
                 }
-                lessonNames.append(lesson.id)
             }
             var uniqueIssues: [String] = []
             for i in issues where !uniqueIssues.contains(i) { uniqueIssues.append(i) }
             if uniqueIssues.isEmpty {
                 let coreCount = lessons.filter { !$0.isComprehensive }.count
                 let hasComp = lessons.contains { $0.isComprehensive }
-                let detail = hasComp ? "\(coreCount) 节课和综合任务均可使用" : "\(lessons.count) 个课时均可使用"
+                let detail: String
+                if lessons.count < course.lessons.count {
+                    detail = "已安装 \(lessons.count)/\(course.lessons.count) 个课时，未安装的课时暂不可用"
+                } else {
+                    detail = hasComp ? "\(coreCount) 节课和综合任务均可使用" : "\(lessons.count) 个课时均可使用"
+                }
                 items.append(OfflineItem(id: "course_\(course.id)", title: "\(course.id) \(course.title)", detail: detail, status: .ready, symbol: "checkmark"))
             } else {
                 missingRequired += 1
@@ -96,7 +100,16 @@ public enum OfflineChecker {
         var reviewMissing = 0
         for task in weekTasks {
             if task.targetKind == "word" {
-                reviewReady += 1
+                guard let word = catalog.wordEntry(id: task.targetId),
+                      !word.meanings.isEmpty else {
+                    reviewMissing += 1
+                    continue
+                }
+                if let audioID = word.audioId, catalog.mediaFileURL(id: audioID) == nil {
+                    reviewMissing += 1
+                } else {
+                    reviewReady += 1
+                }
                 continue
             }
             guard let kpId = task.knowledgePointId, catalog.knowledgePoint(id: kpId) != nil,

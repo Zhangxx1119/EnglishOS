@@ -1,0 +1,59 @@
+B02-01|先听名字，再按字母顺序核对。听漏时请对方只重复最后一个字母。
+Could you spell your name?|能拼一下你的名字吗？
+It's Ben. B-E-N.|我叫本，拼作 B-E-N。
+What's the last letter?|最后一个字母是什么？
+My name is Kim. K-I-M.|名字拼作 K-I-M|名字拼作 K-E-M|名字拼作 T-I-M
+How do you spell that?|怎么拼呢？|告诉同事你叫 Sam，并逐个字母拼出来。|[I'm/My name is] [Sam]. [S-A-M].|我叫萨姆，拼作 S-A-M。|S-E-M
+Please put Lee on my badge. That's L-E-E.|名牌上写 Lee|结尾是两个 E|开头是 R
+请用英语确认名字是不是 Ann，拼出三个字母并请对方确认。|[A-N-N], [right/correct]?|是 A-N-N，对吗？|A-N-E
+
+B02-02|两个字母连读时，把开头与收尾分开记。B 与 P 开头的送气不同。
+Read the code aloud.|把代码大声读出来。
+The first letter is B.|首字母是 B。
+The next one is P.|下一个是 P。
+Use the code P-D-F.|使用 P-D-F|使用 B-D-F|使用 P-T-F
+What are the first two letters?|前两个字母是什么？|回答前两个字母是 B 和 T，顺序别颠倒。|[B-T], [in that order/in this order].|B、T，按这个顺序。|T-B
+The label starts with D and ends with V. There are only two letters.|首字母是 D|末尾是 V|中间还有一个 B
+向同事确认房间代码是否为 P 和 B，按顺序写。|[Is the code/Is it] [P-B]?|代码是 P-B 吗？|B-P
+
+B02-03|ship 里的短元音 /ɪ/ 和 sheep 里的长元音 /iː/ 发音位置也不同。先听元音，再结合上下文。
+Please sit here.|请坐在这里。
+Is this seat free?|这个座位空着吗？
+The ship is late.|船晚点了。
+Please leave the list on my desk.|把清单放在我的桌上|把清单留在电梯里|把清单带回家
+Did you say sit or seat?|你说的是 sit 还是 seat？|你指的是座位。用完整句澄清你说的是 seat。|[I said/I meant] [seat].|我说的是座位。|sit
+We need a sheet of paper. The picture of a ship goes on it.|需要一张纸|纸上要放船的图片|需要一张床
+请对方确认说的是清单 list，还是最少的 least。|[Did you say/Do you mean] [list] [or] [least]?|你说的是 list 还是 least？
+
+B02-04|听 -teen 与 -ty 时，除了重音还要听末尾有没有 /n/。报数后可以拆成两位复核。
+I need thirteen copies.|我需要十三份。
+We have thirty chairs.|我们有三十把椅子。
+Say each number slowly.|把每个数字慢慢说出来。
+We ordered fifty boxes.|订了五十个箱子|订了十五个箱子|订了五个箱子
+How many tickets do you need?|你要多少张票？|你要十四张票，明确回答数量和物品。|[I need/I'd like] [fourteen/14] [tickets].|我需要十四张票。|forty/40
+There are sixty desks on this floor. Sixteen are free.|本层共有六十张桌子|十六张桌子空着|只有六张空桌
+请写明你需要八十张卡片，以免被听成十八张。|[I need/Please send] [eighty/80] [cards].|我需要八十张卡片。|eighteen/18
+
+B02-05|英语报日期常用序数词。听到 from 和 to 时，要区分原日期和新日期。
+What's the date today?|今天几号？
+The visit is on May first.|来访时间是五月一日。
+Can we meet on Friday?|我们能在周五见面吗？
+The class moved from June third to June thirteenth.|课程改到六月十三日|课程改到六月三日|课程改到七月十三日
+When is the next call?|下次通话是哪天？|说明下次通话在七月五日。|[The call is/It's] [on] [July fifth/July 5].|通话在七月五日。|June
+The tour starts on April second and ends on April sixth.|四月二日出发|四月六日结束|四月十二日出发
+请同事确认来访日期是三月八日。|[Is the visit/Are you coming] [on] [March eighth/March 8]?|来访时间是三月八日吗？|May
+
+B02-06|口头报邮箱时，at 表示 @，dot 表示点。先记用户名，再核对域名。
+What's your email address?|你的邮箱地址是什么？
+Use a dot here.|这里用一个点。
+It's May at example dot com.|邮箱是 may@example.com。
+Send it to team at example dot org.|发到 team@example.org|发到 team@example.com|发到 time@example.org
+Could you read your email address aloud?|能念一下你的邮箱地址吗？|用英语念出 help@example.com，转写可以用符号。|[Help] [at/@] [example] [dot/.] [com].|邮箱是 help@example.com。|org
+Use sales@example.com for orders. Do not send them to support@example.com.|订单发到 sales@example.com|订单不要发到支持邮箱|订单要同时发两个邮箱
+用一句话请对方把文件发到 docs@example.org。|[Please send/Could you send] [the file] [to] [docs@example.org].|请把文件发到 docs@example.org。|docs@example.com
+
+B02-X|登记一条新联系人记录。先记姓名和号码，收到更正后再发确认消息。
+This is Pat. P-A-T. My room is forty.|联系人 Pat，房间 40|联系人 Pat，房间 14|联系人 Pam，房间 40
+Could you read my room number back to me?|能把房间号复述给我吗？|你刚记下房间号 40。复述并请对方确认。|[Room] [forty/40], [right/correct]?|是 40 号房，对吗？|fourteen/14
+Pat's address is pat@example.org. Our visit is now on June sixth.|邮箱以 .org 结尾|新日期是六月六日|来访改到六月十六日
+给 Pat 发消息确认六月六日在 40 号房见。|[Hi/Hello] [Pat], [see you/let's meet] [in] [Room 40/Room forty] [on] [June sixth/June 6].|Pat，你好，六月六日在 40 号房见。|fourteen/14

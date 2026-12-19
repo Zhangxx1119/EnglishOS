@@ -1,0 +1,59 @@
+B07-01|角色用 I'm a…，负责的范围用 I work on…，可以分成两句说。
+I'm the designer on this project.|我是这个项目的设计师。
+I'm a tester on the search team.|我是搜索团队的测试人员。
+I work on the order page.|我负责订单页面。
+I'm the engineer who maintains the payment service.|我是维护支付服务的工程师|我是设计支付页面的设计师|我负责测试订单服务
+What is your role on this team?|你在这个团队是什么角色？|说明自己是后端开发者，负责订单服务。|[I'm a/I am a] [backend developer/backend engineer]. [I work on/I maintain] [the order service].|我是后端开发者，负责订单服务。|payment
+Amy designs the app. Ben tests each version before release.|Amy 负责设计|Ben 在发布前测试|Ben 负责应用设计
+介绍新同事 Jo 是搜索团队的测试人员。|[Jo] [is a tester/works as a tester] [on the search team/in the search team].|Jo 是搜索团队的测试人员。|payment
+
+B07-02|be responsible for 后跟名词或动词的 -ing 形式。用 Who handles…? 能问清对接人。
+Who handles customer requests?|谁处理客户请求？
+I'm responsible for testing.|我负责测试。
+We review the changes together.|我们一起评审这些改动。
+Nina handles returns. I answer questions about shipping.|Nina 管退货，我答配送问题|我处理退货，Nina 管配送|我们两人都只管配送
+Who handles the weekly report?|谁负责周报？|说明你写周报，Lee 审核。|[I write/I prepare] [the weekly report]. [Lee] [reviews it/checks it].|我写周报，Lee 审核。
+I handle the tickets during the day. Sam takes over at night.|白天由发信人处理工单|Sam 晚上接手|Sam 全天负责
+询问谁负责更新文档。|[Who] [is responsible for/handles] [updating the documentation/updating the docs]?|谁负责更新文档？
+
+B07-03|要文件时说清版本和格式。latest 是最新的，last 在不同语境中也可能指上一次。
+Could you share the latest version?|能分享最新版本吗？
+I need the original file.|我需要源文件。
+Please attach the document.|请把文档作为附件发来。
+Please send the final design as a PDF.|请发送最终设计稿的 PDF 版|请发第一版设计稿|请发可编辑的表格
+Which file do you need from me?|你需要我给你哪个文件？|请对方发最新版测试计划。|[Could you/Can you] [send me/share] [the latest test plan/the newest test plan]?|能发我最新的测试计划吗？|old
+Please send the April report, not the May one. I need a spreadsheet.|要四月的报告|需要电子表格格式|要五月的报告
+写消息请对方在午饭前发最新报价单。|[Please send/Could you send] [the latest quote/the latest quotation] [before lunch].|请在午饭前发最新报价单。|after lunch
+
+B07-04|确认收到时可以用 got 或 received。收到和审核完成是两个动作，分别说清。
+I received your message.|我收到你的消息了。
+The attachment opens now.|现在可以打开附件了。
+Thanks for sending the draft.|谢谢你发来草稿。
+I got both files, but I haven't read them yet.|两份文件都收到，还没读|已读完两份文件|只收到一份文件
+Did you get the invoice?|你收到发票了吗？|确认收到发票，并说今天会核对。|[I got/I received] [the invoice]. [I'll check/I will review] [it] [today].|我收到发票了，今天会核对。|tomorrow/never
+We received the slides at noon. The team will discuss them tomorrow.|中午收到幻灯片|团队明天讨论|今天已经讨论完了
+确认收到两份附件，并表示感谢。|[I've received/I got] [both attachments/the two attachments]. [Thank you/Thanks]!|两份附件都收到了，谢谢。|only one
+
+B07-05|找文件时问 Where can I find…? 回答可以先说文件夹，再补子目录。
+It's in the shared folder.|它在共享文件夹里。
+Look in the archive.|在归档目录里找找。
+The path is in the chat.|路径在聊天记录里。
+The guide is in the training folder under Sales.|指南在销售目录下的培训文件夹|指南在培训目录下的销售文件夹|指南在归档目录
+I uploaded the meeting notes.|我把会议记录上传了。|问对方把会议记录放在哪个文件夹。|[Which folder/What folder] [are the meeting notes in/did you put the meeting notes in]?|会议记录在哪个文件夹？
+The link in the email is old. Use the one in the team chat.|邮件中的链接已过期或过时|用团队聊天里的链接|要用邮件中的链接
+告诉新人测试计划在共享文件夹中。|[The test plan] [is/is saved] [in the shared folder].|测试计划在共享文件夹中。|archive
+
+B07-06|说缺什么用 is missing。说明收到的部分后，再请对方补充，可减少来回确认。
+The last page is missing.|缺最后一页。
+Could you resend the chart?|可以重发图表吗？
+I only see the cover.|我只看到了封面。
+I have the report, but the list of names is missing.|收到了报告，缺少名单|收到了名单，缺少报告|报告和名单都未收到
+Does the file look complete?|这份文件看起来完整吗？|说明缺了第二页，请对方重发文件。|[Page two/Page 2] [is missing]. [Could you/Can you] [resend the file/send it again]?|缺了第二页，能重发文件吗？|page three
+The totals are correct. The chart for June is missing from the last page.|总数正确|最后一页少了六月的图表|六月图表中的总数有误
+告诉同事你只收到文字，图片没有收到。|[I only received/I only got] [the text]. [The images/The pictures] [are missing].|我只收到文字，缺少图片。
+
+B07-X|做一次文件交接。核对负责人、文件版本和遗漏项，再给出回复时间。
+Dana sent the draft yesterday. I will send the final version today.|Dana 昨天发了草稿，说话人今天发终稿|Dana 今天发了终稿|说话人昨天发了终稿
+Did you get my final version?|你收到我的最终版了吗？|确认收到终稿，但附录缺失。|[I got/I received] [the final version]. [The appendix] [is missing].|终稿收到了，缺少附录。|draft
+The appendix is in the Finance folder. Let me know by four if it opens.|附录在财务文件夹中|最迟四点反馈能否打开|四点前必须重新编写附录
+给 Dana 留言，说明能打开附录，下午三点前会发反馈。|[Hi/Hello] [Dana], [I can open] [the appendix]. [I'll send/I will send] [feedback/my feedback] [by three/by 3].|Dana，你好，附录能打开，三点前我会发反馈。|can't/cannot/four

@@ -1,0 +1,59 @@
+B08-01|描述正在做的事情用 am、is 或 are 加动词的 -ing 形式。now 指眼下这个时间点。
+I'm testing the new feature.|我在测试新功能。
+We're checking the logs.|我们正在查看日志。
+The server is starting up.|服务器正在启动。
+I'm comparing the two files now.|正在比较两份文件|已经合并了两份文件|正准备删除两份文件
+What are you working on right now?|你现在在做什么？|回答你正在检查支付日志。|[I'm checking/I am reviewing] [the payment logs] [now/right now].|我正在检查支付日志。|finished/not
+Lee is reviewing my code. I'm writing a test while I wait.|Lee 正在评审代码|发消息的人在写测试|代码评审已经结束
+写一句话，说你们正在测试新的搜索功能。|[We're testing/We are testing] [the new search feature/the new search function].|我们正在测试新搜索功能。|finished/not
+
+B08-02|说昨天做了什么用过去式。finish 后可接名词或 doing，强调该项工作已经做完。
+I finished the task yesterday.|我昨天完成了任务。
+We found a bug.|我们发现了一个缺陷。
+She sent the results this morning.|她今天早上发出了结果。
+I fixed the login issue last night.|昨晚修复了登录问题|昨晚只发现了登录问题|今晚才准备修复
+What did you finish yesterday?|你昨天完成了什么？|回答你昨天完成了代码评审。|[I finished/I completed] [the code review] [yesterday].|我昨天完成了代码评审。|tomorrow/not
+We ran the tests before lunch. All ten passed.|午饭前跑了测试|十个测试都通过了|一个测试失败了
+写消息说明今天早上找到了问题的原因。|[I found/We found] [the cause/the root cause] [this morning].|今天早上找到了原因。|yesterday/not
+
+B08-03|didn't 后用动词原形。说截至现在还没做完，可以用 haven't 加过去分词和 yet。
+I didn't run the script.|我没运行脚本。
+We haven't started the migration yet.|迁移还没开始。
+The job didn't finish.|任务没有完成。
+I haven't sent the results yet.|我还没发结果|结果已发出|我正在读别人发来的结果
+Did you restart the server yesterday?|你昨天重启服务器了吗？|明确回答昨天没有重启服务器。|[I didn't/I did not] [restart the server] [yesterday].|我昨天没有重启服务器。
+We changed the settings but didn't restart the app. The old screen is still visible.|设置已更改|应用还没重启|已经显示新界面
+写一句话说明还没开始测试。|[I haven't/We haven't] [started testing/started the tests] [yet].|还没开始测试。|already
+
+B08-04|be going to 可以说明已经有的打算。I'll 常用于在对话中表明自己接下来会做什么。
+I plan to deploy on Friday.|我计划周五部署。
+We're going to add a test.|我们打算加一个测试。
+I'll review the ticket.|我会查看工单。
+We'll update the guide next week.|下周更新指南|本周已更新指南|下周停止使用指南
+What's your next step?|你下一步做什么？|说明计划明天迁移数据。|[I plan to/I'm going to] [migrate the data/move the data] [tomorrow].|我计划明天迁移数据。|yesterday/not
+We plan to test on Monday and deploy on Tuesday if the tests pass.|计划周一测试|周二部署取决于测试通过|无论结果如何都在周一部署
+写一条计划，说明周四会再跑一次脚本。|[I'll/I will] [run the script again/rerun the script] [on Thursday/this Thursday].|我周四会再跑一次脚本。|Friday/not
+
+B08-05|先抓时间标记，再判断动作。last 指过去，now 指当前，next 指接下来的时段。
+We met last week.|我们上周见过。
+The build is running now.|现在正在构建。
+The next release is in June.|下次发布在六月。
+I wrote the test yesterday. I'll run it today.|昨天写测试，今天运行|昨天运行，今天才写|明天才写测试
+Is the new version live already?|新版本已经上线了吗？|说明还没上线，明天才发布。|[Not yet/No]. [We'll release it/It goes live] [tomorrow].|还没有，我们明天发布。|yesterday
+The first run failed yesterday. Today's run passed. We will run it again tomorrow.|昨天第一次运行失败|今天运行通过|明天不会再运行
+写明昨天完成设计，今天正在开发。|[I finished/I completed] [the design yesterday]. [I'm coding/I am coding] [today].|我昨天完成设计，今天正在写代码。|tomorrow
+
+B08-06|回答追问时先回答被问的那一点。why 问原因，when 问时间，how many 问数量。
+Why did the service stop?|服务为什么停了？
+When did the error appear?|错误是什么时候出现的？
+How many users reported it?|有几位用户反馈了这个问题？
+When did the first request fail?|问第一个请求什么时候失败|问有多少请求失败|问请求为什么失败
+How many tests failed this morning?|今天早上有几个测试失败？|回答只有两个测试失败。|[Only/Just] [two/2] [tests failed].|只有两个测试失败。|three
+The error appeared at ten. Only one customer reported it, and the cause is unknown.|十点出现错误|一位客户反馈|原因已经确认
+同事问服务为何停止，回复原因是磁盘已满。|[The service stopped/It stopped] [because] [the disk was full/the disk ran out of space].|服务因为磁盘满了而停止。
+
+B08-X|做一次站会汇报。分开表达昨天的结果、现在的动作和下一步要做的事。
+Yesterday we moved the files. Today we're checking the totals.|昨天迁了文件，今天在核对总数|昨天已核对完总数|今天准备删除文件
+Have you finished checking the totals?|总数核对完了吗？|说明还没有，正在查最后一个文件。|[Not yet/No]. [I'm checking/I'm reviewing] [the last file/the final file].|还没有，我在查最后一个文件。|finished
+Two rows are missing. Ask the data team for a fresh copy before noon.|缺两行数据|中午前联系数据团队要新副本|等下午再告诉设计团队
+给数据团队说明少了两行，请他们重发文件。|[Two rows/2 rows] [are missing]. [Could you/Can you] [resend the file/send the file again]?|少了两行，能重发文件吗？|three

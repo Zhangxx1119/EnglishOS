@@ -1,0 +1,59 @@
+B15-01|先说影响范围，再说仍可正常使用的功能。some、only 和 all 会直接改变严重程度。
+The outage affects a small group of users.|中断影响一小部分用户。
+Customers can still view their orders.|客户仍能查看订单。
+Only the mobile app is affected.|只有移动端应用受影响。
+Some customers can't pay, but everyone can still browse.|部分客户不能付款，所有人仍能浏览|所有客户都无法浏览|付款正常但无法搜索
+Does this affect every region?|每个区域都受影响吗？|说明只有测试环境受影响，生产环境正常。|[Only the test environment] [is affected]. [Production] [is fine/is working normally].|只有测试环境受影响，生产环境正常。|all regions/production is down
+The delay affects new orders in one region. Existing orders are unaffected.|一个区域的新订单有延迟|已有订单不受影响|所有区域的订单都停止处理
+说明仅有部分用户不能上传文件，下载正常。|[Some users/A few users] [can't upload/cannot upload] [files]. [Downloads] [still work/are working].|部分用户无法上传文件，下载仍然正常。|all users
+
+B15-02|汇报已完成的排查时，用具体动作和结果。haven't found 只说明目前还没查到。
+We've checked the configuration.|我们已检查配置。
+I compared both versions.|我对比了两个版本。
+The logs show no errors.|日志没有显示错误。
+We checked the database, but haven't looked at the network yet.|已检查数据库，还没查网络|只查了网络|数据库与网络都已查完
+Have you checked the logs and the settings?|你检查了日志和设置吗？|说明已检查日志，但还没检查设置。|[I've checked/I checked] [the logs]. [I haven't checked/I have not checked] [the settings] [yet].|日志查过了，设置还没查。
+We compared both builds. Their settings match, but the newer build uses more memory.|两次构建的设置相同|新构建占用更多内存|两个版本的配置不同
+告诉同事已检查数据库，未发现异常。|[I checked/I've checked] [the database] [and found no issues/and found no problems].|数据库查过了，没发现问题。
+
+B15-03|用 we observed 报告看到的现象。用 may、might 或 suspect 标明尚待验证的推断。
+We observed a delay.|我们观察到了延迟。
+The cache may be stale.|缓存可能过期了。
+We haven't confirmed the cause.|我们还没有确认原因。
+The timeouts started after the release, but the cause is still unknown.|发布后开始超时，原因尚不明确|已证实发布导致超时|发布前超时就已结束
+Are you sure the cache caused the problem?|你确定问题是缓存引起的吗？|说缓存可能是原因，但还没有证实。|[The cache] [might be/may be] [the cause]. [We haven't confirmed it/It's not confirmed].|缓存可能是原因，我们还没有证实。|definitely/certainly
+We saw requests slow down at noon. The team suspects a network issue but has no proof yet.|中午观察到请求变慢|网络问题只是推测|已经确认网络是根因
+写明内存使用量上升，原因尚不清楚。|[Memory usage] [increased/went up]. [The cause] [is still unknown/is unclear].|内存使用量上升，原因尚不清楚。
+
+B15-04|描述阻塞时，将缺的条件与被挡住的动作连起来。until 可以说明什么条件满足后才能继续。
+We're blocked by a missing permission.|我们因缺少权限而受阻。
+I need access to the test environment.|我需要测试环境的访问权限。
+We can't proceed without approval.|没有批准我们无法继续。
+We can't finish the migration until the new server is ready.|要等新服务器就绪才能完成迁移|迁移完成后才准备新服务器|新服务器已经就绪
+What's blocking the deployment?|什么在阻碍部署？|说明正在等批准，暂时不能部署。|[We're waiting for/We are waiting for] [approval]. [We can't deploy/We cannot deploy] [yet].|还在等批准，暂时无法部署。|already deployed
+The test data is ready, but Jo still needs access. Testing can start once access is granted.|测试数据已就绪|需要先给 Jo 权限|测试已经启动
+写消息说明没有测试账号就无法继续。|[We can't/We cannot] [continue/proceed] [without a test account].|没有测试账号，我们无法继续。
+
+B15-05|请求协助时指明需要对方检查什么，以及希望何时反馈。用 Could you…? 留出协商空间。
+Could you verify the new settings?|能核实一下新设置吗？
+We need support from the network team.|我们需要网络团队的支持。
+Please share a sample request.|请提供一个请求样例。
+Could someone from the data team check the row count before lunch?|请数据团队午饭前核对行数|请网络团队下班后核对行数|请数据团队删除多余行
+How can the platform team help?|平台团队可以怎么帮忙？|请平台团队在中午之前检查服务器日志。|[Could you/Can you] [check/review] [the server logs] [before noon]?|能在中午前检查服务器日志吗？|after noon
+Please ask Kim for a request ID. The support team needs it to trace the failure.|需要向 Kim 获取请求编号|支持团队要据此追踪失败|要求 Kim 重启服务
+请同事把失败请求的时间和编号发来。|[Could you/Please] [send me/share] [the timestamp/the time] [and] [the request ID/the ID] [for the failed request]?|能把失败请求的时间和编号发给我吗？
+
+B15-06|区分 give an update 和 fix the issue。前者承诺沟通时间，后者会让人以为届时问题能解决。
+I'll post another update by noon.|我最迟中午再同步一次进展。
+We don't have an estimate yet.|我们还没有时间估计。
+The investigation is still in progress.|排查仍在进行。
+I can give you an update at five, but I can't promise a fix by then.|五点可以同步进展，无法承诺届时修好|保证五点前修好|五点才能开始排查
+Can you have it fixed by four?|你能在四点前修好吗？|无法承诺修复时间，但保证最迟四点同步进展。|[I can't promise/I cannot promise] [a fix]. [I'll give you an update/I will update you] [by four/by 4].|我不能保证修好，但最迟四点给你进展。|I'll fix/I will fix/after four
+The next update is due at two. A recovery time will be announced after testing.|下次进展在两点同步|测试后才会公布恢复时间|两点一定恢复
+告诉对方仍在排查，最迟三点发进展。不要承诺三点修复。|[We're still investigating/We are still investigating]. [I'll send an update/We'll update you] [by three/by 3].|仍在排查，最迟三点同步进展。|I'll fix/we'll fix/resolved
+
+B15-X|完成一次简短故障通报。把影响范围、临时处理、未确认的原因和下一次沟通时间分开。
+After the migration, some orders are delayed. No orders have been lost.|迁移后部分订单延迟，未丢单|迁移后所有订单丢失|迁移已取消，全部恢复
+Is the delay caused by the new database?|延迟是新数据库造成的吗？|说原因尚未确认，正在查看数据库日志。|[The cause is unclear/We haven't confirmed the cause]. [We're checking/We are reviewing] [the database logs].|原因还不明确，我们正在检查数据库日志。|definitely
+The queue is shrinking. Keep monitoring it and send an update by six. Do not promise a recovery time.|队列正在缩短，继续监控|最迟六点同步进展|必须保证六点前恢复
+给团队写一条进度消息，说明部分订单仍有延迟、没有丢单，最迟六点再更新。|[Some orders/A few orders] [are still delayed]. [No orders were lost/We haven't lost any orders]. [I'll send an update/We'll update you] [by six/by 6].|部分订单仍有延迟，未丢单，最迟六点同步进展。|all orders/I'll fix/we'll fix

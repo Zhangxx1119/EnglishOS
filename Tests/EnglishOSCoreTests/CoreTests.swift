@@ -119,6 +119,158 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(engine.learning.toggleFavorite(kind: "word", refId: "w.check", title: "check", subtitle: "检查，核对", sourceLesson: "B01-05"))
     }
 
+    // MARK: - 扩展课程与旧版兼容
+
+    func testJointTaskReadsBeforeWriting() throws {
+        let engine = try makeEngine()
+        let normal = engine.learning.remainingQuestions(lessonId: "B01-01", catalog: engine.catalog)
+        XCTAssertEqual(normal.prefix(4).map { $0.kind }, [.listeningChoice, .speakingResponse, .writingPrompt, .readingChoice])
+        let task = engine.learning.remainingQuestions(lessonId: "B01-X", catalog: engine.catalog)
+        XCTAssertEqual(task.map { $0.kind }, [.listeningChoice, .speakingResponse, .readingChoice, .writingPrompt])
+    }
+
+    func testChoiceOrderSurvivesResumeAndUsesOriginalIndices() throws {
+        let engine = try makeEngine()
+        for id in ["q.b01_01.l1", "q.b01_05.rd"] {
+            let q = try XCTUnwrap(engine.catalog.question(id: id))
+            let count = try XCTUnwrap(q.payload.options?.count)
+            let correct = try XCTUnwrap(q.payload.correctIndices?.first)
+            var positions = Set<Int>()
+            for i in 0..<32 {
+                let key = "attempt-\(i)"
+                let order = ChoiceOrder.indices(count: count, attemptID: key)
+                XCTAssertEqual(order.sorted(), Array(0..<count))
+                XCTAssertEqual(order, ChoiceOrder.indices(count: count, attemptID: key))
+                let position = try XCTUnwrap(order.firstIndex(of: correct))
+                positions.insert(position)
+                let outcome = Evaluator.evaluateChoice(question: q, selected: [order[position]], helpKinds: [], firstAttempt: true)
+                XCTAssertEqual(outcome.classification, .independent)
+            }
+            XCTAssertGreaterThan(positions.count, 1)
+        }
+        XCTAssertEqual(ChoiceOrder.indices(count: 0, attemptID: "none"), [])
+    }
+
+    func testDictionaryDoesNotExposeExamRows() throws {
+        let engine = try makeEngine()
+        for query in ["check", "report", "link", "still", "client", "ask", "minute", "fix"] {
+            let result = engine.lookup(query)
+            let examples = result.entries.flatMap { $0.examples } + result.sentenceMatches
+            for example in examples {
+                XCTAssertTrue(["teaching", "example"].contains(example.role))
+                XCTAssertFalse(example.sentenceId.hasPrefix("s.ex.model"))
+            }
+        }
+        XCTAssertFalse(engine.lookup("check").entries.flatMap { $0.examples }.isEmpty)
+    }
+
+    func testMissingReviewWordIsNotReadyOffline() throws {
+        let engine = try makeEngine()
+        let now = date(dayOffset: 0)
+        _ = try XCTUnwrap(engine.learning.addManualWordReview(wordId: "check", title: "check", now: now))
+        XCTAssertFalse(engine.offlineReadiness(now: now).bannerIsWarning)
+        _ = try XCTUnwrap(engine.learning.addManualWordReview(wordId: "uninstalled.word", title: "absent", now: now))
+        XCTAssertTrue(engine.offlineReadiness(now: now).bannerIsWarning)
+    }
+
+    func testBootstrapPrefersPreviousWhenOnlyActiveDatabaseIsMissing() throws {
+        let engine = try makeEngine()
+        let update = makeRoot()
+        try writeStarterUpdate(engine, into: update)
+        _ = try engine.packs.installPack(from: update)
+        let row = try XCTUnwrap(engine.packs.activationRows(status: "active").first)
+        try FileManager.default.removeItem(at: engine.root.appendingPathComponent(row.installPath).appendingPathComponent(PackFormat.databaseName))
+        engine.packs.bootstrap(builtinZipURL: starterPackURL)
+        XCTAssertEqual(engine.packs.activationRows(status: "active").first?.generation, 1)
+        XCTAssertEqual(engine.catalog.allQuestions().count, 41)
+    }
+
+    func testManifestCannotOmitMediaOrRepeatPaths() throws {
+        let engine = try makeEngine()
+        let src = try XCTUnwrap(engine.catalog.packs.first?.database.mediaRoot)
+        let temp = makeRoot()
+        try FileManager.default.copyItem(at: src, to: temp)
+        let url = temp.appendingPathComponent(PackFormat.manifestName)
+        var m = try JSONDecoder().decode(PackManifest.self, from: Data(contentsOf: url))
+        let original = m
+        m.files.removeAll { $0.kind == "media" }
+        try JSONCoding.encode(m).write(to: url)
+        XCTAssertThrowsError(try engine.packs.installPack(from: temp)) { error in
+            guard case PackError.invalidManifest = error else { return XCTFail("Expected missing manifest entry, got \(error)") }
+        }
+        m = original
+        let duplicate = try XCTUnwrap(original.files.first)
+        m.files.append(duplicate)
+        try JSONCoding.encode(m).write(to: url)
+        XCTAssertThrowsError(try engine.packs.installPack(from: temp))
+        XCTAssertEqual(engine.packs.activationRows(status: "active").first?.generation, 1)
+        XCTAssertEqual(engine.catalog.allQuestions().count, 41)
+    }
+
+    func testBrokenVocabularyAndRubricReferencesAreRejected() throws {
+        let engine = try makeEngine()
+        let dir = try XCTUnwrap(engine.catalog.packs.first?.database.mediaRoot)
+        var content = try JSONDecoder().decode(PackContent.self, from: Data(contentsOf: dir.appendingPathComponent("content.json")))
+        XCTAssertTrue(PackBuilder.validate(content).isEmpty)
+        content.wordPhonetics[0].audioId = "absent"
+        content.words[0].audioId = "absent"
+        content.wordExamples[0].meaningId = "missing"
+        content.answerVariants[0].questionId = "absent"
+        content.sentences[0].sourceId = "absent"
+        let index = try XCTUnwrap(content.questions.firstIndex { $0.ability == "speaking" })
+        content.questions[index].payload.points = [InfoPointRule(id: "optional", label: "optional", required: false, anyOf: ["ok"])]
+        XCTAssertGreaterThanOrEqual(PackBuilder.validate(content).count, 6)
+        var q = try XCTUnwrap(engine.catalog.question(id: content.questions[index].id))
+        q.payload = content.questions[index].payload
+        XCTAssertEqual(Evaluator.evaluateText(question: q, text: "ok", helpKinds: [], firstAttempt: true).classification, .notEvaluated)
+    }
+
+    func testAdditionalPacksThroughProductionImporter() throws {
+        guard let folder = ProcessInfo.processInfo.environment["ENGLISHOS_PACK_DIR"] else {
+            throw XCTSkip("设置 ENGLISHOS_PACK_DIR 指向扩展课包目录，启用真实导入测试")
+        }
+        let engine = try makeEngine()
+        try submitQuestion(engine, "q.b01_01.l1", answer: .choice([0]), at: date(dayOffset: 0))
+        let dir = URL(fileURLWithPath: folder, isDirectory: true)
+        let update = try engine.packs.installPack(from: dir.appendingPathComponent("B01-1.1.0.eospack"))
+        XCTAssertEqual(update.packId, "B01")
+        for term in ["before", "link", "new", "work", "report"] {
+            let word = try XCTUnwrap(engine.catalog.wordEntry(id: term))
+            XCTAssertTrue(word.examples.contains { $0.sentenceId == "s.dict.b01." + term })
+        }
+        let ids = ["B02","B03","B04","B05","B06","B07","B08","B15"]
+        for id in ids {
+            let url = dir.appendingPathComponent("\(id)-1.1.0.eospack")
+            let result = try engine.packs.installPack(from: url)
+            XCTAssertEqual(result.packId, id)
+            let course = try XCTUnwrap(engine.catalog.course(id: id))
+            XCTAssertEqual(course.lessons.filter { $0.installed }.count, 7)
+            for lesson in course.lessons {
+                let qs = engine.catalog.questions(lessonId: lesson.id)
+                XCTAssertEqual(qs.count, lesson.isComprehensive ? 4 : 5)
+                XCTAssertEqual(Set(qs.map { $0.ability.rawValue }), Set(["speaking", "writing", "listening", "reading"]))
+                for q in qs {
+                    guard let model = q.payload.modelAnswer else { continue }
+                    for text in [model] + (q.payload.acceptedAnswers ?? []) {
+                        let outcome = Evaluator.evaluateText(question: q, text: text, helpKinds: [], firstAttempt: true)
+                        XCTAssertEqual(outcome.classification, .independent, "\(q.id) \(text)")
+                    }
+                }
+            }
+        }
+        let q = try XCTUnwrap(engine.catalog.question(id: "q.b15_06.core.sp"))
+        XCTAssertEqual(Evaluator.evaluateText(question: q, text: "I'll fix it by four.", helpKinds: [], firstAttempt: true).classification, .retry)
+        XCTAssertEqual(engine.lookup("deployed").entries.first?.lemma, "deploy")
+        XCTAssertTrue(engine.lookup("迁移").entries.contains { $0.lemma == "migration" })
+        XCTAssertNotNil(engine.catalog.question(id: "q.b02_01.sp"))
+        XCTAssertFalse(engine.catalog.questions(lessonId: "B02-01").contains { $0.id == "q.b02_01.sp" })
+        XCTAssertEqual(engine.catalog.allQuestions().count, 313)
+        XCTAssertEqual(engine.catalog.allMedia().count, 701)
+        XCTAssertEqual(engine.offlineReadiness().installedTopicCount, 9)
+        XCTAssertEqual(engine.offlineReadiness().missingRequiredCount, 0)
+        XCTAssertEqual(engine.learning.formalRecords().count, 1)
+    }
+
     // MARK: - Evaluator rules
 
     func testSpeakingT05FixedTrap() throws {
@@ -566,6 +718,38 @@ final class CoreTests: XCTestCase {
 
     // MARK: - Pack validation & rollback
 
+    private func writeStarterUpdate(_ engine: EnglishOSEngine, into dir: URL) throws {
+        let source = try XCTUnwrap(engine.catalog.packs.first?.database.mediaRoot)
+        let name = PackFormat.manifestName
+        var manifest = try JSONDecoder().decode(PackManifest.self, from: Data(contentsOf: source.appendingPathComponent(name)))
+        manifest.packVersion = "1.0.1"
+        manifest.contentVersionId = "cv.B01.1.0.1"
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for entry in [PackFormat.contentName, "audio"] {
+            try FileManager.default.copyItem(at: source.appendingPathComponent(entry), to: dir.appendingPathComponent(entry))
+        }
+        try JSONCoding.encode(manifest).write(to: dir.appendingPathComponent(name))
+    }
+
+    func testEmptyTopicAndDuplicateImportDoNotDisplaceHistory() throws {
+        let engine = try makeEngine()
+        let empty = makeRoot(), update = makeRoot()
+        try writePack(into: empty)
+        XCTAssertThrowsError(try engine.packs.installPack(from: empty))
+        try writeStarterUpdate(engine, into: update)
+        _ = try engine.packs.installPack(from: update)
+        let first = engine.packs.activationRows()
+        let repeated = try engine.packs.installPack(from: update)
+        XCTAssertEqual(repeated.generation, 2)
+        XCTAssertEqual(engine.packs.activationRows(), first)
+        let old = try XCTUnwrap(first.first { $0.status == "previous" })
+        let media = try XCTUnwrap(engine.catalog.allMedia().first)
+        let url = engine.root.appendingPathComponent(old.installPath).appendingPathComponent(media.relPath)
+        try FileManager.default.removeItem(at: url)
+        XCTAssertNil(engine.packs.rollbackLast(packId: "B01"))
+        XCTAssertEqual(engine.packs.activationRows(), first)
+    }
+
     private func writePack(into dir: URL, packId: String = "B01", version: String = "1.0.1", formatVersion: Int = 1, minClient: String = "1.0.0", extraFiles: [ManifestFile] = []) throws {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let content = PackContent(catalogVersion: "1.0", courses: [], lessons: [], knowledgePoints: [], words: [], wordMeanings: [], wordForms: [], wordPhonetics: [], wordKeywords: [], phrases: [], sentences: [], wordExamples: [], questions: [], media: [], sources: [], answerVariants: [])
@@ -621,7 +805,7 @@ final class CoreTests: XCTestCase {
         try submitQuestion(engine, "q.b01_01.l1", answer: .choice([0]), at: when)
         let newPackDir = FileManager.default.temporaryDirectory.appendingPathComponent("update-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: newPackDir) }
-        try writePack(into: newPackDir, version: "1.0.1")
+        try writeStarterUpdate(engine, into: newPackDir)
         let result = try engine.packs.installPack(from: newPackDir)
         XCTAssertEqual(result.packVersion, "1.0.1")
         XCTAssertEqual(result.generation, 2)

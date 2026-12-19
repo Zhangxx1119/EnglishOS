@@ -55,10 +55,10 @@ struct ResourceCenterView: View {
                 }
             }
         }
-        .fileImporter(isPresented: $store.showPackImporter, allowedContentTypes: [eospackContentType, .zip, .data], allowsMultipleSelection: false) { result in
+        .fileImporter(isPresented: $store.showPackImporter, allowedContentTypes: [eospackContentType, .zip, .data], allowsMultipleSelection: true) { result in
             switch result {
             case .success(let urls):
-                if let url = urls.first { store.importPack(from: url) }
+                store.importPacks(from: urls)
             case .failure(let error):
                 store.alertMessage = "无法选择文件：\(error.localizedDescription)"
             }
@@ -93,7 +93,7 @@ struct ResourceCenterView: View {
             } label: {
                 HStack(spacing: 7) {
                     Image(systemName: "folder").font(.system(size: 13, weight: .semibold))
-                    Text("导入本地资源包")
+                    Text("导入本地资源包（可多选）")
                 }
             }
             .buttonStyle(SecondaryButtonStyle())

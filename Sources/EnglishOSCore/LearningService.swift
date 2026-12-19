@@ -684,27 +684,33 @@ public final class LearningService {
     }
 
     /// 课内顺序：先首次听力（第 1 题）→ 口头回应 → 写作 → 阅读 → 其余听力变体。
-    private func lessonOrderKey(_ q: QuestionInfo) -> (Int, Int) {
+    private func lessonOrderKey(_ q: QuestionInfo, comprehensive: Bool) -> (Int, Int) {
         switch q.kind {
         case .listeningChoice:
             return q.seq <= 1 ? (0, q.seq) : (4, q.seq)
         case .speakingResponse:
             return (1, q.seq)
         case .writingPrompt:
-            return (2, q.seq)
+            return (comprehensive ? 3 : 2, q.seq)
         case .readingChoice:
-            return (3, q.seq)
+            return (comprehensive ? 2 : 3, q.seq)
         }
     }
 
-    public func remainingQuestions(lessonId: String, catalog: ContentCatalog) -> [QuestionInfo] {
-        let all = catalog.questions(lessonId: lessonId).filter { !hasPriorFormal(questionId: $0.id) }
-        return all.sorted { a, b in
-            let ka = lessonOrderKey(a), kb = lessonOrderKey(b)
+    /// 综合任务先读消息再写回复，课程页和今日推荐共用同一个顺序。
+    public func orderedQuestions(lessonId: String, catalog: ContentCatalog) -> [QuestionInfo] {
+        let comprehensive = catalog.lesson(id: lessonId)?.isComprehensive ?? false
+        return catalog.questions(lessonId: lessonId).sorted { a, b in
+            let ka = lessonOrderKey(a, comprehensive: comprehensive)
+            let kb = lessonOrderKey(b, comprehensive: comprehensive)
             if ka.0 != kb.0 { return ka.0 < kb.0 }
             if ka.1 != kb.1 { return ka.1 < kb.1 }
             return a.id < b.id
         }
+    }
+
+    public func remainingQuestions(lessonId: String, catalog: ContentCatalog) -> [QuestionInfo] {
+        orderedQuestions(lessonId: lessonId, catalog: catalog).filter { !hasPriorFormal(questionId: $0.id) }
     }
 
     /// 当前正在学的课时：按主题与课时顺序，找到第一个还有未正式完成题目的已安装课时。

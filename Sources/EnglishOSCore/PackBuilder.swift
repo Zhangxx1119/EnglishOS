@@ -104,6 +104,29 @@ public enum PackBuilder {
         let wordIDs = Set(content.words.map { $0.id })
         let meaningIDs = Set(content.wordMeanings.map { $0.id })
 
+        let questionIDs = Set(content.questions.map { $0.id })
+        let sources = Set(content.sources.map { $0.id })
+        let pointsByID = Dictionary(grouping: content.knowledgePoints, by: { $0.id })
+        let meaningsByID = Dictionary(grouping: content.wordMeanings, by: { $0.id })
+        let expected: [String: String] = [
+            QuestionKind.listeningChoice.rawValue: Ability.listening.rawValue,
+            QuestionKind.readingChoice.rawValue: Ability.reading.rawValue,
+            QuestionKind.speakingResponse.rawValue: Ability.speaking.rawValue,
+            QuestionKind.writingPrompt.rawValue: Ability.writing.rawValue
+        ]
+        for point in content.knowledgePoints where !lessonIDs.contains(point.lessonId) {
+            issues.append("知识点 \(point.id) 缺少课时")
+        }
+        for v in content.answerVariants where !questionIDs.contains(v.questionId) {
+            issues.append("答案 \(v.id) 缺少题目")
+        }
+        for word in content.words {
+            if let id = word.audioId, !mediaIDs.contains(id) { issues.append("词条 \(word.id) 缺少音频") }
+        }
+        for ph in content.wordPhonetics {
+            if !wordIDs.contains(ph.wordId) { issues.append("音标 \(ph.id) 缺少词条") }
+            if let id = ph.audioId, !mediaIDs.contains(id) { issues.append("音标 \(ph.id) 缺少音频") }
+        }
         for lesson in content.lessons {
             if !courseIDs.contains(lesson.courseId) { issues.append("课时 \(lesson.id) 引用了不存在的主题 \(lesson.courseId)") }
             for item in lesson.teaching {
@@ -113,7 +136,15 @@ public enum PackBuilder {
         for q in content.questions {
             if !lessonIDs.contains(q.lessonId) { issues.append("题目 \(q.id) 引用了不存在的课时 \(q.lessonId)") }
             if !kpIDs.contains(q.knowledgePointId) { issues.append("题目 \(q.id) 引用了不存在的知识点 \(q.knowledgePointId)") }
+            if expected[q.kind] != q.ability {
+                issues.append("题目 \(q.id) 的题型与能力不匹配")
+            }
+            if let point = pointsByID[q.knowledgePointId]?.first,
+               point.lessonId != q.lessonId || point.ability != q.ability {
+                issues.append("题目 \(q.id) 与知识点的课时或能力不一致")
+            }
             if q.kind == QuestionKind.listeningChoice.rawValue {
+                if q.payload.correctIndices?.count != 1 { issues.append("听力单选题 \(q.id) 需要唯一正确选项") }
                 guard let audioId = q.payload.audioId, mediaIDs.contains(audioId) else {
                     issues.append("题目 \(q.id) 缺少听力音频"); continue
                 }
@@ -132,13 +163,22 @@ public enum PackBuilder {
             if q.kind == QuestionKind.speakingResponse.rawValue || q.kind == QuestionKind.writingPrompt.rawValue {
                 if let audioId = q.payload.audioId, !mediaIDs.contains(audioId) { issues.append("题目 \(q.id) 的提示音频 \(audioId) 缺失") }
                 let points = q.payload.points ?? []
-                if points.isEmpty { issues.append("题目 \(q.id) 缺少评分信息点") }
+                if !points.contains(where: { $0.required && $0.trap != true }) {
+                    issues.append("题目 \(q.id) 缺少必需评分信息点")
+                }
+                for rule in points {
+                    if rule.anyOf.isEmpty || rule.anyOf.contains(where: {
+                        $0.isEmpty || (try? NSRegularExpression(pattern: $0)) == nil
+                    }) {
+                        issues.append("题目 \(q.id) 的规则 \(rule.id) 无效")
+                    }
+                }
                 if (q.payload.modelAnswer ?? "").isEmpty { issues.append("题目 \(q.id) 缺少参考答案") }
-                for hint in q.payload.hints ?? [] {
-                    // hints are text; audio board expressions checked below
-                    _ = hint
+                if let wid = q.payload.boardLinkWord, !wordIDs.contains(wid) {
+                    issues.append("题目 \(q.id) 的板书词条缺失")
                 }
                 for board in q.payload.board ?? [] {
+                    if let wid = board.wordId, !wordIDs.contains(wid) { issues.append("板书词条 \(wid) 缺失") }
                     if let audioId = board.audioId, !mediaIDs.contains(audioId) { issues.append("题目 \(q.id) 的板书音频 \(audioId) 缺失") }
                 }
             }
@@ -152,6 +192,7 @@ public enum PackBuilder {
             }
         }
         for sentence in content.sentences {
+            if let id = sentence.sourceId, !sources.contains(id) { issues.append("句子 \(sentence.id) 缺少来源 \(id)") }
             if let audioId = sentence.audioId, !mediaIDs.contains(audioId) { issues.append("句子 \(sentence.id) 的音频 \(audioId) 缺失") }
             if let lessonId = sentence.lessonId, !lessonIDs.contains(lessonId) { issues.append("句子 \(sentence.id) 引用了不存在的课时 \(lessonId)") }
         }
@@ -165,6 +206,9 @@ public enum PackBuilder {
             issues.append("词形 \(form.form) 引用了不存在的单词 \(form.wordId)")
         }
         for example in content.wordExamples {
+            if let mid = example.meaningId, meaningsByID[mid]?.first?.wordId != example.wordId {
+                issues.append("例句 \(example.id) 所指词义与词条不匹配")
+            }
             if !wordIDs.contains(example.wordId) { issues.append("例句关联 \(example.id) 引用了不存在的单词") }
             if !sentenceIDs.contains(example.sentenceId) { issues.append("例句关联 \(example.id) 引用了不存在的句子 \(example.sentenceId)") }
         }
@@ -176,34 +220,21 @@ public enum PackBuilder {
     }
 
     public static func build(content: PackContent, manifest: PackManifest, mediaFiles: [String: ManifestFile], into dbURL: URL, mediaRoot: URL) throws {
-        var issues = validate(content, availableMediaRelPaths: Set(mediaFiles.keys))
-        // 仅报告本包实际引用的媒体，避免把未引用文件误报为缺失
-        if let repeated = issues.first(where: { $0.contains("媒体文件缺失") }) {
-            _ = repeated
-        }
-        if !issues.isEmpty {
-            // 如果清单中的媒体文件与内容清单不完全对应，只保留真正的校验问题
-            let referencedPaths = Set(content.media.map { $0.relPath })
-            issues = issues.filter { issue in
-                if issue.hasPrefix("媒体文件缺失：") {
-                    let path = String(issue.dropFirst("媒体文件缺失：".count))
-                    return referencedPaths.contains(path) && !FileManager.default.fileExists(atPath: mediaRoot.appendingPathComponent(path).path)
-                }
-                return true
-            }
-        }
+        let issues = validate(content, availableMediaRelPaths: Set(mediaFiles.keys))
         guard issues.isEmpty else { throw PackError.validationFailed(issues) }
+        guard let contentFile = manifest.files.first(where: { $0.path == PackFormat.contentName }) else {
+            throw PackError.invalidManifest("缺失内容清单")
+        }
 
         try? FileManager.default.removeItem(at: dbURL)
         let queue = try DatabaseQueue(path: dbURL.path)
         var ftsAvailable = true
-        try queue.writeWithoutTransaction { db in
-            try db.execute(sql: "PRAGMA journal_mode = OFF")
+        try queue.write { db in
             try db.execute(sql: schema)
             try db.execute(sql: "INSERT INTO meta(key, value) VALUES ('format_version', ?), ('pack_id', ?), ('pack_version', ?)", arguments: [String(manifest.formatVersion), manifest.packId, manifest.packVersion])
 
             try db.execute(sql: "INSERT INTO resource_pack(pack_id, pack_version, format_version, min_client_version, title, summary, license, attribution, released_at, content_version_id) VALUES (?,?,?,?,?,?,?,?,?,?)", arguments: [manifest.packId, manifest.packVersion, manifest.formatVersion, manifest.minClientVersion, manifest.title, manifest.summary, manifest.license, manifest.attribution, manifest.releasedAt, manifest.contentVersionId])
-            try db.execute(sql: "INSERT INTO content_version(id, pack_id, version, checksum, created_at) VALUES (?,?,?,?,?)", arguments: [manifest.contentVersionId, manifest.packId, manifest.packVersion, mediaFiles[PackFormat.contentName]?.sha256 ?? "", ISO8601DateFormatter().string(from: Date())])
+            try db.execute(sql: "INSERT INTO content_version(id, pack_id, version, checksum, created_at) VALUES (?,?,?,?,?)", arguments: [manifest.contentVersionId, manifest.packId, manifest.packVersion, contentFile.sha256, ISO8601DateFormatter().string(from: Date())])
 
             for s in content.sources {
                 try db.execute(sql: "INSERT INTO resource_source(id, title, organization, url, license, attribution, notes) VALUES (?,?,?,?,?,?,?)", arguments: [s.id, s.title, s.organization, s.url, s.license, s.attribution, s.notes])
@@ -250,12 +281,13 @@ public enum PackBuilder {
                 try db.execute(sql: "INSERT INTO answer_variant(id, question_id, text, note) VALUES (?,?,?,?)", arguments: [a.id, a.questionId, a.text, a.note])
             }
             for m in content.media {
-                guard let file = mediaFiles[m.relPath] else { continue }
+                guard let file = mediaFiles[m.relPath] else { throw PackError.missingFile(m.relPath) }
                 try db.execute(sql: "INSERT INTO media_resource(id, kind, rel_path, voice, accent, duration_ms, sha256, bytes, mime, text, sentence_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)", arguments: [m.id, m.kind, m.relPath, m.voice, m.accent, m.durationMs, file.sha256, file.bytes, m.mime, m.text, m.sentenceId])
             }
-            try db.execute(sql: "INSERT INTO word_list(id, name, source, version) VALUES ('list.b01.core', 'B01 核心词', 'EnglishOS 自编', ?)", arguments: [manifest.packVersion])
+            let listID = "list.\(manifest.packId.lowercased()).core"
+            try db.execute(sql: "INSERT INTO word_list(id, name, source, version) VALUES (?,?,?,?)", arguments: [listID, "\(manifest.packId) 核心词", manifest.attribution, manifest.packVersion])
             for (index, w) in content.words.enumerated() {
-                try db.execute(sql: "INSERT OR IGNORE INTO word_list_item(list_id, word_id, rank) VALUES ('list.b01.core', ?, ?)", arguments: [w.id, index + 1])
+                try db.execute(sql: "INSERT INTO word_list_item(list_id, word_id, rank) VALUES (?, ?, ?)", arguments: [listID, w.id, index + 1])
             }
             do {
                 try db.execute(sql: "CREATE VIRTUAL TABLE temp.fts_probe USING fts5(x)")
@@ -265,9 +297,7 @@ public enum PackBuilder {
             }
             if ftsAvailable {
                 try db.execute(sql: "CREATE VIRTUAL TABLE sentence_fts USING fts5(text, zh)")
-                for s in content.sentences {
-                    try db.execute(sql: "INSERT INTO sentence_fts(text, zh) VALUES (?, ?)", arguments: [s.text, s.zh])
-                }
+                try db.execute(sql: "INSERT INTO sentence_fts(rowid, text, zh) SELECT rowid, text, zh FROM sentence WHERE role IN ('teaching','example') AND id NOT GLOB 's.ex.model*'")
             }
             try db.execute(sql: "INSERT OR REPLACE INTO meta(key, value) VALUES ('fts5', ?)", arguments: [ftsAvailable ? "on" : "off"])
         }

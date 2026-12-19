@@ -1,0 +1,29 @@
+B01-01|先找动作，再找对象。check 要核对内容，send 要把东西发出去。|听清请求后，换一种说法答应对方，并讲明行动时间。
+Can you check the address?|能核对一下地址吗？|动作是核对，对象是地址。
+Could you send me the photo?|能把照片发给我吗？|听到 send，先想发给谁。
+Of course. I'll do it right away.|当然，我马上做。|right away 表示马上。
+
+B01-02|先用礼貌短语打断一下，再说明想重听哪一部分。|想确认时间或地点时，可以只请对方重复那个细节。
+The bus stops downstairs.|公交车在楼下停。|downstairs 表示在楼下。
+I missed the last part.|我没听清最后那部分。|missed 在这里表示没听到。
+Could you repeat the time, please?|能再说一遍时间吗？|把 time 换成 place 就可以询问地点。
+
+B01-03|听清对方在提供帮助还是询问需求，再具体说缺什么。|请求额外时间时可以说需要多少分钟。
+Would you like a hand?|要我帮忙吗？|a hand 在这里指帮助。
+Could I have another few minutes?|可以再给我几分钟吗？|another few 表示再多几分钟。
+Thanks. I need a little longer.|谢谢，我还得多花一点时间。|longer 在这里指需要更长时间。
+
+B01-04|听到 from 和 to 时先分清两个时间的方向。now 常引出新安排。|听完整句再复述新时间，尤其留意否定词后面的数字。
+The class moved from five to six.|课程从五点改到六点。|from 后面是原时间。
+We're meeting at noon instead.|我们改在中午见面。|instead 表示换了安排。
+So it's at six now, is that right?|所以现在是六点，对吗？|复述新时间之后再确认。
+
+B01-05|先说明完成状态，然后用 be 加动词的 -ing 形式描述眼下的动作。|对方可能在问进度，也可能在问结果。要把两者分开。
+Is the new page live yet?|新页面上线了吗？|yet 用在问句末尾。
+No, it's still in review.|还没，仍在评审中。|still 突出状态还在持续。
+We're testing the last change.|我们正在测试最后一处改动。|testing 描述仍在进行的动作。
+
+B01-06|先用一句话解释障碍，再用另一句说明下一步。one 可指代刚提过的物品。|让对方听到原因和后续具体动作。
+Why did the download stop?|下载为什么停了？|why 引出原因。
+The file is damaged.|文件损坏了。|damaged 表示已损坏。
+I'll request another copy.|我会再要一份副本。|用 I'll 表明自己将采取行动。

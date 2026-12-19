@@ -1,0 +1,59 @@
+B03-01|介绍自己用 I'm 加名字或身份。单数职业前通常加 a 或 an。
+I'm a developer.|我是一名开发者。
+I'm on the mobile team.|我在移动端团队。
+Nice to meet you.|很高兴认识你。
+I'm Leo, a designer on the web team.|Leo 是网页团队的设计师|Leo 是移动端开发者|Leo 是网页团队的经理
+Hi, I'm Eva. Who are you?|你好，我是 Eva。你是哪位？|你叫 Alex，是一名工程师，做个简短介绍。|[I'm/My name is] [Alex]. [I'm/I am] [an engineer].|我叫 Alex，是一名工程师。|designer
+This is Nina. She is a new tester on the search team.|Nina 是新来的测试人员|她在搜索团队|她负责网页设计
+发消息介绍自己叫 Ray，来自数据团队。|[I'm/My name is] [Ray] [from/on] [the data team].|我是数据团队的 Ray。|design
+
+B03-02|用主语加动词说日常动作。I 后接原形，he 或 she 后的动词通常要变形。
+I write code.|我写代码。
+She reads the notes.|她读笔记。
+We build apps.|我们开发应用。
+He tests the app every morning.|他每天早上测试应用|他每天晚上测试应用|他每天早上设计图标
+What do you do after lunch?|你午饭后做什么？|说你午饭后读邮件。|[I] [read/check] [emails/my email] [after lunch].|我午饭后读邮件。|before
+I draw the screens. Jo writes the code for them.|发消息的人画界面|Jo 写代码|两人只负责测试
+告诉同事你每天写一份报告。|[I] [write/prepare] [a report] [every day/daily].|我每天写一份报告。|never
+
+B03-03|说明位置可以用 be 加地点。on 是在表面，in 是在里面，under 是在下方。
+The key is on the desk.|钥匙在桌面上。
+The bag is under the chair.|包在椅子下面。
+I'm in the office.|我在办公室里。
+The phone is under the book.|手机在书下面|手机在书上面|书在手机下面
+Where is the blue box?|蓝色盒子在哪儿？|告诉对方蓝盒子在你桌子下面。|[It's/The blue box is] [under/beneath] [my desk].|它在我的桌子下面。|on my desk
+The map is on the wall by the door. Your seat is near the window.|地图在门边的墙上|座位靠窗|地图在窗边
+留言说明钥匙在包里。|[The key/My key] [is] [in/inside] [the bag].|钥匙在包里。|under
+
+B03-04|名词前用 my 或 your。单独回答物品归属时可以说 mine 或 yours。
+This is my laptop.|这是我的笔记本电脑。
+That pen is mine.|那支笔是我的。
+Is this yours?|这是你的吗？
+The black bag belongs to Anna.|黑包是 Anna 的|白包是 Anna 的|黑包是我的
+Whose phone is this?|这是谁的手机？|回答这部手机是你的。|[It's mine/This phone is mine].|是我的。|yours
+The red pen is Sam's. The blue one belongs to me.|红笔属于 Sam|蓝笔属于发消息的人|两支笔都属于 Sam
+问同事这是否是他的电脑。|[Is this/Is that] [your] [laptop/computer]?|这是你的电脑吗？|my
+
+B03-05|be 动词后直接加 not。普通动词前常用 don't 或 doesn't，后面用动词原形。
+I'm not the manager.|我不是经理。
+I don't have a key.|我没有钥匙。
+It doesn't start.|它启动不了。
+We don't work here on Fridays.|我们星期五不在这里工作|我们只在星期五来|我们星期四不来
+Are you in the office today?|你今天在办公室吗？|说明自己今天不在办公室。|[I'm not/I am not] [in the office/at the office] [today].|我今天不在办公室。
+The printer works, but it doesn't have paper. The screen is fine.|打印机能工作|打印机没有纸|屏幕坏了
+写消息说明自己没有这个文件。|[I don't have/I do not have] [the file/this file].|我没有这个文件。
+
+B03-06|问某人做什么时，用 what 加 do 或 does。问谁来做时，who 可以直接作主语。
+Who runs the team?|谁管理这个团队？
+What does your partner do?|你的搭档做什么？
+Where do you work?|你在哪儿工作？
+Who checks the orders on Monday?|周一谁核对订单|周一什么时候下单|周一有多少订单
+Do you have a question about the project?|你对这个项目有问题吗？|问谁负责测试这个应用。|[Who] [tests/is testing] [the app/this app]?|谁测试这个应用？|designs
+Please ask Jo when the class starts. Ask Kim where to go.|向 Jo 问开始时间|向 Kim 问地点|向 Jo 问地点
+问新同事在哪个团队工作。|[Which/What] [team] [are you on/do you work on]?|你在哪个团队工作？
+
+B03-X|新同事入职时，用两句介绍自己，再确定两人的分工。
+Hi, I'm Jess. I design the order page.|Jess 负责订单页设计|Jess 负责支付测试|Jess 负责编写文档
+Welcome! What do you work on?|欢迎加入！你负责什么？|用自己的身份回答，你叫 Kai，负责测试订单页。|[I'm/My name is] [Kai]. [I test/I work on testing] [the order page].|我是 Kai，负责测试订单页。|payment
+Jess will send the design today. Kai will test the page tomorrow morning.|Jess 今天发设计稿|Kai 明早测试|Kai 今晚发设计稿
+给 Jess 写一句话，问谁编写订单页的代码。|[Hi/Hello] [Jess], [who] [writes/is writing] [the code] [for the order page]?|Jess，你好，谁给订单页写代码？|payment

@@ -409,6 +409,7 @@ struct ReadingView: View {
 
     private func questionBlock(_ s: ReadingSession) -> some View {
         let options = s.question.payload.options ?? []
+        let order = ChoiceOrder.indices(count: options.count, attemptID: s.attemptId)
         let canAnswer = store.readingCanAnswer
         let multi = store.readingIsMultiSelect
         return VStack(alignment: .leading, spacing: 10) {
@@ -421,13 +422,14 @@ struct ReadingView: View {
                     .foregroundStyle(Theme.textSecondary)
             }
             VStack(spacing: 10) {
-                ForEach(Array(options.enumerated()), id: \.offset) { index, option in
+                ForEach(Array(order.enumerated()), id: \.element) { position, index in
+                    let option = options[index]
                     let isSelected = s.selected.contains(index)
                     Button {
                         store.readingToggleOption(index)
                     } label: {
                         HStack(spacing: 14) {
-                            Text(letter(index))
+                            Text(letter(position))
                                 .font(.system(size: 13, weight: .bold))
                                 .foregroundStyle(isSelected ? Theme.accent : Theme.textSecondary)
                                 .frame(width: 28, height: 28)
@@ -451,7 +453,7 @@ struct ReadingView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(!canAnswer)
-                    .accessibilityIdentifier("reading.option.\(index)")
+                    .accessibilityIdentifier("reading.option.\(position)")
                 }
             }
         }

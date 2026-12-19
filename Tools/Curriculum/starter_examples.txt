@@ -1,0 +1,44 @@
+check|check the total|核对总数|Please check the total on this bill.|请核对一下这张账单的总额。
+file|save a file|保存文件|Save the file on your desktop.|把文件保存到桌面。
+link|a direct link|直达链接|The link takes you to the calendar.|点击这个链接就能看到日历。
+send|send a message|发消息|Please send a message when you arrive.|到了请发条消息。
+report|monthly report|月报|The monthly report has two charts.|这份月报有两张图。
+meeting|join a meeting|加入会议|I joined the meeting from home.|我在家参加了会议。
+move|move the call|改通话时间|Can we move our call to Friday?|能把通话改到周五吗？
+ready|get ready|准备好|Dinner will be ready soon.|晚饭很快就好。
+test|test a microphone|测试麦克风|Please test your microphone first.|请先测试一下麦克风。
+fix|fix a bug|修复缺陷|We need to fix a bug in the app.|我们需要修复应用里的一个问题。
+yet|not ready yet|还没准备好|The bus hasn't arrived yet.|公交车还没到。
+help|help a teammate|帮助队友|Could you help me carry this bag?|你能帮我拿一下这个包吗？
+need|need a break|需要休息|I need a short break.|我需要休息一会儿。
+time|save time|节省时间|This shortcut saves time.|这个快捷方式能省时间。
+sorry|sorry about that|为此抱歉|I'm sorry about the noise.|很抱歉打扰到你。
+again|try again|再试一次|Please try again in an hour.|请一小时后再试。
+say|say hello|打招呼|What did she say about the trip?|她怎么说这次旅行的？
+meet|meet a friend|与朋友见面|I'll meet my friend at the station.|我会去车站见朋友。
+downstairs|go downstairs|下楼|The kitchen is downstairs.|厨房在楼下。
+broken|a broken screen|坏掉的屏幕|The screen on my phone is broken.|我的手机屏幕坏了。
+ask|ask for directions|问路|Let's ask someone for directions.|我们找个人问问路吧。
+new|a new teammate|新队友|Our new teammate starts on Monday.|我们的新队友周一入职。
+open|open the door|开门|Could you open the window a little?|能把窗户开一点吗？
+why|why not|为什么不|Why is the train late today?|今天火车为什么晚点？
+afternoon|in the afternoon|在下午|We have a class in the afternoon.|我们下午有课。
+update|a short update|简短的进展说明|Thanks for the update on the order.|谢谢你同步订单进展。
+progress|make progress|取得进展|We're making good progress this week.|这周我们进展不错。
+before|before work|上班前|I go for a walk before work.|我上班前去散步。
+still|still waiting|仍在等候|Are you still at the library?|你还在图书馆吗？
+work|work from home|居家办公|I work from home on Wednesdays.|我周三在家办公。
+lunch|after lunch|午饭后|The shop opens after lunch.|商店午饭后开门。
+room|a quiet room|安静的房间|We need a quiet room for the call.|我们要找个安静房间打电话。
+upstairs|go upstairs|上楼|The printer is upstairs by the stairs.|打印机在楼上的楼梯旁。
+two|two seats|两个座位|There are two seats by the window.|窗边有两个座位。
+three|three days|三天|The course lasts three days.|这门课持续三天。
+four|four people|四个人|We need a table for four.|我们要一张四人桌。
+call|make a call|打电话|Can I call you after work?|我下班后能给你打电话吗？
+change|change a booking|更改预订|I'd like to change my booking.|我想更改预订。
+instead|walk instead|改成步行|The bus is full. Let's walk instead.|公交车满了，我们改走路吧。
+sure|sure thing|当然可以|Sure, I can wait outside.|当然可以，我能在外面等。
+let|let me know|告诉我|Let me know when you arrive.|到了告诉我一声。
+tomorrow|tomorrow morning|明天早上|Our guests arrive tomorrow morning.|客人明早到。
+minute|one minute|一分钟|Do you have a minute to talk?|你有时间聊一会儿吗？
+clock|wall clock|挂钟|The clock on the wall is fast.|墙上的钟走快了。

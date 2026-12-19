@@ -18,6 +18,16 @@ public struct EvaluationOutcome: Equatable, Sendable {
     }
 }
 
+/// 只改变显示顺序。草稿、断点、评分和反馈始终使用课包原下标。
+/// 每次新作答使用独立 ID，同一作答在重启和重试后保持顺序。
+public enum ChoiceOrder {
+    public static func indices(count: Int, attemptID: String) -> [Int] {
+        guard count > 0 else { return [] }
+        let keys = (0..<count).map { Hashing.sha256Hex(Data("\(attemptID):\($0)".utf8)) }
+        return keys.indices.sorted { keys[$0] < keys[$1] }
+    }
+}
+
 /// 规则评估器：基于信息点、首次尝试与帮助证据给出分类。
 /// 模型（本机或联网）只提供候选语义匹配，是否采纳由这里的规则决定。
 public enum Evaluator {
@@ -94,6 +104,10 @@ public enum Evaluator {
         let normalized = WordNormalizer.normalize(text)
         let helped = helpUsed(helpKinds: helpKinds)
 
+        guard question.kind == .speakingResponse || question.kind == .writingPrompt,
+              (payload.points ?? []).contains(where: { $0.required && $0.trap != true }) else {
+            return EvaluationOutcome(classification: .notEvaluated, tag: nil, headline: "此题无法按文字评分。", body: "请核对题型和评分规则。", points: [])
+        }
         if normalized.isEmpty {
             return EvaluationOutcome(classification: .retry, tag: nil, headline: "还没有作答。", body: "先试着说或写一句，哪怕是简短的回应。", points: [])
         }

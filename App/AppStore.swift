@@ -715,20 +715,33 @@ final class AppStore: ObservableObject {
         refreshCourses()
     }
 
-    func importPack(from url: URL) {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+    func importPacks(from urls: [URL]) {
+        guard !urls.isEmpty, !isInstallingPack else { return }
         isInstallingPack = true
+        resourceMessage = nil
         defer { isInstallingPack = false }
-        do {
-            let result = try engine.packs.installPack(from: url)
-            resourceMessage = "\(result.title) 已安装并激活（第 \(result.generation) 代）"
-            showToast("已安装 \(result.packId) \(result.packVersion)")
+        var installed: [String] = []
+        var failures: [String] = []
+        // 各包单独提交。按文件名安装，保证 B02、B03 等课包的顺序可预测。
+        for url in urls.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            do {
+                let result = try engine.packs.installPack(from: url)
+                installed.append("\(result.packId) 第 \(result.generation) 代")
+            } catch {
+                failures.append("\(url.lastPathComponent) — \(error.localizedDescription)")
+            }
+        }
+        if !installed.isEmpty {
+            resourceMessage = "已安装并激活 " + installed.joined(separator: "、")
+            showToast("已安装 \(installed.count) 个资源包")
             refreshResources()
             refreshHome()
             loadModelsState()
-        } catch {
-            alertMessage = "导入失败：\(error.localizedDescription)"
+        }
+        if !failures.isEmpty {
+            alertMessage = "以下资源包未能安装，成功的课包已保留。\n" + failures.joined(separator: "\n")
         }
     }
 

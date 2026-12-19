@@ -1,0 +1,59 @@
+B04-01|通知中先定位变化，再找生效时间。closed 表示关闭，cancelled 表示取消。
+The main gate is closed.|大门关闭了。
+Today's class is cancelled.|今天的课取消了。
+Use the side door.|请走侧门。
+The lift is closed until noon.|电梯关闭到中午|电梯从中午开始关闭|电梯全天关闭
+Is the workshop still on today?|今天的研讨会还办吗？|告诉对方今天的研讨会取消了。|[Today's workshop/The workshop today] [is/has been] [cancelled/canceled].|今天的研讨会取消了。|not
+The library opens at ten today. Use the north gate until lunch.|今天十点开馆|午饭前走北门|今天图书馆不开门
+通知同事明天正门关闭。|[The main entrance/The main gate] [will be/is] [closed] [tomorrow].|明天正门关闭。|today/not
+
+B04-02|问具体地点可以说 Where is…? 不确定在几楼时问 Which floor…?
+Where is the exit?|出口在哪儿？
+Which floor are you on?|你在几楼？
+Meet me in the lobby.|到大厅和我碰面。
+Let's wait by the stairs on the second floor.|在二楼楼梯旁等|在一楼楼梯旁等|在二楼电梯里等
+We're ready to start the class.|我们准备上课了。|问对方教室在几楼。|[Which floor/What floor] [is the classroom on]?|教室在几楼？
+Our table is outside the cafe. Look for the green sign.|桌子在咖啡馆外|寻找绿色招牌|在店里找蓝色招牌
+请发消息问会议室在哪里。|[Where is/Where's] [the meeting room/the conference room]?|会议室在哪儿？
+
+B04-03|提出具体时刻用 at。用 How about 加时间，可以礼貌地征求意见。
+Are you free at noon?|你中午有空吗？
+How about half past two?|两点半怎么样？
+We can talk later.|我们可以晚点谈。
+Could we talk at a quarter past ten?|建议十点十五分聊|建议十点四十五分聊|建议九点四十五分聊
+What time works for you this afternoon?|今天下午几点方便？|建议下午四点半碰面。|[How about/Can we meet at] [four thirty/4:30] [this afternoon]?|今天下午四点半怎么样？|five
+I can do nine on Wednesday or ten on Thursday. Friday is full.|周三九点可行|周四十点可行|周五全天有空
+建议明早九点通话，并询问是否方便。|[Can we/Could we] [talk/call] [at nine/at 9] [tomorrow morning]?|明早九点能通话吗？|today
+
+B04-04|说明没空时，先讲当前安排，再给出可以继续的时间。until 后面接忙到何时。
+I'm busy until five.|我要忙到五点。
+I'm on another call.|我在接另一个电话。
+I'll be free soon.|我很快就有空。
+I'm in a meeting until eleven.|要开会到十一点|十一点才开始开会|十一点之前都有空
+Can you talk right now?|你现在方便说话吗？|说你正在通话，十分钟后有空。|[I'm on a call/I'm on the phone]. [I'll be free/I can talk] [in ten minutes/in 10 minutes].|我正在通话，十分钟后有空。|hour
+I'm busy this morning. Please leave a message and I'll reply after lunch.|上午没空|午饭后回复|要求马上打电话
+说明自己今天下午两点前都在忙。|[I'm busy/I am busy] [until/till] [two/2] [this afternoon].|今天下午我要忙到两点。|morning
+
+B04-05|Could you 加动词原形可以提出具体请求。说清要帮忙做的动作和对象。
+Could you print this page?|能打印这一页吗？
+Can you carry this box?|可以帮忙搬这个箱子吗？
+Please save a copy.|请存一份副本。
+Could you bring the spare key to the front desk?|把备用钥匙带到前台|去前台取回包裹|把备用钥匙留在车里
+I'm heading to the kitchen. Need anything?|我要去厨房，需要带什么吗？|礼貌地请对方带些水给你。|[Could you/Can you] [bring me/get me] [some water]?|能帮我带些水吗？|coffee
+Please print two copies of the map and leave them at reception.|打印两份地图|放在前台|把地图寄出去
+发消息请同事帮忙检查这张表格。|[Could you/Can you] [help me] [check/review] [this form/the form]?|可以帮我核对这张表格吗？
+
+B04-06|用 Thanks for 加名词表达感谢。结束时可以顺带确认下次见面的时间。
+Thanks for your advice.|谢谢你的建议。
+See you on Monday.|周一见。
+Have a good evening.|祝你晚上愉快。
+Thanks for the quick reply. See you tomorrow.|感谢快速回复，明天见|请对方明天回复|感谢邀请，今晚见
+I've emailed you the notes.|我已经把笔记发给你了。|感谢对方发来的笔记，并说明周五见。|[Thanks for/Thank you for] [the notes]. [See you] [on Friday/Friday].|谢谢你的笔记，周五见。|Monday
+Thanks for your help today. No need to reply. Enjoy the weekend!|感谢今天的帮助|无需回复|周末前必须回复
+感谢对方抽出时间，祝对方周末愉快。|[Thanks for/Thank you for] [your time]. [Have a good weekend/Have a great weekend]!|感谢你的时间，周末愉快。
+
+B04-X|改约时先交代冲突，核对新地点和时间，最后用一条短消息确认。
+The cafe is closed. Let's meet at the station instead.|咖啡馆关门，改在车站见|车站关闭，改去咖啡馆|取消这次见面
+Can you make it at three?|你三点能到吗？|三点你在忙，提议改成五点。|[I'm busy/I am busy] [at three/at 3]. [How about/Could we meet at] [five/5]?|我三点没空，五点怎么样？
+Five works for me. I'll wait by the station clock, inside the building.|同意五点见|在车站里面的大钟旁等|在车站外面等
+给 Jo 确认五点在车站大钟旁碰面。|[Hi/Hello] [Jo], [see you/let's meet] [by the station clock/at the station clock] [at five/at 5].|Jo，你好，五点在车站大钟旁见。|three

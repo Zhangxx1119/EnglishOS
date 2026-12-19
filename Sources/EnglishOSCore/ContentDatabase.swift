@@ -400,7 +400,8 @@ public struct ContentDatabase: Sendable {
         let examples = try Row.fetchAll(db, sql: """
             SELECT s.id AS sid, s.text AS text, s.zh AS zh, s.audio_media_id AS audio_id, s.lesson_id AS lesson_id, s.role AS role
             FROM word_example e JOIN sentence s ON s.id = e.sentence_id
-            WHERE e.word_id = ? ORDER BY e.rowid
+            WHERE e.word_id = ? AND s.role IN ('teaching','example')
+              AND s.id NOT GLOB 's.ex.model*' ORDER BY e.rowid
             """, arguments: [id]).map { r in
             WordExampleInfo(sentenceId: self.str(r, "sid"), en: self.str(r, "text"), zh: self.str(r, "zh"), audioId: self.optStr(r, "audio_id"), lessonId: self.optStr(r, "lesson_id"), role: self.str(r, "role"))
         }
@@ -506,7 +507,7 @@ public struct ContentDatabase: Sendable {
                     var seenSentences = Set<String>()
                     if self.info.ftsAvailable {
                         let terms = normalized.split(separator: " ").map { "\"\($0)\"*" }.joined(separator: " ")
-                        if let ftsRows = try? Row.fetchAll(db, sql: "SELECT s.id AS sid, s.text AS text, s.zh AS zh, s.audio_media_id AS audio_id, s.lesson_id AS lesson_id, s.role AS role FROM sentence_fts f JOIN sentence s ON s.rowid = f.rowid WHERE sentence_fts MATCH ? LIMIT 4", arguments: [terms]) {
+                        if let ftsRows = try? Row.fetchAll(db, sql: "SELECT s.id AS sid, s.text AS text, s.zh AS zh, s.audio_media_id AS audio_id, s.lesson_id AS lesson_id, s.role AS role FROM sentence_fts f JOIN sentence s ON s.rowid = f.rowid WHERE sentence_fts MATCH ? AND s.role IN ('teaching','example') AND s.id NOT GLOB 's.ex.model*' LIMIT 4", arguments: [terms]) {
                             for r in ftsRows {
                                 let sid = self.str(r, "sid")
                                 if seenSentences.insert(sid).inserted {
@@ -515,7 +516,7 @@ public struct ContentDatabase: Sendable {
                             }
                         }
                     }
-                    let likeRows = try Row.fetchAll(db, sql: "SELECT id, text, zh, audio_media_id, lesson_id, role FROM sentence WHERE lower(text) LIKE ? ORDER BY rowid LIMIT 4", arguments: ["%" + normalized + "%"])
+                    let likeRows = try Row.fetchAll(db, sql: "SELECT id, text, zh, audio_media_id, lesson_id, role FROM sentence WHERE role IN ('teaching','example') AND id NOT GLOB 's.ex.model*' AND lower(text) LIKE ? ORDER BY rowid LIMIT 4", arguments: ["%" + normalized + "%"])
                     for r in likeRows {
                         let sid = self.str(r, "id")
                         if seenSentences.insert(sid).inserted {

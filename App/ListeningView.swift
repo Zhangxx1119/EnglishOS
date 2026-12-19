@@ -243,17 +243,19 @@ struct ListeningView: View {
 
     private func optionsList(_ s: ListeningSession) -> some View {
         let options = s.question.payload.options ?? []
+        let order = ChoiceOrder.indices(count: options.count, attemptID: s.attemptId)
         let canAnswer = store.listeningCanAnswer
         let correct = Set(s.question.payload.correctIndices ?? [])
         return VStack(spacing: 12) {
-            ForEach(Array(options.enumerated()), id: \.offset) { index, option in
+            ForEach(Array(order.enumerated()), id: \.element) { position, index in
+                let option = options[index]
                 let isSelected = s.selected.contains(index)
                 let showCorrect = s.receipt != nil && s.receipt?.classification != .retry && correct.contains(index)
                 Button {
                     store.listeningToggleOption(index)
                 } label: {
                     HStack(spacing: 14) {
-                        Text(letter(index))
+                        Text(letter(position))
                             .font(.system(size: 13, weight: .bold))
                             .foregroundStyle(isSelected || showCorrect ? Theme.accent : Theme.textSecondary)
                             .frame(width: 28, height: 28)
@@ -282,7 +284,7 @@ struct ListeningView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!canAnswer)
-                .accessibilityIdentifier("listening.option.\(index)")
+                .accessibilityIdentifier("listening.option.\(position)")
             }
         }
     }

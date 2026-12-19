@@ -168,7 +168,7 @@ struct CourseDetailView: View {
             Text(lesson.goal)
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(Theme.textPrimary)
-            if !lesson.objective.isEmpty {
+            if !lesson.objective.isEmpty && !lesson.isComprehensive {
                 Text(lesson.objective)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.accentStrong)
@@ -304,13 +304,7 @@ struct CourseDetailView: View {
     }
 
     private func questionsSection(_ lesson: LessonInfo) -> some View {
-        let questions = store.engine.catalog.questions(lessonId: lesson.id)
-        let order: [QuestionKind] = [.listeningChoice, .speakingResponse, .writingPrompt, .readingChoice]
-        let sorted = questions.sorted { a, b in
-            let ia = order.firstIndex(of: a.kind) ?? 9, ib = order.firstIndex(of: b.kind) ?? 9
-            if ia != ib { return ia < ib }
-            return (a.seq, a.id) < (b.seq, b.id)
-        }
+        let sorted = store.engine.learning.orderedQuestions(lessonId: lesson.id, catalog: store.engine.catalog)
         return VStack(alignment: .leading, spacing: 10) {
             Text("本课检查")
                 .font(Theme.sectionFont)

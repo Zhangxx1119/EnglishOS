@@ -1,0 +1,59 @@
+B06-01|问一件物品的价格用 How much is…? 问多件时用 are。注意 each 表示单价。
+How much is this bag?|这个包多少钱？
+What's the price of this lamp?|这盏灯多少钱？
+They cost five dollars each.|每个五美元。
+The red cup costs nine dollars. The blue one is seven.|红杯九美元，蓝杯七美元|红杯七美元，蓝杯九美元|两个杯子共九美元
+These notebooks are on sale.|这些笔记本正在促销。|问每本笔记本多少钱。|[How much is/What's the price of] [each notebook]?|每本笔记本多少钱？
+A small box costs six dollars. Shipping is two dollars extra.|小盒子六美元|运费另收两美元|六美元已经含运费
+发消息询问这两把椅子一共多少钱。|[How much are/How much for] [these two chairs/the two chairs] [in total/altogether]?|这两把椅子总价是多少？
+
+B06-02|点餐用 I'd like 加食物。用 without 说明去掉的配料。
+I'd like a bowl of soup.|我想要一碗汤。
+No onions, please.|请不要加洋葱。
+Can I see the menu?|我能看看菜单吗？
+A cheese sandwich without tomatoes, please.|奶酪三明治，不加番茄|番茄三明治，不加奶酪|奶酪三明治，多加番茄
+What would you like to order?|请问您想点什么？|点一份不加洋葱的沙拉。|[I'd like/Can I have] [a salad] [without onions/with no onions], please.|我想要一份不加洋葱的沙拉。|extra onions
+Your rice is ready. The soup will take five more minutes.|米饭已好|汤还要五分钟|饭和汤都已上桌
+备注要一份鸡肉三明治，不加奶酪。|[A chicken sandwich/One chicken sandwich] [without cheese/with no cheese], please.|请给我一份不加奶酪的鸡肉三明治。|extra cheese
+
+B06-03|不可数的物品可以用容器来计数。两瓶水用 two bottles of water，复数放在 bottle 上。
+We need three bottles of water.|我们要三瓶水。
+Just one cup of tea, please.|只要一杯茶。
+There are six eggs in a box.|一盒有六个鸡蛋。
+Please pack four bags with two rolls in each.|装四袋，每袋两个面包卷|装两袋，每袋四个面包卷|一共只装四个面包卷
+How many bowls do you need?|你需要几个碗？|回答一共需要五个碗。|[We need/I need] [five/5] [bowls] [in total/altogether].|一共需要五个碗。|four
+Each pack contains ten sheets. I ordered three packs.|每包十张|共订了三包|一共只订了十张
+确认订单是两瓶牛奶。|[Please confirm/Can you confirm] [my order of/the order for] [two/2] [bottles of milk].|请确认订单为两瓶牛奶。|three
+
+B06-04|问有没有某个尺码时，可以用 Do you have this in…? 注意 smaller 和 larger 的方向。
+What size do you wear?|你穿什么尺码？
+Do you have this in medium?|这款有中号吗？
+These shoes are too small.|这双鞋太小了。
+The large shirt is too long. I'll try a medium.|大号太长，想试中号|中号太短，想试大号|大号太短，想试小号
+Does the jacket fit?|外套合身吗？|说明太小了，问有没有大一点的。|[It's too small/It is too small]. [Do you have/Can I try] [a larger one/a bigger one]?|太小了，有大一点的吗？|smaller
+The black coat comes in two sizes. The green one is available only in large.|黑外套有两个尺码|绿外套只有大号|绿外套只有小号
+询问这条蓝色裙子是否有小号。|[Do you have/Can I get] [this blue dress/the blue dress] [in small/in a small]?|这条蓝裙子有小号吗？|large
+
+B06-05|说明要换货时可以说 exchange A for B，先说手上的，再说想换到的。
+Can I exchange this shirt?|我能换这件衬衫吗？
+The handle is broken.|把手坏了。
+May I have another one?|能再给我一个吗？
+I ordered a white mug, but I got a black one.|订了白杯子，收到黑杯子|订了黑杯子，收到白杯子|只想退掉白杯子
+What's wrong with the bowl?|这个碗怎么了？|说碗裂了，请对方换一个。|[It's cracked/The bowl is cracked]. [Could you/Can you] [replace it/exchange it]?|碗有裂纹，能换一个吗？
+Keep your receipt. You can exchange the shoes within seven days.|要保留小票|七天内可以换鞋|只有当天能换
+写消息要求把红色的包换成蓝色的包。|[I'd like to/Can I] [exchange/swap] [the red bag] [for a blue one/for a blue bag].|我想把红包换成蓝包。
+
+B06-06|核对账单时说清账单上列了什么、实际买了什么。twice 可以指出重复收费。
+Could I see the bill?|能看一下账单吗？
+There's an extra charge.|这里多了一笔费用。
+I paid by card.|我刷卡付过了。
+You charged me twice for the soup.|汤被收了两次钱|点了两碗汤|汤没有收费
+Is there a problem with the bill?|账单有问题吗？|说明账单上有三杯茶，但你只点了两杯。|[The bill shows/The bill lists] [three teas/3 teas]. [I only ordered/I ordered just] [two/2].|账单上有三杯茶，我只点了两杯。
+The meal was twelve dollars. The new total is ten after a discount.|餐费原本十二美元|折后总额十美元|折扣是十美元
+发消息请店员去掉账单上多收的运费。|[Please remove/Could you remove] [the extra shipping charge/the extra shipping fee] [from the bill/from my bill].|请去掉账单上多收的运费。
+
+B06-X|核对一次送错的订单。说明差异，提出具体要求，再确认更换安排。
+You ordered three glass cups. We sent two by mistake.|订了三个玻璃杯，误发两个|订了两个玻璃杯，误发三个|三个玻璃杯已全部送到
+Would you prefer a refund or the missing cup?|你想退款还是补寄少发的杯子？|你想让店家补寄少的那个杯子。|[Please send/Could you send] [the missing cup/the other cup].|请补寄少发的那个杯子。|refund
+We'll send it tomorrow at no extra cost. Delivery takes two days.|明天免费补发|配送需要两天|需另外支付运费
+写消息确认明天免费补发一个杯子。|[Please confirm/Can you confirm] [you'll send/you will send] [one cup/1 cup] [tomorrow] [at no extra cost/for free].|请确认明天免费补发一个杯子。|today/two

@@ -10,6 +10,12 @@ func formatBytes(_ bytes: Int64) -> String {
     return formatter.string(fromByteCount: max(0, bytes))
 }
 
+func formatCost(_ value: Double) -> String {
+    if value == 0 { return "0.00" }
+    if abs(value) < 0.01 { return String(format: "%.4f", value) }
+    return String(format: "%.2f", value)
+}
+
 func formatDate(_ timestamp: Double) -> String {
     let date = Date(timeIntervalSince1970: timestamp)
     let f = DateFormatter()
@@ -548,12 +554,12 @@ struct ModelsPermissionsView: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
             HStack(spacing: 22) {
-                budgetItem("今日上限", String(format: "%.2f", budget.dailyLimit))
-                budgetItem("今日已用", String(format: "%.2f", budget.spentToday))
-                budgetItem("在途预留", String(format: "%.2f", budget.reservedToday))
-                budgetItem("本月已用", String(format: "%.2f", budget.spentMonth))
-                budgetItem("本月上限", String(format: "%.2f", budget.monthlyLimit))
-                budgetItem("剩余可用", String(format: "%.2f", budget.remaining))
+                budgetItem("今日上限", formatCost(budget.dailyLimit))
+                budgetItem("今日已用", formatCost(budget.spentToday))
+                budgetItem("在途预留", formatCost(budget.reservedToday))
+                budgetItem("本月已用", formatCost(budget.spentMonth))
+                budgetItem("本月上限", formatCost(budget.monthlyLimit))
+                budgetItem("剩余可用", formatCost(budget.remaining))
             }
             if budget.warning80 {
                 Text("今日额度已达到 80% 以上，请留意用量。")
@@ -589,7 +595,7 @@ struct ModelsPermissionsView: View {
                     Text(usageStatusLabel(row.status))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(row.status == "settled" ? Theme.greenText : Theme.amberText)
-                    Text(String(format: "≈ %.3f", row.estimatedCost))
+                    Text("≈ " + formatCost(row.estimatedCost))
                         .font(.system(size: 11)).monospacedDigit().foregroundStyle(Theme.textSecondary)
                 }
             }

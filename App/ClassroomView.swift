@@ -141,7 +141,7 @@ struct ClassroomView: View {
                 }
             }
             ZStack(alignment: .topLeading) {
-                if s.answerText.isEmpty {
+                if s.answerText.isEmpty && editable {
                     Text("说出你的回答，或先把要说的话写在这里")
                         .font(.system(size: 19, weight: .medium))
                         .foregroundStyle(Theme.textFaint)
@@ -218,7 +218,11 @@ struct ClassroomView: View {
                         .buttonStyle(SecondaryButtonStyle())
                 }
             }
-            if s.recordingInterrupted && !store.recordingIsActive {
+            if s.recordingPermissionDenied && !store.recordingIsActive {
+                Text("麦克风未授权：可以改用文字回答，或在系统设置中允许麦克风。")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Theme.amberText)
+            } else if s.recordingInterrupted && !store.recordingIsActive {
                 Text("录音已停止，可以重录或改用文字。")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(Theme.amberText)
@@ -474,7 +478,7 @@ struct ClassroomView: View {
 
     private func footer(_ s: ClassroomSession) -> some View {
         HStack(spacing: 8) {
-            Text(s.recordingURL != nil ? "录音已停止 · 离开本题后删除" : "未收藏的临时录音在离开本题后删除")
+            Text(store.recordingIsActive ? "正在录音 · 离开本题后删除" : (s.recordingURL != nil ? "录音已停止 · 离开本题后删除" : "未收藏的临时录音在离开本题后删除"))
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.textTertiary)
             Spacer()

@@ -337,6 +337,21 @@ final class AppStore: ObservableObject {
             flushClock()
             clockTimer?.invalidate()
             clockTimer = nil
+            clearRecordingWhenLeavingClassroom(to: page)
+        }
+    }
+
+    /// 离开 AI 课堂（切到其他页面）时立即删除未收藏的临时录音。
+    private func clearRecordingWhenLeavingClassroom(to next: AppPage) {
+        guard case .classroom = currentPage else { return }
+        if case .classroom = next { return }
+        guard recorder.currentURL != nil || recorder.isRecording else { return }
+        recorder.clearSavedCurrentAfterLeave()
+        updateClassroom { c in
+            c.recordingURL = nil
+            c.recordingDuration = 0
+            c.recordingInterrupted = false
+            c.recordingWasSilent = false
         }
     }
 

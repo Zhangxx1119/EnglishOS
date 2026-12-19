@@ -54,6 +54,7 @@ struct ClassroomSession {
     var recordingDuration: Double = 0
     var recordingInterrupted: Bool = false
     var recordingWasSilent: Bool = false
+    var recordingPermissionDenied: Bool = false
 }
 
 struct WritingSession {
@@ -550,6 +551,7 @@ extension AppStore {
             c.recordingDuration = 0
             c.recordingInterrupted = false
             c.recordingWasSilent = false
+            c.recordingPermissionDenied = false
             c.lastSubmittedText = ""
         }
     }
@@ -675,6 +677,7 @@ extension AppStore {
             updateClassroom { c in
                 c.recordingInterrupted = false
                 c.recordingWasSilent = false
+                c.recordingPermissionDenied = false
                 c.recordingURL = recorder.currentURL
             }
         } catch {
@@ -708,7 +711,10 @@ extension AppStore {
     }
 
     private func classroomRecordingDenied() {
-        updateClassroom { $0.recordingInterrupted = true }
+        updateClassroom { c in
+            c.recordingInterrupted = false
+            c.recordingPermissionDenied = true
+        }
         showToast("未获得麦克风权限：可以改用文字回答，或在系统设置中允许麦克风。")
     }
 
@@ -719,6 +725,7 @@ extension AppStore {
             c.recordingDuration = 0
             c.recordingInterrupted = false
             c.recordingWasSilent = false
+            c.recordingPermissionDenied = false
         }
     }
 

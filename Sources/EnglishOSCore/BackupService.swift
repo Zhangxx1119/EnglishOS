@@ -1,0 +1,310 @@
+import Foundation
+import GRDB
+
+public struct BackupManifest: Codable, Equatable, Sendable {
+    public var formatVersion: Int
+    public var createdAt: Double
+    public var schemaVersion: Int
+    public var appVersion: String
+    public var records: Int
+    public var favoritesAndNotes: Int
+    public var dueReviews: Int
+    public var packs: [BackupPackRef]
+    public var includesCredentials: Bool
+
+    public init(formatVersion: Int = 1, createdAt: Double, schemaVersion: Int, appVersion: String, records: Int, favoritesAndNotes: Int, dueReviews: Int, packs: [BackupPackRef], includesCredentials: Bool = false) {
+        self.formatVersion = formatVersion; self.createdAt = createdAt; self.schemaVersion = schemaVersion; self.appVersion = appVersion
+        self.records = records; self.favoritesAndNotes = favoritesAndNotes; self.dueReviews = dueReviews; self.packs = packs; self.includesCredentials = includesCredentials
+    }
+}
+
+public struct BackupPackRef: Codable, Equatable, Sendable {
+    public var packId: String
+    public var packVersion: String
+    public var generation: Int
+
+    public init(packId: String, packVersion: String, generation: Int) {
+        self.packId = packId; self.packVersion = packVersion; self.generation = generation
+    }
+}
+
+public struct BackupSummary: Equatable, Sendable {
+    public var url: URL
+    public var fileName: String
+    public var manifest: BackupManifest
+    public var sizeBytes: Int64
+}
+
+public struct BackupPreview: Equatable, Sendable {
+    public var valid: Bool
+    public var issues: [String]
+    public var manifest: BackupManifest?
+    public var missingPacks: [BackupPackRef]
+    public var relinkablePackCount: Int
+    public var fileSizeBytes: Int64
+    public var previewPath: URL?
+}
+
+public struct RestoreResult: Equatable, Sendable {
+    public var success: Bool
+    public var message: String
+    public var rollbackBackupPath: URL?
+    public var restoredRecords: Int
+    public var missingPacks: [BackupPackRef]
+}
+
+public enum BackupService {
+    public static let userTablesInRestoreOrder: [String] = [
+        "user_profile", "preference", "learning_record", "record_revision", "assistance_event", "evaluation", "dispute",
+        "knowledge_mastery", "review_task", "study_interval", "daily_statistics", "favorite", "note", "pending_lookup",
+        "saved_recording", "personal_resource", "ai_memory", "permission", "usage_record", "job", "backup_ledger"
+    ]
+
+    // MARK: - Export
+
+    public static func exportBackup(userDB: UserDatabase, packs: PackManager, now: Date = Date()) throws -> BackupSummary {
+        let fm = FileManager.default
+        let stamp = timestamp(now)
+        let dirName = "backup-\(stamp)-\(UUID().uuidString.prefix(6))"
+        let staging = packs.stagingDirectory.appendingPathComponent(dirName, isDirectory: true)
+        try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: staging) }
+
+        // SQLite 一致快照（VACUUM INTO），不直接复制 WAL 主文件
+        let snapshotURL = staging.appendingPathComponent("english_user.db")
+        try userDB.queue.vacuum(into: snapshotURL.path)
+
+        // 校验快照可打开且完整
+        var config = Configuration()
+        config.readonly = true
+        let verify = try DatabaseQueue(path: snapshotURL.path, configuration: config)
+        let today = DayClock.dayKey(for: now)
+        let snapshot: (integrity: [String], records: Int, favNotes: Int, due: Int) = try verify.read { db in
+            let integrity = try String.fetchAll(db, sql: "PRAGMA integrity_check")
+            let records = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM learning_record WHERE submitted_at IS NOT NULL") ?? 0
+            let favNotes = try Int.fetchOne(db, sql: "SELECT (SELECT COUNT(*) FROM favorite) + (SELECT COUNT(*) FROM note)") ?? 0
+            let due = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM review_task WHERE state = 'active' AND due_day <= ?", arguments: [today]) ?? 0
+            return (integrity, records, favNotes, due)
+        }
+        try? verify.close()
+        guard snapshot.integrity == ["ok"] else {
+            throw NSError(domain: "EnglishOS.Backup", code: 1, userInfo: [NSLocalizedDescriptionKey: "快照完整性检查失败"])
+        }
+        let records = snapshot.records
+        let favNotes = snapshot.favNotes
+        let due = snapshot.due
+
+        let activePacks = packs.activationRows(status: "active").map { BackupPackRef(packId: $0.packId, packVersion: $0.packVersion, generation: $0.generation) }
+        let manifest = BackupManifest(createdAt: now.timeIntervalSince1970, schemaVersion: UserDatabase.currentSchemaVersion, appVersion: "1.0.0", records: records, favoritesAndNotes: favNotes, dueReviews: due, packs: activePacks)
+        try JSONCoding.encode(manifest).write(to: staging.appendingPathComponent("manifest.json"))
+
+        let fileName = "EnglishOS-Backup-\(stamp).englishbackup"
+        let finalURL = packs.backupsDirectory.appendingPathComponent(fileName)
+        try? fm.createDirectory(at: packs.backupsDirectory, withIntermediateDirectories: true)
+        if fm.fileExists(atPath: finalURL.path) { try fm.removeItem(at: finalURL) }
+        try zipDirectory(staging, to: finalURL)
+
+        // 记录备份台账
+        try userDB.queue.write { db in
+            try db.execute(sql: "INSERT INTO backup_ledger(path, kind, local_day, created_at) VALUES (?,?,?,?)", arguments: [fileName, "manual", today, now.timeIntervalSince1970])
+        }
+        let size = ((try? fm.attributesOfItem(atPath: finalURL.path)[.size]) as? NSNumber)?.int64Value ?? 0
+        return BackupSummary(url: finalURL, fileName: fileName, manifest: manifest, sizeBytes: size)
+    }
+
+    // MARK: - Preview
+
+    public static func previewBackup(url: URL, packs: PackManager) -> BackupPreview {
+        let fm = FileManager.default
+        let staging = packs.stagingDirectory.appendingPathComponent("preview-\(UUID().uuidString.prefix(8))", isDirectory: true)
+        do {
+            try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+        } catch {
+            return BackupPreview(valid: false, issues: ["无法创建预览目录：\(error.localizedDescription)"], manifest: nil, missingPacks: [], relinkablePackCount: 0, fileSizeBytes: 0, previewPath: nil)
+        }
+        defer { try? fm.removeItem(at: staging) }
+        let size = ((try? fm.attributesOfItem(atPath: url.path)[.size]) as? NSNumber)?.int64Value ?? 0
+
+        do {
+            try unzip(url, to: staging)
+        } catch {
+            return BackupPreview(valid: false, issues: ["备份文件无法解压：\(error.localizedDescription)"], manifest: nil, missingPacks: [], relinkablePackCount: 0, fileSizeBytes: size, previewPath: nil)
+        }
+        let manifestURL = staging.appendingPathComponent("manifest.json")
+        guard let manifestData = try? Data(contentsOf: manifestURL), let manifest = JSONCoding.decode(BackupManifest.self, from: manifestData) else {
+            return BackupPreview(valid: false, issues: ["备份缺少可读的 manifest.json"], manifest: nil, missingPacks: [], relinkablePackCount: 0, fileSizeBytes: size, previewPath: nil)
+        }
+        guard manifest.schemaVersion <= UserDatabase.currentSchemaVersion else {
+            return BackupPreview(valid: false, issues: ["备份来自更新版本的客户端（结构版本 \(manifest.schemaVersion)），当前客户端无法迁移"], manifest: manifest, missingPacks: [], relinkablePackCount: 0, fileSizeBytes: size, previewPath: nil)
+        }
+        let dbURL = staging.appendingPathComponent("english_user.db")
+        guard fm.fileExists(atPath: dbURL.path) else {
+            return BackupPreview(valid: false, issues: ["备份中没有个人学习库"], manifest: manifest, missingPacks: [], relinkablePackCount: 0, fileSizeBytes: size, previewPath: nil)
+        }
+        var config = Configuration()
+        config.readonly = true
+        do {
+            let db = try DatabaseQueue(path: dbURL.path, configuration: config)
+            let integrity = try db.read { db in try String.fetchAll(db, sql: "PRAGMA integrity_check") }
+            try? db.close()
+            guard integrity == ["ok"] else {
+                return BackupPreview(valid: false, issues: ["备份中的个人学习库完整性检查失败"], manifest: manifest, missingPacks: [], relinkablePackCount: 0, fileSizeBytes: size, previewPath: nil)
+            }
+        } catch {
+            return BackupPreview(valid: false, issues: ["无法打开备份中的个人学习库：\(error.localizedDescription)"], manifest: manifest, missingPacks: [], relinkablePackCount: 0, fileSizeBytes: size, previewPath: nil)
+        }
+        let active = packs.activationRows(status: "active")
+        let activeIDs = Set(active.map { $0.packId })
+        let activeVersions: [String: Set<String>] = Dictionary(grouping: active, by: { $0.packId }).mapValues { Set($0.map { $0.packVersion }) }
+        var missing: [BackupPackRef] = []
+        var relinkable = 0
+        for ref in manifest.packs {
+            if !activeIDs.contains(ref.packId) {
+                missing.append(ref)
+            } else if let versions = activeVersions[ref.packId], !versions.contains(ref.packVersion) {
+                relinkable += 1
+            }
+        }
+        return BackupPreview(valid: true, issues: [], manifest: manifest, missingPacks: missing, relinkablePackCount: relinkable, fileSizeBytes: size, previewPath: nil)
+    }
+
+    // MARK: - Restore
+
+    public static func restoreBackup(url: URL, userDB: UserDatabase, packs: PackManager, now: Date = Date()) throws -> RestoreResult {
+        let fm = FileManager.default
+        let preview = previewBackup(url: url, packs: packs)
+        guard preview.valid, let manifest = preview.manifest else {
+            throw NSError(domain: "EnglishOS.Backup", code: 2, userInfo: [NSLocalizedDescriptionKey: preview.issues.first ?? "备份预检未通过"])
+        }
+        let staging = packs.stagingDirectory.appendingPathComponent("restore-\(UUID().uuidString.prefix(8))", isDirectory: true)
+        try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: staging) }
+        try unzip(url, to: staging)
+        let restoredDBURL = staging.appendingPathComponent("english_user.db")
+
+        // 1) 恢复前为当前档案留一份可回退副本
+        let rollbackURL = packs.backupsDirectory.appendingPathComponent("Rollback-before-restore-\(timestamp(now)).englishbackup")
+        do {
+            let rollbackDir = staging.appendingPathComponent("rollback-src", isDirectory: true)
+            try fm.createDirectory(at: rollbackDir, withIntermediateDirectories: true)
+            try userDB.queue.vacuum(into: rollbackDir.appendingPathComponent("english_user.db").path)
+            let activePacks = packs.activationRows(status: "active").map { BackupPackRef(packId: $0.packId, packVersion: $0.packVersion, generation: $0.generation) }
+            let currentManifest = BackupManifest(createdAt: now.timeIntervalSince1970, schemaVersion: UserDatabase.currentSchemaVersion, appVersion: "1.0.0", records: 0, favoritesAndNotes: 0, dueReviews: 0, packs: activePacks)
+            try JSONCoding.encode(currentManifest).write(to: rollbackDir.appendingPathComponent("manifest.json"))
+            try? fm.createDirectory(at: packs.backupsDirectory, withIntermediateDirectories: true)
+            if fm.fileExists(atPath: rollbackURL.path) { try fm.removeItem(at: rollbackURL) }
+            try zipDirectory(rollbackDir, to: rollbackURL)
+        } catch {
+            throw NSError(domain: "EnglishOS.Backup", code: 3, userInfo: [NSLocalizedDescriptionKey: "无法创建恢复前的回退副本：\(error.localizedDescription)"])
+        }
+
+        // 2) 若备份结构较旧，先在副本上完成迁移
+        if manifest.schemaVersion < UserDatabase.currentSchemaVersion {
+            let migratedURL = staging.appendingPathComponent("migrated_user.db")
+            try fm.copyItem(at: restoredDBURL, to: migratedURL)
+            let tempDB = try UserDatabase(url: migratedURL)
+            tempDB.close()
+            try fm.removeItem(at: restoredDBURL)
+            try fm.moveItem(at: migratedURL, to: restoredDBURL)
+            // WAL 附属文件不需要
+            try? fm.removeItem(atPath: migratedURL.path + "-wal")
+            try? fm.removeItem(atPath: migratedURL.path + "-shm")
+        }
+
+        // 3) 用一致事务替换个人表；保留本机已安装的课包指针 pack_activation
+        do {
+            try userDB.queue.writeWithoutTransaction { db in
+                try db.execute(sql: "ATTACH DATABASE ? AS restored", arguments: [restoredDBURL.path])
+                defer { try? db.execute(sql: "DETACH DATABASE restored") }
+                try db.inTransaction {
+                    for table in userTablesInRestoreOrder {
+                        try db.execute(sql: "DELETE FROM main.\(table)")
+                        try db.execute(sql: "INSERT INTO main.\(table) SELECT * FROM restored.\(table)")
+                    }
+                    // 恢复后外部服务保持关闭，许可与凭据重新确认
+                    try db.execute(sql: "UPDATE permission SET value = '0', generation = generation + 1, updated_at = ?", arguments: [now.timeIntervalSince1970])
+                    try db.execute(sql: "UPDATE usage_record SET status = 'pending_verification' WHERE status = 'reserved'")
+                    try db.execute(sql: "DELETE FROM preference WHERE key IN ('breakpoint', 'mode', 'only_local')")
+                    try db.execute(sql: "INSERT INTO preference(key, value, updated_at) VALUES ('mode', 'basic', ?), ('only_local', '1', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", arguments: [now.timeIntervalSince1970, now.timeIntervalSince1970])
+                    return .commit
+                }
+            }
+        } catch {
+            throw NSError(domain: "EnglishOS.Backup", code: 4, userInfo: [NSLocalizedDescriptionKey: "恢复失败，已保留原学习记录：\(error.localizedDescription)"])
+        }
+
+        // 4) 恢复后核对
+        let restoredCount = (try? userDB.queue.read { db in
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM learning_record WHERE submitted_at IS NOT NULL") ?? 0
+        }) ?? 0
+        let today = DayClock.dayKey(for: now)
+        userDB.rebuildDailyStatistics()
+        try? userDB.queue.write { db in
+            try db.execute(sql: "INSERT INTO backup_ledger(path, kind, local_day, created_at) VALUES (?, 'restore', ?, ?)", arguments: [url.lastPathComponent, today, now.timeIntervalSince1970])
+        }
+        _ = restoredCount
+        return RestoreResult(success: true, message: "已恢复学习备份。缺失课包的内容保留记录，导入课包后自动重新关联。", rollbackBackupPath: rollbackURL, restoredRecords: restoredCount, missingPacks: preview.missingPacks)
+    }
+
+    // MARK: - Clear
+
+    public static func clearPersonalData(userDB: UserDatabase, packs: PackManager, now: Date = Date()) throws {
+        let fm = FileManager.default
+        try userDB.queue.write { db in
+            for table in userTablesInRestoreOrder {
+                try db.execute(sql: "DELETE FROM \(table)")
+            }
+            try db.execute(sql: "DELETE FROM preference")
+            try db.execute(sql: "DELETE FROM app_meta WHERE key NOT IN ('schema_version', 'created_at')")
+            try db.execute(sql: "INSERT INTO user_profile(id, display_name, created_at, updated_at) VALUES ('default', '本机学习者', ?, ?)", arguments: [now.timeIntervalSince1970, now.timeIntervalSince1970])
+        }
+        // 删除保存的录音、备份与临时文件；保留已安装课包
+        for dir in [packs.recordingsDirectory, packs.backupsDirectory, packs.stagingDirectory] {
+            if let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+                for item in items { try? fm.removeItem(at: item) }
+            }
+        }
+        try? userDB.queue.writeWithoutTransaction { db in
+            try db.checkpoint(.truncate)
+        }
+    }
+
+    // MARK: - Helpers
+
+    private static func timestamp(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyyMMdd-HHmmss"
+        return f.string(from: date)
+    }
+
+    private static func zipDirectory(_ dir: URL, to zipURL: URL) throws {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
+        p.arguments = ["-c", "-k", "--norsrc", dir.path, zipURL.path]
+        let pipe = Pipe()
+        p.standardError = pipe
+        p.standardOutput = pipe
+        try p.run()
+        p.waitUntilExit()
+        if p.terminationStatus != 0 {
+            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            throw NSError(domain: "EnglishOS.Backup", code: 10, userInfo: [NSLocalizedDescriptionKey: "打包失败：\(String(data: data, encoding: .utf8) ?? "")"])
+        }
+    }
+
+    private static func unzip(_ zipURL: URL, to dir: URL) throws {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
+        p.arguments = ["-x", "-k", zipURL.path, dir.path]
+        let pipe = Pipe()
+        p.standardError = pipe
+        p.standardOutput = pipe
+        try p.run()
+        p.waitUntilExit()
+        if p.terminationStatus != 0 {
+            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            throw NSError(domain: "EnglishOS.Backup", code: 11, userInfo: [NSLocalizedDescriptionKey: "解压失败：\(String(data: data, encoding: .utf8) ?? "")"])
+        }
+    }
+}

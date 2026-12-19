@@ -1,0 +1,721 @@
+import XCTest
+@testable import EnglishOSCore
+
+final class CoreTests: XCTestCase {
+    private var tempRoots: [URL] = []
+    private let calendar = Calendar.current
+
+    override func tearDown() {
+        for root in tempRoots { try? FileManager.default.removeItem(at: root) }
+        tempRoots = []
+        super.tearDown()
+    }
+
+    private var starterPackURL: URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("App/Resources/StarterPack.eospack")
+    }
+
+    private func makeRoot() -> URL {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("eos-test-\(UUID().uuidString)")
+        tempRoots.append(root)
+        return root
+    }
+
+    private func makeEngine() throws -> EnglishOSEngine {
+        try EnglishOSEngine(root: makeRoot(), builtinPackURL: starterPackURL)
+    }
+
+    private func date(dayOffset: Int, hour: Int = 10) -> Date {
+        let base = calendar.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: hour, minute: 0))!
+        return calendar.date(byAdding: .day, value: dayOffset, to: base)!
+    }
+
+    private func start(_ engine: EnglishOSEngine, _ qid: String, kind: SessionKind = .check, at when: Date) throws -> StartInfo {
+        try engine.startAttempt(questionId: qid, sessionKind: kind, now: when).0
+    }
+
+    @discardableResult
+    private func submitQuestion(_ engine: EnglishOSEngine, _ qid: String, answer: AttemptAnswer, kind: SessionKind = .check, help: [HelpKind] = [], at when: Date) throws -> AttemptReceipt {
+        let (info, question) = try engine.startAttempt(questionId: qid, sessionKind: kind, now: when)
+        for h in help {
+            _ = engine.recordHelp(attemptId: info.started.attemptId, kind: h, ability: question.ability)
+        }
+        return try engine.submit(attemptId: info.started.attemptId, answer: answer, now: when)
+    }
+
+    // MARK: - Pack & catalog
+
+    func testStarterPackInstallAndCatalog() throws {
+        let engine = try makeEngine()
+        XCTAssertTrue(engine.packs.startupWarnings.isEmpty, "启动警告：\(engine.packs.startupWarnings)")
+        let courses = engine.catalog.courseList()
+        XCTAssertEqual(courses.count, 28)
+        let b01 = try XCTUnwrap(courses.first { $0.id == "B01" })
+        XCTAssertTrue(b01.installed)
+        XCTAssertEqual(b01.lessons.count, 7)
+        XCTAssertEqual(b01.lessons.filter { $0.kind == "comprehensive" }.count, 1)
+        let b02 = try XCTUnwrap(courses.first { $0.id == "B02" })
+        XCTAssertFalse(b02.installed)
+        XCTAssertEqual(b02.lessons.count, 7)
+
+        let questions = engine.catalog.allQuestions()
+        XCTAssertEqual(questions.count, 41)
+        let speaking = try XCTUnwrap(engine.catalog.question(id: "q.b01_05.sp"))
+        XCTAssertEqual(speaking.ability, .speaking)
+        XCTAssertEqual(speaking.payload.board?.count, 2)
+        XCTAssertNotNil(engine.catalog.mediaFileURL(id: try XCTUnwrap(speaking.payload.audioId)))
+        XCTAssertFalse(engine.packs.activationRows(status: "active").isEmpty)
+        XCTAssertEqual(engine.packs.activationRows(status: "active").first?.packVersion, "1.0.0")
+    }
+
+    func testOfflineReadiness() throws {
+        let engine = try makeEngine()
+        let readiness = engine.offlineReadiness()
+        XCTAssertEqual(readiness.missingRequiredCount, 0)
+        XCTAssertFalse(readiness.bannerIsWarning)
+        XCTAssertEqual(readiness.installedTopicCount, 1)
+        XCTAssertEqual(readiness.totalTopicCount, 28)
+        let b01Item = try XCTUnwrap(readiness.items.first { $0.id == "course_B01" })
+        XCTAssertEqual(b01Item.status, .ready)
+        let b02Item = try XCTUnwrap(readiness.items.first { $0.id == "course_B02" })
+        XCTAssertEqual(b02Item.status, .notInstalled)
+        let reviewItem = try XCTUnwrap(readiness.items.first { $0.id == "reviews" })
+        XCTAssertEqual(reviewItem.status, .ready)
+    }
+
+    // MARK: - Dictionary
+
+    func testDictionaryLookupAndPending() throws {
+        let engine = try makeEngine()
+        let checked = engine.lookup("Checked")
+        XCTAssertEqual(checked.entries.first?.lemma, "check")
+        XCTAssertEqual(checked.formExplanation, "“checked” 是 check 的过去式或过去分词。")
+        XCTAssertEqual(checked.entries.first?.meanings.first?.cn, "检查，核对")
+        XCTAssertFalse(checked.entries.first?.phrases.isEmpty ?? true)
+
+        let cn = engine.lookup("检查")
+        XCTAssertTrue(cn.entries.contains { $0.lemma == "check" })
+
+        let phrase = engine.lookup("check the logs")
+        XCTAssertTrue(phrase.phrases.contains { $0.text == "check the logs" })
+        XCTAssertTrue(phrase.entries.contains { $0.lemma == "check" })
+
+        let missing = engine.lookup("qwertyuiop")
+        XCTAssertTrue(missing.entries.isEmpty)
+        XCTAssertTrue(missing.pendingAvailable)
+        XCTAssertTrue(engine.learning.addPendingLookup("qwertyuiop"))
+        XCTAssertFalse(engine.learning.addPendingLookup("qwertyuiop"))
+        XCTAssertEqual(engine.learning.pendingLookups().count, 1)
+
+        XCTAssertTrue(engine.learning.toggleFavorite(kind: "word", refId: "w.check", title: "check", subtitle: "检查，核对", sourceLesson: "B01-05"))
+        XCTAssertTrue(engine.learning.isFavorite(kind: "word", refId: "w.check"))
+        XCTAssertFalse(engine.learning.toggleFavorite(kind: "word", refId: "w.check", title: "check", subtitle: "检查，核对", sourceLesson: "B01-05"))
+    }
+
+    // MARK: - Evaluator rules
+
+    func testSpeakingT05FixedTrap() throws {
+        let engine = try makeEngine()
+        let q = try XCTUnwrap(engine.catalog.question(id: "q.b01_05.sp"))
+
+        let trap = Evaluator.evaluate(question: q, answer: .text("I fixed it."), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(trap.classification, .retry)
+        XCTAssertEqual(trap.headline, "这句话的意思是「我已经修好了」。")
+        XCTAssertEqual(trap.body, "先告诉对方还没有修好，再试着补充你在做什么。")
+
+        let win = Evaluator.evaluate(question: q, answer: .text("Not yet. I'm checking it."), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(win.classification, .independent)
+
+        let synonym = Evaluator.evaluate(question: q, answer: .text("It's not fixed yet. I'm looking into it."), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(synonym.classification, .independent)
+
+        let partial = Evaluator.evaluate(question: q, answer: .text("Not yet."), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(partial.classification, .retry)
+        XCTAssertTrue(partial.points.contains { $0.id == "checking" && $0.status == "missing" })
+
+        let helped = Evaluator.evaluate(question: q, answer: .text("Not yet. I'm checking it."), helpKinds: [.replay], firstAttempt: true)
+        XCTAssertEqual(helped.classification, .assisted)
+
+        let retried = Evaluator.evaluate(question: q, answer: .text("Not yet. I'm checking it."), helpKinds: [], firstAttempt: false)
+        XCTAssertEqual(retried.classification, .assisted)
+    }
+
+    func testWritingT17CommitmentChange() throws {
+        let engine = try makeEngine()
+        let q = try XCTUnwrap(engine.catalog.question(id: "q.b01_05.wr"))
+
+        let trap = Evaluator.evaluate(question: q, answer: .text("I'll fix it this afternoon."), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(trap.classification, .retry)
+        XCTAssertEqual(trap.tag, "意思有变化")
+        XCTAssertEqual(trap.headline, "更新时间 ≠ 修复时间")
+        XCTAssertEqual(trap.body, "你只知道下午能提供新进展，还不能确认何时修好。")
+        XCTAssertTrue(trap.points.contains { $0.id == "trap_fix" && $0.status == "violated" })
+
+        let win = Evaluator.evaluate(question: q, answer: .text("I'll give you an update this afternoon."), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(win.classification, .independent)
+
+        let alt = Evaluator.evaluate(question: q, answer: .text("I'll update you this afternoon."), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(alt.classification, .independent)
+
+        let missingTime = Evaluator.evaluate(question: q, answer: .text("I'll update you tomorrow."), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(missingTime.classification, .retry)
+        XCTAssertTrue(missingTime.points.contains { $0.id == "time" && $0.status == "missing" })
+
+        let modelViewed = Evaluator.evaluate(question: q, answer: .text("I'll update you this afternoon."), helpKinds: [.modelAnswer], firstAttempt: true)
+        XCTAssertEqual(modelViewed.classification, .assisted)
+    }
+
+    func testSynonymsT18AndCommitmentTrap() throws {
+        let engine = try makeEngine()
+        let q = try XCTUnwrap(engine.catalog.question(id: "q.b01_01.sp"))
+        let a = Evaluator.evaluate(question: q, answer: .text("Let me check it now."), helpKinds: [], firstAttempt: true)
+        let b = Evaluator.evaluate(question: q, answer: .text("I'll check it now."), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(a.classification, .independent)
+        XCTAssertEqual(b.classification, .independent)
+        let later = Evaluator.evaluate(question: q, answer: .text("Sure, I'll check it later."), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(later.classification, .retry)
+        XCTAssertTrue(later.points.contains { $0.id == "trap_later" && $0.status == "violated" })
+    }
+
+    func testReadingPartialEvidenceT16() {
+        let q = QuestionInfo(
+            id: "q.t16", lessonId: "B01-16", knowledgePointId: "kp.t16", ability: .reading, kind: .readingChoice,
+            difficulty: "basic", seq: 1, sourceFamily: "fam.t16", variantRole: "check", status: "published",
+            stem: "这条通知里哪两项是对的？",
+            payload: QuestionPayload(
+                promptZh: "读通知，选出所有正确的说法。",
+                options: [QuestionOption(text: "周五前发送报告"), QuestionOption(text: "需要包含测试结果"), QuestionOption(text: "不用包含测试结果")],
+                correctIndices: [0, 2],
+                optionFeedback: ["", "原文说 You don't need to include the test results：测试结果可以不写。", ""],
+                explanationZh: "第一句说明截止时间是周五；第二句用 don't need to 表示测试结果可以不写。"
+            ),
+            rubricVersion: "r1"
+        )
+        let partial = Evaluator.evaluate(question: q, answer: .choice([0]), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(partial.classification, .retry)
+        XCTAssertEqual(partial.points.first { $0.id == "opt_0" }?.status, "met")
+        XCTAssertEqual(partial.points.first { $0.id == "opt_2" }?.status, "missing")
+        XCTAssertEqual(partial.pointSummary, "信息点 1/2")
+
+        let all = Evaluator.evaluate(question: q, answer: .choice([0, 2]), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(all.classification, .independent)
+        let wrong = Evaluator.evaluate(question: q, answer: .choice([0, 1]), helpKinds: [], firstAttempt: true)
+        XCTAssertEqual(wrong.classification, .retry)
+        XCTAssertTrue(wrong.points.contains { $0.id == "opt_1" && $0.status == "violated" })
+    }
+
+    // MARK: - Attempt lifecycle & idempotency
+
+    func testAttemptIdempotencyRetryAndReceipt() throws {
+        let engine = try makeEngine()
+        let when = date(dayOffset: 0)
+        let (info, _) = try engine.startAttempt(questionId: "q.b01_05.sp", sessionKind: .check, now: when)
+        XCTAssertTrue(info.started.formal)
+        let first = try engine.submit(attemptId: info.started.attemptId, answer: .text("I fixed it."), now: when)
+        XCTAssertEqual(first.classification, .retry)
+        XCTAssertFalse(first.alreadyExisted)
+
+        // 重复提交同一作答返回原回执，不产生新修订
+        let duplicate = try engine.submit(attemptId: info.started.attemptId, answer: .text("I fixed it."), now: when)
+        XCTAssertTrue(duplicate.alreadyExisted)
+        XCTAssertEqual(duplicate.classification, .retry)
+
+        // 反馈后重说 → 记为辅助完成，首次结果保留
+        let retry = try engine.submit(attemptId: info.started.attemptId, answer: .text("Not yet. I'm checking it."), asRevision: true, now: when)
+        XCTAssertEqual(retry.classification, .assisted)
+        XCTAssertEqual(retry.firstClassification, .retry)
+
+        let record = try XCTUnwrap(engine.learning.attempt(attemptId: info.started.attemptId))
+        XCTAssertEqual(record.classification, .assisted)
+        XCTAssertEqual(record.firstClassification, .retry)
+        XCTAssertEqual(record.firstAnswer, "I fixed it.")
+
+        let revisions = try engine.userDB.queue.read { db in
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM record_revision WHERE attempt_id = ?", arguments: [info.started.attemptId]) ?? 0
+        }
+        XCTAssertEqual(revisions, 2)
+        let activeEvaluations = try engine.userDB.queue.read { db in
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM evaluation WHERE attempt_id = ? AND status = 'active'", arguments: [info.started.attemptId]) ?? 0
+        }
+        XCTAssertEqual(activeEvaluations, 1)
+
+        // 同题再次进入 → 复练，不计入正式检查
+        let second = try start(engine, "q.b01_05.sp", at: when)
+        XCTAssertFalse(second.started.formal)
+        let practice = try engine.submit(attemptId: second.started.attemptId, answer: .text("Not yet. I'm checking it."), now: when)
+        XCTAssertFalse(practice.isFormal)
+
+        let report = engine.report(days: 7, difficulty: "basic", now: when)
+        let speaking = try XCTUnwrap(report.skills.first { $0.ability == .speaking })
+        XCTAssertEqual(speaking.independent, 0)
+        XCTAssertEqual(speaking.assisted, 1)
+        XCTAssertEqual(speaking.retry, 0)
+    }
+
+    // MARK: - Review scheduling
+
+    func testReviewProgressionAcrossDays() throws {
+        let engine = try makeEngine()
+        let d0 = date(dayOffset: 0)
+        let d1 = date(dayOffset: 1)
+
+        // 第 1 天：l1 独立 → 初步独立，间隔 3 天
+        try submitQuestion(engine, "q.b01_05.l1", answer: .choice([0]), at: d0)
+        var mastery = try XCTUnwrap(engine.learning.masteryRow(targetKind: "intent", targetId: "kp.b01_05.listening", ability: "listening"))
+        XCTAssertEqual(mastery.level, .initialIndependent)
+        XCTAssertEqual(mastery.intervalDays, 3)
+        XCTAssertEqual(mastery.dueDay, DayClock.addDays(3, to: DayClock.dayKey(for: d0)))
+
+        // 同一天再独立一次：不推进间隔
+        try submitQuestion(engine, "q.b01_05.l2", answer: .choice([0]), at: d0)
+        mastery = try XCTUnwrap(engine.learning.masteryRow(targetKind: "intent", targetId: "kp.b01_05.listening", ability: "listening"))
+        XCTAssertEqual(mastery.intervalDays, 3)
+        XCTAssertEqual(mastery.level, .initialIndependent)
+
+        // 不同学习日且不同场景独立 → 可独立使用，7 天
+        try submitQuestion(engine, "q.b01_05.l3", answer: .choice([0]), at: d1)
+        mastery = try XCTUnwrap(engine.learning.masteryRow(targetKind: "intent", targetId: "kp.b01_05.listening", ability: "listening"))
+        XCTAssertEqual(mastery.level, .independent)
+        XCTAssertEqual(mastery.intervalDays, 7)
+        XCTAssertEqual(mastery.dueDay, DayClock.addDays(7, to: DayClock.dayKey(for: d1)))
+        XCTAssertEqual(mastery.independentCount, 3)
+
+        // 其他能力保持原状
+        XCTAssertNil(engine.learning.masteryRow(targetKind: "intent", targetId: "kp.b01_05.speaking", ability: "speaking"))
+
+        // 用尽新材料后，复习任务给出复练，不伪造独立证据
+        let tasks = engine.learning.activeReviewTasks().filter { $0.targetId == "kp.b01_05.listening" }
+        XCTAssertEqual(tasks.count, 1)
+        let dueTask = try XCTUnwrap(tasks.first)
+        let resolved = try XCTUnwrap(engine.learning.resolveReviewTask(dueTask, today: DayClock.dayKey(for: d1), catalog: engine.catalog))
+        XCTAssertTrue(resolved.isPracticeRefresher)
+        XCTAssertEqual(resolved.sessionKind, .practice)
+    }
+
+    func testNextInterval14And30() throws {
+        let engine = try makeEngine()
+        // 简化：直接验证 ReviewScheduler 的 3→7→14→30 推进
+        let evidence = [
+            EvidencePoint(classification: .independent, day: "2026-12-01", scenario: "f1"),
+            EvidencePoint(classification: .independent, day: "2026-12-04", scenario: "f2"),
+            EvidencePoint(classification: .independent, day: "2026-12-11", scenario: "f1"),
+            EvidencePoint(classification: .independent, day: "2026-12-25", scenario: "f2"),
+            EvidencePoint(classification: .independent, day: "2027-01-24", scenario: "f1"),
+        ]
+        let computed = ReviewScheduler.compute(evidence: evidence)
+        XCTAssertEqual(computed.intervalDays, 30)
+        XCTAssertEqual(computed.level, .independent)
+        XCTAssertEqual(computed.dueDay, "2027-02-23")
+        XCTAssertEqual(computed.independentDays.count, 5)
+    }
+
+    func testAssistedShortensAndNextDayReview() throws {
+        let engine = try makeEngine()
+        let d0 = date(dayOffset: 0)
+        let d1 = date(dayOffset: 1)
+        try submitQuestion(engine, "q.b01_04.l1", answer: .choice([0]), help: [.slow], at: d0)
+        var mastery = try XCTUnwrap(engine.learning.masteryRow(targetKind: "intent", targetId: "kp.b01_04.listening", ability: "listening"))
+        XCTAssertEqual(mastery.level, .needsHelp)
+        XCTAssertEqual(mastery.intervalDays, 0)
+        XCTAssertEqual(mastery.dueDay, DayClock.addDays(1, to: DayClock.dayKey(for: d0)))
+
+        try submitQuestion(engine, "q.b01_04.l2", answer: .choice([0]), at: d1)
+        mastery = try XCTUnwrap(engine.learning.masteryRow(targetKind: "intent", targetId: "kp.b01_04.listening", ability: "listening"))
+        XCTAssertEqual(mastery.level, .initialIndependent)
+        XCTAssertEqual(mastery.intervalDays, 3)
+    }
+
+    func testNotEvaluatedDoesNotCountOrAdvance() throws {
+        let engine = try makeEngine()
+        let when = date(dayOffset: 0)
+        let selfReceipt = try submitQuestion(engine, "q.b01_05.sp", answer: .selfAssess(true), at: when)
+        XCTAssertEqual(selfReceipt.classification, .notEvaluated)
+        XCTAssertNil(engine.learning.masteryRow(targetKind: "intent", targetId: "kp.b01_05.speaking", ability: "speaking"))
+
+        let device = try submitQuestion(engine, "q.b01_05.l1", answer: .deviceFailure, at: when)
+        XCTAssertEqual(device.classification, .notEvaluated)
+        XCTAssertNil(engine.learning.masteryRow(targetKind: "intent", targetId: "kp.b01_05.listening", ability: "listening"))
+
+        let report = engine.report(days: 7, difficulty: "basic", now: when)
+        XCTAssertEqual(report.totalValid, 0)
+        let speaking = try XCTUnwrap(report.skills.first { $0.ability == .speaking })
+        XCTAssertEqual(speaking.notEvaluated, 1)
+        XCTAssertEqual(speaking.valid, 0)
+        XCTAssertEqual(report.speakingFootnote, "有 1 次录音没有听清，未计入口语成绩。")
+        XCTAssertEqual(report.totalNotEvaluated, 2)
+
+        // 同一题跳过/设备失败后再做，不能作为新的正式检查
+        let again = try start(engine, "q.b01_05.l1", at: when)
+        XCTAssertFalse(again.started.formal)
+    }
+
+    // MARK: - Report T23 / dispute / delete
+
+    func testReportT23CountsAndDenominator() throws {
+        let engine = try makeEngine()
+        let when = date(dayOffset: 0)
+        try submitQuestion(engine, "q.b01_05.l1", answer: .choice([0]), at: when)
+        try submitQuestion(engine, "q.b01_05.l2", answer: .choice([0]), at: when)
+        try submitQuestion(engine, "q.b01_05.l3", answer: .choice([0]), help: [.slow], at: when)
+        try submitQuestion(engine, "q.b01_05.rd", answer: .choice([0]), help: [.translation], at: when)
+        try submitQuestion(engine, "q.b01_05.wr", answer: .text("I'll fix it this afternoon."), at: when)
+        try submitQuestion(engine, "q.b01_05.sp", answer: .deviceFailure, at: when)
+
+        let report = engine.report(days: 7, difficulty: "basic", now: when)
+        let bySkill = Dictionary(uniqueKeysWithValues: report.skills.map { ($0.ability, $0) })
+        XCTAssertEqual(bySkill[.listening]?.independent, 2)
+        XCTAssertEqual(bySkill[.listening]?.assisted, 1)
+        XCTAssertEqual(bySkill[.reading]?.assisted, 1)
+        XCTAssertEqual(bySkill[.writing]?.retry, 1)
+        XCTAssertEqual(bySkill[.speaking]?.notEvaluated, 1)
+        XCTAssertEqual(report.totalValid, 5)
+        XCTAssertEqual(report.totalNotEvaluated, 1)
+        XCTAssertEqual(bySkill[.listening]?.valid, 3)
+        XCTAssertEqual(report.speakingFootnote, "有 1 次录音没有听清，未计入口语成绩。")
+        XCTAssertFalse(report.headline.isEmpty)
+        XCTAssertEqual(report.evidences.count, 6)
+
+        // 零样本 / 少于 5 个样本不计算比例
+        let empty = engine.report(days: 7, difficulty: "basic", now: date(dayOffset: 30))
+        XCTAssertEqual(empty.totalValid, 0)
+        XCTAssertTrue(empty.headline.contains("还没有"))
+        XCTAssertNil(bySkill[.listening]?.independenceRateText)
+
+        // 写作和听说都是独立的题，题目重做不会增加分母
+        let redo = try start(engine, "q.b01_05.wr", at: when)
+        XCTAssertFalse(redo.started.formal)
+    }
+
+    func testDisputeAndDeleteEvidence() throws {
+        let engine = try makeEngine()
+        let when = date(dayOffset: 0)
+        let receipt = try submitQuestion(engine, "q.b01_05.l1", answer: .choice([0]), at: when)
+        var mastery = try XCTUnwrap(engine.learning.masteryRow(targetKind: "intent", targetId: "kp.b01_05.listening", ability: "listening"))
+        XCTAssertEqual(mastery.level, .initialIndependent)
+
+        engine.learning.dispute(attemptId: receipt.attemptId, reason: "转写有误", catalog: engine.catalog, now: when)
+        XCTAssertNil(engine.learning.masteryRow(targetKind: "intent", targetId: "kp.b01_05.listening", ability: "listening"))
+        XCTAssertTrue(engine.learning.activeReviewTasks().filter { $0.targetId == "kp.b01_05.listening" }.isEmpty)
+        var report = engine.report(days: 7, difficulty: "basic", now: when)
+        XCTAssertEqual(report.totalValid, 0)
+        let listening = try XCTUnwrap(report.skills.first { $0.ability == .listening })
+        XCTAssertEqual(listening.notEvaluated, 1)
+        XCTAssertTrue(report.evidences.first?.disputed ?? false)
+
+        engine.learning.deleteRecord(attemptId: receipt.attemptId, catalog: engine.catalog, now: when)
+        report = engine.report(days: 7, difficulty: "basic", now: when)
+        XCTAssertEqual(report.totalNotEvaluated, 0)
+        XCTAssertEqual(report.evidences.count, 0)
+    }
+
+    // MARK: - Plan
+
+    func testTodayPlanAndConditions() throws {
+        let engine = try makeEngine()
+        let when = date(dayOffset: 0)
+        var plan = engine.plan(availableMinutes: 5, now: when)
+        XCTAssertEqual(plan.todaySeconds, 0)
+        XCTAssertEqual(plan.dayBudgetMinutes, 60)
+        let hero = try XCTUnwrap(plan.hero)
+        XCTAssertEqual(hero.questionId, "q.b01_01.l1")
+        XCTAssertEqual(hero.codeLabel, "B01-01 / 听清请求")
+        XCTAssertEqual(hero.minutes, 5)
+        XCTAssertEqual(plan.upcoming.count, 2)
+        XCTAssertEqual(plan.dueReviewCount, 0)
+
+        engine.setSessionConditions(cannotSpeak: true, cannotListen: false)
+        plan = engine.plan(availableMinutes: 5, now: when)
+        XCTAssertEqual(plan.hero?.questionId, "q.b01_01.l1")
+
+        engine.setSessionConditions(cannotSpeak: false, cannotListen: true)
+        plan = engine.plan(availableMinutes: 5, now: when)
+        XCTAssertEqual(plan.hero?.questionId, "q.b01_01.sp")
+
+        // 完成后推荐下一题
+        engine.setSessionConditions(cannotSpeak: false, cannotListen: false)
+        try submitQuestion(engine, "q.b01_01.l1", answer: .choice([0]), at: when)
+        plan = engine.plan(availableMinutes: 5, now: when)
+        XCTAssertEqual(plan.hero?.questionId, "q.b01_01.sp")
+        XCTAssertEqual(plan.hero?.title, "答应现在就查")
+    }
+
+    func testBreakpointResumePriority() throws {
+        let engine = try makeEngine()
+        let when = date(dayOffset: 0)
+        let (info, question) = try engine.startAttempt(questionId: "q.b01_01.l1", sessionKind: .check, now: when)
+        _ = engine.recordHelp(attemptId: info.started.attemptId, kind: .replay, ability: question.ability)
+        let bp = Breakpoint(attemptId: info.started.attemptId, questionId: "q.b01_01.l1", lessonId: "B01-01", kind: question.kind.rawValue, startedAt: when.timeIntervalSince1970, localDay: DayClock.dayKey(for: when), helpKinds: ["replay"], selected: [0], draftText: "", playCount: 2, sessionKind: SessionKind.check.rawValue, route: "listening", reviewTaskId: nil, hintLevel: 0, subtitleMode: "off")
+        engine.learning.saveBreakpoint(bp)
+        let plan = engine.plan(availableMinutes: 5, now: when)
+        XCTAssertEqual(plan.hero?.kind, "continue")
+        XCTAssertEqual(plan.hero?.questionId, "q.b01_01.l1")
+        XCTAssertEqual(plan.hero?.reason, "上次停在这一题，已保留草稿和已用提示。")
+    }
+
+    func testDailyReviewCapT10() throws {
+        let engine = try makeEngine()
+        let d0 = date(dayOffset: 0)
+        let d1 = date(dayOffset: 1)
+        // 造 10 个到期复习任务：10 个不同知识点，各自带提示完成 → 下一学习日复习
+        try submitQuestion(engine, "q.b01_01.l1", answer: .choice([0]), help: [.slow], at: d0)
+        try submitQuestion(engine, "q.b01_02.l1", answer: .choice([0]), help: [.slow], at: d0)
+        try submitQuestion(engine, "q.b01_03.l1", answer: .choice([0]), help: [.slow], at: d0)
+        try submitQuestion(engine, "q.b01_04.l1", answer: .choice([0]), help: [.slow], at: d0)
+        try submitQuestion(engine, "q.b01_05.l1", answer: .choice([0]), help: [.slow], at: d0)
+        try submitQuestion(engine, "q.b01_01.sp", answer: .text("Sure, I'll check the file now."), help: [.hint], at: d0)
+        try submitQuestion(engine, "q.b01_01.wr", answer: .text("Sure, I'll check the file now."), help: [.hint], at: d0)
+        try submitQuestion(engine, "q.b01_01.rd", answer: .choice([0]), help: [.translation], at: d0)
+        try submitQuestion(engine, "q.b01_02.sp", answer: .text("Sorry, could you say that again?"), help: [.modelAnswer], at: d0)
+        try submitQuestion(engine, "q.b01_02.rd", answer: .choice([0]), help: [.translation], at: d0)
+
+        let due = engine.learning.activeReviewTasks().filter { $0.dueDay <= DayClock.dayKey(for: d1) }
+        XCTAssertEqual(due.count, 10)
+
+        // 只有 5 分钟、10 项积压：仍只推荐一个约 5 分钟内能完成的小任务，不推送 15 分钟整课
+        let plan = engine.plan(availableMinutes: 5, now: d1)
+        let hero = try XCTUnwrap(plan.hero)
+        XCTAssertTrue(hero.isReview)
+        XCTAssertLessThanOrEqual(hero.minutes, 5)
+        XCTAssertEqual(plan.dueReviewCount, 10)
+        XCTAssertLessThanOrEqual(plan.upcoming.count, 2)
+
+        // 60 分钟预算下，当日默认复习上限为 min(15, 30) 分钟：完成 5 项后不再安排自动复习
+        for i in 0..<5 {
+            let minute = 10 + i * 3
+            let when = calendar.date(byAdding: .minute, value: minute, to: d1)!
+            let tasks = engine.learning.activeReviewTasks().filter { $0.dueDay <= DayClock.dayKey(for: when) && $0.targetKind != "word" }
+            if let task = tasks.first(where: { engine.learning.resolveReviewTask($0, today: DayClock.dayKey(for: when), catalog: engine.catalog) != nil }) {
+                let resolved = engine.learning.resolveReviewTask(task, today: DayClock.dayKey(for: when), catalog: engine.catalog)!
+                if let qid = resolved.questionId, let q = engine.catalog.question(id: qid) {
+                    let kind: SessionKind = resolved.isPracticeRefresher ? .practice : .review
+                    let answer: AttemptAnswer = (q.kind == .speakingResponse || q.kind == .writingPrompt) ? .text("Not sure yet.") : .choice([0])
+                    try submitQuestion(engine, qid, answer: answer, kind: kind, help: [.hint], at: when)
+                }
+            }
+        }
+        let afterCap = engine.plan(availableMinutes: 30, now: d1.addingTimeInterval(3600))
+        // 5 项有效复习已用满 15 分钟上限后，推荐回到新课时而不是继续推积压复习
+        if let heroAfter = afterCap.hero {
+            XCTAssertNotEqual(heroAfter.kind, "review")
+        }
+    }
+
+    // MARK: - Backup & restore
+
+    func testBackupPreviewRestoreRoundTrip() throws {
+        let engine = try makeEngine()
+        let when = date(dayOffset: 0)
+        try submitQuestion(engine, "q.b01_05.l1", answer: .choice([0]), at: when)
+        try submitQuestion(engine, "q.b01_05.sp", answer: .text("Not yet. I'm checking it."), at: when)
+        _ = engine.learning.toggleFavorite(kind: "word", refId: "w.check", title: "check", subtitle: "检查，核对", sourceLesson: "B01-05")
+
+        let summary = try engine.exportBackup(now: when)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: summary.url.path))
+        XCTAssertEqual(summary.manifest.records, 2)
+        XCTAssertEqual(summary.manifest.favoritesAndNotes, 1)
+        XCTAssertFalse(summary.manifest.includesCredentials)
+        XCTAssertEqual(summary.manifest.packs.first?.packId, "B01")
+
+        // 备份后继续学习、取消收藏
+        try submitQuestion(engine, "q.b01_05.l2", answer: .choice([0]), at: when)
+        XCTAssertEqual(engine.learning.formalRecords().count, 3)
+        _ = engine.learning.toggleFavorite(kind: "word", refId: "w.check", title: "check", subtitle: "检查，核对", sourceLesson: "B01-05")
+
+        let preview = engine.previewBackup(url: summary.url)
+        XCTAssertTrue(preview.valid)
+        XCTAssertEqual(preview.manifest?.records, 2)
+        XCTAssertTrue(preview.missingPacks.isEmpty)
+
+        let result = try engine.restoreBackup(url: summary.url, now: when)
+        XCTAssertTrue(result.success)
+        XCTAssertEqual(result.restoredRecords, 2)
+        XCTAssertEqual(engine.learning.formalRecords().count, 2)
+        XCTAssertTrue(engine.learning.isFavorite(kind: "word", refId: "w.check"))
+        XCTAssertNotNil(result.rollbackBackupPath)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: try XCTUnwrap(result.rollbackBackupPath).path))
+        XCTAssertEqual(engine.packs.activationRows(status: "active").first?.packId, "B01")
+
+        // 损坏备份不动原数据
+        let corruptURL = FileManager.default.temporaryDirectory.appendingPathComponent("corrupt-\(UUID().uuidString).englishbackup")
+        try Data("not a zip".utf8).write(to: corruptURL)
+        defer { try? FileManager.default.removeItem(at: corruptURL) }
+        let badPreview = engine.previewBackup(url: corruptURL)
+        XCTAssertFalse(badPreview.valid)
+        XCTAssertThrowsError(try engine.restoreBackup(url: corruptURL, now: when))
+        XCTAssertEqual(engine.learning.formalRecords().count, 2)
+    }
+
+    func testClearPersonalDataKeepsPacks() throws {
+        let engine = try makeEngine()
+        let when = date(dayOffset: 0)
+        try submitQuestion(engine, "q.b01_01.l1", answer: .choice([0]), at: when)
+        _ = engine.learning.toggleFavorite(kind: "word", refId: "w.check", title: "check", subtitle: "检查，核对", sourceLesson: "B01-05")
+        try engine.clearPersonalData(now: when)
+        XCTAssertTrue(engine.learning.formalRecords().isEmpty)
+        XCTAssertTrue(engine.learning.favorites().isEmpty)
+        XCTAssertEqual(engine.packs.activationRows(status: "active").count, 1)
+        XCTAssertTrue(engine.catalog.courseList().contains { $0.id == "B01" && $0.installed })
+    }
+
+    // MARK: - Pack validation & rollback
+
+    private func writePack(into dir: URL, packId: String = "B01", version: String = "1.0.1", formatVersion: Int = 1, minClient: String = "1.0.0", extraFiles: [ManifestFile] = []) throws {
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let content = PackContent(catalogVersion: "1.0", courses: [], lessons: [], knowledgePoints: [], words: [], wordMeanings: [], wordForms: [], wordPhonetics: [], wordKeywords: [], phrases: [], sentences: [], wordExamples: [], questions: [], media: [], sources: [], answerVariants: [])
+        let contentData = JSONCoding.encode(content)
+        try contentData.write(to: dir.appendingPathComponent("content.json"))
+        let files = [ManifestFile(path: "content.json", sha256: Hashing.sha256Hex(contentData), bytes: contentData.count, kind: "content")] + extraFiles
+        let manifest = PackManifest(packId: packId, packVersion: version, formatVersion: formatVersion, minClientVersion: minClient, title: "测试包", summary: "测试", license: "test", attribution: "test", releasedAt: "2026-12-19", requiredPacks: [], contentVersionId: "cv.\(packId).\(version)", files: files)
+        try JSONCoding.encode(manifest).write(to: dir.appendingPathComponent("pack.json"))
+    }
+
+    func testPackInstallRejectsBadPackages() throws {
+        let engine = try makeEngine()
+        let base = FileManager.default.temporaryDirectory.appendingPathComponent("badpack-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: base) }
+
+        let missingDir = base.appendingPathComponent("missing")
+        try writePack(into: missingDir, extraFiles: [ManifestFile(path: "audio/none.aiff", sha256: "deadbeef", bytes: 3, kind: "media")])
+        XCTAssertThrowsError(try engine.packs.installPack(from: missingDir)) { error in
+            guard case PackError.missingFile = error else { return XCTFail("expected missingFile, got \(error)") }
+        }
+
+        let mismatchDir = base.appendingPathComponent("mismatch")
+        try writePack(into: mismatchDir)
+        let audioDir = mismatchDir.appendingPathComponent("audio")
+        try FileManager.default.createDirectory(at: audioDir, withIntermediateDirectories: true)
+        try Data("abc".utf8).write(to: audioDir.appendingPathComponent("a.aiff"))
+        let manifestURL = mismatchDir.appendingPathComponent("pack.json")
+        var manifest = try XCTUnwrap(JSONCoding.decode(PackManifest.self, from: try Data(contentsOf: manifestURL)))
+        manifest.files.append(ManifestFile(path: "audio/a.aiff", sha256: "0000", bytes: 3, kind: "media"))
+        try JSONCoding.encode(manifest).write(to: manifestURL)
+        XCTAssertThrowsError(try engine.packs.installPack(from: mismatchDir)) { error in
+            guard case PackError.hashMismatch = error else { return XCTFail("expected hashMismatch, got \(error)") }
+        }
+
+        let formatDir = base.appendingPathComponent("format")
+        try writePack(into: formatDir, formatVersion: 99)
+        XCTAssertThrowsError(try engine.packs.installPack(from: formatDir)) { error in
+            XCTAssertEqual(error as? PackError, .unsupportedFormat(99))
+        }
+
+        let clientDir = base.appendingPathComponent("client")
+        try writePack(into: clientDir, minClient: "9.9.9")
+        XCTAssertThrowsError(try engine.packs.installPack(from: clientDir)) { error in
+            XCTAssertEqual(error as? PackError, .clientTooOld(required: "9.9.9"))
+        }
+        // 失败后仍保持原活动版本与用户数据
+        XCTAssertEqual(engine.packs.activationRows(status: "active").first?.packVersion, "1.0.0")
+    }
+
+    func testPackUpdateAndRollbackKeepsUserData() throws {
+        let engine = try makeEngine()
+        let when = date(dayOffset: 0)
+        try submitQuestion(engine, "q.b01_01.l1", answer: .choice([0]), at: when)
+        let newPackDir = FileManager.default.temporaryDirectory.appendingPathComponent("update-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: newPackDir) }
+        try writePack(into: newPackDir, version: "1.0.1")
+        let result = try engine.packs.installPack(from: newPackDir)
+        XCTAssertEqual(result.packVersion, "1.0.1")
+        XCTAssertEqual(result.generation, 2)
+        XCTAssertEqual(engine.packs.activationRows(status: "active").first?.packVersion, "1.0.1")
+        XCTAssertEqual(engine.packs.activationRows(status: "previous").count, 1)
+
+        let rollback = engine.packs.rollbackLast(packId: "B01")
+        XCTAssertEqual(rollback?.packVersion, "1.0.0")
+        XCTAssertEqual(engine.packs.activationRows(status: "active").first?.packVersion, "1.0.0")
+        // 学习记录不随课包更新或回退丢失
+        XCTAssertEqual(engine.learning.formalRecords().count, 1)
+        XCTAssertTrue(engine.catalog.courseList().contains { $0.id == "B01" && $0.installed })
+    }
+
+    // MARK: - Network gate, budget, tutor validation
+
+    func testNetworkGateAndBudget() throws {
+        let engine = try makeEngine()
+        let udb = engine.userDB
+        let broker = engine.ai.broker
+        XCTAssertTrue(broker.onlyLocal)
+        let url = URL(string: "https://api.example.com/v1/chat/completions")!
+
+        XCTAssertThrowsError(try broker.authorizeOnlineRequest(to: url, estimatedCost: 0.01)) { error in
+            XCTAssertEqual(error as? NetworkGateError, .onlyLocalBlocked)
+        }
+        udb.setPreference("only_local", "0")
+        udb.setPreference("mode", RunMode.onlineAI.rawValue)
+        udb.setPreference("online_base_url", "https://api.example.com/v1")
+        udb.setPreference("online_model", "test-model")
+        udb.setPreference("online_input_price_per_1k", "1")
+        udb.setPreference("online_output_price_per_1k", "2")
+        udb.setPreference("budget_daily", "0.1")
+        udb.setPreference("budget_monthly", "1")
+
+        XCTAssertThrowsError(try broker.authorizeOnlineRequest(to: url, estimatedCost: 0.01)) { error in
+            XCTAssertEqual(error as? NetworkGateError, .permissionDenied("文本发送"))
+        }
+        _ = udb.setPermission("ai.text", value: "1")
+        XCTAssertNoThrow(try broker.authorizeOnlineRequest(to: url, estimatedCost: 0.01))
+        XCTAssertThrowsError(try broker.authorizeOnlineRequest(to: url, estimatedCost: 0.2)) { error in
+            guard case NetworkGateError.budgetExhausted = error else { return XCTFail("expected budgetExhausted") }
+        }
+        // 在途预留占用额度
+        try broker.reserve(requestId: "req_test_1", service: "online_llm", task: "tutor", reservedCost: 0.05, generation: udb.currentPermissionGeneration())
+        let status = broker.budgetStatus()
+        XCTAssertEqual(status.reservedToday, 0.05, accuracy: 0.0001)
+        XCTAssertThrowsError(try broker.authorizeOnlineRequest(to: url, estimatedCost: 0.06)) { error in
+            guard case NetworkGateError.budgetExhausted = error else { return XCTFail("expected budgetExhausted") }
+        }
+        // 撤权后拒绝
+        _ = udb.setPermission("ai.text", value: "0")
+        XCTAssertThrowsError(try broker.authorizeOnlineRequest(to: url, estimatedCost: 0.01)) { error in
+            XCTAssertEqual(error as? NetworkGateError, .permissionDenied("文本发送"))
+        }
+        // 仅本机优先级最高：即使本机模式与授权都在，仍阻止外部请求
+        udb.setPreference("only_local", "1")
+        _ = udb.setPermission("ai.text", value: "1")
+        XCTAssertThrowsError(try broker.authorizeOnlineRequest(to: url, estimatedCost: 0.01)) { error in
+            XCTAssertEqual(error as? NetworkGateError, .onlyLocalBlocked)
+        }
+
+        // 回环 Ollama：必须显式启用适配器且处于本机 AI 模式
+        let loopback = URL(string: "http://127.0.0.1:11434/api/tags")!
+        udb.setPreference("mode", RunMode.basic.rawValue)
+        XCTAssertThrowsError(try broker.authorizeLoopbackRequest(to: loopback)) { error in
+            XCTAssertEqual(error as? NetworkGateError, .modeBlocked)
+        }
+        udb.setPreference("mode", RunMode.localAI.rawValue)
+        XCTAssertThrowsError(try broker.authorizeLoopbackRequest(to: loopback)) { error in
+            XCTAssertEqual(error as? NetworkGateError, .loopbackNotEnabled)
+        }
+        udb.setPreference("ollama_enabled", "1")
+        XCTAssertNoThrow(try broker.authorizeLoopbackRequest(to: loopback))
+        XCTAssertThrowsError(try broker.authorizeLoopbackRequest(to: URL(string: "http://192.168.1.10:11434/api/tags")!))
+    }
+
+    func testTutorResponseValidator() {
+        let ok = #"{"action":"simplify","feedback":"先说还没有修好，再说你在做什么。","example":"Not yet. I'm checking it.","needsConfirmation":false}"#
+        let parsed = TutorResponseValidator.validate(ok)
+        XCTAssertEqual(parsed?.action, "simplify")
+        let fenced = "```json\n" + ok + "\n```"
+        XCTAssertNotNil(TutorResponseValidator.validate(fenced))
+        XCTAssertNil(TutorResponseValidator.validate(#"{"action":"change_budget","feedback":"x"}"#))
+        XCTAssertNil(TutorResponseValidator.validate(#"{"action":"ask","feedback":""}"#))
+        XCTAssertNil(TutorResponseValidator.validate("not json"))
+        let tooLong = String(repeating: "长", count: 300)
+        XCTAssertNil(TutorResponseValidator.validate(#"{"action":"ask","feedback":"\#(tooLong)"}"#))
+    }
+
+    func testPreferencesAndPermissionsGeneration() throws {
+        let engine = try makeEngine()
+        let udb = engine.userDB
+        let g0 = udb.setPermission("ai.text", value: "1")
+        let g1 = udb.setPermission("ai.text", value: "1")
+        XCTAssertEqual(g0, g1)
+        let g2 = udb.setPermission("ai.text", value: "0")
+        XCTAssertEqual(g2, g1 + 1)
+        udb.bumpAllPermissionGenerations()
+        XCTAssertEqual(udb.permission("ai.text")?.generation, g2 + 1)
+    }
+}

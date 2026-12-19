@@ -1,0 +1,28 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 77;
+ objects = {
+  A100000000000000000000001 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2700; TargetAttributes = {A100000000000000000000002 = {CreatedOnToolsVersion = 27.2;};};}; buildConfigurationList = A100000000000000000000010; compatibilityVersion = "Xcode 16.0"; developmentRegion = zh_CN; hasScannedForEncodings = 0; knownRegions = (zh_CN, en, Base); mainGroup = A100000000000000000000003; minimizedProjectReferenceProxies = 1; packageReferences = (A100000000000000000000020); preferredProjectObjectVersion = 77; productRefGroup = A100000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (A100000000000000000000002,);};
+  A100000000000000000000002 = {isa = PBXNativeTarget; buildConfigurationList = A100000000000000000000011; buildPhases = (A100000000000000000000007, A100000000000000000000008, A100000000000000000000009); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (A100000000000000000000005); name = EnglishOS; packageProductDependencies = (A100000000000000000000021); productName = EnglishOS; productReference = A100000000000000000000006; productType = "com.apple.product-type.application";};
+  A100000000000000000000003 = {isa = PBXGroup; children = (A100000000000000000000005, A100000000000000000000004); sourceTree = "<group>";};
+  A100000000000000000000004 = {isa = PBXGroup; children = (A100000000000000000000006,); name = Products; sourceTree = "<group>";};
+  A100000000000000000000005 = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A100000000000000000000024); explicitFileTypes = {}; explicitFolders = (); path = App; sourceTree = "<group>";};
+  A100000000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EnglishOS.app; sourceTree = BUILT_PRODUCTS_DIR;};
+  A100000000000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+  A100000000000000000000008 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A100000000000000000000022); runOnlyForDeploymentPostprocessing = 0;};
+  A100000000000000000000009 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+  A100000000000000000000010 = {isa = XCConfigurationList; buildConfigurations = (A100000000000000000000012, A100000000000000000000013); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+  A100000000000000000000011 = {isa = XCConfigurationList; buildConfigurations = (A100000000000000000000014, A100000000000000000000015); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+  A100000000000000000000012 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {CLANG_ENABLE_MODULES = YES; MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone";};};
+  A100000000000000000000013 = {isa = XCBuildConfiguration; name = Release; buildSettings = {CLANG_ENABLE_MODULES = YES; MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_OPTIMIZATION_LEVEL = "-O";};};
+  A100000000000000000000014 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {ENABLE_DEBUG_DYLIB = NO; CODE_SIGN_ENTITLEMENTS = App/EnglishOS.entitlements; CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; COMBINE_HIDPI_IMAGES = YES; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = App/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks"); PRODUCT_BUNDLE_IDENTIFIER = com.xuexin.EnglishOS; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_EMIT_LOC_STRINGS = YES;};};
+  A100000000000000000000015 = {isa = XCBuildConfiguration; name = Release; buildSettings = {CODE_SIGN_ENTITLEMENTS = App/EnglishOS.entitlements; CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; COMBINE_HIDPI_IMAGES = YES; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = App/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks"); PRODUCT_BUNDLE_IDENTIFIER = com.xuexin.EnglishOS; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_EMIT_LOC_STRINGS = YES;};};
+  A100000000000000000000020 = {isa = XCLocalSwiftPackageReference; relativePath = .;};
+  A100000000000000000000021 = {isa = XCSwiftPackageProductDependency; productName = EnglishOSCore;};
+  A100000000000000000000022 = {isa = PBXBuildFile; productRef = A100000000000000000000021;};
+  A100000000000000000000024 = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = (Info.plist, EnglishOS.entitlements); target = A100000000000000000000002;};
+ };
+ rootObject = A100000000000000000000001;
+}

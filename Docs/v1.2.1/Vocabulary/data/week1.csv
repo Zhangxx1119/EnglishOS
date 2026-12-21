@@ -1,0 +1,61 @@
+day,candidateId,meaningId,lemma,pos,ipaUS,forms,phrase,phraseZh,promptZh,model,enGloss
+1,V0001,m.sorry.1,sorry,感叹词,/ˈsɑːri/,,sorry about the delay,抱歉耽搁了,为打断同事道歉,Sorry to interrupt.,used to apologize or politely interrupt
+1,V0002,m.repeat.1,repeat,动词,/rɪˈpiːt/,repeats repeated repeated repeating,repeat the last part,重复最后一段,请对方再说一下日期,Could you repeat the date?,to say something one more time
+1,V0003,m.slowly.1,slowly,副词,/ˈsloʊli/,,speak more slowly,说慢一点,请对方慢慢读出号码,Please read the number slowly.,at a low speed
+1,V0004,m.v0004.1,hear,动词,/hɪr/,hears heard heard hearing,hear you clearly,清楚听到你说话,确认大家听得见你,Can everyone hear me?,to notice a sound with your ears
+1,V0005,m.again.1,again,副词,/əˈɡen/,,say that again,再说一遍,请对方再发一次链接,Could you send the link again?,one more time
+1,V0006,m.say.1,say,动词,/seɪ/,says said said saying,say the number,说出数字,问对方刚才说的是否是周五,Did you say Friday?,to speak words
+1,V0007,m.v0007.1,mean,动词,/miːn/,means meant meant meaning,mean the same thing,意思相同,确认对方指的是蓝色按钮,Do you mean the blue button?,to express a particular idea
+1,V0008,m.spell.1,spell,动词,/spel/,spells spelled spelled spelling,spell your name,拼写你的名字,请对方拼出街道名称,Could you spell the street name?,to name the letters of a word in order
+1,V0009,m.check.1,check,动词,/tʃek/,checks checked checked checking,check the time,核对时间,告诉同事你会核对地址,I'll check the address.,to make sure something is right
+1,V0010,m.need.1,need,动词,/niːd/,needs needed needed needing,need more time,需要更多时间,询问对方是否需要帮助,Do you need help?,to require something
+2,V0011,m.confirm.1,confirm,动词,/kənˈfɝm/,confirms confirmed confirmed confirming,confirm the scope,确认范围,请同事确认会议时间,Could you confirm the meeting time?,to make sure something is correct or agreed
+2,V0012,m.scope.1,scope,不可数名词,/skoʊp/,,in scope,在范围内,询问手机端是否在范围内,Is the mobile app in scope?,the range of things covered by a task
+2,V0013,m.v0013.1,include,动词,/ɪnˈkluːd/,includes included included including,include the chart,包含图表,询问是否要附上价格,Should I include the price?,to make something part of a group
+2,V0014,m.v0014.1,exclude,动词,/ɪkˈskluːd/,excludes excluded excluded excluding,exclude test orders,排除测试订单,请排除取消的订单,Please exclude canceled orders.,to leave something out
+2,V0015,m.v0015.1,optional,形容词,/ˈɑpʃənəl/,,an optional step,可选步骤,告诉对方照片可不传,The photo is optional.,left to your choice
+2,V0016,m.v0016.1,must,情态动词,/mʌst/,,must be ready,必须准备好,说明大家必须先测试,We must test it first.,used to say something is required
+2,V0017,m.first.1,first,形容词,/fɝst/,,the first task,第一项任务,询问第一步是什么,What's the first step?,coming before all the others
+2,V0018,m.deadline.1,deadline,名词,/ˈdedlaɪn/,deadlines,meet the deadline,按时完成,询问能否赶上截止时间,Can we meet the deadline?,the latest time to finish something
+2,V0019,m.v0019.1,by,介词,/baɪ/,,by noon,最晚中午,请对方最晚五点回复,Please reply by five.,no later than a particular time
+2,V0020,m.priority.1,priority,名词,/praɪˈɔrəti/,priorities,top priority,首要任务,说明修复登录是首要任务,Fixing login is our top priority.,something that needs attention before other things
+3,V0021,m.start.1,start,动词,/stɑrt/,starts started started starting,start a test,开始测试,说明测试将在十点开始,The test will start at ten.,to begin
+3,V0022,m.finish.1,finish,动词,/ˈfɪnɪʃ/,finishes finished finished finishing,finish the report,完成报告,问同事何时能完成检查,When can you finish the checks?,to complete something
+3,V0023,m.still.1,still,副词,/stɪl/,,still testing,还在测试,说明你还在等待,I'm still waiting.,continuing up to now
+3,V0024,m.yet.1,yet,副词,/jet/,,not ready yet,尚未准备好,说明尚未收到文件,I haven't received the file yet.,"up to now, especially in questions and negative statements"
+3,V0025,m.ready.1,ready,形容词,/ˈredi/,,be ready,准备就绪,询问演示准备好了没有,Is the demo ready?,prepared for use or action
+3,V0026,m.progress.1,progress,名词,/ˈprɑːɡres/,,make progress,取得进展,说今天有了一些进展,We made some progress today.,movement toward a goal
+3,V0027,m.v0027.1,today,副词,/təˈdeɪ/,,later today,今天晚些时候,提议今天讨论这件事,Let's discuss this today.,on this day
+3,V0028,m.tomorrow.1,tomorrow,副词,/təˈmɔːroʊ/,,tomorrow morning,明天上午,说明明天再试,I'll try again tomorrow.,on the day after today
+3,V0029,m.before.1,before,介词,/bɪˈfɔːr/,,before lunch,午饭前,请同事会前发笔记,Please send the notes before the meeting.,earlier than a time or event
+3,V0030,m.update.1,update,名词,/ˈʌpdeɪt/,updates,give an update,同步进展,承诺最迟三点同步进展,I'll give you an update by three.,new information about a situation
+4,V0031,m.v0031.1,issue,名词,/ˈɪʃuː/,issues,a login issue,登录问题,说明支付出了问题,There's an issue with payments.,a problem that needs attention
+4,V0032,m.error.1,error,名词,/ˈerər/,errors,get an error,遇到报错,询问同事是否看到了报错,Did you see an error?,a mistake or a problem reported by a system
+4,V0033,m.v0033.1,happen,动词,/ˈhæpən/,happens happened happened happening,happen again,再次发生,问这种情况多久发生一次,How often does this happen?,to take place
+4,V0034,m.v0034.1,when,疑问副词,/wen/,,when did it start,什么时候开始的,询问何时首次看到报错,When did you first see the error?,at what time
+4,V0035,m.v0035.1,only,副词,/ˈoʊnli/,,only on mobile,只在移动端,说明只在晚上发生,It only happens at night.,"limited to one person, thing or situation"
+4,V0036,m.affect.1,affect,动词,/əˈfekt/,affects affected affected affecting,affect users,影响用户,询问是否影响新订单,Does it affect new orders?,to have an effect on something
+4,V0037,m.v0037.1,reason,名词,/ˈriːzən/,reasons,the reason for the delay,延迟的原因,问大家是否知道原因,Do we know the reason?,why something happens
+4,V0038,m.v0038.1,reproduce,动词,/ˌriːprəˈduːs/,reproduces reproduced reproduced reproducing,reproduce the issue,复现问题,请同事尝试在手机上复现,Can you reproduce it on your phone?,to make the same problem happen again
+4,V0039,m.result.1,result,名词,/rɪˈzʌlt/,results,the test result,测试结果,请同事分享结果,Please share the result.,what you get after a test or action
+4,V0040,m.fail.1,fail,动词,/feɪl/,fails failed failed failing,fail the test,未通过测试,询问为什么测试没有通过,Why did the test fail?,to be unsuccessful
+5,V0041,m.log.1,log,名词,/lɔɡ/,logs,check the logs,查看日志,说明日志中有一条报错,There's an error in the log.,a record of events in a system
+5,V0042,m.service.1,service,名词,/ˈsɝvɪs/,services,restore the service,恢复服务,询问服务是否恢复在线,Is the service back online?,a system that does a particular job for users
+5,V0043,m.restart.1,restart,动词,/ˌriːˈstɑrt/,restarts restarted restarted restarting,restart the service,重启服务,说明无需重启应用,You don't need to restart the app.,to start a system again
+5,V0044,m.fix.1,fix,动词,/fɪks/,fixes fixed fixed fixing,fix the problem,修复问题,问谁能修复这个问题,Who can fix this issue?,to make something work correctly again
+5,V0045,m.v0045.1,temporary,形容词,/ˈtempəˌreri/,,a temporary solution,临时方案,强调这只是临时调整,This is only a temporary change.,lasting for a limited time
+5,V0046,m.v0046.1,try,动词,/traɪ/,tries tried tried trying,try again,再试一次,请对方换个浏览器试试,Please try another browser.,to make an attempt or test a different option
+5,V0047,m.work.1,work,动词,/wɝk/,works worked worked working,work as expected,按预期运行,询问链接是否还能用,Does the link still work?,to operate successfully
+5,V0048,m.v0048.1,wait,动词,/weɪt/,waits waited waited waiting,wait for a reply,等待回复,请对方等两分钟,Please wait two minutes.,to let time pass until something happens
+5,V0049,m.recover.1,recover,动词,/rɪˈkʌvər/,recovers recovered recovered recovering,recover from a failure,从故障中恢复,问服务是否会自动恢复,Will the service recover on its own?,to return to a normal state
+5,V0050,m.monitor.1,monitor,动词,/ˈmɑnətər/,monitors monitored monitored monitoring,monitor the system,监控系统,承诺观察错误率半小时,We'll monitor the error rate for half an hour.,to watch something over time for changes
+6,V0051,m.send.1,send,动词,/send/,sends sent sent sending,send a link,发送链接,请对方发最新版本,Please send the latest version.,to make something go to another person
+6,V0052,m.file.1,file,名词,/faɪl/,files,open the file,打开文件,说明文件太大,The file is too large.,a named collection of data on a computer
+6,V0053,m.link.1,link,名词,/lɪŋk/,links,a download link,下载链接,请对方发新链接,Could you send me a new link?,a way to open a page or resource by clicking
+6,V0054,m.receive.1,receive,动词,/rɪˈsiːv/,receives received received receiving,receive a message,收到消息,问同事是否收到邀请,Did you receive the invitation?,to get something that was sent
+6,V0055,m.reply.1,reply,动词,/rɪˈplaɪ/,replies replied replied replying,reply to a message,回复消息,说明午饭后会回复,I'll reply after lunch.,to give an answer
+6,V0056,m.request.1,request,名词,/rɪˈkwest/,requests,a change request,变更请求,请同事核对这个请求,Please check this request.,a statement asking for something
+6,V0057,m.report.1,report,名词,/rɪˈpɔːrt/,reports,a weekly report,周报,问应该把报告发给谁,Who should I send the report to?,a document that gives information about a subject
+6,V0058,m.message.1,message,名词,/ˈmesɪdʒ/,messages,leave a message,留言,说明你刚看到了消息,I just saw your message.,a short piece of information sent to someone
+6,V0059,m.share.1,share,动词,/ʃer/,shares shared shared sharing,share a file,共享文件,请同事分享会议笔记,Could you share the meeting notes?,to let another person see or use something
+6,V0060,m.later.1,later,副词,/ˈleɪtər/,,later this week,本周晚些时候,提议晚点讨论,Let's discuss it later.,at a time after now

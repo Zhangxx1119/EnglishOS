@@ -1,0 +1,56 @@
+[
+  {
+    "family":"w1.transfer.1","fromDay":1,
+    "audioText":"Please book room fourteen for the team, not room forty.",
+    "prompt":"当面确认预订细节，再写一句预订计划。",
+    "must":["十四号房","明确区分四十号房","计划预订"],
+    "oral":["Room fourteen, one four, not forty. Is that right?","Just to confirm, you want room fourteen instead of forty, right?"],
+    "message":"I'll book room fourteen for the team.",
+    "reject":"I'll book room forty.","why":"房间号听错。"
+  },
+  {
+    "family":"w1.transfer.2","fromDay":2,
+    "audioText":"Send the list of returned items by Thursday. Leave out damaged items. Photos are optional.",
+    "prompt":"复述清单范围和时间，再写一句交付说明，说明是否附照片。",
+    "must":["退货清单","排除损坏商品","最迟周四","照片可选"],
+    "oral":["Returns without damaged items by Thursday, and photos are optional, right?","So you need the returns list by Thursday, excluding damaged items. I can skip the photos, correct?"],
+    "message":"I'll send the returns list by Thursday, without damaged items or the optional photos.",
+    "reject":"I'll include damaged items and send it on Friday.","why":"范围与截止时间都错。"
+  },
+  {
+    "family":"w1.transfer.3","fromDay":3,
+    "audioText":"The data check is still running. Please send an update by eleven. We don't need a final answer yet.",
+    "prompt":"确认检查状态和承诺，再给同事写一条消息。",
+    "must":["仍在检查","最迟十一点同步","不承诺完成"],
+    "oral":["The check is still running. You need an update by eleven, right?","So it's still in progress, and a progress report by eleven is enough?"],
+    "message":"The data check is still running. I'll send an update by eleven.",
+    "reject":"I'll finish the check by eleven.","why":"把进度承诺改成完成承诺。"
+  },
+  {
+    "family":"w1.transfer.4","fromDay":4,
+    "audioText":"Since Monday, only new users have seen an error when they upload a photo.",
+    "prompt":"复述时间、人群和触发动作，再写一句故障摘要。",
+    "must":["周一起","仅新用户","上传照片时报错"],
+    "oral":["Since Monday, only new users have had trouble uploading photos, right?","So the photo upload error started on Monday and affects new users only?"],
+    "message":"Since Monday, only new users have reported an error when uploading photos.",
+    "reject":"All users have had trouble signing in since Monday.","why":"用户范围和触发动作错误。"
+  },
+  {
+    "family":"w1.transfer.5","fromDay":5,
+    "audioText":"Use the backup printer for now. Watch the main printer for twenty minutes before you switch back.",
+    "prompt":"确认临时方案和观察要求，再给下一班写一句交接说明。",
+    "must":["暂用备用打印机","观察主打印机二十分钟","不提前切回"],
+    "oral":["Use the backup for now and watch the main printer for twenty minutes before switching back, right?","So we'll use the spare printer while we monitor the main one for twenty minutes before switching back?"],
+    "message":"Use the backup printer and monitor the main one for twenty minutes before switching back.",
+    "reject":"Switch back to the main printer now.","why":"省略观察要求，提前切换。"
+  },
+  {
+    "family":"w1.transfer.6","fromDay":6,
+    "audioText":"After the demo, send Mia the latest price list as a file, not a link. Ask her to confirm receipt.",
+    "prompt":"复述时间、接收人、内容和发送方式，再写一条索要回执的消息。",
+    "must":["演示结束后","发给 Mia","最新版价目表附件","请对方确认收到"],
+    "oral":["After the demo, I'll send Mia the latest price list as an attachment and ask her to confirm receipt. Correct?","So Mia needs the latest price list as a file after the demo, and I should ask her to confirm she got it?"],
+    "message":"Hi Mia, now that the demo is over, I've attached the latest price list. Please confirm you received it.",
+    "reject":"I'll send Mia the link before the demo.","why":"时间和发送方式错误。"
+  }
+]

@@ -1,0 +1,121 @@
+family,meaningId,script,correctZh,distractorZh
+w1.v0001.a,m.sorry.1,"Sorry, I joined the wrong call.",进错会议,会议取消
+w1.v0001.b,m.sorry.1,"Sorry, I sent the old list.",发错清单版本,遗漏附件
+w1.v0002.a,m.repeat.1,Please repeat the room number.,重说房间号,重说手机号
+w1.v0002.b,m.repeat.1,Can you repeat the last question?,重复最后一个问题,回答第一个问题
+w1.v0003.a,m.slowly.1,"Read the code slowly, please.",放慢读代码的速度,把代码写下来
+w1.v0003.b,m.slowly.1,The page loads slowly after lunch.,午后加载慢,午后无法登录
+w1.v0004.a,m.v0004.1,I can hear Sam but not Jo.,只听得到 Sam,两人都听得到
+w1.v0004.b,m.v0004.1,Can you hear that noise outside?,询问能否听到外面的噪声,请关掉音乐
+w1.v0005.a,m.again.1,Let's meet again on Tuesday.,周二再见,周四再见
+w1.v0005.b,m.again.1,The payment failed again.,支付再次失败,支付已恢复
+w1.v0006.a,m.say.1,Did you say room twelve?,确认是不是十二号房,确认是不是二十号房
+w1.v0006.b,m.say.1,What does the warning say?,询问警告内容,询问谁发了警告
+w1.v0007.a,m.v0007.1,Do you mean the old folder?,核实是否指旧文件夹,要求删除旧文件夹
+w1.v0007.b,m.v0007.1,What does this sign mean?,询问标志的含义,询问标志的位置
+w1.v0008.a,m.spell.1,Please spell your last name.,拼出姓氏,拼出名字中的第一个字母
+w1.v0008.b,m.spell.1,How do you spell the city name?,询问城市名的拼法,询问城市的读音
+w1.v0009.a,m.check.1,Can you check the total again?,再次核对总数,再算运费
+w1.v0009.b,m.check.1,I'll check with the designer.,会向设计师确认,会直接改设计
+w1.v0010.a,m.need.1,We need two more chairs.,还需要两把椅子,一共需要两把椅子
+w1.v0010.b,m.need.1,Do we need a password?,询问是否需要密码,要求立即重置密码
+w1.v0011.a,m.confirm.1,Please confirm the delivery address.,确认送货地址,确认送达日期
+w1.v0011.b,m.confirm.1,Can you confirm who is joining?,确认参会人员,确认会议议程
+w1.v0012.a,m.scope.1,Printing is outside the scope of this task.,打印不在范围内,打印也要做
+w1.v0012.b,m.scope.1,The scope now covers returns.,现在也包括退货,现在也包括配送
+w1.v0013.a,m.v0013.1,Does the price include tax?,询问价格是否含税,询问税费多少
+w1.v0013.b,m.v0013.1,Please include the order number.,要附上订单号,要附上电话号码
+w1.v0014.a,m.v0014.1,Exclude the weekend from the count.,统计时去掉周末,只统计周末
+w1.v0014.b,m.v0014.1,Please exclude the draft pages.,去掉草稿页,保留所有页
+w1.v0015.a,m.v0015.1,The afternoon meeting is optional.,下午会议可以不参加,下午会议取消了
+w1.v0015.b,m.v0015.1,A second phone number is optional.,第二个号码选填,两个号码都必填
+w1.v0016.a,m.v0016.1,All visitors must sign in.,访客必须登记,访客可以直接进入
+w1.v0016.b,m.v0016.1,We must keep a copy.,必须留存副本,必须删除副本
+w1.v0017.a,m.first.1,The first train leaves at six.,首班车六点发车,末班车六点发车
+w1.v0017.b,m.first.1,Use the first column for names.,第一列放姓名,最后一列放姓名
+w1.v0018.a,m.deadline.1,The deadline moved to Wednesday.,截止改为周三,截止改为周五
+w1.v0018.b,m.deadline.1,We missed the deadline by one day.,逾期一天,提前一天完成
+w1.v0019.a,m.v0019.1,Please arrive by nine.,最晚九点到,九点后到
+w1.v0019.b,m.v0019.1,We need your answer by Monday.,最迟周一答复,从周一才开始处理
+w1.v0020.a,m.priority.1,Safety is our top priority.,安全优先,速度优先
+w1.v0020.b,m.priority.1,This request has low priority.,此请求优先级低,必须马上处理
+w1.v0021.a,m.start.1,Can we start after lunch?,提议午餐后开始,提议午餐前结束
+w1.v0021.b,m.start.1,The sale will start at midnight.,零点开售,中午开售
+w1.v0022.a,m.finish.1,I'll finish the slides tonight.,今晚做完幻灯片,明早开始做幻灯片
+w1.v0022.b,m.finish.1,Did you finish reading the notes?,询问是否读完笔记,询问是否写完笔记
+w1.v0023.a,m.still.1,The printer is still offline.,打印机仍离线,打印机已恢复
+w1.v0023.b,m.still.1,Are you still in the office?,询问是否还在办公室,询问明天是否来上班
+w1.v0024.a,m.yet.1,Has the order arrived yet?,询问订单到了没有,要求取消订单
+w1.v0024.b,m.yet.1,We haven't chosen a date yet.,尚未定日期,已确定日期
+w1.v0025.a,m.ready.1,Your lunch is ready for pickup.,午餐可以取了,午餐还要等
+w1.v0025.b,m.ready.1,The new version isn't ready.,新版本尚未就绪,新版本已上线
+w1.v0026.a,m.progress.1,We're making progress on the design.,设计有进展,设计已定稿
+w1.v0026.b,m.progress.1,Can you show me your progress so far?,想看目前的进度,要求提交最终成果
+w1.v0027.a,m.v0027.1,The shop closes early today.,今天提前关门,今天延迟开门
+w1.v0027.b,m.v0027.1,Can we decide today?,想今天做决定,决定下周再说
+w1.v0028.a,m.tomorrow.1,The package will arrive tomorrow.,明天送到,明天发出
+w1.v0028.b,m.tomorrow.1,Are you free tomorrow afternoon?,询问明天下午是否有空,确认今天下午是否有空
+w1.v0029.a,m.before.1,Save your work before the break.,休息前保存,休息后再保存
+w1.v0029.b,m.before.1,Call me before you leave.,离开前打电话,到家后打电话
+w1.v0030.a,m.update.1,Here's a quick update on hiring.,简报招聘进展,宣布招聘结束
+w1.v0030.b,m.update.1,Could we get an update on the shipment?,想了解发货进展,希望更换地址
+w1.v0031.a,m.v0031.1,We found an issue with the map.,地图有问题,路线已确认
+w1.v0031.b,m.v0031.1,Is the billing issue resolved?,询问账单问题是否解决,申请一份账单
+w1.v0032.a,m.error.1,The screen shows a network error.,网络报错,密码错误
+w1.v0032.b,m.error.1,I get an error when I print.,打印时报错,保存时报错
+w1.v0033.a,m.v0033.1,Did this happen before the upgrade?,询问是否在升级前发生,询问是否需要升级
+w1.v0033.b,m.v0033.1,What will happen if I close this window?,询问关闭窗口的后果,要求关闭所有窗口
+w1.v0034.a,m.v0034.1,When can we test the new page?,问何时能测试,问谁在测试
+w1.v0034.b,m.v0034.1,When does your shift end?,问何时下班,问何时上班
+w1.v0035.a,m.v0035.1,Only managers can see this page.,仅经理可见,全员可见
+w1.v0035.b,m.v0035.1,We have only ten minutes left.,只剩十分钟,已过十分钟
+w1.v0036.a,m.affect.1,Will the storm affect delivery?,问风暴是否影响配送,问风暴何时结束
+w1.v0036.b,m.affect.1,This won't affect existing customers.,现有客户不受影响,现有客户全部受影响
+w1.v0037.a,m.v0037.1,What's the reason for the refund?,询问退款原因,询问退款金额
+w1.v0037.b,m.v0037.1,We found the reason for the crash.,找到崩溃原因,已经修复崩溃
+w1.v0038.a,m.v0038.1,I can reproduce the bug on a tablet.,平板上能复现,平板上不能复现
+w1.v0038.b,m.v0038.1,Can you reproduce it with a new account?,想用新账号试着复现,想删除旧账号
+w1.v0039.a,m.result.1,The second result looks different.,第二个结果有差异,两次结果相同
+w1.v0039.b,m.result.1,We're waiting for the survey result.,在等调查结果,在等测试账号
+w1.v0040.a,m.fail.1,Did the upload fail at the end?,询问是否在最后上传失败,询问是否还没开始
+w1.v0040.b,m.fail.1,The check may fail without a date.,缺日期可能检查失败,填写日期一定失败
+w1.v0041.a,m.log.1,The log shows two attempts.,日志中有两次尝试,日志缺两条记录
+w1.v0041.b,m.log.1,Please save the log from yesterday.,保存昨天的日志,清空今天的日志
+w1.v0042.a,m.service.1,The search service is unavailable.,搜索服务不可用,付款服务不可用
+w1.v0042.b,m.service.1,Our email service is running again.,邮件服务恢复了,邮件服务即将停机
+w1.v0043.a,m.restart.1,Can you restart your laptop?,请求重启电脑,请求关闭应用
+w1.v0043.b,m.restart.1,Don't restart the server yet.,暂时别重启服务器,立即重启服务器
+w1.v0044.a,m.fix.1,Can we fix the spelling today?,问今天能否改正拼写,问拼写是否已改好
+w1.v0044.b,m.fix.1,We still need to fix the search page.,搜索页仍待修复,搜索页已修复
+w1.v0045.a,m.v0045.1,This is a temporary address.,临时地址,永久地址
+w1.v0045.b,m.v0045.1,The price change is temporary.,价格调整是暂时的,价格以后一直不变
+w1.v0046.a,m.v0046.1,Try the green button instead.,改试绿色按钮,不要点绿色按钮
+w1.v0046.b,m.v0046.1,Can we try a smaller file?,提议试个小文件,要求发送最大的文件
+w1.v0047.a,m.work.1,The camera doesn't work in this app.,摄像头在此应用中无法使用,此应用没有安装
+w1.v0047.b,m.work.1,Will this plan work for you?,问方案是否可行,要求换掉方案
+w1.v0048.a,m.v0048.1,Please wait until the light turns green.,等绿灯再行动,等红灯再行动
+w1.v0048.b,m.v0048.1,We can't wait another week.,不能再等一周,愿意再等一周
+w1.v0049.a,m.recover.1,Will the system recover by noon?,问系统能否最晚中午恢复,宣布系统中午一定恢复
+w1.v0049.b,m.recover.1,It took a day to recover from the outage.,中断后用一天恢复,一天后才中断
+w1.v0050.a,m.monitor.1,We'll monitor orders overnight.,整夜观察订单,整夜暂停下单
+w1.v0050.b,m.monitor.1,Can you monitor the queue until six?,请观察队列到六点,请六点开始清空队列
+w1.v0051.a,m.send.1,Send the receipt to Kim.,把收据发给 Kim,向 Kim 索要收据
+w1.v0051.b,m.send.1,Can you send it after the call?,请通话后再发,请通话前发
+w1.v0052.a,m.file.1,This file is empty.,文件内容为空,文件打不开
+w1.v0052.b,m.file.1,Which file did you rename?,问改了哪个文件名,问删了哪个文件
+w1.v0053.a,m.link.1,The link expires tonight.,链接今晚失效,链接今晚启用
+w1.v0053.b,m.link.1,Please use the link in the chat.,使用聊天里的链接,使用邮件里的链接
+w1.v0054.a,m.receive.1,Did you receive both boxes?,问两箱是否都收到,问两箱是否已寄出
+w1.v0054.b,m.receive.1,You'll receive a code by text.,通过短信收验证码,通过电话听验证码
+w1.v0055.a,m.reply.1,Please reply to everyone.,请回复所有人,请仅回复发件人
+w1.v0055.b,m.reply.1,No need to reply tonight.,今晚不必回复,今晚必须回复
+w1.v0056.a,m.request.1,Your request is under review.,请求正在审核,请求已通过
+w1.v0056.b,m.request.1,We got a request for more seats.,有人请求增加座位,有人请求取消座位
+w1.v0057.a,m.report.1,The report covers June only.,报告仅涵盖六月,报告涵盖整个夏季
+w1.v0057.b,m.report.1,Is the sales report on your desk?,询问销售报告是否在桌上,请打印销售报告
+w1.v0058.a,m.message.1,I left a message for Lee.,给 Lee 留了言,收到了 Lee 的留言
+w1.v0058.b,m.message.1,The message has no date.,消息没有日期,消息没有姓名
+w1.v0059.a,m.share.1,Please share the schedule with the team.,与团队共享日程,只给经理看日程
+w1.v0059.b,m.share.1,Can I share this photo with Jo?,想确认照片能否给 Jo 看,请 Jo 帮忙拍照
+w1.v0060.a,m.later.1,I'll explain the change later.,稍后解释改动,立即撤销改动
+w1.v0060.b,m.later.1,Can we leave a little later?,提议晚一点出发,提议早一点出发

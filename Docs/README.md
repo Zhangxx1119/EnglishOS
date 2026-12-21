@@ -1,11 +1,12 @@
 # EnglishOS 开发文档
 
-拉取项目后，从下表选择迭代和模块，打开对应的需求与技术方案。当前待开发的是单词模块，建议从 M0 开始。目录版本表示规划迭代，文件名中的版本表示文档修订。客户端和课包按各自的版本号发布。
+拉取项目后，从下表选择迭代和模块，打开对应的需求与技术方案。当前单词模块从 [v1.2.1 的 Qoder 接手说明](v1.2.1/Vocabulary/QODER.md) 开始，沿用 v1.2.0 基线。目录版本表示规划迭代，文件名中的版本表示文档修订。客户端和课包按各自的版本号发布。
 
 | 迭代 | 模块 | 产品需求 | 技术方案 | 状态 |
 |---|---|---|---|---|
 | v1.0.0 | 产品全局 | [EnglishOS PRD v1.0](v1.0.0/Overview/EnglishOS-PRD-v1.0.md) | [macOS 技术方案 v1.0](v1.0.0/Overview/EnglishOS-macOS-Technical-Design-v1.0.md) | 全局基线，保留根目录原版以兼容旧引用 |
-| v1.2.0（暂定） | 单词与词典 | [单词模块 PRD v1.0](v1.2.0/Vocabulary/EnglishOS-Vocabulary-PRD-v1.0.md) | [单词模块技术方案 v1.0](v1.2.0/Vocabulary/EnglishOS-Vocabulary-Technical-Design-v1.0.md) | 本地工作区已实现核心模块（M0/M1 通过，M2/M3 部分；进度与缺口见同目录 Development-Progress / Pending-Issues） |
+| v1.2.0 | 单词与词典 | [单词模块 PRD v1.0](v1.2.0/Vocabulary/EnglishOS-Vocabulary-PRD-v1.0.md) | [单词模块技术方案 v1.0](v1.2.0/Vocabulary/EnglishOS-Vocabulary-Technical-Design-v1.0.md) | 核心功能已入库，首周完整验收见下一轮 |
+| v1.2.1 | [首周教材与离线词库](v1.2.1/Vocabulary/README.md) | [首周教材](v1.2.1/Vocabulary/Week-1.md) · [内容建设](v1.2.1/Vocabulary/Content-Plan.md) | [数据库设计](v1.2.1/Vocabulary/Database-Design.md) · [Qoder 接手](v1.2.1/Vocabulary/QODER.md) | 教材草案与建库工具已提交，客户端接入与审校待完成 |
 
 **已有课包 1.1.0**　参见[仓库说明](../README.md)中的「离线课包 1.1.0」和[集成提交 a8b2413](https://github.com/Zhangxx1119/EnglishOS/commit/a8b24138d4432047861400ba6c99582342f2e36b)。单词模块沿用这批教材的词条 ID。
 

@@ -1,0 +1,56 @@
+[
+  {
+    "day":1,"goal":"听不清就请求重说，核对数字",
+    "focus":["repeat the last part","speak more slowly","say that again"],
+    "frames":["Could you ___?","Do you mean ___?"],
+    "dialogue":[["A","Please send me fifteen labels.","请给我发十五张标签。"],["B","Sorry, could you say that again?","抱歉，可以再说一遍吗？"],["A","Fifteen. One five.","十五，一五。"],["B","Got it. I'll send fifteen labels.","明白了。我会发十五张标签。"]],
+    "cue":"对比 fifteen 和 fifty。拿不准时把每一位数字单独读出来。",
+    "swap":"换成十三和三十。先请对方说慢一点，再逐位确认三十。",
+    "exit":"Could you speak more slowly? Do you mean thirty, three zero?"
+  },
+  {
+    "day":2,"goal":"确认要交什么、可以省略什么和最晚时间",
+    "focus":["confirm the scope","include the chart","meet the deadline"],
+    "frames":["Should I include ___?","Do you need it by ___?"],
+    "dialogue":[["A","We need the order list by noon.","我们最迟中午要拿到订单清单。"],["B","Should I include the chart too?","需要加图表吗？"],["A","The chart is optional. Please exclude test orders.","图表可选。请排除测试订单。"],["B","Okay. I'll send the list without test orders by noon.","好，最迟中午我会发不含测试订单的清单。"]],
+    "cue":"by noon 包含中午这个截止点。optional 表示不做也可以，exclude 要求排除。",
+    "swap":"改成发票清单，排除草稿，最晚下午两点。先问是否要附照片，再复述交付内容。",
+    "exit":"Should I include photos? I'll send the invoice list without drafts by two this afternoon."
+  },
+  {
+    "day":3,"goal":"区分完成、仍在处理和承诺同步进展",
+    "focus":["make progress","be ready","give an update"],
+    "frames":["I'm still working on ___.","I'll give you an update by ___."],
+    "dialogue":[["A","Is the new page ready?","新页面好了吗？"],["B","Not yet. I'm still testing it.","还没好。我还在测试。"],["A","When can you give me an update?","什么时候能同步进展？"],["B","I'll give you an update by four this afternoon.","我最晚下午四点同步进展。"]],
+    "cue":"still 后面说正在做的事。not yet 表示还没完成。give an update 只承诺同步进展。",
+    "swap":"换成支付测试，仍在进行，最迟下午五点回报。不要承诺五点完成。",
+    "exit":"I'm still testing payments. I'll give you an update by five this afternoon."
+  },
+  {
+    "day":4,"goal":"问清故障发生时间和受影响范围",
+    "focus":["reproduce the issue","affect users","get an error"],
+    "frames":["When did ___ start?","Does it only happen on ___?"],
+    "dialogue":[["A","I get an error when I sign in.","我登录时报错。"],["B","When did this problem start?","这个问题什么时候开始的？"],["A","This morning. It only happens on my phone.","今天早上。只在我手机上出现。"],["B","I'll try to reproduce the issue on a phone.","我会尝试在手机上复现。"]],
+    "cue":"先问 when，再确认 only 限定的范围。未验证前保留对方的观察范围。",
+    "swap":"场景改成导出失败。询问从什么时候开始，是否只在平板上发生。",
+    "exit":"When did the export issue start? Does it only happen on tablets?"
+  },
+  {
+    "day":5,"goal":"给出临时做法，区分服务恢复和彻底修复",
+    "focus":["check the logs","restart the service","monitor the system"],
+    "frames":["Could you try ___?","We'll monitor it for ___."],
+    "dialogue":[["A","The app won't open.","应用打不开。"],["B","Could you try the web version? It's a temporary solution.","能试一下网页版吗？这是临时办法。"],["A","That works. Is the app fixed?","能用。应用修好了吗？"],["B","Not yet. We'll check the logs and monitor the system for an hour.","还没。我们会查看日志，再观察系统一小时。"]],
+    "cue":"temporary 表示临时。for an hour 是时长。能绕过问题不代表原因已经消失。",
+    "swap":"建议暂用旧版本，继续观察半小时。不能声称故障已修复。",
+    "exit":"Could you try the old version for now? We'll monitor the system for half an hour."
+  },
+  {
+    "day":6,"goal":"确认接收人、文件版本和回复时机",
+    "focus":["share a file","send a link","reply to a message"],
+    "frames":["Did you receive ___?","I'll send it after ___."],
+    "dialogue":[["A","Did you receive the weekly report?","收到周报了吗？"],["B","I got the message, but the link won't open.","收到消息了，但链接打不开。"],["A","I'll send a new link after lunch.","午饭后我会发新链接。"],["B","Thanks. I'll reply when I can open the file.","谢谢，能打开文件后我会回复。"]],
+    "cue":"收到消息、收到文件和能打开文件是三件事。说清楚卡在哪一步。",
+    "swap":"改成会议笔记。先确认是否收到，再说明通话后会发送新版。",
+    "exit":"Did you receive the meeting notes? I'll send the new version after the call."
+  }
+]

@@ -982,4 +982,275 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(engine.learning.formalRecords().isEmpty)
         XCTAssertTrue(engine.packs.activationRows(status: "active").contains { $0.packId == "B01" })
     }
+
+    // MARK: - 记单词与个人词书
+
+    func testWordbookImportPreviewAndCommit() throws {
+        let engine = try makeEngine()
+        let now = date(dayOffset: 0)
+        let csv = """
+        word,phonetic,meaning,example,translation,pos
+        resilient,/rɪˈzɪliənt/,有韧性的,"She is resilient, even after setbacks.",她很有韧性，经历挫折也不放弃。,adj
+        check,/tʃek/,检查,,,v
+        resilient,,重复释义,,,adj
+        ,,,,,
+        broken,/x/,,,,
+        """
+        let preview = engine.wordbook.previewImport(text: csv, catalog: engine.catalog)
+        XCTAssertEqual(preview.totalRows, 4)
+        XCTAssertEqual(preview.newCount, 1)
+        XCTAssertEqual(preview.duplicateCount, 2)
+        XCTAssertEqual(preview.invalidCount, 1)
+        let newRow = try XCTUnwrap(preview.rows.first { $0.status == .new })
+        XCTAssertEqual(newRow.lemma, "resilient")
+        XCTAssertEqual(newRow.example, "She is resilient, even after setbacks.")
+        XCTAssertEqual(newRow.exampleZh, "她很有韧性，经历挫折也不放弃。")
+        XCTAssertEqual(newRow.pos, "adj")
+        XCTAssertTrue(preview.rows.contains { $0.lemma == "check" && $0.status == .duplicateBuiltin })
+        XCTAssertTrue(preview.rows.contains { $0.lemma == "resilient" && $0.status == .duplicateInFile })
+        XCTAssertTrue(preview.rows.contains { $0.status == .invalid && $0.note == "缺少中文释义" })
+
+        let inserted = engine.wordbook.commitImport(preview, catalog: engine.catalog, now: now)
+        XCTAssertEqual(inserted, 1)
+        XCTAssertEqual(engine.wordbook.commitImport(preview, catalog: engine.catalog, now: now), 0)
+        let saved = try XCTUnwrap(engine.wordbook.userWords().first)
+        XCTAssertEqual(saved.lemma, "resilient")
+        XCTAssertEqual(saved.meaning, "有韧性的")
+        XCTAssertTrue(saved.wordId.hasPrefix("uw."))
+        XCTAssertEqual(saved.source, "import")
+
+        let previewAgain = engine.wordbook.previewImport(text: csv, catalog: engine.catalog)
+        XCTAssertEqual(previewAgain.newCount, 0)
+        XCTAssertEqual(previewAgain.duplicateCount, 3)
+        XCTAssertEqual(previewAgain.invalidCount, 1)
+
+        let exact = engine.lookup("resilient")
+        XCTAssertEqual(exact.entries.first?.lemma, "resilient")
+        XCTAssertEqual(exact.entries.first?.meanings.first?.cn, "有韧性的")
+        XCTAssertFalse(engine.lookup("resil").entries.isEmpty)
+        XCTAssertTrue(engine.lookup("韧性").entries.contains { $0.lemma == "resilient" })
+        XCTAssertEqual(engine.lookup("检查").entries.first?.lemma, "check")
+
+        XCTAssertThrowsError(try engine.wordbook.addUserWord(lemma: "resilient", meaning: "再来一次", catalog: engine.catalog, now: now)) { error in
+            XCTAssertEqual(error as? WordbookError, .duplicateUserWord)
+        }
+        XCTAssertThrowsError(try engine.wordbook.addUserWord(lemma: "check", meaning: "检查", catalog: engine.catalog, now: now)) { error in
+            XCTAssertEqual(error as? WordbookError, .duplicateBuiltinWord)
+        }
+        XCTAssertThrowsError(try engine.wordbook.addUserWord(lemma: "x", meaning: "  ", catalog: engine.catalog, now: now)) { error in
+            XCTAssertEqual(error as? WordbookError, .emptyMeaning)
+        }
+        let manual = try engine.wordbook.addUserWord(lemma: "Serendipity", phonetic: "/ˌserənˈdɪpəti/", meaning: "意外发现珍奇事物的运气", example: "It was pure serendipity.", exampleZh: "这纯属意外的好运。", catalog: engine.catalog, now: now)
+        XCTAssertEqual(engine.wordbook.userWords().count, 2)
+        XCTAssertEqual(manual.lemma, "Serendipity")
+        let tsv = "alpha\t阿尔法\nbeta\t贝塔\nbad-only"
+        let tsvPreview = engine.wordbook.previewImport(text: tsv, catalog: engine.catalog)
+        XCTAssertEqual(tsvPreview.newCount, 2)
+        XCTAssertEqual(tsvPreview.invalidCount, 1)
+    }
+
+    func testWordStudyRecognitionSpellingSchedule() throws {
+        let engine = try makeEngine()
+        let d0 = date(dayOffset: 0)
+        let d1 = date(dayOffset: 1)
+        let d3 = date(dayOffset: 3)
+        let d4 = date(dayOffset: 4)
+        let d10 = date(dayOffset: 10)
+        let csv = """
+        wander,/ˈwɑːndər/,漫步，闲逛,We wander in the park.,我们在公园里漫步。
+        glimpse,/ɡlɪmps/,一瞥,She caught a glimpse of the sea.,她瞥见了大海。
+        """
+        let preview = engine.wordbook.previewImport(text: csv, catalog: engine.catalog)
+        XCTAssertEqual(engine.wordbook.commitImport(preview, catalog: engine.catalog, now: d0), 2)
+        let wanderId = try XCTUnwrap(engine.wordbook.userWords().first { $0.lemma == "wander" }?.wordId)
+        let glimpseId = try XCTUnwrap(engine.wordbook.userWords().first { $0.lemma == "glimpse" }?.wordId)
+
+        var overview = engine.wordbook.overview(catalog: engine.catalog, now: d0)
+        XCTAssertEqual(overview.newCards.map { $0.lemma }, ["wander", "glimpse"])
+        XCTAssertEqual(overview.dueCount, 0)
+        XCTAssertEqual(overview.newLearnedToday, 0)
+        XCTAssertEqual(overview.dailyNewLimit, 10)
+        var plan = engine.plan(availableMinutes: 5, now: d0)
+        XCTAssertEqual(plan.newWordCount, 2)
+        XCTAssertEqual(plan.dueWordCount, 0)
+
+        // 新词第一次：看词选义
+        let start = try engine.wordbook.startAttempt(wordId: wanderId, catalog: engine.catalog, now: d0)
+        XCTAssertEqual(start.mode, .recognition)
+        XCTAssertTrue(start.isNew)
+        XCTAssertFalse(start.isReview)
+        XCTAssertEqual(start.options.count, 4)
+        let correctIndex = try XCTUnwrap(start.correctIndex)
+        XCTAssertEqual(start.options[correctIndex], "漫步，闲逛")
+        XCTAssertEqual(Set(start.options).count, 4)
+        let outcome0 = try engine.wordbook.submitAttempt(attemptId: start.attemptId, selfRating: "know", answer: start.options[correctIndex], catalog: engine.catalog, now: d0)
+        XCTAssertEqual(outcome0.classification, .independent)
+        XCTAssertEqual(outcome0.correct, true)
+        XCTAssertEqual(outcome0.intervalDays, 3)
+        XCTAssertEqual(outcome0.nextDueDay, DayClock.dayKey(for: d3))
+        XCTAssertThrowsError(try engine.wordbook.submitAttempt(attemptId: start.attemptId, selfRating: "know", answer: "x", catalog: engine.catalog, now: d0)) { error in
+            XCTAssertEqual(error as? WordbookError, .alreadySubmitted)
+        }
+        let mastery0 = try XCTUnwrap(engine.learning.masteryForWord(wordId: wanderId)[.reading])
+        XCTAssertEqual(mastery0.level, .initialIndependent)
+        XCTAssertEqual(mastery0.intervalDays, 3)
+
+        // 模糊：直接记待复练，下一学习日到期
+        let start1 = try engine.wordbook.startAttempt(wordId: glimpseId, catalog: engine.catalog, now: d0)
+        XCTAssertEqual(start1.mode, .recognition)
+        let outcome1 = try engine.wordbook.submitAttempt(attemptId: start1.attemptId, selfRating: "fuzzy", answer: nil, catalog: engine.catalog, now: d0)
+        XCTAssertEqual(outcome1.classification, .retry)
+        XCTAssertNil(outcome1.correct)
+        XCTAssertEqual(outcome1.intervalDays, 0)
+        XCTAssertEqual(outcome1.nextDueDay, DayClock.dayKey(for: d1))
+        let mastery1 = try XCTUnwrap(engine.learning.masteryForWord(wordId: glimpseId)[.reading])
+        XCTAssertEqual(mastery1.level, .needsRetrain)
+        XCTAssertEqual(mastery1.retryCount, 1)
+        let activeTask1 = try XCTUnwrap(engine.learning.activeReviewTasks().first { $0.targetKind == "word" && $0.targetId == glimpseId })
+        XCTAssertEqual(activeTask1.dueDay, DayClock.dayKey(for: d1))
+        XCTAssertEqual(activeTask1.ability, "reading")
+        XCTAssertEqual(activeTask1.origin, .auto)
+        XCTAssertTrue((activeTask1.questionHint ?? "").contains("glimpse"))
+
+        overview = engine.wordbook.overview(catalog: engine.catalog, now: d0)
+        XCTAssertTrue(overview.newCards.isEmpty)
+        XCTAssertEqual(overview.newLearnedToday, 2)
+        XCTAssertEqual(overview.totalNewWords, 0)
+        plan = engine.plan(availableMinutes: 5, now: d0)
+        XCTAssertEqual(plan.newWordCount, 0)
+        XCTAssertEqual(plan.dueWordCount, 0)
+
+        // 第 1 天：上一轮待复练到期，仍用看词选义；认对后重新按 3 天安排
+        overview = engine.wordbook.overview(catalog: engine.catalog, now: d1)
+        XCTAssertEqual(overview.dueEntries.map { $0.card.lemma }, ["glimpse"])
+        XCTAssertEqual(overview.dueEntries.first?.task.id, activeTask1.id)
+        plan = engine.plan(availableMinutes: 5, now: d1)
+        XCTAssertEqual(plan.dueWordCount, 1)
+        XCTAssertEqual(plan.newWordCount, 0)
+        let start2 = try engine.wordbook.startAttempt(wordId: glimpseId, catalog: engine.catalog, now: d1)
+        XCTAssertEqual(start2.mode, .recognition)
+        XCTAssertFalse(start2.isNew)
+        let correctIndex2 = try XCTUnwrap(start2.correctIndex)
+        let outcome2 = try engine.wordbook.submitAttempt(attemptId: start2.attemptId, selfRating: "know", answer: start2.options[correctIndex2], catalog: engine.catalog, now: d1)
+        XCTAssertEqual(outcome2.classification, .independent)
+        XCTAssertEqual(outcome2.nextDueDay, DayClock.dayKey(for: d4))
+        XCTAssertEqual(outcome2.intervalDays, 3)
+
+        // 第 3 天：首轮认对到期，换拼写场景；正确后间隔 3 → 7 天
+        overview = engine.wordbook.overview(catalog: engine.catalog, now: d3)
+        XCTAssertEqual(overview.dueEntries.map { $0.card.lemma }, ["wander"])
+        let start3 = try engine.wordbook.startAttempt(wordId: wanderId, catalog: engine.catalog, now: d3)
+        XCTAssertEqual(start3.mode, .spelling)
+        XCTAssertTrue(start3.options.isEmpty)
+        XCTAssertNil(start3.correctIndex)
+        let wrongSpell = try engine.wordbook.submitAttempt(attemptId: start3.attemptId, selfRating: "know", answer: "wonder", catalog: engine.catalog, now: d3)
+        XCTAssertEqual(wrongSpell.classification, .retry)
+        XCTAssertEqual(wrongSpell.correct, false)
+
+        // 拼写错误后第二天回到看词选义；重新认对恢复 3 天
+        let d4Overview = engine.wordbook.overview(catalog: engine.catalog, now: d4)
+        XCTAssertEqual(Set(d4Overview.dueEntries.map { $0.card.lemma }), Set(["wander", "glimpse"]))
+        // 用另一个新词走完整拼写升级路径
+        let csv2 = "serene,/səˈriːn/,宁静的,The lake is serene in the morning.,清晨的湖面很宁静。"
+        let preview2 = engine.wordbook.previewImport(text: csv2, catalog: engine.catalog)
+        XCTAssertEqual(engine.wordbook.commitImport(preview2, catalog: engine.catalog, now: d0), 1)
+        let sereneId = try XCTUnwrap(engine.wordbook.userWords().first { $0.lemma == "serene" }?.wordId)
+        let sereneStart = try engine.wordbook.startAttempt(wordId: sereneId, catalog: engine.catalog, now: d0)
+        XCTAssertEqual(sereneStart.mode, .recognition)
+        let sereneOutcome0 = try engine.wordbook.submitAttempt(attemptId: sereneStart.attemptId, selfRating: "know", answer: "宁静的", catalog: engine.catalog, now: d0)
+        XCTAssertEqual(sereneOutcome0.classification, .independent)
+        let sereneStart3 = try engine.wordbook.startAttempt(wordId: sereneId, catalog: engine.catalog, now: d3)
+        XCTAssertEqual(sereneStart3.mode, .spelling)
+        let sereneOutcome3 = try engine.wordbook.submitAttempt(attemptId: sereneStart3.attemptId, selfRating: "know", answer: "  SERENE ", catalog: engine.catalog, now: d3)
+        XCTAssertEqual(sereneOutcome3.classification, .independent)
+        XCTAssertEqual(sereneOutcome3.correct, true)
+        XCTAssertEqual(sereneOutcome3.intervalDays, 7)
+        XCTAssertEqual(sereneOutcome3.nextDueDay, DayClock.dayKey(for: d10))
+        let sereneMastery = try XCTUnwrap(engine.learning.masteryForWord(wordId: sereneId)[.reading])
+        XCTAssertEqual(sereneMastery.level, .independent)
+        XCTAssertEqual(sereneMastery.intervalDays, 7)
+        XCTAssertEqual(sereneMastery.independentCount, 2)
+
+        let stats = engine.wordbook.weeklyStats(days: 30, now: d3)
+        XCTAssertGreaterThanOrEqual(stats.attempts, 4)
+        XCTAssertGreaterThanOrEqual(stats.independent, 3)
+        XCTAssertGreaterThanOrEqual(stats.retry, 1)
+        XCTAssertEqual(stats.masteredWords, 2)
+        XCTAssertEqual(stats.learningWords, 3)
+    }
+
+    func testWordbookBuiltinManualReviewOfflineAndRemoval() throws {
+        let engine = try makeEngine()
+        let now = date(dayOffset: 0)
+        let taskID = try XCTUnwrap(engine.learning.addManualWordReview(wordId: "check", title: "check 检查，核对", now: now))
+        var overview = engine.wordbook.overview(catalog: engine.catalog, now: now)
+        XCTAssertEqual(overview.dueEntries.count, 1)
+        XCTAssertEqual(overview.dueEntries.first?.card.lemma, "check")
+        XCTAssertEqual(overview.dueEntries.first?.card.source, "course")
+        XCTAssertNotNil(overview.dueEntries.first?.card.audioId)
+        XCTAssertTrue(overview.newCards.isEmpty)
+        let plan = engine.plan(availableMinutes: 5, now: now)
+        XCTAssertEqual(plan.dueWordCount, 1)
+        XCTAssertFalse(engine.offlineReadiness(now: now).bannerIsWarning)
+
+        let start = try engine.wordbook.startAttempt(wordId: "check", catalog: engine.catalog, now: now)
+        XCTAssertEqual(start.mode, .recognition)
+        XCTAssertFalse(start.isNew)
+        let correctIndex = try XCTUnwrap(start.correctIndex)
+        XCTAssertEqual(start.options[correctIndex], "检查，核对")
+        let outcome = try engine.wordbook.submitAttempt(attemptId: start.attemptId, selfRating: "know", answer: "检查，核对", catalog: engine.catalog, now: now)
+        XCTAssertEqual(outcome.classification, .independent)
+        XCTAssertEqual(outcome.intervalDays, 3)
+        let task = try XCTUnwrap(engine.learning.activeReviewTasks().first { $0.id == taskID })
+        XCTAssertEqual(task.origin, .manual)
+        XCTAssertEqual(task.ability, "reading")
+        XCTAssertEqual(task.dueDay, DayClock.dayKey(for: date(dayOffset: 3)))
+        XCTAssertEqual(engine.learning.masteryForWord(wordId: "check")[.reading]?.level, .initialIndependent)
+        // 手动加入的单词任务在作答后仍可移出复习
+        engine.learning.removeReviewTask(id: taskID)
+        XCTAssertNil(engine.learning.activeReviewTasks().first { $0.id == taskID })
+
+        // 自定义词加入复习：离线检查就绪；删除词条后清理任务、掌握度与查词结果
+        let row = try engine.wordbook.addUserWord(lemma: "wander", phonetic: "/ˈwɑːndər/", meaning: "漫步，闲逛", catalog: engine.catalog, now: now)
+        let customTask = try XCTUnwrap(engine.learning.addManualWordReview(wordId: row.wordId, title: "wander 漫步，闲逛", now: now))
+        XCTAssertFalse(engine.offlineReadiness(now: now).bannerIsWarning)
+        overview = engine.wordbook.overview(catalog: engine.catalog, now: now)
+        XCTAssertEqual(overview.dueEntries.first?.task.id, customTask)
+        XCTAssertTrue(overview.dueEntries.first?.card.isUserWord ?? false)
+        XCTAssertEqual(overview.totalUserWords, 1)
+        engine.wordbook.removeUserWord(wordId: row.wordId)
+        XCTAssertTrue(engine.wordbook.userWords().isEmpty)
+        XCTAssertNil(engine.wordbook.wordCard(for: row.wordId, catalog: engine.catalog))
+        XCTAssertNil(engine.learning.activeReviewTasks().first { $0.id == customTask })
+        XCTAssertTrue(engine.lookup("wander").entries.isEmpty)
+        XCTAssertFalse(engine.offlineReadiness(now: now).bannerIsWarning)
+    }
+
+    func testWordbookBackupRestoreAndClear() throws {
+        let engine = try makeEngine()
+        let now = date(dayOffset: 0)
+        let row = try engine.wordbook.addUserWord(lemma: "serene", phonetic: "/səˈriːn/", meaning: "宁静的", example: "The lake is serene.", exampleZh: "湖面很宁静。", catalog: engine.catalog, now: now)
+        let start = try engine.wordbook.startAttempt(wordId: row.wordId, catalog: engine.catalog, now: now)
+        let correctIndex = try XCTUnwrap(start.correctIndex)
+        _ = try engine.wordbook.submitAttempt(attemptId: start.attemptId, selfRating: "know", answer: start.options[correctIndex], catalog: engine.catalog, now: now)
+        let summary = try engine.exportBackup(now: now)
+        XCTAssertEqual(summary.manifest.schemaVersion, UserDatabase.currentSchemaVersion)
+        XCTAssertEqual(summary.manifest.schemaVersion, 3)
+
+        try engine.wordbook.addUserWord(lemma: "pragmatic", meaning: "务实的", catalog: engine.catalog, now: now)
+        XCTAssertEqual(engine.wordbook.userWords().count, 2)
+        let result = try engine.restoreBackup(url: summary.url, sourceName: summary.fileName, now: now)
+        XCTAssertTrue(result.success)
+        XCTAssertEqual(engine.wordbook.userWords().map { $0.lemma }, ["serene"])
+        XCTAssertEqual(engine.wordbook.weeklyStats(days: 7, now: now).attempts, 1)
+        XCTAssertEqual(engine.learning.masteryForWord(wordId: row.wordId)[.reading]?.level, .initialIndependent)
+        XCTAssertNotNil(engine.learning.activeReviewTasks().first { $0.targetKind == "word" && $0.targetId == row.wordId })
+
+        try engine.clearPersonalData(now: now)
+        XCTAssertTrue(engine.wordbook.userWords().isEmpty)
+        XCTAssertEqual(engine.wordbook.weeklyStats(days: 7, now: now).attempts, 0)
+        XCTAssertTrue(engine.learning.activeReviewTasks().filter { $0.targetKind == "word" }.isEmpty)
+        XCTAssertTrue(engine.learning.masteryForWord(wordId: row.wordId).isEmpty)
+        XCTAssertTrue(engine.packs.activationRows(status: "active").contains { $0.packId == "B01" })
+    }
 }

@@ -109,7 +109,7 @@ struct DictionaryView: View {
                 VStack(spacing: 8) {
                     ForEach(store.favorites) { fav in
                         Button {
-                            store.setDictionaryQuery(fav.title)
+                            store.openFavorite(fav)
                         } label: {
                             HStack(spacing: 12) {
                                 IconTile(symbol: fav.kind == "word" ? "book" : "text.quote", size: 34)
@@ -239,13 +239,18 @@ struct DictionaryView: View {
                 Text(word.lemma)
                     .font(.system(size: 46, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
-                Text(word.pos)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(Theme.mintSoft)
-                    .clipShape(Capsule())
+                if !word.pos.isEmpty && word.pos != "待完善" {
+                    Text(word.pos)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Theme.mintSoft)
+                        .clipShape(Capsule())
+                }
+                if word.reviewStatus != nil && word.reviewStatus != "published" {
+                    StatusBadge(text: word.reviewStatus ?? "待完善", foreground: Theme.amberText, background: Theme.amberBg)
+                }
                 Spacer()
                 Button {
                     store.dictionaryPlayWord()
@@ -260,9 +265,13 @@ struct DictionaryView: View {
                 .accessibilityIdentifier("dictionary.playWord")
             }
             HStack(spacing: 12) {
-                Text(word.ipaUs)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Theme.textSecondary)
+                if word.ipaUs.isEmpty {
+                    Text("音标待补齐").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.amberText)
+                } else {
+                    Text(word.ipaUs)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(Theme.textSecondary)
+                }
                 if let uk = word.ipaUk, !uk.isEmpty {
                     Text("英 \(uk)").font(.system(size: 13)).foregroundStyle(Theme.textTertiary)
                 }
@@ -277,32 +286,53 @@ struct DictionaryView: View {
     }
 
     private func meaningSection(_ word: WordEntry) -> some View {
-        let primary = word.meanings.first { $0.isPrimary } ?? word.meanings.first
-        let others = word.meanings.filter { $0.id != primary?.id }
+        let selectedId = store.dictionarySelectedMeaningID ?? word.meanings.first { $0.isPrimary }?.id ?? word.meanings.first?.id
         return VStack(alignment: .leading, spacing: 8) {
-            if let primary {
-                Text(primary.cn)
-                    .font(.system(size: 25, weight: .bold))
-                    .foregroundStyle(Theme.textPrimary)
-                if !primary.enGloss.isEmpty {
-                    Text(primary.enGloss)
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.textSecondary)
+            ForEach(word.meanings) { meaning in
+                let selected = meaning.id == selectedId
+                Button {
+                    store.dictionarySelectMeaning(meaning.id)
+                } label: {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: selected ? "largecircle.fill.circle" : "circle")
+                            .font(.system(size: 14))
+                            .foregroundStyle(selected ? Theme.accent : Theme.textTertiary)
+                            .padding(.top, 2)
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 8) {
+                                if !meaning.pos.isEmpty {
+                                    Text(meaning.pos)
+                                        .font(.system(size: 11, weight: .semibold))
+                                        .foregroundStyle(meaning.pos == "待完善" ? Theme.amberText : Theme.accent)
+                                        .padding(.horizontal, 7)
+                                        .padding(.vertical, 3)
+                                        .background(meaning.pos == "待完善" ? Theme.amberBg : Theme.mintSoft)
+                                        .clipShape(Capsule())
+                                }
+                                Text(meaning.cn)
+                                    .font(.system(size: selected ? 22 : 16, weight: selected ? .bold : .medium))
+                                    .foregroundStyle(Theme.textPrimary)
+                                    .multilineTextAlignment(.leading)
+                                if let status = meaning.reviewStatus, status != "published" {
+                                    StatusBadge(text: status, foreground: Theme.amberText, background: Theme.amberBg)
+                                }
+                            }
+                            if !meaning.enGloss.isEmpty {
+                                Text(meaning.enGloss).font(.system(size: 13)).foregroundStyle(Theme.textSecondary)
+                            }
+                            Text(selected ? "当前选中：收藏、笔记、加入复习与掌握度都跟随这个义项" : "点击选择这个义项")
+                                .font(.system(size: 11))
+                                .foregroundStyle(selected ? Theme.accent : Theme.textTertiary)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(10)
+                    .background(selected ? Theme.selection : Color.clear)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
-            }
-            ForEach(others) { meaning in
-                HStack(alignment: .top, spacing: 8) {
-                    Text(meaning.pos)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Theme.textSecondary)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .background(Theme.cardMuted)
-                        .clipShape(Capsule())
-                    Text(meaning.cn)
-                        .font(.system(size: 15))
-                        .foregroundStyle(Theme.textPrimary)
-                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("dictionary.meaning.\(meaning.id)")
             }
         }
     }
@@ -377,20 +407,27 @@ struct DictionaryView: View {
         }
     }
 
+    private func sourceText(_ word: WordEntry) -> String {
+        if word.id.hasPrefix("uw.") { return "我的词书 · 本机导入" }
+        let packs = word.sourcePackIds.isEmpty ? (word.sourceLessonId ?? "B01") : word.sourcePackIds.joined(separator: "、")
+        let status = (word.reviewStatus == nil || word.reviewStatus == "published") ? "" : " · \(word.reviewStatus!)"
+        return "\(packs)\(status) · 已安装"
+    }
+
     private func sourceLine(_ word: WordEntry) -> some View {
         HStack(spacing: 6) {
             Text("来源")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.textTertiary)
-            Text("\(word.sourceLessonId ?? "B01") / 课程词卡 · 已安装")
+            Text(sourceText(word))
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Theme.textSecondary)
         }
     }
 
     private func actionRow(_ word: WordEntry) -> some View {
-        let inReview = store.reviewedWordIDs.contains(word.id)
-        let fav = store.favorites.contains { $0.kind == "word" && $0.refId == word.id }
+        let inReview = store.dictionaryMeaningInReview
+        let fav = store.dictionaryMeaningFavorite
         return HStack(spacing: 12) {
             if let ctx = store.dictionaryReturnContext {
                 Button {
@@ -448,7 +485,6 @@ struct DictionaryView: View {
                 .onSubmit { store.saveDictionaryNote() }
             Button("保存笔记") { store.saveDictionaryNote() }
                 .buttonStyle(SecondaryButtonStyle())
-                .disabled(store.dictionaryNote == store.engine.learning.noteBody(refKind: "word", refId: word.id))
         }
     }
 
@@ -503,7 +539,7 @@ struct DictionaryView: View {
         if let row = rows.first, !row.reason.isEmpty {
             return "下次：\(row.reason)"
         }
-        return "下次先听一个新句子。加入复习后会按计划安排听辨练习。"
+        return "下次试试在「记单词」里复习这个词。加入复习后会按计划安排练习。"
     }
 
     private func sentenceMatchesSection(_ matches: [WordExampleInfo]) -> some View {
@@ -555,6 +591,9 @@ struct DictionaryView: View {
                     .disabled(alreadyPending)
                     .opacity(alreadyPending ? 0.55 : 1)
                     .accessibilityIdentifier("dictionary.addPending")
+                Button("加入我的词书") { store.beginAddWordFromDictionary(normalizedQuery) }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityIdentifier("dictionary.addToWordbook")
                 if !result.suggestions.isEmpty {
                     Text("近似词：").font(.system(size: 13)).foregroundStyle(Theme.textTertiary)
                     ForEach(result.suggestions.prefix(5), id: \.self) { suggestion in

@@ -13,6 +13,7 @@ public struct PackDBInfo: Equatable, Sendable {
     public var releasedAt: String
     public var contentVersionId: String
     public var ftsAvailable: Bool
+    public var resourceType: String = "course"
 }
 
 public struct LessonInfo: Identifiable, Equatable, Sendable {
@@ -101,6 +102,7 @@ public struct WordMeaningInfo: Identifiable, Equatable, Sendable {
     public var cn: String
     public var enGloss: String
     public var isPrimary: Bool
+    public var reviewStatus: String? = nil
 }
 
 public struct WordFormInfo: Equatable, Sendable {
@@ -150,6 +152,14 @@ public struct WordEntry: Identifiable, Equatable, Sendable {
     public var phrases: [PhraseInfo]
     public var examples: [WordExampleInfo]
     public var sourceLessonId: String?
+    public var sourcePackIds: [String] = []
+    public var reviewStatus: String? = nil
+}
+
+public struct WordPoolItem: Equatable, Sendable {
+    public var wordId: String
+    public var lemma: String
+    public var meaning: String
 }
 
 public struct DictionaryLookupResult: Equatable, Sendable {
@@ -187,6 +197,12 @@ public struct ContentDatabase: Sendable {
             for r in rows { meta[localStr(r, "key")] = localStr(r, "value") }
             let packRows = try Row.fetchAll(db, sql: "SELECT * FROM resource_pack LIMIT 1")
             let p = packRows.first
+            let resourceType: String
+            if let p {
+                resourceType = p.columnNames.contains("resource_type") ? localStr(p, "resource_type") : (meta["resource_type"] ?? "course")
+            } else {
+                resourceType = meta["resource_type"] ?? "course"
+            }
             return PackDBInfo(
                 packId: p.map { localStr($0, "pack_id") } ?? meta["pack_id"] ?? "",
                 packVersion: p.map { localStr($0, "pack_version") } ?? meta["pack_version"] ?? "",
@@ -198,7 +214,8 @@ public struct ContentDatabase: Sendable {
                 attribution: p.map { localStr($0, "attribution") } ?? "",
                 releasedAt: p.map { localStr($0, "released_at") } ?? "",
                 contentVersionId: p.map { localStr($0, "content_version_id") } ?? "",
-                ftsAvailable: (meta["fts5"] ?? "off") == "on"
+                ftsAvailable: (meta["fts5"] ?? "off") == "on",
+                resourceType: resourceType.isEmpty ? "course" : resourceType
             )
         }
     }
@@ -385,10 +402,22 @@ public struct ContentDatabase: Sendable {
         }
     }
 
+    public func wordPool() throws -> [WordPoolItem] {
+        try queue.read { db in
+            try Row.fetchAll(db, sql: """
+                SELECT w.id AS word_id, w.lemma AS lemma, m.cn AS cn
+                FROM word w JOIN word_meaning m ON m.word_id = w.id
+                WHERE m.is_primary = 1 ORDER BY w.id
+                """).map { row in
+                WordPoolItem(wordId: self.str(row, "word_id"), lemma: self.str(row, "lemma"), meaning: self.str(row, "cn"))
+            }
+        }
+    }
+
     private func buildWordEntry(row: Row, db: Database) throws -> WordEntry {
         let id = str(row, "id")
         let meanings = try Row.fetchAll(db, sql: "SELECT * FROM word_meaning WHERE word_id = ? ORDER BY is_primary DESC, sense_order", arguments: [id]).map { r in
-            WordMeaningInfo(id: self.str(r, "id"), pos: self.str(r, "pos"), cn: self.str(r, "cn"), enGloss: self.str(r, "en_gloss"), isPrimary: self.int(r, "is_primary") != 0)
+            WordMeaningInfo(id: self.str(r, "id"), pos: self.str(r, "pos"), cn: self.str(r, "cn"), enGloss: self.str(r, "en_gloss"), isPrimary: self.int(r, "is_primary") != 0, reviewStatus: r.columnNames.contains("review_status") ? self.optStr(r, "review_status") : nil)
         }
         let forms = try Row.fetchAll(db, sql: "SELECT * FROM word_form WHERE word_id = ? ORDER BY rowid", arguments: [id]).map { r in
             WordFormInfo(form: self.str(r, "form"), formType: self.str(r, "form_type"))
@@ -408,8 +437,16 @@ public struct ContentDatabase: Sendable {
         return WordEntry(
             id: id, lemma: str(row, "lemma"), pos: str(row, "pos"), ipaUs: str(row, "ipa_us"), ipaUk: optStr(row, "ipa_uk"),
             audioId: optStr(row, "audio_media_id"), meanings: meanings, forms: forms, keywords: keywords, phrases: phrases,
-            examples: examples, sourceLessonId: examples.compactMap { $0.lessonId }.first
+            examples: examples, sourceLessonId: examples.compactMap { $0.lessonId }.first,
+            sourcePackIds: info.packId.isEmpty ? [] : [info.packId],
+            reviewStatus: row.columnNames.contains("review_status") ? optStr(row, "review_status") : nil
         )
+    }
+
+    public func allWordEntries() throws -> [WordEntry] {
+        try queue.read { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM word ORDER BY id").map { try self.buildWordEntry(row: $0, db: db) }
+        }
     }
 
     public func lookup(_ rawQuery: String) throws -> DictionaryLookupResult {

@@ -57,7 +57,9 @@ public enum BackupService {
     public static let userTablesInRestoreOrder: [String] = [
         "user_profile", "preference", "learning_record", "record_revision", "assistance_event", "evaluation", "dispute",
         "knowledge_mastery", "review_task", "study_interval", "daily_statistics", "favorite", "note", "pending_lookup",
-        "saved_recording", "personal_resource", "ai_memory", "permission", "usage_record", "job", "backup_ledger"
+        "saved_recording", "personal_resource", "ai_memory", "permission", "usage_record", "job", "backup_ledger",
+        "user_word", "word_study_attempt",
+        "vocabulary_source", "vocabulary_plan_item", "vocabulary_attempt", "vocabulary_diagnosis"
     ]
 
     // MARK: - Export

@@ -19,7 +19,7 @@ public final class UserDatabase {
     public let url: URL
     public let queue: DatabaseQueue
 
-    public static let currentSchemaVersion = 1
+    public static let currentSchemaVersion = 3
 
     public init(url: URL) throws {
         self.url = url
@@ -214,6 +214,105 @@ public final class UserDatabase {
             );
             """)
         }
+        m.registerMigration("v2_wordbook") { db in
+            try db.execute(sql: """
+            CREATE TABLE user_word(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                word_id TEXT NOT NULL UNIQUE,
+                lemma TEXT NOT NULL,
+                lemma_key TEXT NOT NULL UNIQUE,
+                pos TEXT NOT NULL DEFAULT '',
+                phonetic TEXT NOT NULL DEFAULT '',
+                meaning TEXT NOT NULL,
+                example TEXT NOT NULL DEFAULT '',
+                example_zh TEXT NOT NULL DEFAULT '',
+                source TEXT NOT NULL DEFAULT 'import',
+                created_at REAL NOT NULL,
+                updated_at REAL NOT NULL
+            );
+            CREATE INDEX idx_user_word_created ON user_word(created_at, id);
+
+            CREATE TABLE word_study_attempt(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                attempt_id TEXT NOT NULL UNIQUE,
+                word_id TEXT NOT NULL,
+                ability TEXT NOT NULL DEFAULT 'reading',
+                difficulty TEXT NOT NULL DEFAULT 'basic',
+                session_kind TEXT NOT NULL DEFAULT 'new',
+                quiz_mode TEXT NOT NULL DEFAULT 'recognition',
+                is_new INTEGER NOT NULL DEFAULT 0,
+                local_day TEXT NOT NULL,
+                self_rating TEXT NOT NULL DEFAULT '',
+                started_at REAL NOT NULL,
+                submitted_at REAL,
+                answer TEXT NOT NULL DEFAULT '',
+                correct INTEGER,
+                classification TEXT
+            );
+            CREATE INDEX idx_word_attempt_target ON word_study_attempt(word_id, ability, difficulty);
+            CREATE INDEX idx_word_attempt_day ON word_study_attempt(local_day);
+            UPDATE review_task SET ability = 'reading' WHERE target_kind = 'word' AND ability = 'listening';
+            """)
+        }
+        m.registerMigration("v3_vocabulary") { db in
+            try db.execute(sql: """
+            CREATE TABLE vocabulary_source(
+                meaning_id TEXT NOT NULL,
+                source_kind TEXT NOT NULL,
+                source_id TEXT NOT NULL,
+                created_at REAL NOT NULL,
+                PRIMARY KEY (meaning_id, source_kind, source_id)
+            );
+            CREATE INDEX vocabulary_source_reverse ON vocabulary_source(source_kind, source_id);
+
+            CREATE TABLE vocabulary_plan_item(
+                plan_id TEXT NOT NULL,
+                plan_version TEXT NOT NULL,
+                meaning_id TEXT NOT NULL,
+                word_id TEXT NOT NULL,
+                ordinal INTEGER NOT NULL,
+                state TEXT NOT NULL CHECK (state IN ('active','paused','completed')),
+                PRIMARY KEY (plan_id, plan_version, meaning_id)
+            );
+            CREATE INDEX idx_vocab_plan_ordinal ON vocabulary_plan_item(plan_id, plan_version, ordinal);
+
+            CREATE TABLE vocabulary_attempt(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                attempt_id TEXT NOT NULL UNIQUE,
+                meaning_id TEXT NOT NULL,
+                word_id TEXT NOT NULL,
+                ability TEXT NOT NULL,
+                difficulty TEXT NOT NULL DEFAULT 'basic',
+                session_kind TEXT NOT NULL DEFAULT 'learn',
+                task_type TEXT NOT NULL DEFAULT 'recognition',
+                source_scenario TEXT NOT NULL DEFAULT 'vocabulary',
+                is_new INTEGER NOT NULL DEFAULT 0,
+                answer TEXT NOT NULL DEFAULT '',
+                correct INTEGER,
+                self_rating TEXT NOT NULL DEFAULT '',
+                help_used INTEGER NOT NULL DEFAULT 0,
+                classification TEXT,
+                disputed INTEGER NOT NULL DEFAULT 0,
+                local_day TEXT NOT NULL,
+                started_at REAL NOT NULL,
+                submitted_at REAL
+            );
+            CREATE INDEX idx_vocab_attempt_target ON vocabulary_attempt(meaning_id, ability, difficulty);
+            CREATE INDEX idx_vocab_attempt_day ON vocabulary_attempt(local_day);
+
+            CREATE TABLE vocabulary_diagnosis(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                taken_at REAL NOT NULL,
+                local_day TEXT NOT NULL,
+                total_items INTEGER NOT NULL DEFAULT 0,
+                tested_items INTEGER NOT NULL DEFAULT 0,
+                listening_understood INTEGER NOT NULL DEFAULT 0,
+                reading_understood INTEGER NOT NULL DEFAULT 0,
+                speaking_tested INTEGER NOT NULL DEFAULT 0,
+                summary_json TEXT NOT NULL DEFAULT '{}'
+            );
+            """)
+        }
         return m
     }()
 
@@ -222,6 +321,7 @@ public final class UserDatabase {
             let now = Date().timeIntervalSince1970
             try db.execute(sql: "INSERT OR IGNORE INTO user_profile(id, display_name, created_at, updated_at) VALUES ('default', '本机学习者', ?, ?)", arguments: [now, now])
             try db.execute(sql: "INSERT OR IGNORE INTO app_meta(key, value) VALUES ('schema_version', ?)", arguments: [String(Self.currentSchemaVersion)])
+            try db.execute(sql: "INSERT INTO app_meta(key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", arguments: [String(Self.currentSchemaVersion)])
             try db.execute(sql: "INSERT OR IGNORE INTO app_meta(key, value) VALUES ('created_at', ?)", arguments: [String(now)])
         }
     }

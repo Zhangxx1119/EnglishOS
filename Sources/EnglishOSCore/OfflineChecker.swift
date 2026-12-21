@@ -94,12 +94,61 @@ public enum OfflineChecker {
             }
         }
 
+        // 本地词库包：纯词典包不增加课程数，但缺失媒体不能误报为可离线
+        let dictionaryPacks = catalog.packs.filter { $0.database.info.resourceType == PackFormat.resourceTypeDictionary }
+        if !dictionaryPacks.isEmpty {
+            var dictIssues: [String] = []
+            var wordCount = 0
+            for pack in dictionaryPacks {
+                let entries = (try? pack.database.allWordEntries()) ?? []
+                wordCount += entries.count
+                if entries.isEmpty { dictIssues.append("\(pack.activation.packId) 没有词条") }
+                for media in (try? pack.database.allMedia()) ?? [] {
+                    if !FileManager.default.fileExists(atPath: pack.database.mediaRoot.appendingPathComponent(media.relPath).path) {
+                        dictIssues.append("\(pack.activation.packId) 缺少 \(media.relPath)")
+                    }
+                }
+            }
+            if dictIssues.isEmpty {
+                items.append(OfflineItem(id: "dictionary", title: "本地词库", detail: "\(dictionaryPacks.count) 个词典包、\(wordCount) 个词条与音频齐全", status: .ready, symbol: "checkmark"))
+            } else {
+                missingRequired += 1
+                if firstIssue == nil { firstIssue = dictIssues[0] }
+                items.append(OfflineItem(id: "dictionary", title: "本地词库", detail: dictIssues.prefix(2).joined(separator: "、") + "，可重新导入词典包修复", status: .needsRepair, symbol: "exclamationmark.circle"))
+            }
+        }
+
         // 本周复习
         let weekTasks = learning.activeReviewTasks().filter { $0.dueDay <= horizon }
         var reviewReady = 0
         var reviewMissing = 0
         for task in weekTasks {
+            if task.targetKind == "word_meaning" {
+                if let entry = catalog.entry(containingMeaningId: task.targetId) {
+                    if task.ability == Ability.listening.rawValue {
+                        if let audioId = entry.audioId, catalog.mediaFileURL(id: audioId) != nil {
+                            reviewReady += 1
+                        } else {
+                            reviewMissing += 1
+                        }
+                    } else {
+                        reviewReady += 1
+                    }
+                } else {
+                    reviewMissing += 1
+                }
+                continue
+            }
             if task.targetKind == "word" {
+                if task.targetId.hasPrefix("uw.") {
+                    if let word = WordbookService(userDB: learning.userDB).userWord(wordId: task.targetId),
+                       !word.meaning.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        reviewReady += 1
+                    } else {
+                        reviewMissing += 1
+                    }
+                    continue
+                }
                 guard let word = catalog.wordEntry(id: task.targetId),
                       !word.meanings.isEmpty else {
                     reviewMissing += 1

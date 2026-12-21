@@ -30,6 +30,7 @@ struct TodayView: View {
                 chips
                 conditionsRow
                 heroSection
+                wordEntryRow
                 upcomingSection
                 moreEntries
             }
@@ -107,6 +108,43 @@ struct TodayView: View {
         } else {
             CompletedCardView()
         }
+    }
+
+    private var wordEntryRow: some View {
+        let overview = store.vocabularyOverview
+        let due = overview?.dueCount ?? 0
+        let new = overview?.newTasks.count ?? 0
+        let detail: String
+        if let overview {
+            if due == 0 && new == 0 {
+                detail = "「\(overview.planTitle)」今日任务已完成 · 可自由练习或查看词库"
+            } else {
+                detail = "待复习 \(due) 个 · 今日新词 \(new) 个 · \(overview.weekDayTitle)"
+            }
+        } else {
+            detail = "首周 60 词 · 5,000 候选词库 · 12 词摸底"
+        }
+        return HStack(spacing: 12) {
+            IconTile(symbol: "rectangle.stack", size: 38)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("单词学习")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.textPrimary)
+                Text(detail)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 10)
+            Button("去记单词") { store.navigate(to: .wordbook) }
+                .buttonStyle(SecondaryButtonStyle())
+                .accessibilityIdentifier("today.wordbook.open")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.border, lineWidth: 1))
     }
 
     private var upcomingSection: some View {

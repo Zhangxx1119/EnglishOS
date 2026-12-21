@@ -43,6 +43,7 @@ struct EnglishOSApp: App {
                     store?.selectSidebar(.today)
                 }
                 .keyboardShortcut("1", modifiers: .command)
+                Button("记单词") { store?.selectSidebar(.wordbook) }
                 Divider()
                 Button("听力训练") { store?.selectSidebar(.listening) }
                 Button("AI 课堂") { store?.selectSidebar(.classroom) }

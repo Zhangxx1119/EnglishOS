@@ -5,7 +5,7 @@
 | 迭代 | 模块 | 产品需求 | 技术方案 | 状态 |
 |---|---|---|---|---|
 | v1.0.0 | 产品全局 | [EnglishOS PRD v1.0](v1.0.0/Overview/EnglishOS-PRD-v1.0.md) | [macOS 技术方案 v1.0](v1.0.0/Overview/EnglishOS-macOS-Technical-Design-v1.0.md) | 全局基线，保留根目录原版以兼容旧引用 |
-| v1.2.0（暂定） | 单词与词典 | [单词模块 PRD v1.0](v1.2.0/Vocabulary/EnglishOS-Vocabulary-PRD-v1.0.md) | [单词模块技术方案 v1.0](v1.2.0/Vocabulary/EnglishOS-Vocabulary-Technical-Design-v1.0.md) | 待开发，先完成 M0 数据核对与 M1 首周试用 |
+| v1.2.0（暂定） | 单词与词典 | [单词模块 PRD v1.0](v1.2.0/Vocabulary/EnglishOS-Vocabulary-PRD-v1.0.md) | [单词模块技术方案 v1.0](v1.2.0/Vocabulary/EnglishOS-Vocabulary-Technical-Design-v1.0.md) | 本地工作区已实现核心模块（M0/M1 通过，M2/M3 部分；进度与缺口见同目录 Development-Progress / Pending-Issues） |
 
 **已有课包 1.1.0**　参见[仓库说明](../README.md)中的「离线课包 1.1.0」和[集成提交 a8b2413](https://github.com/Zhangxx1119/EnglishOS/commit/a8b24138d4432047861400ba6c99582342f2e36b)。单词模块沿用这批教材的词条 ID。
 

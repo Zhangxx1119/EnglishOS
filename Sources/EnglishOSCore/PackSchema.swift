@@ -13,8 +13,9 @@ public struct PackManifest: Codable, Equatable, Sendable {
     public var requiredPacks: [String]
     public var contentVersionId: String
     public var files: [ManifestFile]
+    public var resourceType: String?
 
-    public init(packId: String, packVersion: String, formatVersion: Int = 1, minClientVersion: String = "1.0.0", title: String, summary: String, license: String, attribution: String, releasedAt: String, requiredPacks: [String] = [], contentVersionId: String, files: [ManifestFile]) {
+    public init(packId: String, packVersion: String, formatVersion: Int = 1, minClientVersion: String = "1.0.0", title: String, summary: String, license: String, attribution: String, releasedAt: String, requiredPacks: [String] = [], contentVersionId: String, files: [ManifestFile], resourceType: String? = nil) {
         self.packId = packId
         self.packVersion = packVersion
         self.formatVersion = formatVersion
@@ -27,6 +28,18 @@ public struct PackManifest: Codable, Equatable, Sendable {
         self.requiredPacks = requiredPacks
         self.contentVersionId = contentVersionId
         self.files = files
+        self.resourceType = resourceType
+    }
+}
+
+public struct IdMappingRecord: Codable, Equatable, Sendable {
+    public var fromId: String
+    public var toId: String
+    public var kind: String
+    public var note: String?
+
+    public init(fromId: String, toId: String, kind: String, note: String? = nil) {
+        self.fromId = fromId; self.toId = toId; self.kind = kind; self.note = note
     }
 }
 
@@ -61,8 +74,9 @@ public struct PackContent: Codable, Sendable {
     public var media: [MediaRecord]
     public var sources: [SourceRecord]
     public var answerVariants: [AnswerVariantRecord]
+    public var idMappings: [IdMappingRecord]?
 
-    public init(catalogVersion: String, courses: [CourseRecord], lessons: [LessonRecord], knowledgePoints: [KnowledgePointRecord], words: [WordRecord], wordMeanings: [WordMeaningRecord], wordForms: [WordFormRecord], wordPhonetics: [WordPhoneticRecord], wordKeywords: [WordKeywordRecord], phrases: [PhraseRecord], sentences: [SentenceRecord], wordExamples: [WordExampleRecord] = [], questions: [QuestionRecord], media: [MediaRecord], sources: [SourceRecord], answerVariants: [AnswerVariantRecord]) {
+    public init(catalogVersion: String, courses: [CourseRecord], lessons: [LessonRecord], knowledgePoints: [KnowledgePointRecord], words: [WordRecord], wordMeanings: [WordMeaningRecord], wordForms: [WordFormRecord], wordPhonetics: [WordPhoneticRecord], wordKeywords: [WordKeywordRecord], phrases: [PhraseRecord], sentences: [SentenceRecord], wordExamples: [WordExampleRecord] = [], questions: [QuestionRecord], media: [MediaRecord], sources: [SourceRecord], answerVariants: [AnswerVariantRecord], idMappings: [IdMappingRecord]? = nil) {
         self.catalogVersion = catalogVersion
         self.courses = courses
         self.lessons = lessons
@@ -79,6 +93,7 @@ public struct PackContent: Codable, Sendable {
         self.media = media
         self.sources = sources
         self.answerVariants = answerVariants
+        self.idMappings = idMappings
     }
 }
 
@@ -165,9 +180,10 @@ public struct WordRecord: Codable, Equatable, Sendable {
     public var ipaUk: String?
     public var audioId: String?
     public var freqRank: Int?
+    public var reviewStatus: String?
 
-    public init(id: String, lemma: String, pos: String, ipaUs: String, ipaUk: String? = nil, audioId: String? = nil, freqRank: Int? = nil) {
-        self.id = id; self.lemma = lemma; self.pos = pos; self.ipaUs = ipaUs; self.ipaUk = ipaUk; self.audioId = audioId; self.freqRank = freqRank
+    public init(id: String, lemma: String, pos: String, ipaUs: String, ipaUk: String? = nil, audioId: String? = nil, freqRank: Int? = nil, reviewStatus: String? = nil) {
+        self.id = id; self.lemma = lemma; self.pos = pos; self.ipaUs = ipaUs; self.ipaUk = ipaUk; self.audioId = audioId; self.freqRank = freqRank; self.reviewStatus = reviewStatus
     }
 }
 
@@ -179,9 +195,10 @@ public struct WordMeaningRecord: Codable, Equatable, Sendable {
     public var enGloss: String
     public var senseOrder: Int
     public var isPrimary: Bool
+    public var reviewStatus: String?
 
-    public init(id: String, wordId: String, pos: String, cn: String, enGloss: String, senseOrder: Int = 1, isPrimary: Bool = true) {
-        self.id = id; self.wordId = wordId; self.pos = pos; self.cn = cn; self.enGloss = enGloss; self.senseOrder = senseOrder; self.isPrimary = isPrimary
+    public init(id: String, wordId: String, pos: String, cn: String, enGloss: String, senseOrder: Int = 1, isPrimary: Bool = true, reviewStatus: String? = nil) {
+        self.id = id; self.wordId = wordId; self.pos = pos; self.cn = cn; self.enGloss = enGloss; self.senseOrder = senseOrder; self.isPrimary = isPrimary; self.reviewStatus = reviewStatus
     }
 }
 

@@ -146,6 +146,7 @@ public final class PackManager {
     // MARK: - Install
 
     public static let builtinPackId = "B01"
+    public static let builtinDictionaryPackId = "VOCAB-CORE"
 
     @discardableResult
     public func installPack(from sourceURL: URL) throws -> PackInstallResult {
@@ -185,6 +186,16 @@ public final class PackManager {
         }
         guard manifest.formatVersion >= 1, manifest.formatVersion <= PackFormat.currentFormatVersion else {
             throw PackError.unsupportedFormat(manifest.formatVersion)
+        }
+        let resourceType = manifest.resourceType ?? PackFormat.resourceTypeCourse
+        guard resourceType == PackFormat.resourceTypeCourse || resourceType == PackFormat.resourceTypeDictionary else {
+            throw PackError.invalidManifest("未识别的资源类型：\(resourceType)")
+        }
+        if manifest.formatVersion >= 2 && manifest.resourceType == nil {
+            throw PackError.invalidManifest("格式 2 课包必须声明 resourceType")
+        }
+        if manifest.formatVersion < 2 && resourceType != PackFormat.resourceTypeCourse {
+            throw PackError.invalidManifest("仅格式 2 支持词典资源包")
         }
         // 客户端版本兼容（当前客户端 1.0.0）
         if PackManager.compareVersions("1.0.0", manifest.minClientVersion) < 0 {
@@ -229,11 +240,11 @@ public final class PackManager {
                 throw PackError.invalidManifest("音频未经清单校验：\(media.relPath)")
             }
         }
-        let issues = PackBuilder.validate(content, availableMediaRelPaths: Set(mediaFiles.keys))
+        let issues = PackBuilder.validate(content, resourceType: resourceType, availableMediaRelPaths: Set(mediaFiles.keys))
         guard issues.isEmpty else { throw PackError.validationFailed(issues) }
 
         // 空的主题目录不能替换课程。独立词典等非 Bxx 资源不受此限制。
-        if manifest.packId.range(of: "^B[0-9]{2}$", options: .regularExpression) != nil {
+        if resourceType == PackFormat.resourceTypeCourse, manifest.packId.range(of: "^B[0-9]{2}$", options: .regularExpression) != nil {
             let lessons = content.lessons.filter { $0.courseId == manifest.packId && $0.installed }
             let checked = Set(content.questions.filter {
                 $0.status == "published" && $0.variantRole == "check"
@@ -276,6 +287,8 @@ public final class PackManager {
                 if !fm.fileExists(atPath: url.path) { missing.append(media.relPath) }
             }
             if !missing.isEmpty { throw PackError.validationFailed(missing.map { "缺少媒体文件：\($0)" }) }
+            let conflicts = try vocabularyConflicts(newDB: verifyDB, packId: manifest.packId)
+            if !conflicts.isEmpty { throw PackError.validationFailed(conflicts) }
 
             let relPath = "packs/\(dirName)"
             let now = Date().timeIntervalSince1970
@@ -292,6 +305,45 @@ public final class PackManager {
             try? fm.removeItem(at: finalDir)
             throw error
         }
+    }
+
+    /// 词典与既有包同 ID 时必须语义一致；冲突时拒绝激活，保留旧包。
+    private func vocabularyConflicts(newDB: ContentDatabase, packId: String) throws -> [String] {
+        let incoming = try newDB.allWordEntries()
+        var existingByID: [String: WordEntry] = [:]
+        var existingByMeaning: [String: WordEntry] = [:]
+        for pack in catalog.packs where pack.activation.packId != packId {
+            guard let entries = try? pack.database.allWordEntries() else { continue }
+            for entry in entries {
+                if existingByID[entry.id] == nil { existingByID[entry.id] = entry }
+                for meaning in entry.meanings where existingByMeaning[meaning.id] == nil {
+                    existingByMeaning[meaning.id] = entry
+                }
+            }
+        }
+        var issues: [String] = []
+        for entry in incoming {
+            if let old = existingByID[entry.id] {
+                if WordNormalizer.normalize(old.lemma) != WordNormalizer.normalize(entry.lemma) {
+                    issues.append("词条 \(entry.id) 与已装包 \(old.sourcePackIds.joined(separator: ",")) 同 ID 异形：\(old.lemma) / \(entry.lemma)")
+                }
+                let oldMeanings = Dictionary(uniqueKeysWithValues: old.meanings.map { ($0.id, $0) })
+                for meaning in entry.meanings {
+                    if let oldMeaning = oldMeanings[meaning.id],
+                       (oldMeaning.cn != meaning.cn || (oldMeaning.pos != meaning.pos && !oldMeaning.pos.isEmpty && !meaning.pos.isEmpty)) {
+                        issues.append("词义 \(meaning.id) 与已装包 \(old.sourcePackIds.joined(separator: ",")) 语义冲突")
+                    }
+                }
+            }
+            for meaning in entry.meanings {
+                if let old = existingByMeaning[meaning.id], old.id != entry.id {
+                    issues.append("词义 \(meaning.id) 已属于词条 \(old.id)，与 \(entry.id) 冲突")
+                }
+            }
+        }
+        var unique: [String] = []
+        for i in issues where !unique.contains(i) { unique.append(i) }
+        return unique
     }
 
     @discardableResult

@@ -11,6 +11,7 @@ struct ReportView: View {
                 if let report = store.report {
                     insightBanner(report)
                     skillsTable(report)
+                    if let growth = store.vocabularyGrowth { wordStatsCard(growth) }
                     footnotes(report)
                     bottomBar(report)
                 } else {
@@ -161,6 +162,61 @@ struct ReportView: View {
             .monospacedDigit()
             .foregroundStyle(color)
             .frame(width: 86, alignment: .center)
+    }
+
+    private func wordStatsCard(_ growth: VocabularyGrowthReport) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                IconTile(symbol: "rectangle.stack", size: 34)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("单词学习")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(Theme.textPrimary)
+                    Text("查询与学习分开统计：候选词库 \(growth.totalCandidates) 词、\(growth.glossCandidates) 条有简义、\(growth.resolvedCandidates) 条已接入可查。单词证据不占用课程分项样本。")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer()
+                Button {
+                    store.navigate(to: .wordbook)
+                } label: {
+                    HStack(spacing: 3) {
+                        Text("去记单词")
+                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
+                    }
+                }
+                .buttonStyle(LinkButtonStyle())
+                .accessibilityIdentifier("report.wordbook.open")
+            }
+            HStack(spacing: 10) {
+                wordStatCell("可练词条", "\(growth.trainableCandidates)", detail: "含可播音频")
+                wordStatCell("已掌握", "\(growth.masteredMeanings)", detail: "至少一项能力独立")
+                wordStatCell("学习中", "\(growth.learningMeanings)", detail: "有作答或记录")
+                wordStatCell("有效检查", "\(growth.totalValid)", detail: "未评估 \(growth.totalNotEvaluated)")
+                wordStatCell("今日待复习", "\(growth.dueToday)", detail: "口径与单词学习一致")
+            }
+        }
+        .softCard(padding: 16, radius: 16, fill: Theme.cardMuted)
+    }
+
+    private func wordStatCell(_ title: String, _ value: String, detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(Theme.textTertiary)
+            Text(value)
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(Theme.textPrimary)
+            Text(detail)
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.textTertiary)
+                .lineLimit(1)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private func footnotes(_ report: WeeklyReport) -> some View {

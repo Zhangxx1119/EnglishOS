@@ -55,6 +55,10 @@ struct RootView: View {
         switch store.currentPage {
         case .today:
             TodayView()
+        case .wordbook:
+            VocabularyRootView()
+        case .customWordbook:
+            WordBookView()
         case .listening:
             ListeningView()
         case .classroom:
@@ -159,6 +163,7 @@ struct SidebarView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     sectionLabel("学习")
                     sidebarButton(.today)
+                    sidebarButton(.wordbook)
                     sectionLabel("练习").padding(.top, 14)
                     ForEach([SidebarItem.listening, .classroom, .dictionary, .writing]) { item in
                         sidebarButton(item)

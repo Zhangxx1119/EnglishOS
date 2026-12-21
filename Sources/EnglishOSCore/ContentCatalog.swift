@@ -177,10 +177,90 @@ public final class ContentCatalog {
     }
 
     public func wordEntry(id: String) -> WordEntry? {
+        var merged: WordEntry?
         for db in databases() {
-            if let w = try? db.wordEntry(id: id) { return w }
+            if let w = try? db.wordEntry(id: id) {
+                if merged == nil { merged = w } else { Self.merge(entry: w, into: &merged!) }
+            }
+        }
+        return merged
+    }
+
+    public func allWordEntries() -> [WordEntry] {
+        var order: [String] = []
+        var merged: [String: WordEntry] = [:]
+        for db in databases() {
+            guard let entries = try? db.allWordEntries() else { continue }
+            for entry in entries {
+                if merged[entry.id] == nil {
+                    order.append(entry.id)
+                    merged[entry.id] = entry
+                } else {
+                    var existing = merged[entry.id]!
+                    Self.merge(entry: entry, into: &existing)
+                    merged[entry.id] = existing
+                }
+            }
+        }
+        return order.compactMap { merged[$0] }
+    }
+
+    public func entry(containingMeaningId meaningId: String) -> WordEntry? {
+        for entry in allWordEntries() where entry.meanings.contains(where: { $0.id == meaningId }) {
+            return entry
         }
         return nil
+    }
+
+    private static func merge(entry incoming: WordEntry, into existing: inout WordEntry) {
+        for packId in incoming.sourcePackIds where !existing.sourcePackIds.contains(packId) {
+            existing.sourcePackIds.append(packId)
+        }
+        if existing.audioId == nil { existing.audioId = incoming.audioId }
+        if existing.ipaUs.isEmpty { existing.ipaUs = incoming.ipaUs }
+        if existing.ipaUk == nil { existing.ipaUk = incoming.ipaUk }
+        if existing.lemma.isEmpty { existing.lemma = incoming.lemma }
+        let existingMeaningIDs = Set(existing.meanings.map { $0.id })
+        var meanings = existing.meanings
+        for m in incoming.meanings {
+            if let idx = meanings.firstIndex(where: { $0.id == m.id }) {
+                if meanings[idx].pos.isEmpty { meanings[idx].pos = m.pos }
+                if meanings[idx].cn.isEmpty { meanings[idx].cn = m.cn }
+                if meanings[idx].enGloss.isEmpty { meanings[idx].enGloss = m.enGloss }
+                if meanings[idx].reviewStatus == nil { meanings[idx].reviewStatus = m.reviewStatus }
+            } else if !existingMeaningIDs.contains(m.id) {
+                meanings.append(m)
+            }
+        }
+        existing.meanings = meanings
+        for form in incoming.forms where !existing.forms.contains(where: { $0.form == form.form && $0.formType == form.formType }) {
+            existing.forms.append(form)
+        }
+        for keyword in incoming.keywords where !existing.keywords.contains(keyword) {
+            existing.keywords.append(keyword)
+        }
+        for phrase in incoming.phrases where !existing.phrases.contains(where: { $0.id == phrase.id }) {
+            existing.phrases.append(phrase)
+        }
+        for example in incoming.examples where !existing.examples.contains(where: { $0.sentenceId == example.sentenceId }) {
+            existing.examples.append(example)
+        }
+        if existing.sourceLessonId == nil { existing.sourceLessonId = incoming.sourceLessonId }
+        if existing.reviewStatus == nil || existing.reviewStatus == "published" {
+            if let status = incoming.reviewStatus, status != "published" { existing.reviewStatus = status }
+        }
+    }
+
+    public func wordPool() -> [WordPoolItem] {
+        var seen = Set<String>()
+        var result: [WordPoolItem] = []
+        for db in databases() {
+            guard let items = try? db.wordPool() else { continue }
+            for item in items where seen.insert(item.wordId).inserted {
+                result.append(item)
+            }
+        }
+        return result
     }
 
     public func lookup(_ query: String) -> DictionaryLookupResult {
@@ -188,8 +268,13 @@ public final class ContentCatalog {
         for db in databases() {
             guard let r = try? db.lookup(query) else { continue }
             if combined.formExplanation == nil { combined.formExplanation = r.formExplanation; combined.matchedForm = r.matchedForm }
-            var entryIDs = Set(combined.entries.map { $0.id })
-            for e in r.entries where entryIDs.insert(e.id).inserted { combined.entries.append(e) }
+            for e in r.entries {
+                if let idx = combined.entries.firstIndex(where: { $0.id == e.id }) {
+                    Self.merge(entry: e, into: &combined.entries[idx])
+                } else {
+                    combined.entries.append(e)
+                }
+            }
             var phraseIDs = Set(combined.phrases.map { $0.id })
             for p in r.phrases where phraseIDs.insert(p.id).inserted { combined.phrases.append(p) }
             var sentIDs = Set(combined.sentenceMatches.map { $0.sentenceId })

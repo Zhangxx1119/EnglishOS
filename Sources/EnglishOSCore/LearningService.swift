@@ -134,10 +134,13 @@ public struct TodayPlan: Equatable, Sendable {
     public var dueReviewMinutes: Int
     public var todaySeconds: Int
     public var dayBudgetMinutes: Int
+    public var dueWordCount: Int
+    public var newWordCount: Int
 
-    public init(hero: NextTask?, upcoming: [NextTask], currentLessonId: String?, currentLessonTitle: String?, dueReviewCount: Int, dueReviewMinutes: Int, todaySeconds: Int, dayBudgetMinutes: Int) {
+    public init(hero: NextTask?, upcoming: [NextTask], currentLessonId: String?, currentLessonTitle: String?, dueReviewCount: Int, dueReviewMinutes: Int, todaySeconds: Int, dayBudgetMinutes: Int, dueWordCount: Int = 0, newWordCount: Int = 0) {
         self.hero = hero; self.upcoming = upcoming; self.currentLessonId = currentLessonId; self.currentLessonTitle = currentLessonTitle
         self.dueReviewCount = dueReviewCount; self.dueReviewMinutes = dueReviewMinutes; self.todaySeconds = todaySeconds; self.dayBudgetMinutes = dayBudgetMinutes
+        self.dueWordCount = dueWordCount; self.newWordCount = newWordCount
     }
 }
 
@@ -151,6 +154,7 @@ public struct ReviewQueueItem: Identifiable, Equatable, Sendable {
     public var isWordTask: Bool
     public var nextQuestion: QuestionInfo?
     public var isPracticeRefresher: Bool
+    public var isVocabularyTask: Bool { task.targetKind == "word_meaning" }
 }
 
 public final class LearningService {
@@ -507,12 +511,12 @@ public final class LearningService {
         let day = DayClock.dayKey(for: now)
         var taskID: Int64?
         try? userDB.queue.write { db in
-            if let existing = try Row.fetchOne(db, sql: "SELECT id FROM review_task WHERE target_kind = 'word' AND target_id = ? AND ability = 'listening' AND difficulty = 'basic' AND state IN ('active','suspended')", arguments: [wordId]) {
+            if let existing = try Row.fetchOne(db, sql: "SELECT id FROM review_task WHERE target_kind = 'word' AND target_id = ? AND ability = 'reading' AND difficulty = 'basic' AND state IN ('active','suspended')", arguments: [wordId]) {
                 let id: Int64 = existing["id"]
                 taskID = id
                 return
             }
-            try db.execute(sql: "INSERT INTO review_task(target_kind, target_id, ability, difficulty, due_day, interval_days, state, origin, reason, question_hint, created_at, updated_at) VALUES ('word', ?, 'listening', 'basic', ?, 0, 'active', 'manual', '已加入复习：先听一个新句子，再回忆词义', ?, ?, ?)", arguments: [wordId, day, title, now.timeIntervalSince1970, now.timeIntervalSince1970])
+            try db.execute(sql: "INSERT INTO review_task(target_kind, target_id, ability, difficulty, due_day, interval_days, state, origin, reason, question_hint, created_at, updated_at) VALUES ('word', ?, 'reading', 'basic', ?, 0, 'active', 'manual', '已加入复习：在「记单词」里看词回忆释义并完成练习', ?, ?, ?)", arguments: [wordId, day, title, now.timeIntervalSince1970, now.timeIntervalSince1970])
             taskID = db.lastInsertedRowID
         }
         return taskID
@@ -520,7 +524,7 @@ public final class LearningService {
 
     public func removeReviewTask(id: Int64) {
         try? userDB.queue.write { db in
-            try db.execute(sql: "DELETE FROM review_task WHERE id = ? AND origin IN ('manual','favorite')", arguments: [id])
+            try db.execute(sql: "DELETE FROM review_task WHERE id = ? AND (origin IN ('manual','favorite') OR target_kind IN ('word','word_meaning'))", arguments: [id])
         }
     }
 
@@ -791,7 +795,7 @@ public final class LearningService {
         // 2) 到期复习（受每日复习上限与本次可用时长约束）
         let currentLessonPair = currentLesson(catalog: catalog)
         if hero == nil && availableForReview >= 3 {
-            let sortedDue = dueTasks.filter { $0.targetKind != "word" }.sorted { a, b in
+            let sortedDue = dueTasks.filter { $0.targetKind != "word" && $0.targetKind != "word_meaning" }.sorted { a, b in
                 if a.dueDay != b.dueDay { return a.dueDay < b.dueDay }
                 let la = a.lessonId ?? "", lb = b.lessonId ?? ""
                 return la < lb
@@ -838,17 +842,19 @@ public final class LearningService {
             }
         }
 
+        let wordOverview = WordbookService(userDB: userDB).overview(catalog: catalog, now: now)
         return TodayPlan(
             hero: hero, upcoming: upcoming,
             currentLessonId: currentLessonPair?.lesson.id, currentLessonTitle: currentLessonPair?.lesson.title,
             dueReviewCount: dueTasks.count, dueReviewMinutes: dueTasks.count * 3,
-            todaySeconds: todaySeconds, dayBudgetMinutes: dayBudget
+            todaySeconds: todaySeconds, dayBudgetMinutes: dayBudget,
+            dueWordCount: wordOverview.dueCount, newWordCount: wordOverview.newCards.count
         )
     }
 
     /// 为一个到期复习任务找到同知识点、同能力的新材料（优先未用过的同源族以外的题）。
     public func resolveReviewTask(_ task: ReviewTaskRow, today: String, catalog: ContentCatalog, cannotSpeak: Bool = false, cannotListen: Bool = false) -> NextTask? {
-        guard task.targetKind != "word" else { return nil }
+        guard task.targetKind != "word", task.targetKind != "word_meaning" else { return nil }
         guard let kpId = task.knowledgePointId, let kp = catalog.knowledgePoint(id: kpId) else { return nil }
         let ability = Ability(rawValue: task.ability) ?? kp.ability
         let all = catalog.questions(lessonId: kp.lessonId).filter { $0.knowledgePointId == kpId && $0.ability == ability }
@@ -933,7 +939,11 @@ public final class LearningService {
             let ability = Ability(rawValue: task.ability) ?? .listening
             if task.targetKind == "word" {
                 let wordTitle = task.questionHint ?? task.targetId
-                return ReviewQueueItem(id: task.id, task: task, title: "单词复习：\(wordTitle)", subtitle: task.reason.isEmpty ? "点击打开词卡，再听一遍" : task.reason, abilityLabel: ability.masteryLabel, isDue: due, isWordTask: true, nextQuestion: nil, isPracticeRefresher: false)
+                return ReviewQueueItem(id: task.id, task: task, title: "单词复习：\(wordTitle)", subtitle: task.reason.isEmpty ? "在「记单词」里完成复习" : task.reason, abilityLabel: ability.masteryLabel, isDue: due, isWordTask: true, nextQuestion: nil, isPracticeRefresher: false)
+            }
+            if task.targetKind == "word_meaning" {
+                let title = task.questionHint ?? task.targetId
+                return ReviewQueueItem(id: task.id, task: task, title: "单词复习：\(title)", subtitle: task.reason.isEmpty ? "在「单词学习」里完成复习" : task.reason, abilityLabel: ability.masteryLabel, isDue: due, isWordTask: true, nextQuestion: nil, isPracticeRefresher: false)
             }
             let kpTitle = task.knowledgePointId.flatMap { catalog.knowledgePoint(id: $0)?.title } ?? task.targetId
             let resolved = resolveReviewTask(task, today: today, catalog: catalog)

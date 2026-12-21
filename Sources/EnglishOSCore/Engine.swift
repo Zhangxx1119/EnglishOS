@@ -6,17 +6,30 @@ public final class EnglishOSEngine {
     public let userDB: UserDatabase
     public let packs: PackManager
     public let learning: LearningService
+    public let wordbook: WordbookService
+    public let vocabulary: VocabularyService
     public let ai: AICoordinator
 
-    public init(root: URL = AppPaths.defaultRoot(), builtinPackURL: URL? = nil) throws {
+    public init(root: URL = AppPaths.defaultRoot(), builtinPackURL: URL? = nil, builtinDictionaryURL: URL? = nil, vocabularyCatalogURL: URL? = nil) throws {
         self.root = root
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let dbURL = root.appendingPathComponent("database/english_user.db")
         self.userDB = try UserDatabase(url: dbURL)
         self.learning = LearningService(userDB: userDB)
+        self.wordbook = WordbookService(userDB: userDB)
+        let vocabularyCatalog: VocabularyCatalog
+        if let vocabularyCatalogURL, let data = try? Data(contentsOf: vocabularyCatalogURL), let loaded = try? VocabularyCatalog(data: data) {
+            vocabularyCatalog = loaded
+        } else {
+            vocabularyCatalog = try VocabularyCatalog(data: Data("[]".utf8))
+        }
+        self.vocabulary = VocabularyService(userDB: userDB, catalog: vocabularyCatalog)
         self.ai = AICoordinator(userDB: userDB)
         self.packs = PackManager(root: root, userDB: userDB)
         self.packs.bootstrap(builtinZipURL: builtinPackURL)
+        if let builtinDictionaryURL, !self.packs.activationRows(status: "active").contains(where: { $0.packId == PackManager.builtinDictionaryPackId }) {
+            _ = try? self.packs.installPack(from: builtinDictionaryURL)
+        }
     }
 
     public var catalog: ContentCatalog { packs.catalog }
@@ -69,11 +82,22 @@ public final class EnglishOSEngine {
     }
 
     public func lookup(_ query: String) -> DictionaryLookupResult {
-        catalog.lookup(query)
+        var combined = catalog.lookup(query)
+        let userEntries = wordbook.lookupUserWords(query)
+        if !userEntries.isEmpty {
+            var seen = Set(combined.entries.map { $0.id })
+            for entry in userEntries where seen.insert(entry.id).inserted {
+                combined.entries.append(entry)
+            }
+            combined.pendingAvailable = combined.entries.isEmpty && combined.phrases.isEmpty
+        }
+        combined.entries = combined.entries.map { vocabulary.correctedEntry($0) }
+        return combined
     }
 
     public func wordEntry(id: String) -> WordEntry? {
-        catalog.wordEntry(id: id)
+        guard let entry = catalog.wordEntry(id: id) ?? wordbook.wordEntry(wordId: id) else { return nil }
+        return vocabulary.correctedEntry(entry)
     }
 
     // MARK: - Actions

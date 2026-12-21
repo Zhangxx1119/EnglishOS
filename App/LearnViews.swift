@@ -496,8 +496,9 @@ struct ReviewView: View {
             }
             Spacer(minLength: 10)
             if item.isWordTask {
-                Button("打开词卡") { store.startReviewItem(item) }
-                    .buttonStyle(SecondaryButtonStyle())
+                Button("开始复习") { store.startReviewItem(item) }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .accessibilityIdentifier("review.start.\(item.task.id)")
                 Button("标记已复习") {
                     store.engine.learning.markReviewDone(id: item.task.id)
                     store.refreshReviewQueue()

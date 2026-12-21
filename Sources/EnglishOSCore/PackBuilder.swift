@@ -31,11 +31,13 @@ public enum PackError: Error, LocalizedError, Equatable {
 }
 
 public enum PackFormat {
-    public static let currentFormatVersion = 1
+    public static let currentFormatVersion = 2
     public static let manifestName = "pack.json"
     public static let contentName = "content.json"
     public static let databaseName = "english_content.db"
     public static let mediaPrefix = "audio/"
+    public static let resourceTypeCourse = "course"
+    public static let resourceTypeDictionary = "dictionary"
 }
 
 public enum PackBuilder {
@@ -44,7 +46,8 @@ public enum PackBuilder {
     CREATE TABLE resource_pack(
         pack_id TEXT PRIMARY KEY, pack_version TEXT NOT NULL, format_version INTEGER NOT NULL,
         min_client_version TEXT NOT NULL, title TEXT NOT NULL, summary TEXT NOT NULL, license TEXT NOT NULL,
-        attribution TEXT NOT NULL, released_at TEXT NOT NULL, content_version_id TEXT NOT NULL
+        attribution TEXT NOT NULL, released_at TEXT NOT NULL, content_version_id TEXT NOT NULL,
+        resource_type TEXT NOT NULL DEFAULT 'course'
     );
     CREATE TABLE content_version(id TEXT PRIMARY KEY, pack_id TEXT NOT NULL, version TEXT NOT NULL, checksum TEXT NOT NULL, created_at TEXT NOT NULL);
     CREATE TABLE resource_source(id TEXT PRIMARY KEY, title TEXT NOT NULL, organization TEXT NOT NULL, url TEXT, license TEXT NOT NULL, attribution TEXT NOT NULL, notes TEXT);
@@ -57,8 +60,8 @@ public enum PackBuilder {
     CREATE INDEX idx_lesson_course ON lesson(course_id, seq);
     CREATE TABLE knowledge_point(id TEXT PRIMARY KEY, lesson_id TEXT NOT NULL, ability TEXT NOT NULL, title TEXT NOT NULL, difficulty TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'intent', target_id TEXT);
     CREATE INDEX idx_kp_lesson ON knowledge_point(lesson_id);
-    CREATE TABLE word(id TEXT PRIMARY KEY, lemma TEXT NOT NULL, pos TEXT NOT NULL, ipa_us TEXT, ipa_uk TEXT, audio_media_id TEXT, freq_rank INTEGER);
-    CREATE TABLE word_meaning(id TEXT PRIMARY KEY, word_id TEXT NOT NULL, pos TEXT NOT NULL, cn TEXT NOT NULL, en_gloss TEXT, sense_order INTEGER NOT NULL DEFAULT 1, is_primary INTEGER NOT NULL DEFAULT 1);
+    CREATE TABLE word(id TEXT PRIMARY KEY, lemma TEXT NOT NULL, pos TEXT NOT NULL, ipa_us TEXT, ipa_uk TEXT, audio_media_id TEXT, freq_rank INTEGER, review_status TEXT NOT NULL DEFAULT 'published');
+    CREATE TABLE word_meaning(id TEXT PRIMARY KEY, word_id TEXT NOT NULL, pos TEXT NOT NULL, cn TEXT NOT NULL, en_gloss TEXT, sense_order INTEGER NOT NULL DEFAULT 1, is_primary INTEGER NOT NULL DEFAULT 1, review_status TEXT NOT NULL DEFAULT 'published');
     CREATE INDEX idx_meaning_word ON word_meaning(word_id);
     CREATE TABLE word_form(id TEXT PRIMARY KEY, word_id TEXT NOT NULL, form TEXT NOT NULL, form_type TEXT NOT NULL);
     CREATE INDEX idx_form_form ON word_form(form);
@@ -94,8 +97,11 @@ public enum PackBuilder {
     CREATE TABLE word_list_item(list_id TEXT NOT NULL, word_id TEXT NOT NULL, rank INTEGER NOT NULL, PRIMARY KEY(list_id, word_id));
     """
 
-    public static func validate(_ content: PackContent, availableMediaRelPaths: Set<String>? = nil) -> [String] {
+    public static func validate(_ content: PackContent, resourceType: String = PackFormat.resourceTypeCourse, availableMediaRelPaths: Set<String>? = nil) -> [String] {
         var issues: [String] = []
+        if resourceType != PackFormat.resourceTypeCourse && resourceType != PackFormat.resourceTypeDictionary {
+            issues.append("未识别的资源类型：\(resourceType)")
+        }
         let courseIDs = Set(content.courses.map { $0.id })
         let lessonIDs = Set(content.lessons.map { $0.id })
         let kpIDs = Set(content.knowledgePoints.map { $0.id })
@@ -103,6 +109,25 @@ public enum PackBuilder {
         let sentenceIDs = Set(content.sentences.map { $0.id })
         let wordIDs = Set(content.words.map { $0.id })
         let meaningIDs = Set(content.wordMeanings.map { $0.id })
+
+        if wordIDs.count != content.words.count { issues.append("词条 ID 重复") }
+        if meaningIDs.count != content.wordMeanings.count { issues.append("词义 ID 重复") }
+        if resourceType == PackFormat.resourceTypeDictionary {
+            if content.words.isEmpty { issues.append("词典包缺少词条") }
+            if !content.courses.isEmpty || !content.lessons.isEmpty || !content.knowledgePoints.isEmpty || !content.questions.isEmpty || !content.answerVariants.isEmpty {
+                issues.append("词典包不能混入课程、课时、知识点、题目或答案")
+            }
+            let meaningsByWord = Dictionary(grouping: content.wordMeanings, by: { $0.wordId })
+            for word in content.words where (meaningsByWord[word.id] ?? []).isEmpty {
+                issues.append("词条 \(word.id) 缺少有效义项")
+            }
+            for meaning in content.wordMeanings where meaning.cn.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                issues.append("词义 \(meaning.id) 缺少中文释义")
+            }
+            for sentence in content.sentences where sentence.lessonId != nil {
+                issues.append("词典包句子 \(sentence.id) 不能引用课时")
+            }
+        }
 
         let questionIDs = Set(content.questions.map { $0.id })
         let sources = Set(content.sources.map { $0.id })
@@ -220,7 +245,8 @@ public enum PackBuilder {
     }
 
     public static func build(content: PackContent, manifest: PackManifest, mediaFiles: [String: ManifestFile], into dbURL: URL, mediaRoot: URL) throws {
-        let issues = validate(content, availableMediaRelPaths: Set(mediaFiles.keys))
+        let resourceType = manifest.resourceType ?? PackFormat.resourceTypeCourse
+        let issues = validate(content, resourceType: resourceType, availableMediaRelPaths: Set(mediaFiles.keys))
         guard issues.isEmpty else { throw PackError.validationFailed(issues) }
         guard let contentFile = manifest.files.first(where: { $0.path == PackFormat.contentName }) else {
             throw PackError.invalidManifest("缺失内容清单")
@@ -233,7 +259,7 @@ public enum PackBuilder {
             try db.execute(sql: schema)
             try db.execute(sql: "INSERT INTO meta(key, value) VALUES ('format_version', ?), ('pack_id', ?), ('pack_version', ?)", arguments: [String(manifest.formatVersion), manifest.packId, manifest.packVersion])
 
-            try db.execute(sql: "INSERT INTO resource_pack(pack_id, pack_version, format_version, min_client_version, title, summary, license, attribution, released_at, content_version_id) VALUES (?,?,?,?,?,?,?,?,?,?)", arguments: [manifest.packId, manifest.packVersion, manifest.formatVersion, manifest.minClientVersion, manifest.title, manifest.summary, manifest.license, manifest.attribution, manifest.releasedAt, manifest.contentVersionId])
+            try db.execute(sql: "INSERT INTO resource_pack(pack_id, pack_version, format_version, min_client_version, title, summary, license, attribution, released_at, content_version_id, resource_type) VALUES (?,?,?,?,?,?,?,?,?,?,?)", arguments: [manifest.packId, manifest.packVersion, manifest.formatVersion, manifest.minClientVersion, manifest.title, manifest.summary, manifest.license, manifest.attribution, manifest.releasedAt, manifest.contentVersionId, resourceType])
             try db.execute(sql: "INSERT INTO content_version(id, pack_id, version, checksum, created_at) VALUES (?,?,?,?,?)", arguments: [manifest.contentVersionId, manifest.packId, manifest.packVersion, contentFile.sha256, ISO8601DateFormatter().string(from: Date())])
 
             for s in content.sources {
@@ -249,10 +275,10 @@ public enum PackBuilder {
                 try db.execute(sql: "INSERT INTO knowledge_point(id, lesson_id, ability, title, difficulty, kind, target_id) VALUES (?,?,?,?,?,?,?)", arguments: [k.id, k.lessonId, k.ability, k.title, k.difficulty, k.kind, k.targetId])
             }
             for w in content.words {
-                try db.execute(sql: "INSERT INTO word(id, lemma, pos, ipa_us, ipa_uk, audio_media_id, freq_rank) VALUES (?,?,?,?,?,?,?)", arguments: [w.id, w.lemma, w.pos, w.ipaUs, w.ipaUk, w.audioId, w.freqRank])
+                try db.execute(sql: "INSERT INTO word(id, lemma, pos, ipa_us, ipa_uk, audio_media_id, freq_rank, review_status) VALUES (?,?,?,?,?,?,?,?)", arguments: [w.id, w.lemma, w.pos, w.ipaUs, w.ipaUk, w.audioId, w.freqRank, w.reviewStatus ?? "published"])
             }
             for m in content.wordMeanings {
-                try db.execute(sql: "INSERT INTO word_meaning(id, word_id, pos, cn, en_gloss, sense_order, is_primary) VALUES (?,?,?,?,?,?,?)", arguments: [m.id, m.wordId, m.pos, m.cn, m.enGloss, m.senseOrder, m.isPrimary ? 1 : 0])
+                try db.execute(sql: "INSERT INTO word_meaning(id, word_id, pos, cn, en_gloss, sense_order, is_primary, review_status) VALUES (?,?,?,?,?,?,?,?)", arguments: [m.id, m.wordId, m.pos, m.cn, m.enGloss, m.senseOrder, m.isPrimary ? 1 : 0, m.reviewStatus ?? "published"])
             }
             for f in content.wordForms {
                 try db.execute(sql: "INSERT INTO word_form(id, word_id, form, form_type) VALUES (?,?,?,?)", arguments: [f.id, f.wordId, f.form, f.formType])
@@ -285,9 +311,13 @@ public enum PackBuilder {
                 try db.execute(sql: "INSERT INTO media_resource(id, kind, rel_path, voice, accent, duration_ms, sha256, bytes, mime, text, sentence_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)", arguments: [m.id, m.kind, m.relPath, m.voice, m.accent, m.durationMs, file.sha256, file.bytes, m.mime, m.text, m.sentenceId])
             }
             let listID = "list.\(manifest.packId.lowercased()).core"
-            try db.execute(sql: "INSERT INTO word_list(id, name, source, version) VALUES (?,?,?,?)", arguments: [listID, "\(manifest.packId) 核心词", manifest.attribution, manifest.packVersion])
+            let listName = resourceType == PackFormat.resourceTypeDictionary ? manifest.title : "\(manifest.packId) 核心词"
+            try db.execute(sql: "INSERT INTO word_list(id, name, source, version) VALUES (?,?,?,?)", arguments: [listID, listName, manifest.attribution, manifest.packVersion])
             for (index, w) in content.words.enumerated() {
                 try db.execute(sql: "INSERT INTO word_list_item(list_id, word_id, rank) VALUES (?, ?, ?)", arguments: [listID, w.id, index + 1])
+            }
+            for mapping in content.idMappings ?? [] {
+                try db.execute(sql: "INSERT OR IGNORE INTO id_mapping(from_id, to_id, kind, note) VALUES (?,?,?,?)", arguments: [mapping.fromId, mapping.toId, mapping.kind, mapping.note])
             }
             do {
                 try db.execute(sql: "CREATE VIRTUAL TABLE temp.fts_probe USING fts5(x)")

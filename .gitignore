@@ -8,3 +8,6 @@ xcuserdata/
 Tools/out/
 __pycache__/
 *.pyc
+backups/
+EnglishOS-Review-1.1.0.zip
+EnglishOS-Review.md

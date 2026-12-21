@@ -1,0 +1,75 @@
+word,phonetic,meaning,example,translation,pos
+align,/əˈlaɪn/,使一致；对齐,Let's align on the launch date before we tell the merchant.,在通知商家之前，我们先对齐上线日期。,v.
+clarify,/ˈklærəfaɪ/,澄清；说清楚,Could you clarify how the discount is calculated?,你能说明一下折扣是怎么计算的吗？,v.
+follow-up,/ˈfɑːloʊ ʌp/,后续跟进,I'll send a follow-up email after the meeting.,会后我会发一封跟进邮件。,n.
+agenda,/əˈdʒendə/,议程,The first item on the agenda is the pricing change.,议程第一项是定价调整。,n.
+recap,/ˈriːkæp/,简要回顾；总结,Let me recap the decisions we made today.,我来简要总结一下今天做出的决定。,v.
+consensus,/kənˈsensəs/,共识,We reached a consensus on the new review process.,我们就新的评审流程达成了共识。,n.
+tentative,/ˈtentətɪv/,暂定的；试探性的,The release date is still tentative.,上线日期仍是暂定的。,adj.
+postpone,/poʊˈspoʊn/,推迟,We had to postpone the campaign by one week.,我们不得不把活动推迟一周。,v.
+prioritize,/praɪˈɔːrətaɪz/,优先处理,We need to prioritize the payment issues first.,我们需要先优先处理支付问题。,v.
+bandwidth,/ˈbændwɪdθ/,精力；可用时间（也指带宽）,Do you have the bandwidth to review this design?,你有时间评审这个设计吗？,n.
+takeaway,/ˈteɪkəweɪ/,要点；收获,The main takeaway is that we need more testing.,主要结论是我们需要更多测试。,n.
+actionable,/ˈækʃənəbəl/,可执行的；可落地的,"We need actionable steps, not just ideas.",我们需要可执行的步骤，而不只是想法。,adj.
+stakeholder,/ˈsteɪkhoʊldər/,利益相关方；干系人,Please keep all stakeholders informed of the delay.,请让所有相关方都及时了解延迟情况。,n.
+transparent,/trænsˈpærənt/,透明的；公开坦诚的,We should be transparent about the risks.,我们应该对风险保持透明。,adj.
+proactive,/ˌproʊˈæktɪv/,主动的；前瞻的,She is proactive about reporting blockers early.,她会主动提前报告阻塞问题。,adj.
+requirement,/rɪˈkwaɪərmənt/,需求；要求,Let's confirm the requirements before we start coding.,开始编码前我们先确认需求。,n.
+deliverable,/dɪˈlɪvərəbəl/,交付物；交付成果,The API document is a key deliverable for this phase.,接口文档是本阶段的关键交付物。,n.
+milestone,/ˈmaɪlstoʊn/,里程碑,We hit the first milestone ahead of schedule.,我们提前达成了第一个里程碑。,n.
+dependency,/dɪˈpendənsi/,依赖项；依赖关系,This task has a dependency on the inventory service.,这个任务依赖于库存服务。,n.
+blocker,/ˈblɑːkər/,阻塞项；阻碍,Is there any blocker I can help remove?,有什么阻塞项我可以帮忙解决吗？,n.
+trade-off,/ˈtreɪd ɔːf/,权衡；取舍,There is a trade-off between speed and accuracy.,速度与准确性之间存在取舍。,n.
+feasible,/ˈfiːzəbəl/,可行的,Is this timeline feasible for the team?,这个时间表对团队来说可行吗？,adj.
+refine,/rɪˈfaɪn/,细化；完善,We need to refine the plan before the review.,评审前我们需要细化方案。,v.
+rollout,/ˈroʊlaʊt/,上线；推广部署,The rollout will start with one region.,这次上线将从一个区域开始。,n.
+ownership,/ˈoʊnərʃɪp/,责任归属；主人翁意识,Every incident should have clear ownership.,每起故障都应该有明确的责任人。,n.
+escalate,/ˈeskəleɪt/,上报；升级处理,Please escalate the issue if it is not fixed in an hour.,如果一小时内没修好，请把问题上报。,v.
+capacity,/kəˈpæsəti/,容量；处理能力,The service is running out of capacity.,这个服务的容量快不够了。,n.
+timeline,/ˈtaɪmlaɪn/,时间表；进度计划,The timeline has slipped by three days.,时间表已经延后了三天。,n.
+reschedule,/ˌriːˈskedʒuːl/,重新安排；改期,Can we reschedule the demo to Thursday?,我们能把演示改到周四吗？,v.
+handoff,/ˈhændɔːf/,交接,Make sure the handoff includes the open issues.,交接时确保包含未解决的问题。,n.
+intermittent,/ˌɪntərˈmɪtənt/,间歇性的；时有时无的,The payment failure is intermittent and hard to reproduce.,这个支付失败是间歇性的，很难复现。,adj.
+reproduce,/ˌriːprəˈduːs/,复现,Can you reproduce the issue in the test environment?,你能在测试环境复现这个问题吗？,v.
+mitigate,/ˈmɪtɪɡeɪt/,缓解；降低影响,We rolled back the change to mitigate the impact.,我们回滚了变更以降低影响。,v.
+root cause,/ˌruːt ˈkɔːz/,根本原因,We are still looking for the root cause of the latency.,我们仍在查找延迟的根本原因。,n.
+validate,/ˈvælɪdeɪt/,验证；校验,Please validate the data before the import.,导入前请校验数据。,v.
+latency,/ˈleɪtənsi/,延迟,The API latency increased after the release.,发布后接口延迟上升了。,n.
+throughput,/ˈθruːpʊt/,吞吐量,The queue helped us double the throughput.,这个队列帮我们把吞吐量翻了一倍。,n.
+bottleneck,/ˈbɑːtlnek/,瓶颈,The database is the main bottleneck in the flow.,数据库是这个流程中的主要瓶颈。,n.
+hotfix,/ˈhɑːtfɪks/,热修复,We released a hotfix to stop the error.,我们发布了一个热修复来阻止错误扩大。,n.
+regression,/rɪˈɡreʃən/,回归；回归问题,The update introduced a regression in search.,这次更新在搜索功能中引入了一个回归问题。,n.
+compatibility,/kəmˌpætəˈbɪləti/,兼容性,We need to check backward compatibility with old clients.,我们需要检查与旧客户端的向后兼容性。,n.
+deprecate,/ˈdeprəkeɪt/,弃用；标记为过时,We plan to deprecate the old endpoint next month.,我们计划下个月弃用这个旧接口。,v.
+incident,/ˈɪnsɪdənt/,故障事件；事故,The incident lasted about twenty minutes.,这次故障持续了大约二十分钟。,n.
+postmortem,/poʊstˈmɔːrtəm/,复盘；事后分析,We will share the postmortem tomorrow afternoon.,我们明天下午会分享复盘报告。,n.
+on-call,/ˈɑːn kɔːl/,值班的；待命的,"I'm on-call this weekend, so keep me updated.",这个周末我值班，请及时同步进展。,adj.
+threshold,/ˈθreʃhoʊld/,阈值；门槛,Set an alert when the error rate crosses the threshold.,错误率超过阈值时设置告警。,n.
+idempotent,/ˌaɪdəmˈpoʊtənt/,幂等的,The retry must be idempotent to avoid double charges.,重试必须是幂等的，以避免重复扣费。,adj.
+degrade,/dɪˈɡreɪd/,降级；退化,The service will degrade gracefully when the cache is down.,缓存宕机时服务会优雅降级。,v.
+metric,/ˈmetrɪk/,指标,Error rate is the most important metric for this release.,错误率是这次发布最重要的指标。,n.
+upstream,/ˌʌpˈstriːm/,上游的；上游服务,The delay comes from an upstream service.,延迟来自一个上游服务。,adj.
+downstream,/ˌdaʊnˈstriːm/,下游的；下游服务,Any schema change may affect downstream consumers.,任何表结构变更都可能影响下游消费方。,adj.
+merchant,/ˈmɜːrtʃənt/,商家；商户,The merchant wants a higher commission rate.,这家商户希望提高佣金比例。,n.
+seller,/ˈselər/,卖家,New sellers can join the campaign for free.,新卖家可以免费参加活动。,n.
+campaign,/kæmˈpeɪn/,营销活动；促销活动,The campaign starts on the first of next month.,这场活动下个月一号开始。,n.
+promotion,/prəˈmoʊʃən/,促销；推广活动,The promotion is only available in selected regions.,这次促销仅在部分区域开放。,n.
+category,/ˈkætəɡɔːri/,类目；品类,This product belongs to a new category.,这个商品属于一个新类目。,n.
+inventory,/ˈɪnvəntɔːri/,库存,We need to check inventory before the flash sale.,秒杀前我们需要核对库存。,n.
+subsidy,/ˈsʌbsədi/,补贴,The platform offers a shipping subsidy to new sellers.,平台为新卖家提供运费补贴。,n.
+commission,/kəˈmɪʃən/,佣金,The commission is calculated on the final price.,佣金按最终成交价计算。,n.
+exposure,/ɪkˈspoʊʒər/,曝光；曝光量,The new listing received more exposure on the home page.,新商品页在首页获得了更多曝光。,n.
+conversion,/kənˈvɜːrʒən/,转化；转化率,A clearer image usually improves conversion.,更清晰的图片通常会提高转化率。,n.
+traffic,/ˈtræfɪk/,流量,Traffic to the store doubled during the sale.,促销期间店铺流量翻了一倍。,n.
+quota,/ˈkwoʊtə/,配额；名额,Each seller has a quota for discounted items.,每个卖家都有折扣商品的名额限制。,n.
+margin,/ˈmɑːrdʒɪn/,利润空间；利润率,The discount leaves very little margin for the seller.,这个折扣给卖家留下的利润空间很小。,n.
+settlement,/ˈsetlmənt/,结算,The settlement will be paid out next week.,结算款将在下周打款。,n.
+fulfillment,/fʊlˈfɪlmənt/,履约；订单履行,Late fulfillment may affect the store rating.,延迟履约可能影响店铺评分。,n.
+reconcile,/ˈrekənsaɪl/,对账；核对,We reconcile the order data every morning.,我们每天早上核对订单数据。,v.
+listing,/ˈlɪstɪŋ/,商品详情页；上架商品,The seller updated the listing with a new title and photo.,卖家更新了商品页的标题和图片。,n.
+coupon,/ˈkuːpɑːn/,优惠券,Customers can use a coupon on their first order.,顾客首单可以使用优惠券。,n.
+voucher,/ˈvaʊtʃər/,代金券；券,The voucher cannot be combined with other discounts.,这张券不能与其他折扣叠加使用。,n.
+flash sale,/ˈflæʃ seɪl/,限时秒杀,The flash sale sold out in less than a minute.,这场秒杀在一分钟内售罄。,n.
+peak season,/ˈpiːk ˈsiːzən/,旺季,We prepare extra capacity for the peak season.,我们为旺季准备了额外容量。,n.
+onboarding,/ˈɑːnbɔːrdɪŋ/,入驻；新商家引导,The onboarding process takes about two days.,入驻流程大约需要两天。,n.
+tier,/tɪr/,层级；档位,Sellers in the top tier get more traffic support.,头部层级的卖家会获得更多流量支持。,n.

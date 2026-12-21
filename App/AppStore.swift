@@ -5,6 +5,8 @@ import EnglishOSCore
 
 enum AppPage: Hashable {
     case today
+    case wordbook
+    case customWordbook
     case listening(lessonId: String?, questionId: String?)
     case classroom(lessonId: String?, questionId: String?)
     case dictionary(query: String)
@@ -20,12 +22,13 @@ enum AppPage: Hashable {
 }
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case today, listening, classroom, dictionary, writing, report, resources, models, backup
+    case today, wordbook, listening, classroom, dictionary, writing, report, resources, models, backup
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .today: return "今天"
+        case .wordbook: return "记单词"
         case .listening: return "听力训练"
         case .classroom: return "AI 课堂"
         case .dictionary: return "单词与词组"
@@ -40,6 +43,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .today: return "house"
+        case .wordbook: return "rectangle.stack"
         case .listening: return "headphones"
         case .classroom: return "waveform"
         case .dictionary: return "book"
@@ -73,6 +77,94 @@ struct BackupHistoryItem: Identifiable, Equatable {
     var createdAt: Double
 }
 
+enum WordSessionPhase: Equatable {
+    case front, quiz, result
+}
+
+struct WordSessionState: Equatable {
+    var start: WordAttemptStart
+    var phase: WordSessionPhase = .front
+    var rating: String? = nil
+    var spellingInput: String = ""
+    var inputError: String? = nil
+    var outcome: WordStudyOutcome? = nil
+}
+
+enum VocabularyRootTab: String, CaseIterable, Identifiable {
+    case today, plan, library, notebook, growth
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .today: return "今日学习"
+        case .plan: return "学习计划"
+        case .library: return "词库分类"
+        case .notebook: return "生词本"
+        case .growth: return "成长记录"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .today: return "sun.max"
+        case .plan: return "list.bullet.clipboard"
+        case .library: return "books.vertical"
+        case .notebook: return "bookmark"
+        case .growth: return "chart.line.uptrend.xyaxis"
+        }
+    }
+}
+
+struct VocabularyLibraryFilter: Equatable {
+    var query: String = ""
+    var domain: String? = nil
+    var topic: String? = nil
+    var stage: Int? = nil
+    var status: String? = nil
+}
+
+enum VocabularyStudyPhase: Equatable {
+    case question, result
+}
+
+struct VocabularyStudySession: Equatable {
+    var task: VocabularyTask
+    var start: VocabularyAttemptStart
+    var phase: VocabularyStudyPhase = .question
+    var selectedIndex: Int? = nil
+    var answerText: String = ""
+    var hintShown: Bool = false
+    var helpUsed: Bool = false
+    var inputError: String? = nil
+    var outcome: VocabularyAttemptOutcome? = nil
+}
+
+enum VocabularyDiagnosisPhase: Equatable {
+    case listening, reading, speaking, result
+}
+
+struct VocabularyDiagnosisState: Equatable {
+    var session: VocabularyDiagnosisSession
+    var index: Int = 0
+    var phase: VocabularyDiagnosisPhase = .listening
+    var selectedIndex: Int? = nil
+    var listeningResults: [String: Bool] = [:]
+    var readingResults: [String: Bool] = [:]
+    var speakingResults: [String: String] = [:]
+    var oralQueue: [String] = []
+    var oralIndex: Int = 0
+    var typedAnswer: String = ""
+    var result: VocabularyDiagnosisResult? = nil
+    var timedOut: Bool = false
+}
+
+struct VocabularyTutorState: Equatable {
+    var title: String
+    var meaning: String
+    var response: String
+    var source: String
+    var isLoading: Bool
+    var note: String? = nil
+}
+
 @MainActor
 final class AppStore: ObservableObject {
     let engine: EnglishOSEngine
@@ -80,6 +172,8 @@ final class AppStore: ObservableObject {
     let recorder = RecordingService()
     let speech = SpeechService()
     let builtinPackURL: URL?
+    let builtinDictionaryURL: URL?
+    let vocabularyCatalogURL: URL?
 
     // MARK: Navigation
     @Published var pages: [AppPage] = [.today]
@@ -125,7 +219,50 @@ final class AppStore: ObservableObject {
     @Published var dictionaryNote: String = ""
     @Published var dictionaryNoteSaved: Bool = false
     @Published var reviewedWordIDs: Set<String> = []
+    @Published var reviewedMeaningIDs: Set<String> = []
     @Published var dictionaryReturnLabel: String? = nil
+
+    // MARK: Wordbook
+    @Published var wordOverview: WordStudyOverview?
+    @Published var wordStats: WordStudyStats?
+    @Published var wordUserWords: [UserWordRow] = []
+    @Published var wordSession: WordSessionState?
+    @Published var wordImportPreview: WordImportPreview?
+    @Published var wordImportSourceName: String = ""
+    @Published var showWordImportSheet: Bool = false
+    @Published var wordAddVisible: Bool = false
+    @Published var wordAddLemma: String = ""
+    @Published var wordAddPos: String = ""
+    @Published var wordAddPhonetic: String = ""
+    @Published var wordAddMeaning: String = ""
+    @Published var wordAddExample: String = ""
+    @Published var wordAddExampleZh: String = ""
+    @Published var wordAddError: String?
+
+    // MARK: Vocabulary v1.2.0
+    @Published var vocabularyTab: VocabularyRootTab = .today
+    @Published var vocabularyOverview: VocabularyDailyOverview?
+    @Published var vocabularyGrowth: VocabularyGrowthReport?
+    @Published var vocabularyPresets: [VocabularyPlanPresetInfo] = []
+    @Published var vocabularyPlanPreviews: [String: VocabularyPlanPreview] = [:]
+    @Published var vocabularyLatestDiagnosis: VocabularyDiagnosisResult?
+    @Published var vocabularySession: VocabularyStudySession?
+    @Published var vocabularyDiagnosis: VocabularyDiagnosisState?
+    @Published var vocabularyFavorites: [VocabularyFavoriteRow] = []
+    @Published var vocabularyNotes: [VocabularyNoteRow] = []
+    @Published var vocabularyLibraryFilter = VocabularyLibraryFilter()
+    @Published var vocabularyLibraryResults: [VocabularyCandidate] = []
+    @Published var vocabularyLibraryTotal: Int = 0
+    @Published var vocabularyDetail: VocabularyWordDetail?
+    @Published var vocabularyDetailMeaningId: String?
+    @Published var vocabularyDetailNote: String = ""
+    @Published var vocabularyDetailFavorite: Bool = false
+    @Published var vocabularyDetailReviewAbilities: Set<String> = []
+    @Published var vocabularyTutor: VocabularyTutorState?
+    @Published var dictionarySelectedMeaningID: String? = nil
+    @Published var dictionaryMeaningFavorite: Bool = false
+    @Published var dictionaryMeaningInReview: Bool = false
+    @Published var dictionaryMeaningSources: [String] = []
 
     // MARK: Report
     @Published var reportDays: Int? = 7
@@ -197,8 +334,12 @@ final class AppStore: ObservableObject {
 
     init() throws {
         let bundleURL = Bundle.main.url(forResource: "StarterPack", withExtension: "eospack")
+        let dictionaryURL = Bundle.main.url(forResource: "VocabularyCore", withExtension: "eospack")
+        let catalogURL = Bundle.main.url(forResource: "vocabulary_catalog", withExtension: "json")
         self.builtinPackURL = bundleURL
-        self.engine = try EnglishOSEngine(builtinPackURL: bundleURL)
+        self.builtinDictionaryURL = dictionaryURL
+        self.vocabularyCatalogURL = catalogURL
+        self.engine = try EnglishOSEngine(builtinPackURL: bundleURL, builtinDictionaryURL: dictionaryURL, vocabularyCatalogURL: catalogURL)
         self.sessionMinutes = engine.selectedSessionMinutes
         self.cannotSpeak = engine.cannotSpeak
         self.cannotListen = engine.cannotListen
@@ -240,6 +381,7 @@ final class AppStore: ObservableObject {
     var sidebarSelection: SidebarItem {
         switch currentPage {
         case .today, .courses, .courseDetail, .review: return .today
+        case .wordbook, .customWordbook: return .wordbook
         case .listening, .reading: return .listening
         case .classroom: return .classroom
         case .dictionary: return .dictionary
@@ -254,6 +396,8 @@ final class AppStore: ObservableObject {
     func breadcrumb() -> [String] {
         switch currentPage {
         case .today: return ["学习", "今天"]
+        case .wordbook: return ["学习", "记单词"]
+        case .customWordbook: return ["学习", "记单词", "我的词书"]
         case .listening(let lessonId, _):
             return ["练习", "听力训练"] + (lessonId.map { [$0] } ?? [])
         case .classroom(let lessonId, _):
@@ -277,6 +421,7 @@ final class AppStore: ObservableObject {
     func sidebarPage(_ item: SidebarItem) -> AppPage {
         switch item {
         case .today: return .today
+        case .wordbook: return .wordbook
         case .listening: return .listening(lessonId: nil, questionId: nil)
         case .classroom: return .classroom(lessonId: nil, questionId: nil)
         case .dictionary: return .dictionary(query: "")
@@ -337,6 +482,9 @@ final class AppStore: ObservableObject {
             flushClock()
             clockTimer?.invalidate()
             clockTimer = nil
+            if case .customWordbook = currentPage, case .customWordbook = page {} else if case .customWordbook = currentPage {
+                wordSession = nil
+            }
             clearRecordingWhenLeavingClassroom(to: page)
         }
     }
@@ -359,6 +507,10 @@ final class AppStore: ObservableObject {
         switch page {
         case .today:
             refreshHome()
+        case .wordbook:
+            openVocabulary()
+        case .customWordbook:
+            openWordbook()
         case .listening(let lessonId, let questionId):
             openListening(lessonId: lessonId, questionId: questionId)
         case .classroom(let lessonId, let questionId):
@@ -391,12 +543,11 @@ final class AppStore: ObservableObject {
     // MARK: Today
 
     func refreshHome() {
+        _ = engine.vocabulary.ensureDefaultPlan()
         plan = engine.plan(availableMinutes: sessionMinutes)
         dayBudgetMinutes = engine.dayBudgetMinutes
         todaySeconds = engine.userDB.effectiveSeconds(day: DayClock.dayKey()) + pendingSeconds
-        if let hero = plan.hero, case .dictionaryWord = hero.route ?? .reviewQueue {
-            // 仅单词复习任务不进今天推荐
-        }
+        vocabularyOverview = engine.vocabulary.overview(catalog: engine.catalog)
     }
 
     func applySessionMinutes(_ minutes: Int) {
@@ -451,13 +602,16 @@ final class AppStore: ObservableObject {
     func openDictionaryFromTopBar() {
         let q = quickQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         quickQuery = ""
+        if !q.isEmpty, vocabularySession?.phase == .question {
+            vocabularySession?.helpUsed = true
+        }
         navigate(to: .dictionary(query: q))
     }
 
     // MARK: Clock
 
     func sessionIsActive() -> Bool {
-        listening != nil || classroom != nil || writing != nil || reading != nil
+        listening != nil || classroom != nil || writing != nil || reading != nil || wordSession != nil || vocabularySession != nil
     }
 
     func noteInteraction() {
@@ -583,27 +737,86 @@ final class AppStore: ObservableObject {
             lookupResult = nil
             dictionaryWordMastery = [:]
             dictionaryNote = ""
+            dictionarySelectedMeaningID = nil
+            dictionaryMeaningFavorite = false
+            dictionaryMeaningInReview = false
+            dictionaryMeaningSources = []
             return
         }
         let result = engine.lookup(query)
         lookupResult = result
         favorites = engine.learning.favorites()
         pendingLookups = engine.learning.pendingLookups()
+        reviewedWordIDs = Set(engine.learning.activeReviewTasks().filter { $0.targetKind == "word" }.map { $0.targetId })
+        reviewedMeaningIDs = Set(engine.learning.activeReviewTasks().filter { $0.targetKind == "word_meaning" }.map { $0.targetId })
         if let word = result.entries.first {
-            dictionaryWordMastery = engine.learning.masteryForWord(wordId: word.id)
-            dictionaryNote = engine.learning.noteBody(refKind: "word", refId: word.id)
-            dictionaryNoteSaved = false
+            if dictionarySelectedMeaningID == nil || !word.meanings.contains(where: { $0.id == dictionarySelectedMeaningID }) {
+                dictionarySelectedMeaningID = (word.meanings.first { $0.isPrimary } ?? word.meanings.first)?.id
+            }
+            loadDictionaryMeaningState()
         } else {
             dictionaryWordMastery = [:]
             dictionaryNote = ""
+            dictionarySelectedMeaningID = nil
+            dictionaryMeaningFavorite = false
+            dictionaryMeaningInReview = false
+            dictionaryMeaningSources = []
         }
-        reviewedWordIDs = Set(engine.learning.activeReviewTasks().filter { $0.targetKind == "word" }.map { $0.targetId })
     }
 
     func refreshFavoritesAndLookups() {
         favorites = engine.learning.favorites()
         pendingLookups = engine.learning.pendingLookups()
         reviewedWordIDs = Set(engine.learning.activeReviewTasks().filter { $0.targetKind == "word" }.map { $0.targetId })
+        reviewedMeaningIDs = Set(engine.learning.activeReviewTasks().filter { $0.targetKind == "word_meaning" }.map { $0.targetId })
+        if lookupResult != nil { loadDictionaryMeaningState() }
+    }
+
+    func dictionarySelectMeaning(_ meaningId: String) {
+        dictionarySelectedMeaningID = meaningId
+        loadDictionaryMeaningState()
+    }
+
+    private func selectedDictionaryMeaning(for word: WordEntry) -> WordMeaningInfo? {
+        if let id = dictionarySelectedMeaningID, let match = word.meanings.first(where: { $0.id == id }) { return match }
+        return word.meanings.first { $0.isPrimary } ?? word.meanings.first
+    }
+
+    private func loadDictionaryMeaningState() {
+        guard let word = lookupResult?.entries.first else { return }
+        if word.id.hasPrefix("uw.") {
+            dictionaryWordMastery = engine.learning.masteryForWord(wordId: word.id)
+            dictionaryNote = engine.learning.noteBody(refKind: "word", refId: word.id)
+            dictionaryMeaningFavorite = favorites.contains { $0.kind == "word" && $0.refId == word.id }
+            dictionaryMeaningInReview = reviewedWordIDs.contains(word.id)
+            dictionaryMeaningSources = []
+            dictionaryNoteSaved = false
+            return
+        }
+        let meaning = selectedDictionaryMeaning(for: word)
+        dictionarySelectedMeaningID = meaning?.id
+        var merged: [Ability: MasteryRow] = [:]
+        let wordRows = engine.learning.masteryForWord(wordId: word.id)
+        for ability in Ability.wordMasteryOrder {
+            if let mid = meaning?.id, let row = engine.learning.masteryRow(targetKind: "word_meaning", targetId: mid, ability: ability.rawValue) {
+                merged[ability] = row
+            } else if let row = wordRows[ability] {
+                merged[ability] = row
+            }
+        }
+        dictionaryWordMastery = merged
+        if let mid = meaning?.id {
+            dictionaryNote = engine.vocabulary.noteBody(meaningId: mid)
+            dictionaryMeaningFavorite = engine.vocabulary.isFavoriteMeaning(mid)
+            dictionaryMeaningInReview = reviewedMeaningIDs.contains(mid)
+            dictionaryMeaningSources = engine.vocabulary.favoriteSources(meaningId: mid).map { "\($0.sourceKind)：\($0.sourceId)" }
+        } else {
+            dictionaryNote = ""
+            dictionaryMeaningFavorite = false
+            dictionaryMeaningInReview = false
+            dictionaryMeaningSources = []
+        }
+        dictionaryNoteSaved = false
     }
 
     func dictionaryPlayWord() {
@@ -635,18 +848,37 @@ final class AppStore: ObservableObject {
 
     func dictionaryToggleFavorite() {
         guard let word = lookupResult?.entries.first else { return }
-        let meaning = word.meanings.first { $0.isPrimary }?.cn ?? word.meanings.first?.cn ?? ""
-        let added = engine.learning.toggleFavorite(kind: "word", refId: word.id, title: word.lemma, subtitle: "\(word.pos) · \(meaning)", sourceLesson: word.sourceLessonId)
-        showToast(added ? "已收藏 \(word.lemma)" : "已取消收藏")
+        if word.id.hasPrefix("uw.") {
+            let meaning = word.meanings.first { $0.isPrimary }?.cn ?? word.meanings.first?.cn ?? ""
+            let added = engine.learning.toggleFavorite(kind: "word", refId: word.id, title: word.lemma, subtitle: "\(word.pos) · \(meaning)", sourceLesson: word.sourceLessonId)
+            showToast(added ? "已收藏 \(word.lemma)" : "已取消收藏")
+            refreshFavoritesAndLookups()
+            return
+        }
+        guard let meaning = selectedDictionaryMeaning(for: word) else { return }
+        let title = word.lemma
+        let subtitle = "\(meaning.pos.isEmpty ? "释义待完善" : meaning.pos) · \(meaning.cn)"
+        let sourceKind = "pack"
+        let sourceId = word.sourcePackIds.first ?? "catalog"
+        let added = engine.vocabulary.toggleFavoriteMeaning(wordId: word.id, meaningId: meaning.id, title: title, subtitle: subtitle, sourceKind: sourceKind, sourceId: sourceId, sourceLesson: word.sourceLessonId)
+        showToast(added ? "已收藏 \(title)（\(meaning.cn)）" : "已取消收藏")
         refreshFavoritesAndLookups()
     }
 
     func dictionaryAddReview() {
         guard let word = lookupResult?.entries.first else { return }
-        let meaning = word.meanings.first?.cn ?? ""
-        let taskID = engine.learning.addManualWordReview(wordId: word.id, title: "\(word.lemma) \(meaning)")
+        if word.id.hasPrefix("uw.") {
+            let meaning = word.meanings.first?.cn ?? ""
+            let taskID = engine.learning.addManualWordReview(wordId: word.id, title: "\(word.lemma) \(meaning)")
+            if taskID != nil { showToast("已加入复习：去「记单词」完成练习") }
+            refreshFavoritesAndLookups()
+            refreshHome()
+            return
+        }
+        guard let meaning = selectedDictionaryMeaning(for: word) else { return }
+        let taskID = engine.vocabulary.addMeaningReview(wordId: word.id, meaningId: meaning.id, title: "\(word.lemma) \(meaning.cn)", ability: .reading)
         if taskID != nil {
-            showToast("已加入复习：先听一个新句子，再回忆词义")
+            showToast("已加入复习：在「记单词」里练认读")
         }
         refreshFavoritesAndLookups()
         refreshHome()
@@ -654,17 +886,661 @@ final class AppStore: ObservableObject {
 
     func dictionaryRemoveReview() {
         guard let word = lookupResult?.entries.first else { return }
-        let tasks = engine.learning.activeReviewTasks().filter { $0.targetKind == "word" && $0.targetId == word.id }
-        for t in tasks { engine.learning.removeReviewTask(id: t.id) }
+        if word.id.hasPrefix("uw.") {
+            let tasks = engine.learning.activeReviewTasks().filter { $0.targetKind == "word" && $0.targetId == word.id }
+            for t in tasks { engine.learning.removeReviewTask(id: t.id) }
+        } else if let meaning = selectedDictionaryMeaning(for: word) {
+            engine.vocabulary.removeMeaningReview(meaningId: meaning.id)
+        }
         refreshFavoritesAndLookups()
         refreshHome()
     }
 
     func saveDictionaryNote() {
         guard let word = lookupResult?.entries.first else { return }
-        engine.learning.saveNote(refKind: "word", refId: word.id, body: dictionaryNote)
+        if word.id.hasPrefix("uw.") {
+            engine.learning.saveNote(refKind: "word", refId: word.id, body: dictionaryNote)
+        } else if let meaning = selectedDictionaryMeaning(for: word) {
+            engine.vocabulary.saveNote(meaningId: meaning.id, body: dictionaryNote)
+        }
         dictionaryNoteSaved = true
         showToast("笔记已保存到本机")
+    }
+
+    func openFavorite(_ fav: FavoriteRow) {
+        if fav.kind == "word_meaning" {
+            setDictionaryQuery(fav.title)
+            dictionarySelectedMeaningID = fav.refId
+            loadDictionaryMeaningState()
+        } else {
+            setDictionaryQuery(fav.title)
+        }
+    }
+
+    // MARK: - Wordbook
+
+    func openWordbook() {
+        stopAudio()
+        wordSession = nil
+        refreshWordbook()
+    }
+
+    func refreshWordbook() {
+        wordOverview = engine.wordbook.overview(catalog: engine.catalog)
+        wordStats = engine.wordbook.weeklyStats(days: 7)
+        wordUserWords = engine.wordbook.userWords()
+    }
+
+    func beginAddWordFromDictionary(_ query: String) {
+        clearWordAddFields()
+        wordAddLemma = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        wordAddVisible = true
+        wordAddError = nil
+        navigate(to: .customWordbook)
+    }
+
+    func toggleWordAddForm() {
+        wordAddVisible.toggle()
+        wordAddError = nil
+        if !wordAddVisible { clearWordAddFields() }
+    }
+
+    func clearWordAddFields() {
+        wordAddLemma = ""
+        wordAddPos = ""
+        wordAddPhonetic = ""
+        wordAddMeaning = ""
+        wordAddExample = ""
+        wordAddExampleZh = ""
+        wordAddError = nil
+    }
+
+    func submitWordAdd() {
+        do {
+            let row = try engine.wordbook.addUserWord(
+                lemma: wordAddLemma, phonetic: wordAddPhonetic, meaning: wordAddMeaning,
+                example: wordAddExample, exampleZh: wordAddExampleZh, pos: wordAddPos,
+                source: "manual", catalog: engine.catalog
+            )
+            clearWordAddFields()
+            wordAddVisible = false
+            refreshWordbook()
+            refreshHome()
+            refreshReport()
+            showToast("已加入我的词书：\(row.lemma)")
+        } catch {
+            wordAddError = error.localizedDescription
+        }
+    }
+
+    func removeUserWord(_ wordId: String) {
+        if wordSession?.start.card.wordId == wordId {
+            wordSession = nil
+            flushClock()
+            clockTimer?.invalidate()
+            clockTimer = nil
+            stopAudio()
+        }
+        engine.wordbook.removeUserWord(wordId: wordId)
+        refreshWordbook()
+        refreshHome()
+        refreshReport()
+        showToast("已从我的词书移除")
+    }
+
+    func startWordStudy(wordId: String) {
+        do {
+            if wordSession == nil {
+                let start = try engine.wordbook.startAttempt(wordId: wordId, catalog: engine.catalog)
+                wordSession = WordSessionState(start: start)
+                clockSource = "word"
+                clockRefId = wordId
+                startClockIfNeeded()
+            }
+        } catch {
+            alertMessage = "无法开始单词练习：\(error.localizedDescription)"
+        }
+    }
+
+    func wordPlay(_ card: WordStudyCard) {
+        noteInteraction()
+        if let audioId = card.audioId, playAudio(mediaId: audioId, token: "word.\(card.wordId)") { return }
+        playSentenceText(card.lemma)
+    }
+
+    func wordRate(_ rating: String) {
+        guard var session = wordSession, session.phase == .front else { return }
+        session.rating = rating
+        if rating == "know" {
+            session.phase = .quiz
+            session.inputError = nil
+            wordSession = session
+        } else {
+            wordSession = session
+            submitWordAttempt(selfRating: rating, answer: nil)
+        }
+    }
+
+    func wordSelectOption(_ index: Int) {
+        guard let session = wordSession, session.phase == .quiz, session.start.mode == .recognition,
+              index >= 0, index < session.start.options.count else { return }
+        submitWordAttempt(selfRating: "know", answer: session.start.options[index])
+    }
+
+    func wordSetSpellingInput(_ text: String) {
+        guard var session = wordSession else { return }
+        session.spellingInput = text
+        session.inputError = nil
+        wordSession = session
+    }
+
+    func wordSubmitSpelling() {
+        guard var session = wordSession, session.phase == .quiz, session.start.mode == .spelling else { return }
+        let text = session.spellingInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else {
+            session.inputError = "先拼出这个单词"
+            wordSession = session
+            return
+        }
+        submitWordAttempt(selfRating: "know", answer: text)
+    }
+
+    private func submitWordAttempt(selfRating: String, answer: String?) {
+        guard var session = wordSession else { return }
+        do {
+            let outcome = try engine.wordbook.submitAttempt(attemptId: session.start.attemptId, selfRating: selfRating, answer: answer, catalog: engine.catalog)
+            session.outcome = outcome
+            session.phase = .result
+            session.inputError = nil
+            wordSession = session
+            refreshWordbook()
+            refreshHome()
+        } catch {
+            alertMessage = "单词练习提交失败：\(error.localizedDescription)"
+        }
+    }
+
+    func finishWordSession() {
+        wordSession = nil
+        flushClock()
+        clockTimer?.invalidate()
+        clockTimer = nil
+        stopAudio()
+        refreshWordbook()
+        refreshHome()
+    }
+
+    func selectWordImportFile(_ url: URL) {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let data = try Data(contentsOf: url)
+            guard data.count <= 2_000_000 else {
+                alertMessage = "词表文件超过 2 MB，请拆分后再导入。"
+                return
+            }
+            guard let text = decodeWordImportData(data) else {
+                alertMessage = "无法读取词表编码，请另存为 UTF-8 的 CSV 或 TSV。"
+                return
+            }
+            let preview = engine.wordbook.previewImport(text: text, catalog: engine.catalog)
+            guard !preview.rows.isEmpty else {
+                alertMessage = "没有读到可导入的行。请检查文件是否包含 word,meaning 等列。"
+                return
+            }
+            wordImportPreview = preview
+            wordImportSourceName = url.lastPathComponent
+            showWordImportSheet = true
+        } catch {
+            alertMessage = "无法读取词表：\(error.localizedDescription)"
+        }
+    }
+
+    private func decodeWordImportData(_ data: Data) -> String? {
+        if let s = String(data: data, encoding: .utf8) { return s }
+        if let s = String(data: data, encoding: .utf16) { return s }
+        let gb = String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)))
+        return String(data: data, encoding: gb)
+    }
+
+    func cancelWordImport() {
+        wordImportPreview = nil
+        wordImportSourceName = ""
+        showWordImportSheet = false
+    }
+
+    func confirmWordImport() {
+        guard let preview = wordImportPreview else { return }
+        let count = engine.wordbook.commitImport(preview, catalog: engine.catalog)
+        wordImportPreview = nil
+        wordImportSourceName = ""
+        showWordImportSheet = false
+        refreshWordbook()
+        refreshHome()
+        refreshReport()
+        if count > 0 {
+            showToast("已导入 \(count) 个新词")
+        } else {
+            alertMessage = "没有导入新词：可能词书中已有、教材已收录或格式有误。"
+        }
+    }
+
+    // MARK: - Vocabulary v1.2.0
+
+    func openVocabulary() {
+        stopAudio()
+        _ = engine.vocabulary.ensureDefaultPlan()
+        if let session = vocabularySession {
+            clockSource = "vocabulary"
+            clockRefId = session.start.meaningId
+            startClockIfNeeded()
+        }
+        refreshVocabulary()
+    }
+
+    func refreshVocabulary() {
+        vocabularyOverview = engine.vocabulary.overview(catalog: engine.catalog)
+        vocabularyGrowth = engine.vocabulary.growthReport(days: 7, catalog: engine.catalog)
+        vocabularyLatestDiagnosis = engine.vocabulary.latestDiagnosis()
+        vocabularyPresets = engine.vocabulary.presets()
+        var previews: [String: VocabularyPlanPreview] = [:]
+        for preset in vocabularyPresets {
+            if let preview = engine.vocabulary.planPreview(presetId: preset.id) { previews[preset.id] = preview }
+        }
+        vocabularyPlanPreviews = previews
+        vocabularyFavorites = engine.vocabulary.favoriteMeanings()
+        vocabularyNotes = engine.vocabulary.noteRows()
+        refreshVocabularyLibrary()
+        refreshFavoritesAndLookups()
+    }
+
+    func setVocabularyTab(_ tab: VocabularyRootTab) {
+        vocabularyTab = tab
+        refreshVocabulary()
+    }
+
+    func refreshVocabularyLibrary() {
+        let filter = vocabularyLibraryFilter
+        let results = engine.vocabulary.catalog.filtered(query: filter.query, domain: filter.domain, topic: filter.topic, stage: filter.stage, status: filter.status)
+        vocabularyLibraryTotal = results.count
+        vocabularyLibraryResults = Array(results.prefix(120))
+    }
+
+    func vocabularySetPlan(presetId: String) {
+        guard let plan = engine.vocabulary.activatePlan(presetId: presetId) else {
+            alertMessage = "无法启用这个学习清单"
+            return
+        }
+        refreshVocabulary()
+        refreshHome()
+        showToast("已切换到「\(plan.title)」")
+    }
+
+    func startVocabularyTask(_ task: VocabularyTask) {
+        stopAudio()
+        stopWordbookSessionIfNeeded()
+        do {
+            let start = try engine.vocabulary.startAttempt(task: task, catalog: engine.catalog)
+            vocabularySession = VocabularyStudySession(task: task, start: start)
+            vocabularyTutor = nil
+            clockSource = "vocabulary"
+            clockRefId = start.meaningId
+            startClockIfNeeded()
+        } catch {
+            alertMessage = "无法开始这项练习：\(error.localizedDescription)"
+        }
+    }
+
+    func startVocabularyPractice(meaningId: String, type: VocabularyTaskType) {
+        guard let info = engine.vocabulary.catalog.meaningInfo(meaningId: meaningId) else {
+            alertMessage = "找不到对应的词义"
+            return
+        }
+        let task = engine.vocabulary.makeTask(candidate: info.candidate, sense: info.sense, taskType: type, kind: "practice", catalog: engine.catalog, isNew: false, reviewTaskId: nil, dueDay: nil, intervalDays: 0, reason: "自由练习：\(type.displayName)")
+        vocabularyDetail = nil
+        startVocabularyTask(task)
+    }
+
+    private func stopWordbookSessionIfNeeded() {
+        if wordSession != nil {
+            wordSession = nil
+            flushClock()
+            clockTimer?.invalidate()
+            clockTimer = nil
+        }
+        if vocabularySession != nil {
+            vocabularySession = nil
+            flushClock()
+            clockTimer?.invalidate()
+            clockTimer = nil
+        }
+    }
+
+    func vocabularyPlayAudio() {
+        guard let session = vocabularySession, let audioId = session.start.audioId else { return }
+        _ = playAudio(mediaId: audioId, token: "vocab.\(session.start.attemptId)")
+    }
+
+    func vocabularySelectOption(_ index: Int) {
+        guard var session = vocabularySession, session.phase == .question, index >= 0, index < session.start.options.count else { return }
+        session.selectedIndex = index
+        session.inputError = nil
+        vocabularySession = session
+        noteInteraction()
+    }
+
+    func vocabularySetAnswerText(_ text: String) {
+        guard var session = vocabularySession, session.phase == .question else { return }
+        session.answerText = text
+        session.inputError = nil
+        vocabularySession = session
+        noteInteraction()
+    }
+
+    func vocabularyRevealHint() {
+        guard var session = vocabularySession, session.phase == .question else { return }
+        session.hintShown = true
+        session.helpUsed = true
+        vocabularySession = session
+    }
+
+    func vocabularySubmit() {
+        guard var session = vocabularySession, session.phase == .question else { return }
+        let type = session.start.taskType
+        let answer: String
+        switch type {
+        case .recognition, .listening, .collocation:
+            guard let idx = session.selectedIndex, idx >= 0, idx < session.start.options.count else {
+                session.inputError = "先选一个答案"
+                vocabularySession = session
+                return
+            }
+            answer = session.start.options[idx]
+        case .spelling:
+            let text = session.answerText.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else {
+                session.inputError = "先拼出这个单词"
+                vocabularySession = session
+                return
+            }
+            answer = text
+        case .speaking:
+            return
+        }
+        do {
+            let outcome = try engine.vocabulary.submitAttempt(attemptId: session.start.attemptId, answer: answer, helpUsed: session.helpUsed || session.hintShown, catalog: engine.catalog)
+            session.phase = .result
+            session.outcome = outcome
+            session.inputError = nil
+            vocabularySession = session
+            refreshVocabulary()
+            refreshHome()
+            refreshReport()
+        } catch {
+            alertMessage = "提交失败：\(error.localizedDescription)"
+        }
+    }
+
+    func vocabularySubmitSpeaking(rating: String) {
+        guard var session = vocabularySession, session.phase == .question, session.start.taskType == .speaking else { return }
+        do {
+            let outcome = try engine.vocabulary.submitAttempt(attemptId: session.start.attemptId, answer: session.answerText, selfRating: rating, helpUsed: false, catalog: engine.catalog)
+            session.phase = .result
+            session.outcome = outcome
+            vocabularySession = session
+            refreshVocabulary()
+            refreshHome()
+            refreshReport()
+        } catch {
+            alertMessage = "提交失败：\(error.localizedDescription)"
+        }
+    }
+
+    func finishVocabularySession() {
+        vocabularySession = nil
+        flushClock()
+        clockTimer?.invalidate()
+        clockTimer = nil
+        stopAudio()
+        refreshVocabulary()
+        refreshHome()
+        refreshReport()
+    }
+
+    // MARK: Vocabulary diagnosis
+
+    func startVocabularyDiagnosis() {
+        stopAudio()
+        let session = engine.vocabulary.diagnosisSession(catalog: engine.catalog)
+        vocabularyDiagnosis = VocabularyDiagnosisState(session: session)
+    }
+
+    func closeVocabularyDiagnosis() {
+        vocabularyDiagnosis = nil
+    }
+
+    func vocabularyDiagnosisSelectOption(_ index: Int) {
+        guard var state = vocabularyDiagnosis, state.phase == .listening || state.phase == .reading else { return }
+        guard state.index < state.session.items.count else { return }
+        let item = state.session.items[state.index]
+        if state.phase == .listening {
+            state.listeningResults[item.candidateId] = (item.listeningCorrectIndex == index)
+            state.phase = .reading
+            state.selectedIndex = nil
+        } else {
+            state.readingResults[item.candidateId] = (item.readingCorrectIndex == index)
+            state.selectedIndex = nil
+            if state.index + 1 < state.session.items.count {
+                state.index += 1
+                state.phase = .listening
+            } else {
+                let understood = state.session.items.filter { state.listeningResults[$0.candidateId] == true || state.readingResults[$0.candidateId] == true }.prefix(3).map { $0.candidateId }
+                state.oralQueue = Array(understood)
+                state.oralIndex = 0
+                state.typedAnswer = ""
+                if state.oralQueue.isEmpty {
+                    finishVocabularyDiagnosisState(&state, timedOut: false)
+                } else {
+                    state.phase = .speaking
+                }
+            }
+        }
+        vocabularyDiagnosis = state
+    }
+
+    func vocabularyDiagnosisSkipCurrent() {
+        guard var state = vocabularyDiagnosis, state.phase == .listening || state.phase == .reading else { return }
+        state.selectedIndex = nil
+        if state.index + 1 < state.session.items.count {
+            state.index += 1
+            state.phase = .listening
+        } else {
+            let understood = state.session.items.filter { state.listeningResults[$0.candidateId] == true || state.readingResults[$0.candidateId] == true }.prefix(3).map { $0.candidateId }
+            state.oralQueue = Array(understood)
+            state.oralIndex = 0
+            state.typedAnswer = ""
+            if state.oralQueue.isEmpty {
+                finishVocabularyDiagnosisState(&state, timedOut: false)
+            } else {
+                state.phase = .speaking
+            }
+        }
+        vocabularyDiagnosis = state
+    }
+
+    func vocabularyDiagnosisRateSpeaking(_ rating: String) {        guard var state = vocabularyDiagnosis, state.phase == .speaking, state.oralIndex < state.oralQueue.count else { return }
+        let id = state.oralQueue[state.oralIndex]
+        state.speakingResults[id] = rating
+        state.oralIndex += 1
+        state.typedAnswer = ""
+        if state.oralIndex >= state.oralQueue.count {
+            finishVocabularyDiagnosisState(&state, timedOut: false)
+        }
+        vocabularyDiagnosis = state
+    }
+
+    func vocabularyDiagnosisSubmitTyped() {
+        guard var state = vocabularyDiagnosis, state.phase == .speaking, state.oralIndex < state.oralQueue.count else { return }
+        let text = state.typedAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        state.speakingResults[state.oralQueue[state.oralIndex]] = "typed"
+        state.oralIndex += 1
+        state.typedAnswer = ""
+        if state.oralIndex >= state.oralQueue.count {
+            finishVocabularyDiagnosisState(&state, timedOut: false)
+        }
+        vocabularyDiagnosis = state
+    }
+
+    func vocabularyDiagnosisTimedOut() {
+        guard var state = vocabularyDiagnosis, state.phase != .result else { return }
+        finishVocabularyDiagnosisState(&state, timedOut: true)
+        vocabularyDiagnosis = state
+    }
+
+    private func finishVocabularyDiagnosisState(_ state: inout VocabularyDiagnosisState, timedOut: Bool) {
+        guard state.result == nil else { return }
+        let result = engine.vocabulary.recordDiagnosis(items: state.session.items, listening: state.listeningResults, reading: state.readingResults, speakingSelfReports: state.speakingResults)
+        state.result = result
+        state.timedOut = timedOut
+        state.phase = .result
+        vocabularyLatestDiagnosis = result
+        refreshVocabulary()
+    }
+
+    // MARK: Vocabulary detail, notebook & tutor
+
+    func openVocabularyDetail(wordId: String) {
+        guard let detail = engine.vocabulary.wordDetail(wordId: wordId, catalog: engine.catalog) else {
+            alertMessage = "找不到词条详情"
+            return
+        }
+        vocabularyDetail = detail
+        vocabularyDetailMeaningId = detail.senses.first(where: { $0.isPrimary })?.meaningId ?? detail.senses.first?.meaningId
+        loadVocabularyDetailState()
+    }
+
+    func openVocabularyDetail(meaningId: String) {
+        guard let detail = engine.vocabulary.meaningDetail(meaningId: meaningId, catalog: engine.catalog),
+              let word = engine.vocabulary.wordDetail(wordId: detail.wordId, catalog: engine.catalog) else {
+            alertMessage = "找不到词条详情"
+            return
+        }
+        vocabularyDetail = word
+        vocabularyDetailMeaningId = meaningId
+        loadVocabularyDetailState()
+    }
+
+    func closeVocabularyDetail() {
+        vocabularyDetail = nil
+        vocabularyTutor = nil
+    }
+
+    func vocabularyDetailSelectMeaning(_ meaningId: String) {
+        vocabularyDetailMeaningId = meaningId
+        loadVocabularyDetailState()
+    }
+
+    private func loadVocabularyDetailState() {
+        guard let detail = vocabularyDetail, let mid = vocabularyDetailMeaningId else {
+            vocabularyDetailNote = ""
+            vocabularyDetailFavorite = false
+            vocabularyDetailReviewAbilities = []
+            return
+        }
+        _ = detail
+        vocabularyDetailNote = engine.vocabulary.noteBody(meaningId: mid)
+        vocabularyDetailFavorite = engine.vocabulary.isFavoriteMeaning(mid)
+        vocabularyDetailReviewAbilities = Set(engine.vocabulary.activeTasks(forMeaningId: mid).map { $0.ability })
+    }
+
+    var vocabularyDetailCurrentSense: VocabularySense? {
+        guard let detail = vocabularyDetail, let mid = vocabularyDetailMeaningId else { return nil }
+        return detail.senses.first { $0.meaningId == mid } ?? detail.senses.first
+    }
+
+    func vocabularyDetailPlay() {
+        guard let detail = vocabularyDetail, let audioId = detail.audioId else { return }
+        _ = playAudio(mediaId: audioId, token: "vocab.detail.\(detail.wordId)")
+    }
+
+    func vocabularyDetailToggleFavorite() {
+        guard let detail = vocabularyDetail, let mid = vocabularyDetailMeaningId, let sense = vocabularyDetailCurrentSense else { return }
+        let subtitle = "\(sense.pos.isEmpty ? "释义待完善" : sense.pos) · \(sense.cn)"
+        let added = engine.vocabulary.toggleFavoriteMeaning(wordId: detail.wordId, meaningId: mid, title: detail.lemma, subtitle: subtitle, sourceKind: "vocab", sourceId: detail.candidateId ?? detail.sourcePackIds.first ?? "catalog", sourceLesson: nil)
+        loadVocabularyDetailState()
+        refreshVocabulary()
+        showToast(added ? "已收藏 \(detail.lemma)（\(sense.cn)）" : "已取消收藏")
+    }
+
+    func vocabularyDetailToggleReview(ability: Ability) {
+        guard let detail = vocabularyDetail, let mid = vocabularyDetailMeaningId, let sense = vocabularyDetailCurrentSense else { return }
+        if vocabularyDetailReviewAbilities.contains(ability.rawValue) {
+            engine.vocabulary.removeMeaningReview(meaningId: mid, ability: ability)
+            showToast("已移出手动复习：\(ability.masteryLabel)")
+        } else {
+            _ = engine.vocabulary.addMeaningReview(wordId: detail.wordId, meaningId: mid, title: "\(detail.lemma) \(sense.cn)", ability: ability)
+            showToast("已加入复习：\(ability.masteryLabel)")
+        }
+        loadVocabularyDetailState()
+        refreshVocabulary()
+        refreshHome()
+    }
+
+    func vocabularyDetailSaveNote() {
+        guard let mid = vocabularyDetailMeaningId else { return }
+        engine.vocabulary.saveNote(meaningId: mid, body: vocabularyDetailNote)
+        refreshVocabulary()
+        showToast("笔记已保存到本机")
+    }
+
+    func vocabularyUnfavorite(_ fav: VocabularyFavoriteRow) {
+        guard let detail = engine.vocabulary.meaningDetail(meaningId: fav.meaningId, catalog: engine.catalog) else { return }
+        _ = engine.vocabulary.toggleFavoriteMeaning(wordId: detail.wordId, meaningId: fav.meaningId, title: fav.title, subtitle: fav.subtitle, sourceKind: "ui", sourceId: "unfavorite")
+        refreshVocabulary()
+        showToast("已取消收藏 \(fav.title)")
+    }
+
+    func vocabularyTutorFallback(meaningId: String, ability: Ability) -> String {
+        guard let detail = engine.vocabulary.meaningDetail(meaningId: meaningId, catalog: engine.catalog) else { return "暂无词条讲解。" }
+        let posText = detail.pos.isEmpty ? "词性待完善" : detail.pos
+        let colloc = detail.collocations.first.map { "\($0.text)（\($0.cn)）" } ?? "搭配材料待完善"
+        let sentence = detail.example.isEmpty ? "示范例句待完善" : "\(detail.example) \(detail.translation)"
+        let status = detail.reviewStatus == "published" ? "" : "（\(detail.reviewStatus)）"
+        return "\(detail.lemma)\(status) · \(posText) · \(detail.cn)\n场景：\(detail.domain) / \(detail.topic)\n搭配：\(colloc)\n例句：\(sentence)\n当前练习：\(ability.masteryLabel)。先听发音/朗读，再回忆中文场景；自评和跟读不计为独立通过。"
+    }
+
+    func askVocabularyTutor(meaningId: String, ability: Ability, lastOutcome: String? = nil) {
+        guard let detail = engine.vocabulary.meaningDetail(meaningId: meaningId, catalog: engine.catalog) else { return }
+        let prompt = engine.vocabulary.tutorPrompt(meaningId: meaningId, ability: ability, lastOutcome: lastOutcome, catalog: engine.catalog)
+        let fallback = vocabularyTutorFallback(meaningId: meaningId, ability: ability)
+        let caps = engine.ai.capabilities()
+        let canCallModel = caps.mode != .basic && caps.chatReady
+        vocabularyTutor = VocabularyTutorState(title: detail.lemma, meaning: detail.cn, response: fallback, source: canCallModel ? "正在请求模型…" : "内置讲解 · 离线可用", isLoading: canCallModel, note: nil)
+        guard canCallModel else { return }
+        Task { @MainActor in
+            do {
+                let reply = try await engine.ai.chat(system: prompt.system, user: prompt.user, maxOutputTokens: 220, task: "vocab_tutor")
+                let trimmed = reply.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !trimmed.isEmpty {
+                    vocabularyTutor?.response = trimmed
+                    vocabularyTutor?.source = caps.chatSource == "online" ? "在线模型 · 仅作讲解建议" : (caps.chatSource == "local" ? "本机模型 · 仅作讲解建议" : "内置讲解")
+                    vocabularyTutor?.isLoading = false
+                } else {
+                    vocabularyTutor?.isLoading = false
+                    vocabularyTutor?.note = "模型未返回可用内容，已保留内置讲解。"
+                    vocabularyTutor?.source = "内置讲解"
+                }
+            } catch {
+                vocabularyTutor?.isLoading = false
+                vocabularyTutor?.note = "AI 暂不可用（\(error.localizedDescription)），已保留内置讲解。"
+                vocabularyTutor?.source = "内置讲解 · 离线可用"
+            }
+        }
+    }
+
+    func closeVocabularyTutor() {
+        vocabularyTutor = nil
     }
 
     // MARK: - Report
@@ -672,6 +1548,8 @@ final class AppStore: ObservableObject {
     func refreshReport() {
         let value = engine.report(days: reportDays, difficulty: reportDifficulty)
         report = value
+        wordStats = engine.wordbook.weeklyStats(days: reportDays)
+        vocabularyGrowth = engine.vocabulary.growthReport(days: reportDays, catalog: engine.catalog)
         if let ability = evidenceAbility {
             evidenceItems = value.evidences.filter { $0.ability == ability }
         }
@@ -820,8 +1698,20 @@ final class AppStore: ObservableObject {
     }
 
     func startReviewItem(_ item: ReviewQueueItem) {
+        if item.isVocabularyTask {
+            guard let info = engine.vocabulary.catalog.meaningInfo(meaningId: item.task.targetId) else {
+                showToast("这个词义暂时缺少学习材料")
+                return
+            }
+            let type = VocabularyTaskType.fromAbility(item.task.ability)
+            let task = engine.vocabulary.makeTask(candidate: info.candidate, sense: info.sense, taskType: type, kind: "review", catalog: engine.catalog, isNew: false, reviewTaskId: item.task.id, dueDay: item.task.dueDay, intervalDays: item.task.intervalDays, reason: item.task.reason)
+            navigate(to: .wordbook)
+            startVocabularyTask(task)
+            return
+        }
         if item.isWordTask {
-            navigate(to: .dictionary(query: item.task.targetId))
+            navigate(to: .wordbook)
+            startWordStudy(wordId: item.task.targetId)
             return
         }
         if let task = engine.learning.resolveReviewTask(item.task, today: DayClock.dayKey(), catalog: engine.catalog) {
@@ -1107,6 +1997,32 @@ final class AppStore: ObservableObject {
         lookupResult = nil
         dictionaryNote = ""
         dictionaryWordMastery = [:]
+        wordOverview = nil
+        wordStats = nil
+        wordUserWords = []
+        wordSession = nil
+        wordImportPreview = nil
+        wordImportSourceName = ""
+        showWordImportSheet = false
+        wordAddVisible = false
+        clearWordAddFields()
+        vocabularySession = nil
+        vocabularyDiagnosis = nil
+        vocabularyDetail = nil
+        vocabularyTutor = nil
+        vocabularyOverview = nil
+        vocabularyGrowth = nil
+        vocabularyPresets = []
+        vocabularyPlanPreviews = [:]
+        vocabularyLatestDiagnosis = nil
+        vocabularyFavorites = []
+        vocabularyNotes = []
+        vocabularyLibraryResults = []
+        vocabularyLibraryTotal = 0
+        dictionarySelectedMeaningID = nil
+        dictionaryMeaningFavorite = false
+        dictionaryMeaningInReview = false
+        dictionaryMeaningSources = []
         resourceMessage = nil
         refreshFavoritesAndLookups()
         refreshCourses()

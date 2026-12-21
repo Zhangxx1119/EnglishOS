@@ -33,6 +33,8 @@ struct VocabularyRootView: View {
                 switch store.vocabularyTab {
                 case .today:
                     VocabularyHomePanel()
+                case .week1:
+                    Week1RootPanel()
                 case .plan:
                     VocabularyPlanPanel()
                 case .library:
@@ -123,12 +125,15 @@ struct VocabularyHomePanel: View {
         HStack(spacing: 14) {
             IconTile(symbol: "arrow.uturn.backward.circle", size: 42, tint: Theme.amberText, fill: Theme.amberBg)
             VStack(alignment: .leading, spacing: 4) {
-                Text("继续上次：\(task.lemma)")
+                Text("继续上次练习")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
-                Text("\(task.taskType.displayName) · \(task.reason)")
+                Text("\(task.taskType.displayName) · \(task.kind == "learn" ? "教学预览" : "独立检查") · 已保留原题、选项与提示")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.textSecondary)
+                Text("作答前隐藏英文、中文释义与音标；提交后再核对答案。")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.textTertiary)
             }
             Spacer()
             Button("继续") { store.startVocabularyTask(task) }
@@ -151,7 +156,7 @@ struct VocabularyHomePanel: View {
                             .font(.system(size: 13))
                             .foregroundStyle(Theme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("已测 \(result.testedItems)/\(result.totalItems) 词 · 未测 \(result.untestedItems) 词")
+                        Text("有效听辨 \(result.effectiveListeningTested) 题 · 有效阅读 \(result.effectiveReadingTested) 题 · 未测 \(result.untestedItems) 词")
                             .font(.system(size: 12))
                             .foregroundStyle(Theme.textTertiary)
                     } else {
@@ -188,7 +193,7 @@ struct VocabularyHomePanel: View {
                         .foregroundStyle(Theme.textPrimary)
                     StatusBadge(text: overview.weekDayTitle, foreground: Theme.accent, background: Theme.mintSoft)
                 }
-                Text("已掌握 \(overview.planMastered) · 学习中 \(overview.planLearning) · 待学 \(overview.planNew) · 共 \(overview.planTotal) 个目标义项")
+                Text("已掌握口径 \(overview.planMastered)（初次独立 \(overview.planInitialIndependent) · 稳定通过 \(overview.planStable)） · 学习中 \(overview.planLearning) · 待学 \(overview.planNew) · 共 \(overview.planTotal) 个目标义项")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                 GeometryReader { geo in
@@ -345,24 +350,20 @@ struct VocabularyTaskRow: View {
             IconTile(symbol: task.taskType.ability.symbolName, size: 40)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
-                    Text(task.lemma)
+                    Text(task.taskType.displayName)
                         .font(.system(size: 17, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
-                    if !task.pos.isEmpty && task.pos != "待完善" {
-                        Text(task.pos).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.accent)
-                            .padding(.horizontal, 7).padding(.vertical, 2).background(Theme.mintSoft).clipShape(Capsule())
-                    }
-                    StatusBadge(text: task.taskType.displayName, foreground: Theme.accent, background: Theme.mintSoft)
+                    StatusBadge(text: task.kind == "learn" ? "教学预览" : "独立检查", foreground: task.kind == "learn" ? Theme.accent : Theme.amberText, background: task.kind == "learn" ? Theme.mintSoft : Theme.amberBg)
                     if task.isReview { StatusBadge(text: "复习", foreground: Theme.amberText, background: Theme.amberBg) }
                     if task.reviewStatus != "published" && task.reviewStatus != "待复核" {
                         StatusBadge(text: task.reviewStatus, foreground: Theme.amberText, background: Theme.amberBg)
                     }
                 }
-                Text("\(task.cn)\(task.phonetic.isEmpty ? "" : " · \(task.phonetic)")")
+                Text("\(task.domain.isEmpty ? "场景词汇" : task.domain) / \(task.topic.isEmpty ? "综合" : task.topic)")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(2)
-                Text(task.reason + (task.dueDay != nil ? " · 到期 \(task.dueDay!)" : ""))
+                Text("作答前隐藏英文、中文释义与音标，提交后再显示答案" + (task.dueDay != nil ? " · 到期 \(task.dueDay!)" : ""))
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.textTertiary)
                     .lineLimit(2)
@@ -424,7 +425,7 @@ struct VocabularyPlanPanel: View {
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let preview {
-                    Text("已掌握 \(preview.mastered) · 学习中 \(preview.learning) · 新词 \(preview.newItems) · 新增义项 \(preview.senseCount)\(preview.pendingCount > 0 ? " · 待补齐 \(preview.pendingCount)" : "")")
+                    Text("已掌握口径 \(preview.mastered)（初次独立 \(preview.initialIndependent) · 稳定通过 \(preview.stable)） · 学习中 \(preview.learning) · 新词 \(preview.newItems) · 新增义项 \(preview.senseCount)\(preview.pendingCount > 0 ? " · 待补齐 \(preview.pendingCount)" : "")")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.textTertiary)
                 }
@@ -794,7 +795,7 @@ struct VocabularyGrowthPanel: View {
                                     StatusBadge(text: "独立 \(rate)", foreground: Theme.greenText, background: Theme.greenSoft)
                                 }
                             }
-                            Text("独立 \(row.independent) · 辅助 \(row.assisted) · 待复练 \(row.retry) · 未评估 \(row.notEvaluated)（自评 \(row.selfAssessed)） · 有效 \(row.valid)")
+                            Text("稳定通过 \(row.stable) · 初次独立 \(row.initialIndependent) · 辅助 \(row.assisted) · 待复练 \(row.retry) · 未评估 \(row.notEvaluated)（自评 \(row.selfAssessed)） · 有效 \(row.valid)")
                                 .font(.system(size: 13))
                                 .foregroundStyle(Theme.textSecondary)
                         }
@@ -822,7 +823,7 @@ struct VocabularyGrowthEvidenceSheet: View {
                     Text("\(row.label) · 证据")
                         .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
-                    Text("独立 \(row.independent) · 辅助 \(row.assisted) · 待复练 \(row.retry) · 未评估 \(row.notEvaluated)（自评 \(row.selfAssessed)）")
+                    Text("稳定通过 \(row.stable) · 初次独立 \(row.initialIndependent) · 辅助 \(row.assisted) · 待复练 \(row.retry) · 未评估 \(row.notEvaluated)（自评 \(row.selfAssessed)） · 有效 \(row.valid)")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                 }

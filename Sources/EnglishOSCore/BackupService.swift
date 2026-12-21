@@ -59,7 +59,8 @@ public enum BackupService {
         "knowledge_mastery", "review_task", "study_interval", "daily_statistics", "favorite", "note", "pending_lookup",
         "saved_recording", "personal_resource", "ai_memory", "permission", "usage_record", "job", "backup_ledger",
         "user_word", "word_study_attempt",
-        "vocabulary_source", "vocabulary_plan_item", "vocabulary_attempt", "vocabulary_diagnosis"
+        "vocabulary_source", "vocabulary_plan_item", "vocabulary_attempt", "vocabulary_diagnosis",
+        "week1_progress", "week1_transfer_session", "week1_transfer_attempt"
     ]
 
     // MARK: - Export

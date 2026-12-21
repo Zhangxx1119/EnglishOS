@@ -75,8 +75,9 @@ public struct PackContent: Codable, Sendable {
     public var sources: [SourceRecord]
     public var answerVariants: [AnswerVariantRecord]
     public var idMappings: [IdMappingRecord]?
+    public var week1: Week1ContentRecord?
 
-    public init(catalogVersion: String, courses: [CourseRecord], lessons: [LessonRecord], knowledgePoints: [KnowledgePointRecord], words: [WordRecord], wordMeanings: [WordMeaningRecord], wordForms: [WordFormRecord], wordPhonetics: [WordPhoneticRecord], wordKeywords: [WordKeywordRecord], phrases: [PhraseRecord], sentences: [SentenceRecord], wordExamples: [WordExampleRecord] = [], questions: [QuestionRecord], media: [MediaRecord], sources: [SourceRecord], answerVariants: [AnswerVariantRecord], idMappings: [IdMappingRecord]? = nil) {
+    public init(catalogVersion: String, courses: [CourseRecord], lessons: [LessonRecord], knowledgePoints: [KnowledgePointRecord], words: [WordRecord], wordMeanings: [WordMeaningRecord], wordForms: [WordFormRecord], wordPhonetics: [WordPhoneticRecord], wordKeywords: [WordKeywordRecord], phrases: [PhraseRecord], sentences: [SentenceRecord], wordExamples: [WordExampleRecord] = [], questions: [QuestionRecord], media: [MediaRecord], sources: [SourceRecord], answerVariants: [AnswerVariantRecord], idMappings: [IdMappingRecord]? = nil, week1: Week1ContentRecord? = nil) {
         self.catalogVersion = catalogVersion
         self.courses = courses
         self.lessons = lessons
@@ -94,6 +95,101 @@ public struct PackContent: Codable, Sendable {
         self.sources = sources
         self.answerVariants = answerVariants
         self.idMappings = idMappings
+        self.week1 = week1
+    }
+}
+
+public struct Week1ContentRecord: Codable, Equatable, Sendable {
+    public var lessons: [Week1LessonRecord]
+    public var dialogues: [Week1DialogueRecord]?
+    public var cards: [Week1CardRecord]
+    public var listening: [Week1ListeningRecord]
+    public var transfers: [Week1TransferRecord]
+
+    public init(lessons: [Week1LessonRecord], dialogues: [Week1DialogueRecord]? = nil, cards: [Week1CardRecord], listening: [Week1ListeningRecord], transfers: [Week1TransferRecord]) {
+        self.lessons = lessons; self.dialogues = dialogues; self.cards = cards; self.listening = listening; self.transfers = transfers
+    }
+}
+
+public struct Week1LessonRecord: Codable, Equatable, Sendable {
+    public var day: Int
+    public var goal: String
+    public var focus: [String]
+    public var frames: [String]
+    public var cue: String
+    public var swap: String
+    public var exit: String
+    public init(day: Int, goal: String, focus: [String], frames: [String], cue: String, swap: String, exit: String) {
+        self.day = day; self.goal = goal; self.focus = focus; self.frames = frames; self.cue = cue; self.swap = swap; self.exit = exit
+    }
+}
+
+public struct Week1DialogueRecord: Codable, Equatable, Sendable {
+    public var day: Int
+    public var line: Int
+    public var speaker: String
+    public var en: String
+    public var zh: String
+    public var audioId: String?
+    public init(day: Int, line: Int, speaker: String, en: String, zh: String, audioId: String? = nil) {
+        self.day = day; self.line = line; self.speaker = speaker; self.en = en; self.zh = zh; self.audioId = audioId
+    }
+}
+
+public struct Week1FormRecord: Codable, Equatable, Sendable {
+    public var kind: String
+    public var form: String
+    public init(kind: String, form: String) { self.kind = kind; self.form = form }
+}
+
+public struct Week1CardRecord: Codable, Equatable, Sendable {
+    public var candidateId: String
+    public var meaningId: String
+    public var wordId: String
+    public var lemma: String
+    public var day: Int
+    public var pos: String
+    public var ipaUs: String
+    public var forms: [Week1FormRecord]
+    public var phrase: String
+    public var phraseZh: String
+    public var promptZh: String
+    public var model: String
+    public var enGloss: String
+    public var example: String
+    public var translation: String
+    public var exampleSentenceId: String?
+    public var exampleAudioId: String?
+    public init(candidateId: String, meaningId: String, wordId: String, lemma: String, day: Int, pos: String, ipaUs: String, forms: [Week1FormRecord], phrase: String, phraseZh: String, promptZh: String, model: String, enGloss: String, example: String, translation: String, exampleSentenceId: String? = nil, exampleAudioId: String? = nil) {
+        self.candidateId = candidateId; self.meaningId = meaningId; self.wordId = wordId; self.lemma = lemma; self.day = day; self.pos = pos; self.ipaUs = ipaUs; self.forms = forms; self.phrase = phrase; self.phraseZh = phraseZh; self.promptZh = promptZh; self.model = model; self.enGloss = enGloss; self.example = example; self.translation = translation; self.exampleSentenceId = exampleSentenceId; self.exampleAudioId = exampleAudioId
+    }
+}
+
+public struct Week1ListeningRecord: Codable, Equatable, Sendable {
+    public var family: String
+    public var meaningId: String
+    public var script: String
+    public var correctZh: String
+    public var distractorZh: String
+    public var audioId: String
+    public init(family: String, meaningId: String, script: String, correctZh: String, distractorZh: String, audioId: String) {
+        self.family = family; self.meaningId = meaningId; self.script = script; self.correctZh = correctZh; self.distractorZh = distractorZh; self.audioId = audioId
+    }
+}
+
+public struct Week1TransferRecord: Codable, Equatable, Sendable {
+    public var family: String
+    public var fromDay: Int
+    public var script: String
+    public var prompt: String
+    public var must: [String]
+    public var oral: [String]
+    public var message: String
+    public var reject: String
+    public var why: String
+    public var audioId: String
+    public init(family: String, fromDay: Int, script: String, prompt: String, must: [String], oral: [String], message: String, reject: String, why: String, audioId: String) {
+        self.family = family; self.fromDay = fromDay; self.script = script; self.prompt = prompt; self.must = must; self.oral = oral; self.message = message; self.reject = reject; self.why = why; self.audioId = audioId
     }
 }
 
@@ -353,9 +449,11 @@ public struct MediaRecord: Codable, Equatable, Sendable {
     public var mime: String
     public var text: String?
     public var sentenceId: String?
+    public var purpose: String?
+    public var sourceId: String?
 
-    public init(id: String, kind: String, relPath: String, voice: String? = nil, accent: String? = nil, durationMs: Int, mime: String = "audio/aiff", text: String? = nil, sentenceId: String? = nil) {
-        self.id = id; self.kind = kind; self.relPath = relPath; self.voice = voice; self.accent = accent; self.durationMs = durationMs; self.mime = mime; self.text = text; self.sentenceId = sentenceId
+    public init(id: String, kind: String, relPath: String, voice: String? = nil, accent: String? = nil, durationMs: Int, mime: String = "audio/aiff", text: String? = nil, sentenceId: String? = nil, purpose: String? = nil, sourceId: String? = nil) {
+        self.id = id; self.kind = kind; self.relPath = relPath; self.voice = voice; self.accent = accent; self.durationMs = durationMs; self.mime = mime; self.text = text; self.sentenceId = sentenceId; self.purpose = purpose; self.sourceId = sourceId
     }
 }
 

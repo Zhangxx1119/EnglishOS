@@ -118,6 +118,30 @@ public enum OfflineChecker {
             }
         }
 
+        // 首周课程：独立 WEEK1 资源包，检查卡片、听辨、复测与配音完整性
+        if let week1db = catalog.week1Database {
+            let lessons = catalog.week1Lessons()
+            let cards = catalog.week1Cards()
+            let listening = catalog.week1Listening()
+            let transfers = catalog.week1Transfers()
+            var week1Issues: [String] = []
+            if lessons.isEmpty || cards.isEmpty || listening.isEmpty || transfers.isEmpty {
+                week1Issues.append("首周课程数据不完整")
+            }
+            for media in (try? week1db.allMedia()) ?? [] {
+                if !FileManager.default.fileExists(atPath: week1db.mediaRoot.appendingPathComponent(media.relPath).path) {
+                    week1Issues.append("缺少 \(media.relPath)")
+                }
+            }
+            if week1Issues.isEmpty {
+                items.append(OfflineItem(id: "week1", title: "首周词汇课程", detail: "\(lessons.count) 天 · \(cards.count) 张卡 · \(listening.count) 条听辨 · \(transfers.count) 组复测与配音齐全", status: .ready, symbol: "checkmark"))
+            } else {
+                missingRequired += 1
+                if firstIssue == nil { firstIssue = "首周课程的\(week1Issues[0])" }
+                items.append(OfflineItem(id: "week1", title: "首周词汇课程", detail: "\(week1Issues.prefix(2).joined(separator: "、"))，可重新导入首周课程包修复", status: .needsRepair, symbol: "exclamationmark.circle"))
+            }
+        }
+
         // 本周复习
         let weekTasks = learning.activeReviewTasks().filter { $0.dueDay <= horizon }
         var reviewReady = 0

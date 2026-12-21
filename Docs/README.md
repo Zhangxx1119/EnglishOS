@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | v1.0.0 | 产品全局 | [EnglishOS PRD v1.0](v1.0.0/Overview/EnglishOS-PRD-v1.0.md) | [macOS 技术方案 v1.0](v1.0.0/Overview/EnglishOS-macOS-Technical-Design-v1.0.md) | 全局基线，保留根目录原版以兼容旧引用 |
 | v1.2.0 | 单词与词典 | [单词模块 PRD v1.0](v1.2.0/Vocabulary/EnglishOS-Vocabulary-PRD-v1.0.md) | [单词模块技术方案 v1.0](v1.2.0/Vocabulary/EnglishOS-Vocabulary-Technical-Design-v1.0.md) | 核心功能已入库，首周完整验收见下一轮 |
-| v1.2.1 | [首周教材与离线词库](v1.2.1/Vocabulary/README.md) | [首周教材](v1.2.1/Vocabulary/Week-1.md) · [内容建设](v1.2.1/Vocabulary/Content-Plan.md) | [数据库设计](v1.2.1/Vocabulary/Database-Design.md) · [Qoder 接手](v1.2.1/Vocabulary/QODER.md) | 教材草案与建库工具已提交，客户端接入与审校待完成 |
+| v1.2.1 | [首周教材与离线词库](v1.2.1/Vocabulary/README.md) | [首周教材](v1.2.1/Vocabulary/Week-1.md) · [内容建设](v1.2.1/Vocabulary/Content-Plan.md) | [数据库设计](v1.2.1/Vocabulary/Database-Design.md) · [Qoder 接手](v1.2.1/Vocabulary/QODER.md) | P0 A1–A5 修复与首周 60 词/离线库/D7 核心接入完成，核心测试、Release 与隔离启动通过；交互式 UI 走查因屏幕锁定待补，见 [进度](v1.2.1/Vocabulary/Development-Progress.md)、[测试报告](v1.2.1/Vocabulary/Test-Report.md)、[遗留项](v1.2.1/Vocabulary/Pending-Issues.md) |
 
 **已有课包 1.1.0**　参见[仓库说明](../README.md)中的「离线课包 1.1.0」和[集成提交 a8b2413](https://github.com/Zhangxx1119/EnglishOS/commit/a8b24138d4432047861400ba6c99582342f2e36b)。单词模块沿用这批教材的词条 ID。
 

@@ -82,3 +82,27 @@ FROM candidate GROUP BY batch ORDER BY batch;
 - 在一次 GRDB 写事务内条件更新未提交的作答，检查受影响行数。首次成功才写证据、计数、复习任务和可重放回执。重复调用直接返回相同回执。任一步失败整笔回滚。若有新表，在备份、恢复和清空逻辑中同步维护。
 - 按义项、能力、难度分开更新。初次独立和稳定掌握分别统计。相同来源不因更换声线晋级。按不同日期和独立情境验证 3、7、14、30 天各阶段。学习日内最多晋级一次。
 - 自动复习可排分钟取全天剩余、当前时段剩余与 max(0,min(15,日预算/2) − 已完成自动复习 − 尚未消耗的预留) 的最小值。课程与词汇共同扣减，同一项从预留转为完成时不能重复扣减。手动加练另计。
+
+## v1.2.1 实施记录（2026-12-21）
+
+### 个人库迁移 v4
+
+- `UserDatabase.currentSchemaVersion = 4`，迁移 `v4_week1_and_attempt_drafts` 为纯新增列/表，不重写旧行；旧行新列取默认值。
+- `vocabulary_attempt` 新增恢复字段与回执字段（详见 `ChangeLog.md`），并建部分唯一索引 `idx_vocab_attempt_open_draft(draft_key) WHERE submitted_at IS NULL AND draft_key IS NOT NULL`，防止同一草稿键重复开题；已提交历史行可共享 draft_key 为空。
+- 新增 `week1_progress(day,item_kind,item_id,state,first_day,last_day,updated_at)` 记录听辨 done/skipped、卡片 studied、对话 heard、复测预览与提交；`week1_transfer_session` 保存 D7 会话模式/家庭列表/完成时间；`week1_transfer_attempt` 保存复测草稿、音频播放、模式、未见标记、评估详情。
+- 备份/恢复/清空：`BackupService.userTablesInRestoreOrder` 已追加 3 张 Week1 表；恢复时同样先对低版本备份副本迁移到 v4，再在单个事务替换用户表并保留 `pack_activation`。临时库已验证 v2/v3→v4 升级、v2 备份恢复、v4 备份恢复/清空；真实库未执行迁移。
+- 回退：应用层课包回退只切换 `pack_activation` 指针与内容库代际，不修改个人库；v4 数据保持可用。SQLite 迁移失败由既有 `UserDatabase` 迁移失败错误上报，测试覆盖事务回滚（A4）。
+
+### 内容库与首周包
+
+- `Week1.eospack` 采用格式 2 / resourceType `course`，manifest 版本 `1.2.1`、`minClientVersion: 1.2.1`、`requiredPacks: []`，包含：
+  - `sentences` 60 条教学例句（role=`teaching`，ID `w1.ex.<meaningId>`，可进入普通 FTS/查词展示，sourceId `src.week1.v121`）；
+  - 独立表 `week1_lesson(6)`、`week1_dialogue(24)`、`week1_card(60)`、`week1_listening(120)`、`week1_transfer(6)`，脚本/答案/干扰项仅存在这些受控表与 `media_resource.text` 中，不进入 `sentence`/`sentence_fts`；`PackBuilder.validateWeek1` 在构建/安装时验证引用与防泄露约束。
+  - `media_resource` 新增 `purpose/source_id` 列，记录 210 条配音的用途、声线、口音、时长、字节与清单 SHA-256。
+- `ContentDatabase` 对旧内容库（无 `purpose/source_id` 或 Week1 表）保持兼容：按 `columnNames`/`sqlite_master` 判断，不修改已安装库；重新导入/升级通过新代生成。
+
+### 工具版本化与校验
+
+- `Tools/vocabulary_tool.py` 保留 v1 命令与 `Docs/v1.2.0/Vocabulary/vocabulary.v1.json` 校验；新增 `validate-week1`/`build-week1`/`all-v121`，仅读取固定批次 `Docs/v1.2.1/Vocabulary/data`，校验 60 卡/17 新词/122 词形/120 听辨/6 复测/210 配音/语义重复后生成新包；音频缓存位于被忽略的 `Tools/out/week1-audio-cache`，键包含版本/声线/口音/语速/文本。
+- `Tools/verify_curriculum.py` 改为向 SQLite 显式列插入（兼容 v1.2.0 后新增的 `review_status`、`resource_type`、`purpose` 等默认列），未删除内容断言；九包验证重新通过。
+- 启动/更新检查顺序：解包 → 清单/格式/资源类型/客户端版本/依赖 → 路径/哈希/内容校验 → 空间 → 版本比较（本机较新拒绝降级；同版异内容拒绝并保留旧代；同版同内容幂等或修复）→ 构建临时新代 → 自检/冲突检查 → 事务切换激活代。失败清理新代目录并保留旧活动代与可见原因；`Engine` 启动时仅在本机缺失或内置版本更新/损坏时修复升级，内置较旧不降级，同版异内容保留本机并写启动警告。

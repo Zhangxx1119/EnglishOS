@@ -98,12 +98,8 @@ public final class PackManager {
             }
         }
         loadCatalog()
-        if let builtinZipURL, !catalog.packs.contains(where: { $0.activation.packId == Self.builtinPackId }) {
-            do {
-                _ = try installPack(from: builtinZipURL)
-            } catch {
-                startupWarnings.append("内置起步包安装失败：\(error.localizedDescription)")
-            }
+        if let builtinZipURL {
+            activateBundledIfNeeded(from: builtinZipURL)
         }
     }
 
@@ -113,6 +109,54 @@ public final class PackManager {
             if let pack = loadPack(row) { loaded.append(pack) }
         }
         catalog = ContentCatalog(packs: loaded)
+    }
+
+    /// 读取包内 manifest，不落盘；用于启动时比较内置包版本，避免覆盖用户已装的更新版本。
+    public func inspectManifest(at sourceURL: URL) -> (manifest: PackManifest, sha: String)? {
+        var data: Data?
+        var isDir: ObjCBool = false
+        guard fm.fileExists(atPath: sourceURL.path, isDirectory: &isDir) else { return nil }
+        if isDir.boolValue {
+            data = try? Data(contentsOf: sourceURL.appendingPathComponent(PackFormat.manifestName))
+        } else {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+            process.arguments = ["-p", sourceURL.path, PackFormat.manifestName]
+            let out = Pipe()
+            process.standardOutput = out
+            process.standardError = Pipe()
+            do { try process.run() } catch { return nil }
+            let output = out.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            if process.terminationStatus == 0 { data = output }
+        }
+        guard let manifestData = data, let manifest = JSONCoding.decode(PackManifest.self, from: manifestData) else { return nil }
+        return (manifest, Hashing.sha256Hex(manifestData))
+    }
+
+    /// 内置包随应用升级：缺失则安装；同版本同内容幂等；同版本异内容保留本机并提示；本机更新时不降级。
+    public func activateBundledIfNeeded(from sourceURL: URL) {
+        guard let info = inspectManifest(at: sourceURL) else {
+            startupWarnings.append("内置包 \(sourceURL.lastPathComponent) 清单无法读取")
+            return
+        }
+        let manifest = info.manifest
+        if let current = activationRows(status: "active").first(where: { $0.packId == manifest.packId }) {
+            let order = PackManager.compareVersions(manifest.packVersion, current.packVersion)
+            if order < 0 { return }
+            if order == 0 {
+                if current.manifestSha != info.sha {
+                    startupWarnings.append("内置包 \(manifest.packId) \(manifest.packVersion) 与本机同版本内容不同，已保留本机版本")
+                    return
+                }
+                if verifiedSnapshot(current) != nil { return }
+            }
+        }
+        do {
+            _ = try installPack(from: sourceURL)
+        } catch {
+            startupWarnings.append("内置包 \(manifest.packId) 安装失败：\(error.localizedDescription)")
+        }
     }
 
     private func loadPack(_ row: PackActivationRow) -> LoadedPack? {
@@ -147,6 +191,8 @@ public final class PackManager {
 
     public static let builtinPackId = "B01"
     public static let builtinDictionaryPackId = "VOCAB-CORE"
+    public static let week1PackId = "WEEK1"
+    public static let clientVersion = "1.2.1"
 
     @discardableResult
     public func installPack(from sourceURL: URL) throws -> PackInstallResult {
@@ -197,8 +243,8 @@ public final class PackManager {
         if manifest.formatVersion < 2 && resourceType != PackFormat.resourceTypeCourse {
             throw PackError.invalidManifest("仅格式 2 支持词典资源包")
         }
-        // 客户端版本兼容（当前客户端 1.0.0）
-        if PackManager.compareVersions("1.0.0", manifest.minClientVersion) < 0 {
+        // 客户端版本兼容
+        if PackManager.compareVersions(PackManager.clientVersion, manifest.minClientVersion) < 0 {
             throw PackError.clientTooOld(required: manifest.minClientVersion)
         }
         // 依赖包
@@ -255,18 +301,26 @@ public final class PackManager {
             }
         }
         let sha = Hashing.sha256Hex(manifestData)
-        if !forceRepair, let current = activationRows(status: "active").first(where: {
-            $0.packId == manifest.packId && $0.manifestSha == sha
-        }), verifiedSnapshot(current) != nil {
-            return PackInstallResult(packId: current.packId, packVersion: current.packVersion,
-                generation: current.generation, title: manifest.title, note: "本机已安装相同课包")
-        }
-
-        // 空间检查（展开资源 + 新库）
+        // 空间检查（展开资源 + 新库），在版本比较之前完成
         let estimatedAdditional = totalBytes + Int64(max(contentData.count * 2, 1_000_000))
         let available = PackManager.availableCapacity(at: root)
         if available > 0 && available < estimatedAdditional {
             throw PackError.spaceInsufficient(requiredBytes: estimatedAdditional, availableBytes: available)
+        }
+        if let current = activationRows(status: "active").first(where: { $0.packId == manifest.packId }) {
+            let order = PackManager.compareVersions(manifest.packVersion, current.packVersion)
+            if order < 0 {
+                throw PackError.versionDowngrade(packId: manifest.packId, current: current.packVersion, incoming: manifest.packVersion)
+            }
+            if order == 0 {
+                if current.manifestSha != sha {
+                    throw PackError.sameVersionConflict(packId: manifest.packId, version: manifest.packVersion)
+                }
+                if !forceRepair, verifiedSnapshot(current) != nil {
+                    return PackInstallResult(packId: current.packId, packVersion: current.packVersion,
+                        generation: current.generation, title: manifest.title, note: "本机已安装相同课包")
+                }
+            }
         }
 
         // 生成目录

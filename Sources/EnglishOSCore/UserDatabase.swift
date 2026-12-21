@@ -19,7 +19,7 @@ public final class UserDatabase {
     public let url: URL
     public let queue: DatabaseQueue
 
-    public static let currentSchemaVersion = 3
+    public static let currentSchemaVersion = 4
 
     public init(url: URL) throws {
         self.url = url
@@ -311,6 +311,70 @@ public final class UserDatabase {
                 speaking_tested INTEGER NOT NULL DEFAULT 0,
                 summary_json TEXT NOT NULL DEFAULT '{}'
             );
+            """)
+        }
+        m.registerMigration("v4_week1_and_attempt_drafts") { db in
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN draft_key TEXT")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN plan_id TEXT")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN material_family TEXT")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN content_version TEXT NOT NULL DEFAULT ''")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN prompt_version TEXT NOT NULL DEFAULT ''")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN prompt TEXT NOT NULL DEFAULT ''")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN options_json TEXT NOT NULL DEFAULT '[]'")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN correct_index INTEGER")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN expected_answer TEXT NOT NULL DEFAULT ''")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN selected_index INTEGER")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN draft_text TEXT NOT NULL DEFAULT ''")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN hint_shown INTEGER NOT NULL DEFAULT 0")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN help_json TEXT NOT NULL DEFAULT '[]'")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN audio_played INTEGER NOT NULL DEFAULT 0")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN updated_at REAL NOT NULL DEFAULT 0")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN receipt_json TEXT")
+            try db.execute(sql: "ALTER TABLE vocabulary_attempt ADD COLUMN review_auto INTEGER NOT NULL DEFAULT 0")
+            try db.execute(sql: "CREATE INDEX idx_vocab_attempt_draft ON vocabulary_attempt(draft_key, submitted_at)")
+            try db.execute(sql: "CREATE UNIQUE INDEX idx_vocab_attempt_open_draft ON vocabulary_attempt(draft_key) WHERE submitted_at IS NULL AND draft_key IS NOT NULL")
+            try db.execute(sql: """
+            CREATE TABLE week1_progress(
+                day INTEGER NOT NULL,
+                item_kind TEXT NOT NULL,
+                item_id TEXT NOT NULL,
+                state TEXT NOT NULL DEFAULT 'pending',
+                first_day TEXT,
+                last_day TEXT,
+                updated_at REAL NOT NULL,
+                PRIMARY KEY(day, item_kind, item_id)
+            );
+            CREATE TABLE week1_transfer_session(
+                id TEXT PRIMARY KEY,
+                mode TEXT NOT NULL DEFAULT 'formal',
+                started_day TEXT NOT NULL,
+                started_at REAL NOT NULL,
+                completed_at REAL,
+                family_list_json TEXT NOT NULL,
+                current_family TEXT
+            );
+            CREATE TABLE week1_transfer_attempt(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                attempt_id TEXT NOT NULL UNIQUE,
+                family TEXT NOT NULL,
+                from_day INTEGER NOT NULL,
+                occurrence INTEGER NOT NULL DEFAULT 1,
+                session_id TEXT,
+                mode TEXT NOT NULL DEFAULT 'formal',
+                is_unseen INTEGER NOT NULL DEFAULT 1,
+                audio_played INTEGER NOT NULL DEFAULT 0,
+                oral_text TEXT NOT NULL DEFAULT '',
+                message_text TEXT NOT NULL DEFAULT '',
+                hint_shown INTEGER NOT NULL DEFAULT 0,
+                oral_skipped INTEGER NOT NULL DEFAULT 0,
+                started_at REAL NOT NULL,
+                submitted_at REAL,
+                local_day TEXT NOT NULL,
+                classification TEXT,
+                detail_json TEXT NOT NULL DEFAULT '{}'
+            );
+            CREATE INDEX idx_week1_transfer_family ON week1_transfer_attempt(family, occurrence);
+            CREATE INDEX idx_week1_transfer_session ON week1_transfer_attempt(session_id, submitted_at);
             """)
         }
         return m

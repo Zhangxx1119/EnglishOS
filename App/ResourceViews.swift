@@ -204,43 +204,67 @@ struct ResourceCenterView: View {
             Text("资源包管理")
                 .font(Theme.sectionFont)
                 .foregroundStyle(Theme.textPrimary)
-            Text("教材只读并按版本切换；更新、回退或修复只切换课包快照，不会覆盖笔记、历史和复习日期。内置 B01 可随时从安装包修复。")
+            Text("教材只读并按版本切换；更新、回退或修复只切换课包快照，不会覆盖笔记、历史和复习日期。每个资源包显示类型、版本、依赖、缺失项、可用更新、回退以及卸载影响；内置起步包、词典包与首周课程包可从应用安装包修复。")
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 8) {
-                ForEach(store.installedPacks, id: \.id) { pack in
-                    HStack(spacing: 12) {
-                        IconTile(symbol: "shippingbox", size: 38)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("\(pack.packId) · 版本 \(pack.packVersion)")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(Theme.textPrimary)
-                            Text("第 \(pack.generation) 代 · \(pack.status == "active" ? "当前活动" : (pack.status == "previous" ? "上一完整版本（可回退）" : pack.status)) · \(formatBytes(pack.resourceBytes))")
-                                .font(.system(size: 12))
-                                .foregroundStyle(Theme.textSecondary)
-                        }
-                        Spacer()
-                        if pack.status == "previous" {
-                            Button("回退到此版本") { store.rollbackPack(packId: pack.packId) }
-                                .buttonStyle(SecondaryButtonStyle())
-                        }
-                        if pack.status == "active" {
-                            if pack.packId == PackManager.builtinPackId {
-                                Button("修复内置包") { store.repairBuiltinPack() }
-                                    .buttonStyle(SecondaryButtonStyle())
-                            }
-                            Button("查看系统课程") { store.navigate(to: .courses) }
-                                .buttonStyle(LinkButtonStyle())
-                        }
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(Theme.cardMuted)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                ForEach(store.packResourceInfos) { pack in
+                    packRow(pack)
                 }
             }
         }
+    }
+
+    private func packRow(_ pack: PackResourceInfo) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                IconTile(symbol: pack.typeLabel == "词典资源" ? "character.book.closed" : (pack.typeLabel == "首周课程" ? "calendar.badge.clock" : "shippingbox"), size: 38)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 8) {
+                        Text("\(pack.packId) · 版本 \(pack.packVersion)")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Theme.textPrimary)
+                        StatusBadge(text: pack.typeLabel, foreground: Theme.accent, background: Theme.mintSoft)
+                        if pack.updateAvailable {
+                            StatusBadge(text: "可更新至 \(pack.bundledVersion ?? "")", foreground: Theme.amberText, background: Theme.amberBg)
+                        }
+                        if !pack.missingDependencies.isEmpty {
+                            StatusBadge(text: "缺失依赖 \(pack.missingDependencies.joined(separator: "、"))", foreground: Theme.danger, background: Theme.danger.opacity(0.12))
+                        }
+                    }
+                    Text("第 \(pack.generation) 代 · \(pack.status == "active" ? "当前活动" : (pack.status == "previous" ? "上一完整版本（可回退）" : pack.status)) · \(formatBytes(pack.resourceBytes))")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                Spacer()
+                if pack.rollbackAvailable {
+                    Button("回退到此版本") { store.rollbackPack(packId: pack.packId) }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .accessibilityIdentifier("resources.rollback.\(pack.packId).\(pack.generation)")
+                }
+                if pack.status == "active" {
+                    if pack.isBuiltin {
+                        Button(pack.updateAvailable ? "更新内置包" : "修复内置包") { store.repairBundledPack(packId: pack.packId) }
+                            .buttonStyle(SecondaryButtonStyle())
+                            .accessibilityIdentifier("resources.repair.\(pack.packId)")
+                    }
+                    Button("查看系统课程") { store.navigate(to: .courses) }
+                        .buttonStyle(LinkButtonStyle())
+                }
+            }
+            Text("依赖：\(pack.dependenciesText)")
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textSecondary)
+            Text(pack.uninstallImpact)
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textTertiary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Theme.cardMuted)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 

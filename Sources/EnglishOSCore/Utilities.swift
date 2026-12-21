@@ -118,6 +118,9 @@ public enum MinutesFormat {
 
 public enum AppPaths {
     public static func defaultRoot() -> URL {
+        if let override = ProcessInfo.processInfo.environment["ENGLISHOS_DATA_ROOT"], !override.isEmpty {
+            return URL(fileURLWithPath: override, isDirectory: true)
+        }
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
         return base.appendingPathComponent("EnglishOS", isDirectory: true)

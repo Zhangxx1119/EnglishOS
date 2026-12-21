@@ -21,31 +21,31 @@ final class VocabularyMigrationTests: XCTestCase {
         let root = tempRoot()
         let dbURL = root.appendingPathComponent("database/english_user.db")
         let db = try UserDatabase(url: dbURL)
-        XCTAssertEqual(UserDatabase.currentSchemaVersion, 3)
+        XCTAssertEqual(UserDatabase.currentSchemaVersion, 4)
         let versions = try db.queue.read { db in try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations ORDER BY rowid") }
-        XCTAssertEqual(versions, ["v1_initial", "v2_wordbook", "v3_vocabulary"])
+        XCTAssertEqual(versions, ["v1_initial", "v2_wordbook", "v3_vocabulary", "v4_week1_and_attempt_drafts"])
         let tables = try db.queue.read { db in try String.fetchAll(db, sql: "SELECT name FROM sqlite_master WHERE type = 'table'") }
         for t in ["vocabulary_source", "vocabulary_plan_item", "vocabulary_attempt", "vocabulary_diagnosis", "user_word", "word_study_attempt"] {
             XCTAssertTrue(tables.contains(t), "missing \(t)")
         }
-        // 模拟从 v2 升级：保留偏好/权限，移除 v3 表与迁移记录
+        // 模拟从 v2 升级：保留偏好/权限，移除 v3/v4 表与迁移记录
         db.setPreference("keep_me", "v2")
         _ = db.setPermission("ai.text", value: "1")
         try db.queue.write { db in
-            for t in ["vocabulary_source", "vocabulary_plan_item", "vocabulary_attempt", "vocabulary_diagnosis"] {
+            for t in ["week1_transfer_attempt", "week1_transfer_session", "week1_progress", "vocabulary_diagnosis", "vocabulary_attempt", "vocabulary_plan_item", "vocabulary_source"] {
                 try db.execute(sql: "DROP TABLE \(t)")
             }
-            try db.execute(sql: "DELETE FROM grdb_migrations WHERE identifier = 'v3_vocabulary'")
+            try db.execute(sql: "DELETE FROM grdb_migrations WHERE identifier IN ('v3_vocabulary', 'v4_week1_and_attempt_drafts')")
             try db.execute(sql: "UPDATE app_meta SET value = '2' WHERE key = 'schema_version'")
         }
         db.close()
         let reopened = try UserDatabase(url: dbURL)
-        XCTAssertEqual(UserDatabase.currentSchemaVersion, 3)
+        XCTAssertEqual(UserDatabase.currentSchemaVersion, 4)
         XCTAssertEqual(reopened.preference("keep_me"), "v2")
         XCTAssertEqual(reopened.permission("ai.text")?.value, "1")
         let versions2 = try reopened.queue.read { db in try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations ORDER BY rowid") }
-        XCTAssertEqual(versions2, ["v1_initial", "v2_wordbook", "v3_vocabulary"])
-        XCTAssertEqual(try reopened.queue.read { db in try String.fetchOne(db, sql: "SELECT value FROM app_meta WHERE key = 'schema_version'") }, "3")
+        XCTAssertEqual(Set(versions2), Set(["v1_initial", "v2_wordbook", "v3_vocabulary", "v4_week1_and_attempt_drafts"]))
+        XCTAssertEqual(try reopened.queue.read { db in try String.fetchOne(db, sql: "SELECT value FROM app_meta WHERE key = 'schema_version'") }, "4")
         let tables2 = try reopened.queue.read { db in try String.fetchAll(db, sql: "SELECT name FROM sqlite_master WHERE type = 'table'") }
         for t in ["vocabulary_source", "vocabulary_plan_item", "vocabulary_attempt", "vocabulary_diagnosis"] {
             XCTAssertTrue(tables2.contains(t), "missing \(t)")
@@ -69,7 +69,7 @@ final class VocabularyMigrationTests: XCTestCase {
         _ = eng.vocabulary.recordDiagnosis(items: [], listening: [:], reading: [:], now: d0)
 
         let backup = try eng.exportBackup(now: d0)
-        XCTAssertEqual(backup.manifest.schemaVersion, 3)
+        XCTAssertEqual(backup.manifest.schemaVersion, 4)
         // 备份后切换计划并再产生一条记录
         _ = eng.vocabulary.activatePlan(presetId: "core500")
         let c2 = try XCTUnwrap(eng.vocabulary.catalog.candidates.first { $0.headword == "repeat" })
@@ -111,10 +111,10 @@ final class VocabularyMigrationTests: XCTestCase {
         let legacy = try UserDatabase(url: legacyURL)
         legacy.setPreference("legacy_pref", "from_v2")
         try legacy.queue.write { db in
-            for t in ["vocabulary_source", "vocabulary_plan_item", "vocabulary_attempt", "vocabulary_diagnosis"] {
+            for t in ["week1_transfer_attempt", "week1_transfer_session", "week1_progress", "vocabulary_diagnosis", "vocabulary_attempt", "vocabulary_plan_item", "vocabulary_source"] {
                 try db.execute(sql: "DROP TABLE \(t)")
             }
-            try db.execute(sql: "DELETE FROM grdb_migrations WHERE identifier = 'v3_vocabulary'")
+            try db.execute(sql: "DELETE FROM grdb_migrations WHERE identifier IN ('v3_vocabulary', 'v4_week1_and_attempt_drafts')")
             try db.execute(sql: "UPDATE app_meta SET value = '2' WHERE key = 'schema_version'")
         }
         legacy.close()

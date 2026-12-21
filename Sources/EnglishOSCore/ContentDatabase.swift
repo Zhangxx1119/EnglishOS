@@ -74,6 +74,8 @@ public struct MediaInfo: Equatable, Sendable {
     public var mime: String
     public var text: String?
     public var sentenceId: String?
+    public var purpose: String? = nil
+    public var sourceId: String? = nil
 }
 
 public struct KnowledgePointInfo: Equatable, Sendable {
@@ -353,10 +355,22 @@ public struct ContentDatabase: Sendable {
         }
     }
 
+    private func mediaInfo(from row: Row) -> MediaInfo {
+        let cols = row.columnNames
+        return MediaInfo(
+            id: str(row, "id"), kind: str(row, "kind"), relPath: str(row, "rel_path"),
+            voice: optStr(row, "voice"), accent: optStr(row, "accent"), durationMs: int(row, "duration_ms"),
+            sha256: str(row, "sha256"), bytes: int(row, "bytes"), mime: str(row, "mime"),
+            text: optStr(row, "text"), sentenceId: optStr(row, "sentence_id"),
+            purpose: cols.contains("purpose") ? optStr(row, "purpose") : nil,
+            sourceId: cols.contains("source_id") ? optStr(row, "source_id") : nil
+        )
+    }
+
     public func media(id: String) throws -> MediaInfo? {
         try queue.read { db in
             guard let row = try Row.fetchOne(db, sql: "SELECT * FROM media_resource WHERE id = ?", arguments: [id]) else { return nil }
-            return MediaInfo(id: self.str(row, "id"), kind: self.str(row, "kind"), relPath: self.str(row, "rel_path"), voice: self.optStr(row, "voice"), accent: self.optStr(row, "accent"), durationMs: self.int(row, "duration_ms"), sha256: self.str(row, "sha256"), bytes: self.int(row, "bytes"), mime: self.str(row, "mime"), text: self.optStr(row, "text"), sentenceId: self.optStr(row, "sentence_id"))
+            return self.mediaInfo(from: row)
         }
     }
 
@@ -372,8 +386,99 @@ public struct ContentDatabase: Sendable {
 
     public func allMedia() throws -> [MediaInfo] {
         try queue.read { db in
-            try Row.fetchAll(db, sql: "SELECT * FROM media_resource ORDER BY id").map { row in
-                MediaInfo(id: self.str(row, "id"), kind: self.str(row, "kind"), relPath: self.str(row, "rel_path"), voice: self.optStr(row, "voice"), accent: self.optStr(row, "accent"), durationMs: self.int(row, "duration_ms"), sha256: self.str(row, "sha256"), bytes: self.int(row, "bytes"), mime: self.str(row, "mime"), text: self.optStr(row, "text"), sentenceId: self.optStr(row, "sentence_id"))
+            try Row.fetchAll(db, sql: "SELECT * FROM media_resource ORDER BY id").map { self.mediaInfo(from: $0) }
+        }
+    }
+
+    // MARK: - Week 1 curriculum (isolated from ordinary search)
+
+    public var hasWeek1: Bool {
+        (try? queue.read { db -> Bool in
+            guard let exists = try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'week1_card')"), exists else { return false }
+            return try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM week1_card)") ?? false
+        }) ?? false
+    }
+
+    public func week1Lessons() throws -> [Week1LessonRecord] {
+        guard hasWeek1 else { return [] }
+        return try queue.read { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM week1_lesson ORDER BY day").map { row in
+                Week1LessonRecord(
+                    day: self.int(row, "day"), goal: self.str(row, "goal"),
+                    focus: JSONCoding.decode([String].self, fromString: self.str(row, "focus_json")) ?? [],
+                    frames: JSONCoding.decode([String].self, fromString: self.str(row, "frames_json")) ?? [],
+                    cue: self.str(row, "cue"), swap: self.str(row, "swap"), exit: self.str(row, "exit_text")
+                )
+            }
+        }
+    }
+
+    public func week1Dialogues(day: Int? = nil) throws -> [Week1DialogueRecord] {
+        guard hasWeek1 else { return [] }
+        return try queue.read { db in
+            let rows: [Row]
+            if let day {
+                rows = try Row.fetchAll(db, sql: "SELECT * FROM week1_dialogue WHERE day = ? ORDER BY day, line", arguments: [day])
+            } else {
+                rows = try Row.fetchAll(db, sql: "SELECT * FROM week1_dialogue ORDER BY day, line")
+            }
+            return rows.map { row in
+                Week1DialogueRecord(day: self.int(row, "day"), line: self.int(row, "line"), speaker: self.str(row, "speaker"), en: self.str(row, "en"), zh: self.str(row, "zh"), audioId: self.optStr(row, "audio_media_id"))
+            }
+        }
+    }
+
+    public func week1Cards(day: Int? = nil) throws -> [Week1CardRecord] {
+        guard hasWeek1 else { return [] }
+        return try queue.read { db in
+            let rows: [Row]
+            if let day {
+                rows = try Row.fetchAll(db, sql: "SELECT * FROM week1_card WHERE day = ? ORDER BY candidate_id", arguments: [day])
+            } else {
+                rows = try Row.fetchAll(db, sql: "SELECT * FROM week1_card ORDER BY day, candidate_id")
+            }
+            return rows.map { row in
+                Week1CardRecord(
+                    candidateId: self.str(row, "candidate_id"), meaningId: self.str(row, "meaning_id"),
+                    wordId: self.str(row, "word_id"), lemma: self.str(row, "lemma"), day: self.int(row, "day"),
+                    pos: self.str(row, "pos"), ipaUs: self.str(row, "ipa_us"),
+                    forms: JSONCoding.decode([Week1FormRecord].self, fromString: self.str(row, "forms_json")) ?? [],
+                    phrase: self.str(row, "phrase"), phraseZh: self.str(row, "phrase_zh"),
+                    promptZh: self.str(row, "prompt_zh"), model: self.str(row, "model"), enGloss: self.str(row, "en_gloss"),
+                    example: self.str(row, "example"), translation: self.str(row, "translation"),
+                    exampleSentenceId: self.optStr(row, "example_sentence_id"), exampleAudioId: self.optStr(row, "example_audio_id")
+                )
+            }
+        }
+    }
+
+    public func week1Listening(meaningId: String? = nil) throws -> [Week1ListeningRecord] {
+        guard hasWeek1 else { return [] }
+        return try queue.read { db in
+            let rows: [Row]
+            if let meaningId {
+                rows = try Row.fetchAll(db, sql: "SELECT * FROM week1_listening WHERE meaning_id = ? ORDER BY family", arguments: [meaningId])
+            } else {
+                rows = try Row.fetchAll(db, sql: "SELECT * FROM week1_listening ORDER BY family")
+            }
+            return rows.map { row in
+                Week1ListeningRecord(family: self.str(row, "family"), meaningId: self.str(row, "meaning_id"), script: self.str(row, "script"), correctZh: self.str(row, "correct_zh"), distractorZh: self.str(row, "distractor_zh"), audioId: self.str(row, "audio_media_id"))
+            }
+        }
+    }
+
+    public func week1Transfers() throws -> [Week1TransferRecord] {
+        guard hasWeek1 else { return [] }
+        return try queue.read { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM week1_transfer ORDER BY family").map { row in
+                Week1TransferRecord(
+                    family: self.str(row, "family"), fromDay: self.int(row, "from_day"),
+                    script: self.str(row, "script"), prompt: self.str(row, "prompt"),
+                    must: JSONCoding.decode([String].self, fromString: self.str(row, "must_json")) ?? [],
+                    oral: JSONCoding.decode([String].self, fromString: self.str(row, "oral_json")) ?? [],
+                    message: self.str(row, "message"), reject: self.str(row, "reject"),
+                    why: self.str(row, "why"), audioId: self.str(row, "audio_media_id")
+                )
             }
         }
     }

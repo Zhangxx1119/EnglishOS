@@ -38,6 +38,23 @@ VALUE_MAP = {
     "questions": ("question", "id lessonId knowledgePointId ability kind difficulty seq sourceFamily variantRole status stem payload rubricVersion"),
     "answerVariants": ("answer_variant", "id questionId text note"),
 }
+SQL_COLUMNS = {
+    "courses": "id stage seq title summary installed kind",
+    "lessons": "id course_id seq title goal objective minutes kind primary_ability prereq_json teaching_json explanation exam_tip next_hint installed",
+    "knowledgePoints": "id lesson_id ability title difficulty kind target_id",
+    "words": "id lemma pos ipa_us ipa_uk audio_media_id freq_rank",
+    "wordMeanings": "id word_id pos cn en_gloss sense_order is_primary",
+    "wordForms": "id word_id form form_type",
+    "wordKeywords": "keyword meaning_id weight",
+    "wordPhonetics": "id word_id accent ipa audio_media_id",
+    "sentences": "id text zh lesson_id role audio_media_id source_id",
+    "phrases": "id text cn lesson_id word_id",
+    "wordExamples": "id word_id sentence_id meaning_id lesson_id",
+    "media": "id kind rel_path voice accent duration_ms sha256 bytes mime text sentence_id",
+    "sources": "id title organization url license attribution notes",
+    "questions": "id lesson_id knowledge_point_id ability kind difficulty seq source_family variant_role status stem payload_json rubric_version",
+    "answerVariants": "id question_id text note",
+}
 
 
 def require(test, detail):
@@ -121,11 +138,12 @@ def sqlite_test(c, m, digest):
         with db:
             for k,(table,columns) in VALUE_MAP.items():
                 fields = columns.split()
+                sql_fields = SQL_COLUMNS[k].split()
                 params = ",".join("?" for _ in fields)
                 insert = "INSERT OR IGNORE" if k == "wordKeywords" else "INSERT"
-                db.executemany(f"{insert} INTO {table} VALUES({params})",
+                db.executemany(f"{insert} INTO {table} ({','.join(sql_fields)}) VALUES({params})",
                                ([sql_value(r.get(x)) for x in fields] for r in c[k]))
-            db.execute("INSERT INTO resource_pack VALUES (?,?,?,?,?,?,?,?,?,?)",
+            db.execute("INSERT INTO resource_pack(pack_id, pack_version, format_version, min_client_version, title, summary, license, attribution, released_at, content_version_id) VALUES (?,?,?,?,?,?,?,?,?,?)",
                 [m[k] for k in "packId packVersion formatVersion minClientVersion title summary license attribution releasedAt contentVersionId".split()])
             db.execute("INSERT INTO content_version VALUES (?,?,?,?,?)",
                        (m["contentVersionId"],pid,m["packVersion"],digest,m["releasedAt"]))

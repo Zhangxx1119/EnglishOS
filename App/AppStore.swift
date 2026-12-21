@@ -91,11 +91,12 @@ struct WordSessionState: Equatable {
 }
 
 enum VocabularyRootTab: String, CaseIterable, Identifiable {
-    case today, plan, library, notebook, growth
+    case today, week1, plan, library, notebook, growth
     var id: String { rawValue }
     var title: String {
         switch self {
         case .today: return "今日学习"
+        case .week1: return "首周课程"
         case .plan: return "学习计划"
         case .library: return "词库分类"
         case .notebook: return "生词本"
@@ -105,6 +106,7 @@ enum VocabularyRootTab: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .today: return "sun.max"
+        case .week1: return "calendar.badge.clock"
         case .plan: return "list.bullet.clipboard"
         case .library: return "books.vertical"
         case .notebook: return "bookmark"
@@ -154,6 +156,29 @@ struct VocabularyDiagnosisState: Equatable {
     var typedAnswer: String = ""
     var result: VocabularyDiagnosisResult? = nil
     var timedOut: Bool = false
+    var audioPlayed: Bool = false
+    var audioFailed: Bool = false
+}
+
+enum Week1ListeningPhase: Equatable {
+    case question, result
+}
+
+struct Week1ListeningSession: Equatable {
+    var day: Int
+    var record: Week1ListeningRecord
+    var start: VocabularyAttemptStart
+    var selectedIndex: Int? = nil
+    var phase: Week1ListeningPhase = .question
+    var audioError: String? = nil
+    var inputError: String? = nil
+    var outcome: VocabularyAttemptOutcome? = nil
+    var feedback: String? = nil
+    var textPracticeMode: Bool = false
+    var textPracticeSelected: Int? = nil
+    var textPracticeResult: Bool? = nil
+    var itemIndex: Int = 1
+    var itemTotal: Int = 1
 }
 
 struct VocabularyTutorState: Equatable {
@@ -165,6 +190,23 @@ struct VocabularyTutorState: Equatable {
     var note: String? = nil
 }
 
+struct PackResourceInfo: Identifiable, Equatable {
+    var id: Int64
+    var packId: String
+    var packVersion: String
+    var generation: Int
+    var status: String
+    var resourceBytes: Int64
+    var typeLabel: String
+    var dependenciesText: String
+    var missingDependencies: [String]
+    var bundledVersion: String?
+    var updateAvailable: Bool
+    var rollbackAvailable: Bool
+    var uninstallImpact: String
+    var isBuiltin: Bool
+}
+
 @MainActor
 final class AppStore: ObservableObject {
     let engine: EnglishOSEngine
@@ -173,6 +215,7 @@ final class AppStore: ObservableObject {
     let speech = SpeechService()
     let builtinPackURL: URL?
     let builtinDictionaryURL: URL?
+    let builtinWeek1URL: URL?
     let vocabularyCatalogURL: URL?
 
     // MARK: Navigation
@@ -259,6 +302,29 @@ final class AppStore: ObservableObject {
     @Published var vocabularyDetailFavorite: Bool = false
     @Published var vocabularyDetailReviewAbilities: Set<String> = []
     @Published var vocabularyTutor: VocabularyTutorState?
+
+    // MARK: Week 1 v1.2.1
+    @Published var week1Overview: Week1ProgressSummary?
+    @Published var week1SelectedDay: Int? = nil
+    @Published var week1DialogueRevealed: Bool = false
+    @Published var week1DialoguePlayingLine: Int? = nil
+    @Published var week1StudiedCards: Set<String> = []
+    @Published var week1ListeningSession: Week1ListeningSession? = nil
+    @Published var week1AudioIssue: String? = nil
+    @Published var week1TransferOverview: Week1TransferOverview?
+    @Published var week1TransferSession: Week1TransferSessionInfo? = nil
+    @Published var week1TransferAttempt: Week1TransferStart? = nil
+    @Published var week1TransferResult: Week1TransferResult? = nil
+    @Published var week1TransferOralText: String = ""
+    @Published var week1TransferMessageText: String = ""
+    @Published var week1TransferAudioError: String? = nil
+    @Published var week1TransferInputError: String? = nil
+    @Published var week1RecordingURL: URL? = nil
+    @Published var week1RecordingElapsed: Double = 0
+    @Published var week1RecordingDenied: Bool = false
+    @Published var week1RecordingInterrupted: Bool = false
+    @Published var week1RecordingSilent: Bool = false
+    @Published var week1TransferBusy: Bool = false
     @Published var dictionarySelectedMeaningID: String? = nil
     @Published var dictionaryMeaningFavorite: Bool = false
     @Published var dictionaryMeaningInReview: Bool = false
@@ -274,6 +340,7 @@ final class AppStore: ObservableObject {
     // MARK: Resources
     @Published var offline: OfflineReadiness?
     @Published var installedPacks: [PackActivationRow] = []
+    @Published var packResourceInfos: [PackResourceInfo] = []
     @Published var resourceMessage: String?
     @Published var isInstallingPack: Bool = false
     @Published var showPackImporter: Bool = false
@@ -335,11 +402,13 @@ final class AppStore: ObservableObject {
     init() throws {
         let bundleURL = Bundle.main.url(forResource: "StarterPack", withExtension: "eospack")
         let dictionaryURL = Bundle.main.url(forResource: "VocabularyCore", withExtension: "eospack")
+        let week1URL = Bundle.main.url(forResource: "Week1", withExtension: "eospack")
         let catalogURL = Bundle.main.url(forResource: "vocabulary_catalog", withExtension: "json")
         self.builtinPackURL = bundleURL
         self.builtinDictionaryURL = dictionaryURL
+        self.builtinWeek1URL = week1URL
         self.vocabularyCatalogURL = catalogURL
-        self.engine = try EnglishOSEngine(builtinPackURL: bundleURL, builtinDictionaryURL: dictionaryURL, vocabularyCatalogURL: catalogURL)
+        self.engine = try EnglishOSEngine(builtinPackURL: bundleURL, builtinDictionaryURL: dictionaryURL, vocabularyCatalogURL: catalogURL, builtinWeek1URL: week1URL)
         self.sessionMinutes = engine.selectedSessionMinutes
         self.cannotSpeak = engine.cannotSpeak
         self.cannotListen = engine.cannotListen
@@ -486,6 +555,11 @@ final class AppStore: ObservableObject {
                 wordSession = nil
             }
             clearRecordingWhenLeavingClassroom(to: page)
+            if case .wordbook = currentPage, page != .wordbook {
+                if recorder.isRecording || week1RecordingURL != nil || recorder.isPlayingBack || week1SelectedDay != nil {
+                    week1DiscardRecording()
+                }
+            }
         }
     }
 
@@ -602,8 +676,13 @@ final class AppStore: ObservableObject {
     func openDictionaryFromTopBar() {
         let q = quickQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         quickQuery = ""
-        if !q.isEmpty, vocabularySession?.phase == .question {
+        if let session = vocabularySession, session.phase == .question {
             vocabularySession?.helpUsed = true
+            engine.vocabulary.recordHelpEvent(attemptId: session.start.attemptId, kind: "dictionary", detail: q)
+        }
+        if let session = week1ListeningSession, session.phase == .question {
+            engine.vocabulary.recordHelpEvent(attemptId: session.start.attemptId, kind: "dictionary", detail: q)
+            week1ListeningSession?.start.helpUsed = true
         }
         navigate(to: .dictionary(query: q))
     }
@@ -611,7 +690,7 @@ final class AppStore: ObservableObject {
     // MARK: Clock
 
     func sessionIsActive() -> Bool {
-        listening != nil || classroom != nil || writing != nil || reading != nil || wordSession != nil || vocabularySession != nil
+        listening != nil || classroom != nil || writing != nil || reading != nil || wordSession != nil || vocabularySession != nil || week1SelectedDay != nil
     }
 
     func noteInteraction() {
@@ -1152,6 +1231,7 @@ final class AppStore: ObservableObject {
         vocabularyNotes = engine.vocabulary.noteRows()
         refreshVocabularyLibrary()
         refreshFavoritesAndLookups()
+        refreshWeek1()
     }
 
     func setVocabularyTab(_ tab: VocabularyRootTab) {
@@ -1178,10 +1258,17 @@ final class AppStore: ObservableObject {
 
     func startVocabularyTask(_ task: VocabularyTask) {
         stopAudio()
-        stopWordbookSessionIfNeeded()
         do {
             let start = try engine.vocabulary.startAttempt(task: task, catalog: engine.catalog)
-            vocabularySession = VocabularyStudySession(task: task, start: start)
+            stopWordbookSessionIfNeeded()
+            var session = VocabularyStudySession(task: task, start: start)
+            if start.isResumed {
+                session.selectedIndex = start.selectedIndex
+                session.answerText = start.draftText
+                session.hintShown = start.hintShown
+                session.helpUsed = start.helpUsed
+            }
+            vocabularySession = session
             vocabularyTutor = nil
             clockSource = "vocabulary"
             clockRefId = start.meaningId
@@ -1217,8 +1304,22 @@ final class AppStore: ObservableObject {
     }
 
     func vocabularyPlayAudio() {
-        guard let session = vocabularySession, let audioId = session.start.audioId else { return }
-        _ = playAudio(mediaId: audioId, token: "vocab.\(session.start.attemptId)")
+        guard var session = vocabularySession, let audioId = session.start.audioId else { return }
+        if engine.catalog.mediaFileURL(id: audioId) == nil {
+            session.inputError = "音频缺失，请到资源中心检查或修复课包"
+            vocabularySession = session
+            return
+        }
+        let ok = playAudio(mediaId: audioId, token: "vocab.\(session.start.attemptId)")
+        if ok && session.start.taskType == .listening {
+            session.start.audioPlayed = true
+            session.inputError = nil
+            engine.vocabulary.markAudioPlayed(attemptId: session.start.attemptId)
+            vocabularySession = session
+        } else if !ok {
+            session.inputError = "音频播放失败，请检查系统声音输出或稍后重试"
+            vocabularySession = session
+        }
     }
 
     func vocabularySelectOption(_ index: Int) {
@@ -1226,6 +1327,7 @@ final class AppStore: ObservableObject {
         session.selectedIndex = index
         session.inputError = nil
         vocabularySession = session
+        engine.vocabulary.saveDraft(attemptId: session.start.attemptId, selectedIndex: index, draftText: session.answerText)
         noteInteraction()
     }
 
@@ -1234,6 +1336,7 @@ final class AppStore: ObservableObject {
         session.answerText = text
         session.inputError = nil
         vocabularySession = session
+        engine.vocabulary.saveDraft(attemptId: session.start.attemptId, selectedIndex: session.selectedIndex, draftText: text)
         noteInteraction()
     }
 
@@ -1242,11 +1345,18 @@ final class AppStore: ObservableObject {
         session.hintShown = true
         session.helpUsed = true
         vocabularySession = session
+        engine.vocabulary.recordHelpEvent(attemptId: session.start.attemptId, kind: "hint")
+        engine.vocabulary.saveDraft(attemptId: session.start.attemptId, selectedIndex: session.selectedIndex, draftText: session.answerText)
     }
 
     func vocabularySubmit() {
         guard var session = vocabularySession, session.phase == .question else { return }
         let type = session.start.taskType
+        if type == .listening && !session.start.audioPlayed {
+            session.inputError = "请先播放听力音频并确认播放成功后，再提交答案"
+            vocabularySession = session
+            return
+        }
         let answer: String
         switch type {
         case .recognition, .listening, .collocation:
@@ -1277,7 +1387,12 @@ final class AppStore: ObservableObject {
             refreshHome()
             refreshReport()
         } catch {
-            alertMessage = "提交失败：\(error.localizedDescription)"
+            if let vocabError = error as? VocabularyError, case .audioNotPlayed = vocabError {
+                session.inputError = vocabError.errorDescription
+                vocabularySession = session
+            } else {
+                alertMessage = "提交失败：\(error.localizedDescription)"
+            }
         }
     }
 
@@ -1307,6 +1422,531 @@ final class AppStore: ObservableObject {
         refreshReport()
     }
 
+    // MARK: - Week 1 v1.2.1
+
+    func refreshWeek1() {
+        week1Overview = engine.week1.overview(catalog: engine.catalog)
+        week1TransferOverview = engine.week1.transferOverview(catalog: engine.catalog)
+        if let day = week1SelectedDay, day <= 6, let info = week1Overview?.days.first(where: { $0.day == day }), !info.unlocked {
+            week1SelectedDay = nil
+            week1ListeningSession = nil
+        }
+    }
+
+    func week1Lesson(day: Int) -> Week1LessonRecord? {
+        engine.week1.lesson(day: day, catalog: engine.catalog)
+    }
+
+    func week1Cards(day: Int) -> [Week1CardRecord] {
+        engine.week1.cards(forDay: day, catalog: engine.catalog)
+    }
+
+    func week1Dialogue(day: Int) -> [Week1DialogueRecord] {
+        engine.week1.dialogue(forDay: day, catalog: engine.catalog)
+    }
+
+    func week1ListeningItems(day: Int) -> [Week1ListeningRecord] {
+        engine.week1.listeningItems(forDay: day, catalog: engine.catalog)
+    }
+
+    func week1CardMedia(_ card: Week1CardRecord) -> Week1CardMediaInfo {
+        engine.week1.cardMedia(card: card, catalog: engine.catalog)
+    }
+
+    func week1ListeningState(day: Int, family: String) -> String? {
+        engine.week1.listeningState(day: day, family: family)
+    }
+
+    func openWeek1Day(_ day: Int) {
+        if day == 7 {
+            guard week1Overview?.d7Unlocked == true else {
+                alertMessage = "完成 D1–D6 后解锁第 7 天综合复测"
+                return
+            }
+        } else if let info = week1Overview?.days.first(where: { $0.day == day }), !info.unlocked {
+            alertMessage = "第 \(day) 天尚未解锁，请先完成前一天的全部听辨材料"
+            return
+        }
+        stopAudio()
+        week1DiscardRecording()
+        week1SelectedDay = day
+        week1DialogueRevealed = false
+        week1DialoguePlayingLine = nil
+        week1StudiedCards = []
+        week1ListeningSession = nil
+        week1AudioIssue = nil
+        week1TransferSession = nil
+        week1TransferAttempt = nil
+        week1TransferResult = nil
+        week1TransferAudioError = nil
+        week1TransferInputError = nil
+        clockSource = "vocabulary"
+        clockRefId = "week1.d\(day)"
+        startClockIfNeeded()
+        refreshWeek1()
+    }
+
+    func closeWeek1Day() {
+        stopAudio()
+        week1DiscardRecording()
+        week1SelectedDay = nil
+        week1ListeningSession = nil
+        week1AudioIssue = nil
+        week1TransferSession = nil
+        week1TransferAttempt = nil
+        week1TransferResult = nil
+        week1TransferAudioError = nil
+        week1TransferInputError = nil
+        week1DialoguePlayingLine = nil
+        flushClock()
+        clockTimer?.invalidate()
+        clockTimer = nil
+        refreshWeek1()
+        refreshVocabulary()
+    }
+
+    func week1PlayDialogue(day: Int, line: Week1DialogueRecord? = nil, autoAdvance: Bool = true) {
+        let lines = engine.week1.dialogue(forDay: day, catalog: engine.catalog)
+        guard !lines.isEmpty else { return }
+        let target: Week1DialogueRecord
+        if let line {
+            target = line
+        } else if let current = week1DialoguePlayingLine, let next = lines.first(where: { $0.line == current + 1 }) {
+            target = next
+        } else {
+            target = lines[0]
+        }
+        guard let audioId = target.audioId, engine.catalog.mediaFileURL(id: audioId) != nil else {
+            week1AudioIssue = "对话音频缺失或损坏，请到资源中心修复首周课程包"
+            alertMessage = week1AudioIssue
+            return
+        }
+        week1DialoguePlayingLine = target.line
+        let ok = playAudio(mediaId: audioId, token: "w1.dialogue.\(day).\(target.line)") { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                guard self.week1DialoguePlayingLine == target.line else { return }
+                self.week1DialoguePlayingLine = nil
+                if autoAdvance, let idx = lines.firstIndex(where: { $0.line == target.line }), idx + 1 < lines.count {
+                    self.week1PlayDialogue(day: day, line: lines[idx + 1], autoAdvance: true)
+                }
+            }
+        }
+        if ok {
+            engine.week1.markDialogueHeard(day: day)
+            refreshWeek1()
+        } else {
+            week1DialoguePlayingLine = nil
+            week1AudioIssue = "对话音频播放失败，请重试或到资源中心修复"
+        }
+    }
+
+    func week1StopDialogue() {
+        stopAudio()
+        week1DialoguePlayingLine = nil
+    }
+
+    func week1RevealDialogue() {
+        week1DialogueRevealed = true
+    }
+
+    func week1PlayWordAudio(_ card: Week1CardRecord) {
+        let media = engine.week1.cardMedia(card: card, catalog: engine.catalog)
+        guard let audioId = media.wordAudioId else {
+            week1AudioIssue = media.missingWordAudioHint
+            alertMessage = media.missingWordAudioHint
+            return
+        }
+        week1AudioIssue = nil
+        _ = playAudio(mediaId: audioId, token: "w1.word.\(card.meaningId)")
+    }
+
+    func week1PlayExampleAudio(_ card: Week1CardRecord) {
+        let media = engine.week1.cardMedia(card: card, catalog: engine.catalog)
+        guard media.exampleAudioAvailable, let audioId = media.exampleAudioId else {
+            week1AudioIssue = "例句音频缺失，请到资源中心修复首周课程包"
+            return
+        }
+        week1AudioIssue = nil
+        _ = playAudio(mediaId: audioId, token: "w1.example.\(card.meaningId)")
+    }
+
+    func week1MarkCardStudied(_ card: Week1CardRecord) {
+        engine.week1.markCardStudied(day: card.day, meaningId: card.meaningId)
+        week1StudiedCards.insert(card.meaningId)
+        refreshWeek1()
+    }
+
+    func week1OpenCardDictionary(_ card: Week1CardRecord) {
+        week1AudioIssue = nil
+        navigate(to: .dictionary(query: card.lemma))
+    }
+
+    func week1StartNextListening(day: Int) {
+        guard let bp = engine.week1.breakpoint(day: day, catalog: engine.catalog) else {
+            week1ListeningSession = nil
+            refreshWeek1()
+            return
+        }
+        do {
+            let start = try engine.week1.startListeningAttempt(family: bp.family, day: day, catalog: engine.catalog)
+            guard let record = engine.week1.listeningRecord(family: bp.family, catalog: engine.catalog) else { return }
+            let items = engine.week1.listeningItems(forDay: day, catalog: engine.catalog)
+            let idx = (items.firstIndex(where: { $0.family == bp.family }) ?? 0) + 1
+            let session = Week1ListeningSession(day: day, record: record, start: start, selectedIndex: start.selectedIndex, itemIndex: idx, itemTotal: items.count)
+            week1ListeningSession = session
+            week1AudioIssue = nil
+            stopAudio()
+            week1DiscardRecording()
+            refreshWeek1()
+        } catch {
+            week1AudioIssue = error.localizedDescription
+            alertMessage = "无法开始听辨：\(error.localizedDescription)"
+        }
+    }
+
+    func week1PlayListeningAudio() {
+        guard var session = week1ListeningSession else { return }
+        guard engine.week1.mediaAvailable(id: session.record.audioId, catalog: engine.catalog) else {
+            session.audioError = "音频缺失或损坏，请到资源中心修复首周课程包"
+            week1ListeningSession = session
+            week1AudioIssue = session.audioError
+            return
+        }
+        let ok = playAudio(mediaId: session.record.audioId, token: "w1.listen.\(session.start.attemptId)")
+        if ok {
+            session.start.audioPlayed = true
+            session.audioError = nil
+            session.inputError = nil
+            engine.week1.markListeningAudioPlayed(attemptId: session.start.attemptId)
+            week1ListeningSession = session
+        } else {
+            session.audioError = "音频播放失败，请检查系统声音输出或重试"
+            week1ListeningSession = session
+        }
+    }
+
+    func week1SelectListeningOption(_ index: Int) {
+        guard var session = week1ListeningSession, session.phase == .question, !session.textPracticeMode else { return }
+        guard index >= 0, index < session.start.options.count else { return }
+        guard session.start.audioPlayed else {
+            session.inputError = "请先播放听力音频并确认播放成功后，再选择答案"
+            week1ListeningSession = session
+            return
+        }
+        session.selectedIndex = index
+        session.inputError = nil
+        week1ListeningSession = session
+        engine.vocabulary.saveDraft(attemptId: session.start.attemptId, selectedIndex: index, draftText: "")
+        noteInteraction()
+    }
+
+    func week1SkipListening() {
+        guard let session = week1ListeningSession else { return }
+        let day = session.day
+        engine.week1.skipListening(day: day, family: session.record.family)
+        engine.vocabulary.abandonAttempt(attemptId: session.start.attemptId)
+        stopAudio()
+        week1ListeningSession = nil
+        refreshWeek1()
+        week1StartNextListening(day: day)
+    }
+
+    func week1SubmitListening() {
+        guard var session = week1ListeningSession, session.phase == .question, !session.textPracticeMode else { return }
+        guard session.start.audioPlayed else {
+            session.inputError = "请先播放听力音频并确认播放成功后，再提交答案"
+            week1ListeningSession = session
+            return
+        }
+        guard let index = session.selectedIndex, index >= 0, index < session.start.options.count else {
+            session.inputError = "先选一个答案"
+            week1ListeningSession = session
+            return
+        }
+        do {
+            let outcome = try engine.week1.submitListeningAttempt(attemptId: session.start.attemptId, family: session.record.family, day: session.day, answer: session.start.options[index], helpUsed: session.start.helpUsed, catalog: engine.catalog)
+            session.phase = .result
+            session.outcome = outcome
+            session.feedback = engine.week1.listeningFeedback(outcome: outcome, catalog: engine.catalog)
+            session.inputError = nil
+            week1ListeningSession = session
+            refreshWeek1()
+            refreshVocabulary()
+            refreshHome()
+            refreshReport()
+        } catch {
+            if let vocabError = error as? VocabularyError, case .audioNotPlayed = vocabError {
+                session.inputError = vocabError.errorDescription
+                week1ListeningSession = session
+            } else {
+                alertMessage = "提交失败：\(error.localizedDescription)"
+            }
+        }
+    }
+
+    func week1StartTextPractice() {
+        guard var session = week1ListeningSession, session.phase == .question else { return }
+        session.textPracticeMode = true
+        session.textPracticeSelected = nil
+        session.textPracticeResult = nil
+        session.inputError = nil
+        week1ListeningSession = session
+    }
+
+    func week1SelectTextPracticeOption(_ index: Int) {
+        guard var session = week1ListeningSession, session.textPracticeMode, index >= 0, index < session.start.options.count else { return }
+        session.textPracticeSelected = index
+        session.inputError = nil
+        week1ListeningSession = session
+    }
+
+    func week1SubmitTextPractice() {
+        guard var session = week1ListeningSession, session.textPracticeMode, session.phase == .question, let index = session.textPracticeSelected, index >= 0, index < session.start.options.count else {
+            week1ListeningSession?.inputError = "先选一个答案"
+            return
+        }
+        do {
+            let correct = try engine.week1.submitListeningTextPractice(day: session.day, family: session.record.family, answer: session.start.options[index], catalog: engine.catalog)
+            session.textPracticeResult = correct
+            session.feedback = "文字替代练习已记录为未评估，不计入听力证据。原句：\(session.record.script)；正确理解：\(session.record.correctZh)；易混项：\(session.record.distractorZh)。"
+            session.phase = .result
+            session.inputError = nil
+            week1ListeningSession = session
+            refreshWeek1()
+            refreshVocabulary()
+            refreshHome()
+        } catch {
+            session.inputError = error.localizedDescription
+            week1ListeningSession = session
+        }
+    }
+
+    func week1NextListening() {
+        guard let session = week1ListeningSession else { return }
+        let day = session.day
+        stopAudio()
+        week1ListeningSession = nil
+        week1StartNextListening(day: day)
+    }
+
+    func week1LeaveListening() {
+        stopAudio()
+        week1ListeningSession = nil
+        refreshWeek1()
+    }
+
+    // MARK: Week 1 Day 7 transfer
+
+    func week1StartTransferSession() {
+        stopAudio()
+        week1DiscardRecording()
+        do {
+            let info = try engine.week1.startTransferSession(catalog: engine.catalog)
+            week1TransferSession = info
+            week1TransferAttempt = nil
+            week1TransferResult = nil
+            week1TransferInputError = nil
+            week1TransferAudioError = nil
+            if let next = info.families.first(where: { !info.completedFamilies.contains($0) }) {
+                week1StartTransferTask(next)
+            } else {
+                refreshWeek1()
+            }
+        } catch {
+            alertMessage = "无法开始复测：\(error.localizedDescription)"
+        }
+    }
+
+    func week1StartTransferTask(_ family: String) {
+        guard let session = week1TransferSession else { return }
+        do {
+            stopAudio()
+            week1DiscardRecording()
+            let start = try engine.week1.startTransfer(family: family, sessionId: session.sessionId, catalog: engine.catalog)
+            week1TransferAttempt = start
+            week1TransferOralText = start.oralText
+            week1TransferMessageText = start.messageText
+            week1TransferResult = nil
+            week1TransferAudioError = nil
+            week1TransferInputError = nil
+            refreshWeek1()
+        } catch {
+            alertMessage = "无法开始这一组复测：\(error.localizedDescription)"
+        }
+    }
+
+    func week1PlayTransferAudio() {
+        guard var attempt = week1TransferAttempt else { return }
+        guard engine.week1.mediaAvailable(id: attempt.audioId, catalog: engine.catalog) else {
+            week1TransferAudioError = "复测音频缺失或损坏，请到资源中心修复首周课程包；也可返回做普通练习。"
+            return
+        }
+        let ok = playAudio(mediaId: attempt.audioId, token: "w1.transfer.\(attempt.attemptId)")
+        if ok {
+            attempt.audioPlayed = true
+            week1TransferAttempt = attempt
+            week1TransferAudioError = nil
+            engine.week1.markTransferAudioPlayed(attemptId: attempt.attemptId)
+            noteInteraction()
+        } else {
+            week1TransferAudioError = "音频播放失败，请检查系统声音输出或重试"
+        }
+    }
+
+    func week1UpdateTransferOral(_ text: String) {
+        week1TransferOralText = text
+        if let attempt = week1TransferAttempt {
+            engine.week1.saveTransferDraft(attemptId: attempt.attemptId, oralText: text, messageText: week1TransferMessageText, hintShown: attempt.hintShown)
+        }
+        noteInteraction()
+    }
+
+    func week1UpdateTransferMessage(_ text: String) {
+        week1TransferMessageText = text
+        if let attempt = week1TransferAttempt {
+            engine.week1.saveTransferDraft(attemptId: attempt.attemptId, oralText: week1TransferOralText, messageText: text, hintShown: attempt.hintShown)
+        }
+        noteInteraction()
+    }
+
+    func week1SubmitTransfer(oralSkipped: Bool = false) {
+        guard let attempt = week1TransferAttempt else { return }
+        guard attempt.audioPlayed else {
+            week1TransferInputError = "请先播放复测音频并确认播放成功后，再提交"
+            return
+        }
+        let recordingAvailable = week1RecordingURL != nil
+        do {
+            let result = try engine.week1.submitTransfer(attemptId: attempt.attemptId, oralText: week1TransferOralText, messageText: week1TransferMessageText, oralSkipped: oralSkipped, recordingAvailable: recordingAvailable, catalog: engine.catalog)
+            week1TransferResult = result
+            week1TransferInputError = nil
+            week1TransferAudioError = nil
+            if var session = week1TransferSession {
+                var done = Set(session.completedFamilies)
+                done.insert(result.family)
+                session.completedFamilies = done.sorted()
+                week1TransferSession = session
+            }
+            refreshWeek1()
+            refreshVocabulary()
+            refreshHome()
+            refreshReport()
+        } catch {
+            week1TransferInputError = "提交失败：\(error.localizedDescription)"
+        }
+    }
+
+    func week1NextTransferTask() {
+        guard let session = week1TransferSession else { return }
+        stopAudio()
+        week1DiscardRecording()
+        if let next = session.families.first(where: { !session.completedFamilies.contains($0) }) {
+            week1StartTransferTask(next)
+        } else {
+            week1TransferAttempt = nil
+            week1TransferResult = nil
+            refreshWeek1()
+        }
+    }
+
+    func week1AbandonTransferTask() {
+        guard let attempt = week1TransferAttempt else { return }
+        engine.week1.abandonTransfer(attemptId: attempt.attemptId)
+        stopAudio()
+        week1DiscardRecording()
+        week1TransferAttempt = nil
+        week1TransferResult = nil
+        week1TransferAudioError = nil
+        week1TransferInputError = nil
+        refreshWeek1()
+    }
+
+    func week1LeaveTransfer() {
+        stopAudio()
+        week1DiscardRecording()
+        week1TransferSession = nil
+        week1TransferAttempt = nil
+        week1TransferResult = nil
+        week1TransferAudioError = nil
+        week1TransferInputError = nil
+        refreshWeek1()
+    }
+
+    // MARK: Week 1 recording (reuses RecordingService and temporary staging)
+
+    func week1ToggleRecording() {
+        if recorder.isRecording {
+            week1StopRecording()
+            return
+        }
+        switch RecordingService.microphoneAuthorization {
+        case .authorized:
+            week1StartRecording()
+        case .notDetermined:
+            Task { @MainActor in
+                let granted = await RecordingService.requestMicrophoneAccess()
+                if granted { self.week1StartRecording() } else { self.week1RecordingDeniedCase() }
+            }
+        default:
+            week1RecordingDeniedCase()
+        }
+    }
+
+    private func week1RecordingDeniedCase() {
+        week1RecordingDenied = true
+        showToast("未获得麦克风权限：可以改用文字回答，口语记为未评估。")
+    }
+
+    private func week1StartRecording() {
+        stopAudio()
+        recorder.stopPlayback()
+        noteInteraction()
+        let dir = engine.packs.stagingDirectory.appendingPathComponent("recording-tmp", isDirectory: true)
+        do {
+            _ = try recorder.start(in: dir)
+            week1RecordingURL = recorder.currentURL
+            week1RecordingElapsed = 0
+            week1RecordingDenied = false
+            week1RecordingInterrupted = false
+            week1RecordingSilent = false
+        } catch {
+            alertMessage = "无法开始录音：\(error.localizedDescription)"
+        }
+    }
+
+    private func week1StopRecording() {
+        let url = recorder.stop()
+        week1RecordingElapsed = recorder.elapsed
+        week1RecordingSilent = !recorder.detectedSignal
+        week1RecordingURL = url
+        noteInteraction()
+    }
+
+    func week1PlayRecording() {
+        guard let url = week1RecordingURL ?? recorder.currentURL else { return }
+        noteInteraction()
+        if recorder.isPlayingBack {
+            recorder.stopPlayback()
+        } else {
+            stopAudio()
+            do { try recorder.play(url: url) } catch { alertMessage = "无法回放录音：\(error.localizedDescription)" }
+        }
+    }
+
+    func week1DiscardRecording() {
+        if recorder.isRecording {
+            _ = recorder.stop()
+        }
+        recorder.stopPlayback()
+        recorder.discard()
+        week1RecordingURL = nil
+        week1RecordingElapsed = 0
+        week1RecordingDenied = false
+        week1RecordingInterrupted = false
+        week1RecordingSilent = false
+    }
+
     // MARK: Vocabulary diagnosis
 
     func startVocabularyDiagnosis() {
@@ -1316,7 +1956,23 @@ final class AppStore: ObservableObject {
     }
 
     func closeVocabularyDiagnosis() {
+        stopAudio()
         vocabularyDiagnosis = nil
+    }
+
+    func vocabularyDiagnosisPlayAudio() {
+        guard var state = vocabularyDiagnosis, state.phase == .listening, state.index < state.session.items.count else { return }
+        let item = state.session.items[state.index]
+        guard let audioId = item.audioId, engine.catalog.mediaFileURL(id: audioId) != nil else {
+            state.audioPlayed = false
+            state.audioFailed = true
+            vocabularyDiagnosis = state
+            return
+        }
+        let ok = playAudio(mediaId: audioId, token: "diag.\(item.candidateId).\(state.index)")
+        state.audioPlayed = ok
+        state.audioFailed = !ok
+        vocabularyDiagnosis = state
     }
 
     func vocabularyDiagnosisSelectOption(_ index: Int) {
@@ -1324,12 +1980,25 @@ final class AppStore: ObservableObject {
         guard state.index < state.session.items.count else { return }
         let item = state.session.items[state.index]
         if state.phase == .listening {
-            state.listeningResults[item.candidateId] = (item.listeningCorrectIndex == index)
+            guard state.audioPlayed else {
+                state.audioFailed = true
+                vocabularyDiagnosis = state
+                return
+            }
+            let options = item.listeningOptions
+            guard index >= 0, index < options.count, let correct = item.listeningCorrectIndex else { return }
+            state.listeningResults[item.candidateId] = (correct == index)
             state.phase = .reading
             state.selectedIndex = nil
+            state.audioPlayed = false
+            state.audioFailed = false
         } else {
-            state.readingResults[item.candidateId] = (item.readingCorrectIndex == index)
+            let options = item.readingOptions
+            guard index >= 0, index < options.count, let correct = item.readingCorrectIndex else { return }
+            state.readingResults[item.candidateId] = (correct == index)
             state.selectedIndex = nil
+            state.audioPlayed = false
+            state.audioFailed = false
             if state.index + 1 < state.session.items.count {
                 state.index += 1
                 state.phase = .listening
@@ -1348,9 +2017,20 @@ final class AppStore: ObservableObject {
         vocabularyDiagnosis = state
     }
 
+    func vocabularyDiagnosisSkipListening() {
+        guard var state = vocabularyDiagnosis, state.phase == .listening, state.index < state.session.items.count else { return }
+        state.audioPlayed = false
+        state.audioFailed = false
+        state.selectedIndex = nil
+        state.phase = .reading
+        vocabularyDiagnosis = state
+    }
+
     func vocabularyDiagnosisSkipCurrent() {
         guard var state = vocabularyDiagnosis, state.phase == .listening || state.phase == .reading else { return }
         state.selectedIndex = nil
+        state.audioPlayed = false
+        state.audioFailed = false
         if state.index + 1 < state.session.items.count {
             state.index += 1
             state.phase = .listening
@@ -1589,7 +2269,59 @@ final class AppStore: ObservableObject {
 
     func refreshResources() {
         offline = engine.offlineReadiness()
-        installedPacks = engine.packs.activationRows()
+        let rows = engine.packs.activationRows()
+        installedPacks = rows
+        let activeIDs = Set(rows.filter { $0.status == "active" }.map { $0.packId })
+        let activeByPack = Dictionary(grouping: rows.filter { $0.status == "active" }, by: { $0.packId })
+        let bundledMap: [String: URL] = [
+            PackManager.builtinPackId: builtinPackURL,
+            PackManager.builtinDictionaryPackId: builtinDictionaryURL,
+            PackManager.week1PackId: builtinWeek1URL
+        ].compactMapValues { $0 }
+        packResourceInfos = rows.map { row in
+            let dir = engine.packs.root.appendingPathComponent(row.installPath, isDirectory: true)
+            let manifest = engine.packs.inspectManifest(at: dir)?.manifest
+            let resourceType = engine.catalog.packs.first(where: { $0.activation.id == row.id })?.database.info.resourceType
+            let isWeek1 = row.packId == PackManager.week1PackId || (engine.catalog.packs.first(where: { $0.activation.id == row.id })?.database.hasWeek1 ?? false)
+            let typeLabel: String
+            if isWeek1 {
+                typeLabel = "首周课程"
+            } else if resourceType == PackFormat.resourceTypeDictionary {
+                typeLabel = "词典资源"
+            } else if row.packId == PackManager.builtinPackId {
+                typeLabel = "内置起步课程"
+            } else {
+                typeLabel = "课程资源"
+            }
+            let required = manifest?.requiredPacks ?? []
+            let missing = required.filter { $0 != row.packId && !activeIDs.contains($0) }
+            let deps: String
+            if isWeek1 {
+                deps = required.isEmpty ? "无强制依赖；词条发音按已装课程/词典包提供（缺失时卡片提示待补）" : "需要：" + required.joined(separator: "、")
+            } else if resourceType == PackFormat.resourceTypeDictionary {
+                deps = "旧 208 词由课程包提供；本包提供首批 500 中的新增候选释义与发音"
+            } else {
+                deps = required.isEmpty ? "无外部依赖" : "需要：" + required.joined(separator: "、")
+            }
+            let bundledURL = bundledMap[row.packId]
+            let bundledVersion = bundledURL.flatMap { engine.packs.inspectManifest(at: $0)?.manifest.packVersion }
+            let update = row.status == "active" && bundledVersion != nil && PackManager.compareVersions(bundledVersion ?? "", row.packVersion) > 0
+            let impact: String
+            if isWeek1 {
+                impact = "卸载影响：移除首周 D1–D7 教材与配音后暂不可用；已完成进度、草稿与复习日程保留，重新导入后恢复。"
+            } else if resourceType == PackFormat.resourceTypeDictionary {
+                impact = "卸载影响：新增候选词条与发音不可查；个人笔记、收藏、复习计划与到期日保留，相关复习显示待补材料。"
+            } else {
+                impact = "卸载影响：该主题课时、题目与词条发音不可用；个人记录、笔记与复习日期保留，重新导入后按稳定 ID 重连。"
+            }
+            return PackResourceInfo(
+                id: row.id, packId: row.packId, packVersion: row.packVersion, generation: row.generation,
+                status: row.status, resourceBytes: row.resourceBytes, typeLabel: typeLabel,
+                dependenciesText: deps, missingDependencies: missing, bundledVersion: bundledVersion,
+                updateAvailable: update, rollbackAvailable: row.status == "previous" && activeByPack[row.packId] != nil,
+                uninstallImpact: impact, isBuiltin: bundledURL != nil
+            )
+        }
         refreshCourses()
     }
 
@@ -1635,18 +2367,31 @@ final class AppStore: ObservableObject {
     }
 
     func repairBuiltinPack() {
-        guard let builtinPackURL else {
-            alertMessage = "应用包中找不到内置起步包"
+        repairBundledPack(packId: PackManager.builtinPackId)
+    }
+
+    func repairBundledPack(packId: String) {
+        let url: URL?
+        switch packId {
+        case PackManager.builtinPackId: url = builtinPackURL
+        case PackManager.builtinDictionaryPackId: url = builtinDictionaryURL
+        case PackManager.week1PackId: url = builtinWeek1URL
+        default: url = nil
+        }
+        guard let url else {
+            alertMessage = "应用包中找不到 \(packId) 的内置资源"
             return
         }
         do {
-            let result = try engine.packs.reinstallBuiltin(from: builtinPackURL)
+            let result = try engine.packs.reinstallBuiltin(from: url)
             resourceMessage = result.note
-            showToast("已从内置包修复 \(result.packId)")
+            showToast("已从内置包更新/修复 \(result.packId) \(result.packVersion)")
             refreshResources()
             refreshHome()
+            refreshVocabulary()
+            refreshReport()
         } catch {
-            alertMessage = "修复失败：\(error.localizedDescription)"
+            alertMessage = "更新/修复失败：\(error.localizedDescription)"
         }
     }
 

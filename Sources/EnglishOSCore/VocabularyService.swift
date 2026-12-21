@@ -7,6 +7,8 @@ public enum VocabularyError: Error, LocalizedError, Equatable {
     case attemptNotFound(String)
     case materialMissing(String)
     case invalidPreset(String)
+    case audioNotPlayed
+    case submissionConflict(String)
 
     public var errorDescription: String? {
         switch self {
@@ -15,6 +17,8 @@ public enum VocabularyError: Error, LocalizedError, Equatable {
         case .attemptNotFound(let id): return "找不到词汇练习 \(id)"
         case .materialMissing(let what): return "缺少可用的\(what)，暂不能开始这项练习"
         case .invalidPreset(let id): return "找不到学习清单 \(id)"
+        case .audioNotPlayed: return "请先播放听力音频并确认播放成功后，再提交答案"
+        case .submissionConflict(let detail): return "作答提交冲突：\(detail)"
         }
     }
 }
@@ -346,6 +350,8 @@ public struct VocabularyPlanPreview: Equatable, Sendable {
     public var newItems: Int
     public var senseCount: Int
     public var pendingCount: Int
+    public var initialIndependent: Int = 0
+    public var stable: Int = 0
 }
 
 public struct VocabularySentencePattern: Identifiable, Equatable, Sendable {
@@ -386,6 +392,11 @@ public struct VocabularyDailyOverview: Equatable, Sendable {
     public var weekDayTitle: String
     public var resumeTask: VocabularyTask?
     public var dueCount: Int { dueTasks.count }
+    public var planInitialIndependent: Int = 0
+    public var planStable: Int = 0
+    public var autoReviewMinutesAvailable: Int = 0
+    public var autoReviewRemainingMinutes: Int = 0
+    public var deferredAutoReviewCount: Int = 0
 }
 
 public struct VocabularyAttemptStart: Equatable, Sendable {
@@ -411,6 +422,16 @@ public struct VocabularyAttemptStart: Equatable, Sendable {
     public var translation: String
     public var collocations: [VocabularyCollocation]
     public var startedAt: Double
+    public var isResumed: Bool = false
+    public var selectedIndex: Int? = nil
+    public var draftText: String = ""
+    public var hintShown: Bool = false
+    public var helpUsed: Bool = false
+    public var audioPlayed: Bool = false
+    public var planId: String? = nil
+    public var materialFamily: String? = nil
+    public var contentVersion: String = ""
+    public var promptVersion: String = ""
 }
 
 public struct VocabularyAttemptOutcome: Equatable, Sendable {
@@ -438,6 +459,9 @@ public struct VocabularyAttemptOutcome: Equatable, Sendable {
     public var nextDueDay: String?
     public var intervalDays: Int
     public var alreadyExisted: Bool
+    public var expectedAnswer: String = ""
+    public var materialFamily: String? = nil
+    public var planId: String? = nil
 }
 
 public struct VocabularyActiveAttempt: Equatable, Sendable {
@@ -449,6 +473,18 @@ public struct VocabularyActiveAttempt: Equatable, Sendable {
     public var isNew: Bool
     public var startedAt: Double
     public var localDay: String
+    public var planId: String? = nil
+    public var materialFamily: String? = nil
+    public var options: [String] = []
+    public var selectedIndex: Int? = nil
+    public var draftText: String = ""
+    public var hintShown: Bool = false
+    public var helpUsed: Bool = false
+    public var audioPlayed: Bool = false
+    public var prompt: String = ""
+    public var contentVersion: String = ""
+    public var promptVersion: String = ""
+    public var updatedAt: Double = 0
 }
 
 public struct VocabularyDiagnosisItem: Identifiable, Equatable, Sendable {
@@ -488,6 +524,10 @@ public struct VocabularyDiagnosisResult: Codable, Equatable, Sendable {
     public var weakReading: [String]
     public var advice: String
     public var details: [String: String]
+    public var listeningTested: Int? = nil
+    public var readingTested: Int? = nil
+    public var effectiveListeningTested: Int { listeningTested ?? testedItems }
+    public var effectiveReadingTested: Int { readingTested ?? testedItems }
 }
 
 public struct VocabularyGrowthEvidence: Identifiable, Equatable, Sendable {
@@ -514,6 +554,8 @@ public struct VocabularyGrowthRow: Identifiable, Equatable, Sendable {
     public var notEvaluated: Int
     public var selfAssessed: Int
     public var evidences: [VocabularyGrowthEvidence]
+    public var initialIndependent: Int = 0
+    public var stable: Int = 0
     public var valid: Int { independent + assisted + retry }
     public var showsRate: Bool { valid >= 5 }
     public var rateText: String? { showsRate ? "\(independent)/\(valid)" : nil }
@@ -696,17 +738,40 @@ public final class VocabularyService {
         let title = presets().first(where: { $0.id == presetId })?.title ?? presetId
         let mastered = masteredMeaningIDs()
         let learning = learningMeaningIDs()
+        let levels = masteryMeaningLevels()
         var masteredCount = 0
         var learningCount = 0
         var newCount = 0
+        var initialCount = 0
+        var stableCount = 0
         for c in items {
             let mid = c.primaryMeaningId
             if mastered.contains(mid) { masteredCount += 1 }
             else if learning.contains(mid) { learningCount += 1 }
             else { newCount += 1 }
+            if levels.initial.contains(mid) { initialCount += 1 }
+            if levels.stable.contains(mid) { stableCount += 1 }
         }
         let pending = items.filter { !$0.hasGloss }.count
-        return VocabularyPlanPreview(presetId: presetId, title: title, total: items.count, mastered: masteredCount, learning: learningCount, newItems: newCount, senseCount: items.reduce(0) { $0 + max($1.senses.count, 1) }, pendingCount: pending)
+        return VocabularyPlanPreview(presetId: presetId, title: title, total: items.count, mastered: masteredCount, learning: learningCount, newItems: newCount, senseCount: items.reduce(0) { $0 + max($1.senses.count, 1) }, pendingCount: pending, initialIndependent: initialCount, stable: stableCount)
+    }
+
+    /// 初次独立与稳定通过分列：初次独立不计入稳定掌握。
+    private func masteryMeaningLevels() -> (initial: Set<String>, stable: Set<String>) {
+        var initial = Set<String>()
+        var stable = Set<String>()
+        let rows: [Row] = (try? userDB.queue.read { db in
+            try Row.fetchAll(db, sql: "SELECT DISTINCT target_id, level FROM knowledge_mastery WHERE target_kind = 'word_meaning'")
+        }) ?? []
+        for row in rows {
+            let id = str(row, "target_id")
+            switch str(row, "level") {
+            case MasteryLevel.initialIndependent.rawValue: initial.insert(id)
+            case MasteryLevel.independent.rawValue: stable.insert(id)
+            default: break
+            }
+        }
+        return (initial, stable)
     }
 
     @discardableResult
@@ -798,10 +863,36 @@ public final class VocabularyService {
 
     public func loadActiveAttempt() -> VocabularyActiveAttempt? {
         try? userDB.queue.read { db in
-            guard let row = try Row.fetchOne(db, sql: "SELECT * FROM vocabulary_attempt WHERE submitted_at IS NULL ORDER BY started_at DESC LIMIT 1") else { return nil }
-            return VocabularyActiveAttempt(attemptId: self.str(row, "attempt_id"), wordId: self.str(row, "word_id"), meaningId: self.str(row, "meaning_id"), ability: self.str(row, "ability"), taskType: self.str(row, "task_type"), isNew: self.int(row, "is_new") != 0, startedAt: { let v: Double? = row["started_at"]; return v ?? 0 }(), localDay: self.str(row, "local_day"))
+            guard let row = try Row.fetchOne(db, sql: "SELECT * FROM vocabulary_attempt WHERE submitted_at IS NULL ORDER BY updated_at DESC, started_at DESC LIMIT 1") else { return nil }
+            return self.activeAttempt(from: row)
         }
     }
+
+    public func activeAttempt(attemptId: String) -> VocabularyActiveAttempt? {
+        try? userDB.queue.read { db in
+            guard let row = try Row.fetchOne(db, sql: "SELECT * FROM vocabulary_attempt WHERE attempt_id = ?", arguments: [attemptId]) else { return nil }
+            return self.activeAttempt(from: row)
+        }
+    }
+
+    private func activeAttempt(from row: Row) -> VocabularyActiveAttempt {
+        let started: Double = optDouble(row, "started_at") ?? 0
+        let updated: Double = optDouble(row, "updated_at") ?? 0
+        return VocabularyActiveAttempt(
+            attemptId: str(row, "attempt_id"), wordId: str(row, "word_id"), meaningId: str(row, "meaning_id"),
+            ability: str(row, "ability"), taskType: str(row, "task_type"), isNew: int(row, "is_new") != 0,
+            startedAt: started, localDay: str(row, "local_day"),
+            planId: optStr(row, "plan_id"), materialFamily: optStr(row, "material_family"),
+            options: JSONCoding.decode([String].self, fromString: str(row, "options_json")) ?? [],
+            selectedIndex: optInt(row, "selected_index"), draftText: str(row, "draft_text"),
+            hintShown: int(row, "hint_shown") != 0 || !str(row, "help_json").isEmpty && str(row, "help_json") != "[]",
+            helpUsed: !str(row, "help_json").isEmpty && str(row, "help_json") != "[]",
+            audioPlayed: int(row, "audio_played") != 0, prompt: str(row, "prompt"),
+            contentVersion: str(row, "content_version"), promptVersion: str(row, "prompt_version"), updatedAt: updated
+        )
+    }
+
+    private func optDouble(_ row: Row, _ col: String) -> Double? { row[col] as Double? }
 
     public func makeTask(candidate: VocabularyCandidate, sense: VocabularySense, taskType: VocabularyTaskType, kind: String, catalog content: ContentCatalog, isNew: Bool, reviewTaskId: Int64?, dueDay: String?, intervalDays: Int, reason: String) -> VocabularyTask {
         let entry = content.wordEntry(id: candidate.wordId)
@@ -850,12 +941,24 @@ public final class VocabularyService {
         var dueTasks: [VocabularyTask] = []
         var unresolved = 0
         var upcoming = 0
+        let reviewBudget = LearningService(userDB: userDB).dailyReviewBudget(now: now)
+        let autoAllowance = reviewBudget.availableForAutoReviewMinutes
+        let maxAutoDue = autoAllowance / 3
+        var autoDueUsed = 0
+        var deferredAuto = 0
         for task in tasks {
             guard let info = catalog.meaningInfo(meaningId: task.targetId) else {
                 if task.dueDay <= today { unresolved += 1 } else { upcoming += 1 }
                 continue
             }
             if task.dueDay <= today {
+                if task.origin == .auto {
+                    if autoDueUsed >= maxAutoDue {
+                        deferredAuto += 1
+                        continue
+                    }
+                    autoDueUsed += 1
+                }
                 let type = VocabularyTaskType.fromAbility(task.ability)
                 let built = makeTask(candidate: info.candidate, sense: info.sense, taskType: type, kind: "review", catalog: content, isNew: false, reviewTaskId: task.id, dueDay: task.dueDay, intervalDays: task.intervalDays, reason: task.reason.isEmpty ? "到期复查" : task.reason)
                 dueTasks.append(built)
@@ -879,21 +982,30 @@ public final class VocabularyService {
         default: weekTitle = "第 \(weekDay) 天 · 新词学习"
         }
         var resume: VocabularyTask?
-        if let active = loadActiveAttempt(), let info = catalog.meaningInfo(meaningId: active.meaningId) {
-            let type = VocabularyTaskType(rawValue: active.taskType) ?? .recognition
-            let activeTask = tasks.first { $0.targetId == active.meaningId && $0.ability == active.ability }
-            resume = makeTask(candidate: info.candidate, sense: info.sense, taskType: type, kind: "continue", catalog: content, isNew: active.isNew, reviewTaskId: activeTask?.id, dueDay: activeTask?.dueDay, intervalDays: activeTask?.intervalDays ?? 0, reason: "上次停在这一题，已保留本次作答进度")
-            resume?.id = "continue:\(active.attemptId)"
+        let activeRow = try? userDB.queue.read { db in
+            try Row.fetchOne(db, sql: "SELECT * FROM vocabulary_attempt WHERE submitted_at IS NULL AND (plan_id IS NULL OR plan_id <> 'week1') ORDER BY updated_at DESC, started_at DESC LIMIT 1")
         }
+        if let activeRow, let info = catalog.meaningInfo(meaningId: str(activeRow, "meaning_id")) {
+            let type = VocabularyTaskType(rawValue: str(activeRow, "task_type")) ?? .recognition
+            let activeTask = tasks.first { $0.targetId == info.sense.meaningId && $0.ability == type.ability.rawValue }
+            resume = makeTask(candidate: info.candidate, sense: info.sense, taskType: type, kind: "continue", catalog: content, isNew: int(activeRow, "is_new") != 0, reviewTaskId: activeTask?.id, dueDay: activeTask?.dueDay, intervalDays: activeTask?.intervalDays ?? 0, reason: "上次停在这一题，已保留本次作答进度")
+            resume?.id = "continue:\(str(activeRow, "attempt_id"))"
+        }
+        let levels = masteryMeaningLevels()
         let masteredInPlan = planCandidates.filter { masteredIDs.contains($0.primaryMeaningId) }.count
         let learningInPlan = planCandidates.filter { learningIDs.contains($0.primaryMeaningId) && !masteredIDs.contains($0.primaryMeaningId) }.count
+        let initialInPlan = planCandidates.filter { levels.initial.contains($0.primaryMeaningId) }.count
+        let stableInPlan = planCandidates.filter { levels.stable.contains($0.primaryMeaningId) }.count
         return VocabularyDailyOverview(
             planTitle: planInfo?.title ?? "尚未选择清单",
             planTotal: planCandidates.count, planMastered: masteredInPlan, planLearning: learningInPlan,
             planNew: max(0, planCandidates.count - masteredInPlan - learningInPlan),
             newTasks: newTasks, dueTasks: dueTasks, unresolvedDueCount: unresolved, upcomingCount: upcoming,
             activeReviewCount: dueTasks.count + upcoming + unresolved, dailyNewLimit: limit, newIntroducedToday: newIntroducedToday,
-            collocations: collocations, sentencePatterns: [pattern], weekDay: weekDay, weekDayTitle: weekTitle, resumeTask: resume
+            collocations: collocations, sentencePatterns: [pattern], weekDay: weekDay, weekDayTitle: weekTitle, resumeTask: resume,
+            planInitialIndependent: initialInPlan, planStable: stableInPlan,
+            autoReviewMinutesAvailable: autoAllowance, autoReviewRemainingMinutes: reviewBudget.autoReviewRemainingMinutes,
+            deferredAutoReviewCount: deferredAuto
         )
     }
 
@@ -946,119 +1058,337 @@ public final class VocabularyService {
 
     // MARK: - Attempts
 
+    private struct VocabularyReceipt: Codable {
+        var classification: String
+        var correct: Bool?
+        var answer: String
+        var selfRating: String
+        var nextDueDay: String?
+        var intervalDays: Int
+    }
+
+    private func openDraftKey(planId: String?, materialFamily: String?, meaningId: String, taskType: VocabularyTaskType) -> String {
+        "\(planId ?? "")|\(materialFamily ?? "")|\(meaningId)|\(taskType.rawValue)"
+    }
+
+    private func defaultPrompt(taskType: VocabularyTaskType, candidate: VocabularyCandidate, attemptId: String, collocation: VocabularyCollocation? = nil) -> String {
+        switch taskType {
+        case .recognition: return "选出正确的中文释义"
+        case .listening: return "听发音，选出正确的中文释义"
+        case .spelling: return "根据中文释义拼出英文单词"
+        case .speaking: return "看中文，用英语说出这个词"
+        case .collocation:
+            let chosen = collocation ?? collocationChoice(candidate: candidate, attemptId: attemptId).collocation
+            return "「\(chosen.cn)」的英文搭配是？"
+        }
+    }
+
+    private func startFromStored(_ row: Row, candidate: VocabularyCandidate, sense: VocabularySense, audioId: String?, phonetic: String, isResumed: Bool) -> VocabularyAttemptStart {
+        let taskType = VocabularyTaskType(rawValue: str(row, "task_type")) ?? .recognition
+        let ability = Ability(rawValue: str(row, "ability")) ?? taskType.ability
+        let options = JSONCoding.decode([String].self, fromString: str(row, "options_json")) ?? []
+        let helpJSON = str(row, "help_json")
+        let hasHelp = !helpJSON.isEmpty && helpJSON != "[]"
+        let storedPrompt = str(row, "prompt")
+        let prompt = storedPrompt.isEmpty ? defaultPrompt(taskType: taskType, candidate: candidate, attemptId: str(row, "attempt_id")) : storedPrompt
+        return VocabularyAttemptStart(
+            attemptId: str(row, "attempt_id"), wordId: candidate.wordId, meaningId: sense.meaningId,
+            lemma: candidate.headword, pos: sense.pos, cn: sense.cn, phonetic: phonetic, audioId: audioId,
+            taskType: taskType, ability: ability, isNew: int(row, "is_new") != 0,
+            isReview: str(row, "session_kind") == "review", reviewStatus: candidate.reviewStatus,
+            topic: candidate.topic, domain: candidate.domain, options: options,
+            correctIndex: optInt(row, "correct_index"), prompt: prompt,
+            example: candidate.example, translation: candidate.translation, collocations: candidate.collocations,
+            startedAt: optDouble(row, "started_at") ?? 0, isResumed: isResumed,
+            selectedIndex: optInt(row, "selected_index"), draftText: str(row, "draft_text"),
+            hintShown: int(row, "hint_shown") != 0 || hasHelp, helpUsed: int(row, "help_used") != 0 || hasHelp,
+            audioPlayed: int(row, "audio_played") != 0, planId: optStr(row, "plan_id"),
+            materialFamily: optStr(row, "material_family"), contentVersion: str(row, "content_version"),
+            promptVersion: str(row, "prompt_version")
+        )
+    }
+
     public func startAttempt(task: VocabularyTask, catalog content: ContentCatalog, now: Date = Date()) throws -> VocabularyAttemptStart {
+        try startAttempt(task: task, catalog: content, now: now, planId: nil, materialFamily: nil, promptVersion: "p1", contentVersion: nil, customCorrectAnswer: nil, customWrongAnswers: [], customPrompt: nil, customScenario: nil)
+    }
+
+    /// 开始或恢复一次词汇作答：同一 plan/材料族/义项/能力 的未提交草稿恢复原 attemptId、选项、输入与提示。
+    public func startAttempt(task: VocabularyTask, catalog content: ContentCatalog, now: Date = Date(), planId: String?, materialFamily: String?, promptVersion: String = "p1", contentVersion: String? = nil, customCorrectAnswer: String? = nil, customWrongAnswers: [String] = [], customPrompt: String? = nil, customScenario: String? = nil, audioIdOverride: String? = nil) throws -> VocabularyAttemptStart {
         guard let info = self.catalog.meaningInfo(meaningId: task.meaningId) else { throw VocabularyError.meaningNotFound(task.meaningId) }
         let candidate = info.candidate
         let sense = info.sense
         let entry = content.wordEntry(id: candidate.wordId)
-        let audioId = entry?.audioId.flatMap { content.mediaFileURL(id: $0) != nil ? $0 : nil }
+        let wordAudioId = entry?.audioId.flatMap { content.mediaFileURL(id: $0) != nil ? $0 : nil }
+        let audioId: String?
+        if let override = audioIdOverride {
+            audioId = content.mediaFileURL(id: override) != nil ? override : nil
+        } else {
+            audioId = wordAudioId
+        }
         if task.taskType == .listening && audioId == nil { throw VocabularyError.materialMissing("听力音频") }
         if task.taskType == .collocation && candidate.collocations.isEmpty { throw VocabularyError.materialMissing("搭配材料") }
-        let attemptId = "vatt_\(Int(now.timeIntervalSince1970 * 1000))_\(String(UUID().uuidString.prefix(8)).lowercased())"
-        let submittedCount = (try? userDB.queue.read { db in
-            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM vocabulary_attempt WHERE meaning_id = ? AND submitted_at IS NOT NULL", arguments: [sense.meaningId]) ?? 0
-        }) ?? 0
-        let isNew = submittedCount == 0
-        let isReview = task.reviewTaskId != nil || task.kind == "review"
-        let sessionKind: String
-        if isReview { sessionKind = "review" } else if isNew { sessionKind = "learn" } else { sessionKind = "practice" }
-        let day = DayClock.dayKey(for: now)
-        let scenario = "\(task.taskType.rawValue):\(candidate.topic)"
+        let draftKey = openDraftKey(planId: planId, materialFamily: materialFamily, meaningId: sense.meaningId, taskType: task.taskType)
+        let resolvedContentVersion = contentVersion ?? (content.versionSignature.isEmpty ? "content" : content.versionSignature)
+        var savedRow: Row?
+        var resumed = false
         try userDB.queue.write { db in
-            try db.execute(sql: "DELETE FROM vocabulary_attempt WHERE meaning_id = ? AND submitted_at IS NULL", arguments: [sense.meaningId])
+            if let existing = try Row.fetchOne(db, sql: "SELECT * FROM vocabulary_attempt WHERE draft_key = ? AND submitted_at IS NULL ORDER BY updated_at DESC, started_at DESC LIMIT 1", arguments: [draftKey]) {
+                savedRow = existing
+                resumed = true
+                return
+            }
+            let attemptId = "vatt_\(Int(now.timeIntervalSince1970 * 1000))_\(String(UUID().uuidString.prefix(8)).lowercased())"
+            let submittedCount = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM vocabulary_attempt WHERE meaning_id = ? AND submitted_at IS NOT NULL", arguments: [sense.meaningId]) ?? 0
+            let isNew = submittedCount == 0
+            let isReview = task.reviewTaskId != nil || task.kind == "review"
+            let sessionKind = isReview ? "review" : (isNew ? "learn" : "practice")
+            var reviewAuto = 0
+            if isReview {
+                if let rid = task.reviewTaskId, let sourceRow = try Row.fetchOne(db, sql: "SELECT origin FROM review_task WHERE id = ?", arguments: [rid]) {
+                    reviewAuto = str(sourceRow, "origin") == "auto" ? 1 : 0
+                } else if task.reviewTaskId == nil {
+                    reviewAuto = 1
+                }
+            }
+            let day = DayClock.dayKey(for: now)
+            let scenario = customScenario ?? "\(task.taskType.rawValue):\(candidate.topic)"
+            var options: [String] = []
+            var correctIndex: Int?
+            var prompt: String
+            var expectedAnswer: String
+            switch task.taskType {
+            case .recognition, .listening:
+                let correct = customCorrectAnswer ?? sense.cn
+                let pool = customWrongAnswers.isEmpty ? meaningPool() : customWrongAnswers
+                let count = customWrongAnswers.isEmpty ? 4 : max(2, customWrongAnswers.count + 1)
+                let generated = shuffleOptions(correct: correct, pool: pool, seed: attemptId, count: count)
+                options = generated.options
+                correctIndex = generated.correctIndex
+                expectedAnswer = correct
+                prompt = customPrompt ?? (task.taskType == .recognition ? "选出正确的中文释义" : "听发音，选出正确的中文释义")
+            case .spelling:
+                expectedAnswer = candidate.headword
+                prompt = customPrompt ?? defaultPrompt(taskType: .spelling, candidate: candidate, attemptId: attemptId)
+            case .speaking:
+                expectedAnswer = candidate.headword
+                prompt = customPrompt ?? defaultPrompt(taskType: .speaking, candidate: candidate, attemptId: attemptId)
+            case .collocation:
+                let choice = collocationChoice(candidate: candidate, attemptId: attemptId)
+                options = choice.options
+                correctIndex = choice.correctIndex
+                expectedAnswer = choice.collocation.text
+                prompt = customPrompt ?? defaultPrompt(taskType: .collocation, candidate: candidate, attemptId: attemptId, collocation: choice.collocation)
+            }
             try db.execute(sql: """
-                INSERT INTO vocabulary_attempt(attempt_id, meaning_id, word_id, ability, difficulty, session_kind, task_type, source_scenario, is_new, local_day, started_at)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?)
-                """, arguments: [attemptId, sense.meaningId, candidate.wordId, task.taskType.ability.rawValue, Self.difficulty, sessionKind, task.taskType.rawValue, scenario, isNew ? 1 : 0, day, now.timeIntervalSince1970])
+                INSERT INTO vocabulary_attempt(attempt_id, meaning_id, word_id, ability, difficulty, session_kind, task_type, source_scenario, is_new, local_day, started_at, draft_key, plan_id, material_family, content_version, prompt_version, prompt, options_json, correct_index, expected_answer, selected_index, draft_text, hint_shown, help_used, help_json, audio_played, updated_at, review_auto)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,'',0,0,'[]',0,?,?)
+                """, arguments: [attemptId, sense.meaningId, candidate.wordId, task.taskType.ability.rawValue, Self.difficulty, sessionKind, task.taskType.rawValue, scenario, isNew ? 1 : 0, day, now.timeIntervalSince1970, draftKey, planId, materialFamily, resolvedContentVersion, promptVersion, prompt, JSONCoding.encodeString(options), correctIndex, expectedAnswer, now.timeIntervalSince1970, reviewAuto])
+            savedRow = try Row.fetchOne(db, sql: "SELECT * FROM vocabulary_attempt WHERE attempt_id = ?", arguments: [attemptId])
         }
-        var options: [String] = []
-        var correctIndex: Int?
-        var prompt: String
-        switch task.taskType {
-        case .recognition, .listening:
-            let generated = shuffleOptions(correct: sense.cn, pool: meaningPool(), seed: attemptId)
-            options = generated.options
-            correctIndex = generated.correctIndex
-            prompt = task.taskType == .recognition ? "选出正确的中文释义" : "听发音，选出正确的中文释义"
-        case .spelling:
-            prompt = "根据中文释义拼出英文单词"
-        case .speaking:
-            prompt = "看中文，用英语说出这个词"
-        case .collocation:
-            let choice = collocationChoice(candidate: candidate, attemptId: attemptId)
-            options = choice.options
-            correctIndex = choice.correctIndex
-            prompt = "「\(choice.collocation.cn)」的英文搭配是？"
+        guard let row = savedRow else { throw VocabularyError.attemptNotFound("draft") }
+        return startFromStored(row, candidate: candidate, sense: sense, audioId: audioId, phonetic: entry?.ipaUs ?? "", isResumed: resumed)
+    }
+
+    /// 保存当前选项与输入，退出后重进能恢复同一 attempt 的作答现场。
+    public func saveDraft(attemptId: String, selectedIndex: Int?, draftText: String, now: Date = Date()) {
+        try? userDB.queue.write { db in
+            try db.execute(sql: "UPDATE vocabulary_attempt SET selected_index = ?, draft_text = ?, updated_at = ? WHERE attempt_id = ? AND submitted_at IS NULL", arguments: [selectedIndex, draftText, now.timeIntervalSince1970, attemptId])
         }
-        return VocabularyAttemptStart(
-            attemptId: attemptId, wordId: candidate.wordId, meaningId: sense.meaningId, lemma: candidate.headword,
-            pos: sense.pos, cn: sense.cn, phonetic: entry?.ipaUs ?? "", audioId: audioId,
-            taskType: task.taskType, ability: task.taskType.ability, isNew: isNew, isReview: isReview,
-            reviewStatus: candidate.reviewStatus, topic: candidate.topic, domain: candidate.domain,
-            options: options, correctIndex: correctIndex, prompt: prompt, example: candidate.example,
-            translation: candidate.translation, collocations: candidate.collocations, startedAt: now.timeIntervalSince1970
-        )
+    }
+
+    /// 记录提示或查词帮助事件，供提交时判定辅助完成并留存证据。
+    public func recordHelpEvent(attemptId: String, kind: String, detail: String? = nil, now: Date = Date()) {
+        struct HelpEvent: Codable { var kind: String; var detail: String?; var at: Double }
+        try? userDB.queue.write { db in
+            guard let row = try Row.fetchOne(db, sql: "SELECT help_json FROM vocabulary_attempt WHERE attempt_id = ? AND submitted_at IS NULL", arguments: [attemptId]) else { return }
+            var events = JSONCoding.decode([HelpEvent].self, fromString: str(row, "help_json")) ?? []
+            events.append(HelpEvent(kind: kind, detail: detail, at: now.timeIntervalSince1970))
+            try db.execute(sql: "UPDATE vocabulary_attempt SET help_json = ?, help_used = 1, hint_shown = CASE WHEN ? = 'hint' THEN 1 ELSE hint_shown END, updated_at = ? WHERE attempt_id = ? AND submitted_at IS NULL", arguments: [JSONCoding.encodeString(events), kind, now.timeIntervalSince1970, attemptId])
+        }
+    }
+
+    /// 标记当前 attempt 的听力音频已成功播放。
+    public func markAudioPlayed(attemptId: String, now: Date = Date()) {
+        try? userDB.queue.write { db in
+            try db.execute(sql: "UPDATE vocabulary_attempt SET audio_played = 1, updated_at = ? WHERE attempt_id = ? AND submitted_at IS NULL", arguments: [now.timeIntervalSince1970, attemptId])
+        }
+    }
+
+    /// 用户显式放弃当前草稿；不会影响同义项其他能力的草稿。
+    public func abandonAttempt(attemptId: String) {
+        try? userDB.queue.write { db in
+            try db.execute(sql: "DELETE FROM vocabulary_attempt WHERE attempt_id = ? AND submitted_at IS NULL", arguments: [attemptId])
+        }
     }
 
     public func submitAttempt(attemptId: String, answer: String?, selfRating: String? = nil, helpUsed: Bool = false, catalog content: ContentCatalog, now: Date = Date()) throws -> VocabularyAttemptOutcome {
-        let row: Row = try {
-            try userDB.queue.read { db in
-                guard let r = try Row.fetchOne(db, sql: "SELECT * FROM vocabulary_attempt WHERE attempt_id = ?", arguments: [attemptId]) else {
-                    throw VocabularyError.attemptNotFound(attemptId)
-                }
-                return r
+        let initialRow: Row = try userDB.queue.read { db in
+            guard let r = try Row.fetchOne(db, sql: "SELECT * FROM vocabulary_attempt WHERE attempt_id = ?", arguments: [attemptId]) else {
+                throw VocabularyError.attemptNotFound(attemptId)
             }
-        }()
-        let meaningId = str(row, "meaning_id")
+            return r
+        }
+        let meaningId = str(initialRow, "meaning_id")
         guard let info = catalog.meaningInfo(meaningId: meaningId) else { throw VocabularyError.meaningNotFound(meaningId) }
         let candidate = info.candidate
         let sense = info.sense
-        let taskType = VocabularyTaskType(rawValue: str(row, "task_type")) ?? .recognition
-        let ability = Ability(rawValue: str(row, "ability")) ?? taskType.ability
-        let submittedAt: Double? = row["submitted_at"]
-        if submittedAt != nil {
-            return buildOutcome(attemptId: attemptId, candidate: candidate, sense: sense, taskType: taskType, ability: ability, classification: Classification(rawValue: str(row, "classification")) ?? .notEvaluated, correct: optInt(row, "correct").map { $0 != 0 }, answer: str(row, "answer"), selfRating: str(row, "self_rating"), catalog: content, alreadyExisted: true)
-        }
-        let trimmedAnswer = (answer ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let rating = selfRating ?? ""
-        let classification: Classification
+        let initialType = VocabularyTaskType(rawValue: str(initialRow, "task_type")) ?? .recognition
+        let initialAbility = Ability(rawValue: str(initialRow, "ability")) ?? initialType.ability
+        var wasAlready = false
+        var classification: Classification = .retry
         var correct: Bool?
-        if taskType == .speaking {
-            classification = .notEvaluated
-            correct = nil
-        } else {
-            let isCorrect: Bool
-            switch taskType {
-            case .recognition, .listening:
-                isCorrect = trimmedAnswer == sense.cn.trimmingCharacters(in: .whitespacesAndNewlines)
-            case .spelling:
-                isCorrect = WordNormalizer.normalize(trimmedAnswer) == WordNormalizer.normalize(candidate.headword)
-            case .collocation:
-                let choice = collocationChoice(candidate: candidate, attemptId: attemptId)
-                isCorrect = WordNormalizer.normalize(trimmedAnswer) == WordNormalizer.normalize(choice.collocation.text)
-            case .speaking:
-                isCorrect = false
-            }
-            correct = isCorrect
-            if isCorrect {
-                classification = helpUsed ? .assisted : .independent
-            } else {
-                classification = .retry
-            }
-        }
-        let day = DayClock.dayKey(for: now)
+        var storedAnswer = ""
+        var storedRating = ""
+        var storedExpected = ""
+        var storedPlanId: String? = optStr(initialRow, "plan_id")
+        var storedFamily: String? = optStr(initialRow, "material_family")
+        var hasReceipt = false
+        var receiptDue: String?
+        var receiptInterval = 0
         try userDB.queue.write { db in
+            guard let row = try Row.fetchOne(db, sql: "SELECT * FROM vocabulary_attempt WHERE attempt_id = ?", arguments: [attemptId]) else {
+                throw VocabularyError.attemptNotFound(attemptId)
+            }
+            let storedType = VocabularyTaskType(rawValue: str(row, "task_type")) ?? initialType
+            let storedAbility = Ability(rawValue: str(row, "ability")) ?? initialAbility
+            storedExpected = str(row, "expected_answer")
+            storedPlanId = optStr(row, "plan_id")
+            storedFamily = optStr(row, "material_family")
+            if optDouble(row, "submitted_at") != nil {
+                wasAlready = true
+                classification = Classification(rawValue: str(row, "classification")) ?? .notEvaluated
+                correct = optInt(row, "correct").map { $0 != 0 }
+                storedAnswer = str(row, "answer")
+                storedRating = str(row, "self_rating")
+                if let receiptJSON = optStr(row, "receipt_json"), let receipt = JSONCoding.decode(VocabularyReceipt.self, fromString: receiptJSON) {
+                    hasReceipt = true
+                    receiptDue = receipt.nextDueDay
+                    receiptInterval = receipt.intervalDays
+                }
+                return
+            }
+            if storedType == .listening && int(row, "audio_played") == 0 {
+                throw VocabularyError.audioNotPlayed
+            }
+            let trimmedAnswer = (answer ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let rating = selfRating ?? ""
+            let helpJSON = str(row, "help_json")
+            let storedHelp = int(row, "hint_shown") != 0 || int(row, "help_used") != 0 || (!helpJSON.isEmpty && helpJSON != "[]")
+            let effectiveHelp = helpUsed || storedHelp
+            if storedType == .speaking {
+                classification = .notEvaluated
+                correct = nil
+            } else {
+                let isCorrect: Bool
+                switch storedType {
+                case .recognition, .listening:
+                    let target = storedExpected.isEmpty ? sense.cn.trimmingCharacters(in: .whitespacesAndNewlines) : storedExpected
+                    isCorrect = trimmedAnswer == target
+                case .spelling:
+                    isCorrect = WordNormalizer.normalize(trimmedAnswer) == WordNormalizer.normalize(candidate.headword)
+                case .collocation:
+                    let target = storedExpected.isEmpty ? collocationChoice(candidate: candidate, attemptId: attemptId).collocation.text : storedExpected
+                    isCorrect = WordNormalizer.normalize(trimmedAnswer) == WordNormalizer.normalize(target)
+                case .speaking:
+                    isCorrect = false
+                }
+                correct = isCorrect
+                classification = isCorrect ? (effectiveHelp ? .assisted : .independent) : .retry
+            }
+            let day = DayClock.dayKey(for: now)
+            let nowTS = now.timeIntervalSince1970
             try db.execute(sql: """
-                UPDATE vocabulary_attempt SET submitted_at = ?, local_day = ?, answer = ?, correct = ?, self_rating = ?, help_used = ?, classification = ?
-                WHERE attempt_id = ?
-                """, arguments: [now.timeIntervalSince1970, day, trimmedAnswer, correct.map { $0 ? 1 : 0 }, rating, helpUsed ? 1 : 0, classification.rawValue, attemptId])
+                UPDATE vocabulary_attempt SET submitted_at = ?, local_day = ?, answer = ?, correct = ?, self_rating = ?, help_used = ?, classification = ?, updated_at = ?
+                WHERE attempt_id = ? AND submitted_at IS NULL
+                """, arguments: [nowTS, day, trimmedAnswer, correct.map { $0 ? 1 : 0 }, rating, effectiveHelp ? 1 : 0, classification.rawValue, nowTS, attemptId])
+            guard db.changesCount == 1 else {
+                throw VocabularyError.submissionConflict("作答状态已变化，请重试")
+            }
+            storedAnswer = trimmedAnswer
+            storedRating = rating
+            let completedDelta = classification == .notEvaluated ? 0 : 1
+            try db.execute(sql: "INSERT INTO daily_statistics(local_day, effective_seconds, completed_tasks, attempts_count, updated_at) VALUES (?, 0, ?, 1, ?) ON CONFLICT(local_day) DO UPDATE SET completed_tasks = completed_tasks + excluded.completed_tasks, attempts_count = attempts_count + 1, updated_at = excluded.updated_at", arguments: [day, completedDelta, nowTS])
+            var dueDay: String?
+            var intervalDays = 0
+            if classification != .notEvaluated {
+                let computed = try self.recomputeMeaningTarget(db: db, candidate: candidate, sense: sense, ability: storedAbility.rawValue, now: now)
+                dueDay = computed.dueDay
+                intervalDays = computed.intervalDays
+            } else if let review = try Row.fetchOne(db, sql: "SELECT due_day, interval_days FROM review_task WHERE target_kind = 'word_meaning' AND target_id = ? AND ability = ? AND difficulty = ? AND state IN ('active','suspended')", arguments: [sense.meaningId, storedAbility.rawValue, Self.difficulty]) {
+                dueDay = str(review, "due_day")
+                intervalDays = int(review, "interval_days")
+            }
+            let receipt = VocabularyReceipt(classification: classification.rawValue, correct: correct, answer: trimmedAnswer, selfRating: rating, nextDueDay: dueDay, intervalDays: intervalDays)
+            try db.execute(sql: "UPDATE vocabulary_attempt SET receipt_json = ? WHERE attempt_id = ?", arguments: [JSONCoding.encodeString(receipt), attemptId])
+            receiptDue = dueDay
+            receiptInterval = intervalDays
+            hasReceipt = true
         }
-        userDB.incrementAttempts(day: day)
-        if classification != .notEvaluated {
-            userDB.incrementCompletedTasks(day: day)
-            recomputeMeaningTarget(candidate: candidate, sense: sense, ability: ability.rawValue, catalog: content, now: now)
+        let storedType = VocabularyTaskType(rawValue: str(initialRow, "task_type")) ?? initialType
+        let storedAbility = Ability(rawValue: str(initialRow, "ability")) ?? initialAbility
+        return buildOutcome(
+            attemptId: attemptId, candidate: candidate, sense: sense, taskType: storedType, ability: storedAbility,
+            classification: classification, correct: correct, answer: storedAnswer, selfRating: storedRating,
+            catalog: content, alreadyExisted: wasAlready, expectedAnswer: storedExpected,
+            materialFamily: storedFamily, planId: storedPlanId,
+            nextDueDayOverride: receiptDue, intervalDaysOverride: hasReceipt ? receiptInterval : nil, overrideDue: hasReceipt
+        )
+    }
+
+    private func buildOutcome(attemptId: String, candidate: VocabularyCandidate, sense: VocabularySense, taskType: VocabularyTaskType, ability: Ability, classification: Classification, correct: Bool?, answer: String, selfRating: String, catalog content: ContentCatalog, alreadyExisted: Bool, expectedAnswer: String = "", materialFamily: String? = nil, planId: String? = nil, nextDueDayOverride: String? = nil, intervalDaysOverride: Int? = nil, overrideDue: Bool = false) -> VocabularyAttemptOutcome {
+        let entry = content.wordEntry(id: candidate.wordId)
+        let audioId = entry?.audioId.flatMap { content.mediaFileURL(id: $0) != nil ? $0 : nil }
+        let task = self.activeMeaningReviewTasks().first { $0.targetId == sense.meaningId && $0.ability == ability.rawValue }
+        let dueDay = overrideDue ? nextDueDayOverride : task?.dueDay
+        let intervalDays = intervalDaysOverride ?? task?.intervalDays ?? 0
+        let displayAnswer = expectedAnswer.isEmpty ? sense.cn : expectedAnswer
+        let headline: String
+        let body: String
+        switch classification {
+        case .independent:
+            headline = "答对了，已记为独立完成。"
+            if intervalDays > 0, let due = dueDay {
+                body = "下次复习安排在 \(due)（间隔 \(intervalDays) 天）。"
+            } else {
+                body = "已记录这项能力的独立证据。"
+            }
+        case .assisted:
+            headline = "借助提示答对了，记为辅助完成。"
+            body = "下一学习日会再安排一次，不覆盖首次结果。"
+        case .retry:
+            if taskType == .speaking {
+                headline = "已记录这次口语练习。"
+                body = "口语自评不计入独立口语成绩，也不会生成发音分数。"
+            } else {
+                headline = taskType == .spelling ? "拼写还差一点。" : (taskType == .collocation ? "搭配没选对。" : "答案不对，已记为待复练。")
+                body = "正确意思是「\(displayAnswer)」，下一学习日再练一次。"
+            }
+        case .notEvaluated:
+            if selfRating == "said" {
+                headline = "已记录自评：说出来了。"
+            } else {
+                headline = "没关系，先看答案再练一次。"
+            }
+            body = "自评不计入独立或有效检查，不生成发音分数。答案：\(candidate.headword) — \(sense.cn)"
         }
-        return buildOutcome(attemptId: attemptId, candidate: candidate, sense: sense, taskType: taskType, ability: ability, classification: classification, correct: correct, answer: trimmedAnswer, selfRating: rating, catalog: content, alreadyExisted: false)
+        var chosenColloc: VocabularyCollocation?
+        if taskType == .collocation {
+            let text = expectedAnswer.isEmpty ? collocationChoice(candidate: candidate, attemptId: attemptId).collocation.text : expectedAnswer
+            if let match = candidate.collocations.first(where: { $0.text == text }) {
+                chosenColloc = match
+            } else {
+                chosenColloc = VocabularyCollocation(text: text, cn: "")
+            }
+        }
+        return VocabularyAttemptOutcome(
+            attemptId: attemptId, wordId: candidate.wordId, meaningId: sense.meaningId, lemma: candidate.headword,
+            pos: sense.pos, cn: sense.cn, phonetic: entry?.ipaUs ?? "", audioId: audioId, taskType: taskType,
+            ability: ability, classification: classification, correct: correct, answer: answer, selfRating: selfRating,
+            headline: headline, body: body, example: candidate.example, translation: candidate.translation,
+            collocationText: chosenColloc?.text, collocationZh: chosenColloc?.cn, reviewStatus: candidate.reviewStatus,
+            nextDueDay: dueDay, intervalDays: intervalDays, alreadyExisted: alreadyExisted,
+            expectedAnswer: expectedAnswer, materialFamily: materialFamily, planId: planId
+        )
     }
 
     private func buildOutcome(attemptId: String, candidate: VocabularyCandidate, sense: VocabularySense, taskType: VocabularyTaskType, ability: Ability, classification: Classification, correct: Bool?, answer: String, selfRating: String, catalog content: ContentCatalog, alreadyExisted: Bool) -> VocabularyAttemptOutcome {
@@ -1121,9 +1451,15 @@ public final class VocabularyService {
     }
 
     public func recomputeMeaningTarget(candidate: VocabularyCandidate, sense: VocabularySense, ability: String, catalog content: ContentCatalog, now: Date = Date()) {
-        let rows: [Row] = (try? userDB.queue.read { db in
-            try Row.fetchAll(db, sql: "SELECT * FROM vocabulary_attempt WHERE meaning_id = ? AND ability = ? AND difficulty = ? AND submitted_at IS NOT NULL AND disputed = 0 ORDER BY submitted_at, id", arguments: [sense.meaningId, ability, Self.difficulty])
-        }) ?? []
+        try? userDB.queue.write { db in
+            _ = try self.recomputeMeaningTarget(db: db, candidate: candidate, sense: sense, ability: ability, now: now)
+        }
+        _ = content
+    }
+
+    @discardableResult
+    private func recomputeMeaningTarget(db: Database, candidate: VocabularyCandidate, sense: VocabularySense, ability: String, now: Date) throws -> ReviewComputation {
+        let rows = try Row.fetchAll(db, sql: "SELECT * FROM vocabulary_attempt WHERE meaning_id = ? AND ability = ? AND difficulty = ? AND submitted_at IS NOT NULL AND disputed = 0 ORDER BY submitted_at, id", arguments: [sense.meaningId, ability, Self.difficulty])
         var evidence: [EvidencePoint] = []
         var lastAttemptId: String?
         for row in rows {
@@ -1135,38 +1471,36 @@ public final class VocabularyService {
         let nowTS = now.timeIntervalSince1970
         let reason = wordReason(computed, candidate: candidate)
         let title = "\(candidate.headword) \(sense.cn.count > 24 ? String(sense.cn.prefix(24)) + "…" : sense.cn)"
-        try? userDB.queue.write { db in
-            if computed.level == .unseen {
-                try db.execute(sql: "DELETE FROM knowledge_mastery WHERE target_kind = 'word_meaning' AND target_id = ? AND ability = ? AND difficulty = ?", arguments: [sense.meaningId, ability, Self.difficulty])
-                try db.execute(sql: "DELETE FROM review_task WHERE target_kind = 'word_meaning' AND target_id = ? AND ability = ? AND difficulty = ? AND origin = 'auto' AND state IN ('active','suspended')", arguments: [sense.meaningId, ability, Self.difficulty])
-                return
-            }
-            if let existing = try Row.fetchOne(db, sql: "SELECT id FROM knowledge_mastery WHERE target_kind = 'word_meaning' AND target_id = ? AND ability = ? AND difficulty = ?", arguments: [sense.meaningId, ability, Self.difficulty]) {
+        if computed.level == .unseen {
+            try db.execute(sql: "DELETE FROM knowledge_mastery WHERE target_kind = 'word_meaning' AND target_id = ? AND ability = ? AND difficulty = ?", arguments: [sense.meaningId, ability, Self.difficulty])
+            try db.execute(sql: "DELETE FROM review_task WHERE target_kind = 'word_meaning' AND target_id = ? AND ability = ? AND difficulty = ? AND origin = 'auto' AND state IN ('active','suspended')", arguments: [sense.meaningId, ability, Self.difficulty])
+            return computed
+        }
+        if let existing = try Row.fetchOne(db, sql: "SELECT id FROM knowledge_mastery WHERE target_kind = 'word_meaning' AND target_id = ? AND ability = ? AND difficulty = ?", arguments: [sense.meaningId, ability, Self.difficulty]) {
+            let id: Int64 = existing["id"]
+            try db.execute(sql: """
+                UPDATE knowledge_mastery SET level = ?, interval_days = ?, independent_count = ?, assisted_count = ?, retry_count = ?, not_evaluated_count = ?,
+                last_effective_day = ?, last_advanced_day = ?, independent_days_json = ?, independent_scenarios_json = ?, last_scenario = ?, updated_at = ?
+                WHERE id = ?
+                """, arguments: [computed.level.rawValue, computed.intervalDays, computed.independentCount, computed.assistedCount, computed.retryCount, computed.notEvaluatedCount, computed.lastEffectiveDay, computed.lastAdvancedDay, JSONCoding.encodeString(computed.independentDays), JSONCoding.encodeString(computed.independentScenarios), computed.lastScenario, nowTS, id])
+        } else {
+            try db.execute(sql: """
+                INSERT INTO knowledge_mastery(target_kind, target_id, ability, difficulty, level, interval_days, independent_count, assisted_count, retry_count, not_evaluated_count, last_effective_day, last_advanced_day, independent_days_json, independent_scenarios_json, last_scenario, updated_at)
+                VALUES ('word_meaning', ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """, arguments: [sense.meaningId, ability, Self.difficulty, computed.level.rawValue, computed.intervalDays, computed.independentCount, computed.assistedCount, computed.retryCount, computed.notEvaluatedCount, computed.lastEffectiveDay, computed.lastAdvancedDay, JSONCoding.encodeString(computed.independentDays), JSONCoding.encodeString(computed.independentScenarios), computed.lastScenario, nowTS])
+        }
+        if let due = computed.dueDay {
+            if let existing = try Row.fetchOne(db, sql: "SELECT id FROM review_task WHERE target_kind = 'word_meaning' AND target_id = ? AND ability = ? AND difficulty = ? AND state IN ('active','suspended')", arguments: [sense.meaningId, ability, Self.difficulty]) {
                 let id: Int64 = existing["id"]
-                try db.execute(sql: """
-                    UPDATE knowledge_mastery SET level = ?, interval_days = ?, independent_count = ?, assisted_count = ?, retry_count = ?, not_evaluated_count = ?,
-                    last_effective_day = ?, last_advanced_day = ?, independent_days_json = ?, independent_scenarios_json = ?, last_scenario = ?, updated_at = ?
-                    WHERE id = ?
-                    """, arguments: [computed.level.rawValue, computed.intervalDays, computed.independentCount, computed.assistedCount, computed.retryCount, computed.notEvaluatedCount, computed.lastEffectiveDay, computed.lastAdvancedDay, JSONCoding.encodeString(computed.independentDays), JSONCoding.encodeString(computed.independentScenarios), computed.lastScenario, nowTS, id])
+                try db.execute(sql: "UPDATE review_task SET due_day = ?, interval_days = ?, state = 'active', reason = ?, question_hint = ?, source_attempt_id = ?, updated_at = ? WHERE id = ?", arguments: [due, computed.intervalDays, reason, title, lastAttemptId, nowTS, id])
             } else {
                 try db.execute(sql: """
-                    INSERT INTO knowledge_mastery(target_kind, target_id, ability, difficulty, level, interval_days, independent_count, assisted_count, retry_count, not_evaluated_count, last_effective_day, last_advanced_day, independent_days_json, independent_scenarios_json, last_scenario, updated_at)
-                    VALUES ('word_meaning', ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                    """, arguments: [sense.meaningId, ability, Self.difficulty, computed.level.rawValue, computed.intervalDays, computed.independentCount, computed.assistedCount, computed.retryCount, computed.notEvaluatedCount, computed.lastEffectiveDay, computed.lastAdvancedDay, JSONCoding.encodeString(computed.independentDays), JSONCoding.encodeString(computed.independentScenarios), computed.lastScenario, nowTS])
-            }
-            if let due = computed.dueDay {
-                if let existing = try Row.fetchOne(db, sql: "SELECT id FROM review_task WHERE target_kind = 'word_meaning' AND target_id = ? AND ability = ? AND difficulty = ? AND state IN ('active','suspended')", arguments: [sense.meaningId, ability, Self.difficulty]) {
-                    let id: Int64 = existing["id"]
-                    try db.execute(sql: "UPDATE review_task SET due_day = ?, interval_days = ?, state = 'active', reason = ?, question_hint = ?, source_attempt_id = ?, updated_at = ? WHERE id = ?", arguments: [due, computed.intervalDays, reason, title, lastAttemptId, nowTS, id])
-                } else {
-                    try db.execute(sql: """
-                        INSERT INTO review_task(target_kind, target_id, ability, difficulty, due_day, interval_days, state, origin, reason, question_hint, source_attempt_id, created_at, updated_at)
-                        VALUES ('word_meaning', ?, ?, ?, ?, ?, 'active', 'auto', ?, ?, ?, ?, ?)
-                        """, arguments: [sense.meaningId, ability, Self.difficulty, due, computed.intervalDays, reason, title, lastAttemptId, nowTS, nowTS])
-                }
+                    INSERT INTO review_task(target_kind, target_id, ability, difficulty, due_day, interval_days, state, origin, reason, question_hint, source_attempt_id, created_at, updated_at)
+                    VALUES ('word_meaning', ?, ?, ?, ?, ?, 'active', 'auto', ?, ?, ?, ?, ?)
+                    """, arguments: [sense.meaningId, ability, Self.difficulty, due, computed.intervalDays, reason, title, lastAttemptId, nowTS, nowTS])
             }
         }
-        _ = content
+        return computed
     }
 
     // MARK: - Reviews for meaning targets
@@ -1283,16 +1617,38 @@ public final class VocabularyService {
 
     // MARK: - Diagnosis
 
+    private func playableAudioId(for candidate: VocabularyCandidate, content: ContentCatalog) -> String? {
+        guard let entry = content.wordEntry(id: candidate.wordId),
+              let audioId = entry.audioId,
+              content.mediaFileURL(id: audioId) != nil else { return nil }
+        return audioId
+    }
+
+    /// 摸底只从真实可播条目中按 6/3/2/1 领域比例补位；资源不全时缩短题量并如实统计有效题数。
     public func diagnosisSession(catalog content: ContentCatalog, now: Date = Date()) -> VocabularyDiagnosisSession {
         let groups: [(String, Int)] = [("基础沟通", 6), ("职场商务", 3), ("软件开发", 2), ("电商业务", 1)]
         var items: [VocabularyDiagnosisItem] = []
         let sessionId = "diag_\(Int(now.timeIntervalSince1970 * 1000))_\(String(UUID().uuidString.prefix(6)).lowercased())"
+        var used = Set<String>()
         for (domain, count) in groups {
-            let picked = catalog.candidates.filter { $0.domain == domain && $0.rank <= 500 && $0.hasGloss && !$0.senses.isEmpty }.prefix(count)
-            for c in picked {
-                guard let sense = c.senses.first else { continue }
-                let entry = content.wordEntry(id: c.wordId)
-                let audioId = entry?.audioId.flatMap { content.mediaFileURL(id: $0) != nil ? $0 : nil }
+            var picked: [(VocabularyCandidate, VocabularySense, String)] = []
+            let primary = catalog.candidates.filter { $0.domain == domain && $0.rank <= 500 && $0.hasGloss && !$0.senses.isEmpty }
+            for c in primary {
+                if picked.count >= count { break }
+                guard let sense = c.senses.first, let audioId = playableAudioId(for: c, content: content) else { continue }
+                picked.append((c, sense, audioId))
+                used.insert(c.candidateId)
+            }
+            if picked.count < count {
+                let fallback = catalog.candidates.filter { $0.domain == domain && $0.hasGloss && !$0.senses.isEmpty && !used.contains($0.candidateId) }
+                for c in fallback {
+                    if picked.count >= count { break }
+                    guard let sense = c.senses.first, let audioId = playableAudioId(for: c, content: content) else { continue }
+                    picked.append((c, sense, audioId))
+                    used.insert(c.candidateId)
+                }
+            }
+            for (c, sense, audioId) in picked {
                 let listening = shuffleOptions(correct: sense.cn, pool: meaningPool(), seed: "\(sessionId):\(c.candidateId):l")
                 let reading = shuffleOptions(correct: sense.cn, pool: meaningPool(), seed: "\(sessionId):\(c.candidateId):r")
                 items.append(VocabularyDiagnosisItem(candidateId: c.candidateId, wordId: c.wordId, meaningId: sense.meaningId, lemma: c.headword, cn: sense.cn, domain: domain, topic: c.topic, audioId: audioId, listeningOptions: listening.options, listeningCorrectIndex: listening.correctIndex, readingOptions: reading.options, readingCorrectIndex: reading.correctIndex))
@@ -1303,10 +1659,12 @@ public final class VocabularyService {
 
     @discardableResult
     public func recordDiagnosis(items: [VocabularyDiagnosisItem], listening: [String: Bool], reading: [String: Bool], speakingSelfReports: [String: String] = [:], now: Date = Date()) -> VocabularyDiagnosisResult {
-        let testedListening = items.filter { listening[$0.candidateId] != nil }
+        let testedListening = items.filter { listening[$0.candidateId] != nil && $0.audioId != nil }
         let testedReading = items.filter { reading[$0.candidateId] != nil }
         let testedIDs = Set(testedListening.map { $0.candidateId } + testedReading.map { $0.candidateId })
         let tested = testedIDs.count
+        let listeningTested = testedListening.count
+        let readingTested = testedReading.count
         let listeningUnderstood = testedListening.filter { listening[$0.candidateId] == true }.count
         let readingUnderstood = testedReading.filter { reading[$0.candidateId] == true }.count
         let weakListening = testedListening.filter { listening[$0.candidateId] == false }.map { $0.lemma }
@@ -1315,8 +1673,23 @@ public final class VocabularyService {
         var advice: String
         if tested == 0 {
             advice = "还没有完成任何题目；可以直接从「请求重说」开始第一组词，或稍后重做摸底。"
+        } else if listeningTested == 0 {
+            advice = "本次有效听辨 0 题（音频未播放或已跳过），看懂 \(readingUnderstood) 个。"
+            if !weakReading.isEmpty {
+                advice += "下次先看 \(weakReading.prefix(3).joined(separator: "、"))。"
+            } else if untested > 0 {
+                advice += "还有 \(untested) 个词未测，下次可以补测。"
+            } else {
+                advice += "阅读部分已完成，听辨待音频可用后补测。"
+            }
+            if untested > 0 && tested > 0 {
+                advice += " 未完成项按未测记录，不外推词汇量。"
+            }
         } else {
             advice = "看懂 \(readingUnderstood) 个，听懂 \(listeningUnderstood) 个。"
+            if listeningTested < items.count || readingTested < items.count {
+                advice += "有效听辨 \(listeningTested) 题，有效阅读 \(readingTested) 题。"
+            }
             if !weakListening.isEmpty {
                 advice += "下次先听 \(weakListening.prefix(3).joined(separator: "、"))。"
             } else if !weakReading.isEmpty {
@@ -1337,13 +1710,13 @@ public final class VocabularyService {
         var details: [String: String] = [:]
         for item in items {
             var parts: [String] = []
-            if let l = listening[item.candidateId] { parts.append("听:\(l ? "对" : "错")") }
+            if let l = listening[item.candidateId], item.audioId != nil { parts.append("听:\(l ? "对" : "错")") }
             if let r = reading[item.candidateId] { parts.append("看:\(r ? "对" : "错")") }
             if let s = speakingSelfReports[item.candidateId] { parts.append("说:\(s)") }
             details[item.candidateId] = parts.isEmpty ? "未测" : parts.joined(separator: ",")
         }
         let day = DayClock.dayKey(for: now)
-        let result = VocabularyDiagnosisResult(id: nil, takenAt: now.timeIntervalSince1970, localDay: day, totalItems: items.count, testedItems: tested, listeningUnderstood: listeningUnderstood, readingUnderstood: readingUnderstood, speakingTested: speakingTested, untestedItems: untested, weakListening: weakListening, weakReading: weakReading, advice: advice, details: details)
+        let result = VocabularyDiagnosisResult(id: nil, takenAt: now.timeIntervalSince1970, localDay: day, totalItems: items.count, testedItems: tested, listeningUnderstood: listeningUnderstood, readingUnderstood: readingUnderstood, speakingTested: speakingTested, untestedItems: untested, weakListening: weakListening, weakReading: weakReading, advice: advice, details: details, listeningTested: listeningTested, readingTested: readingTested)
         try? userDB.queue.write { db in
             try db.execute(sql: "INSERT INTO vocabulary_diagnosis(taken_at, local_day, total_items, tested_items, listening_understood, reading_understood, speaking_tested, summary_json) VALUES (?,?,?,?,?,?,?,?)", arguments: [now.timeIntervalSince1970, day, result.totalItems, result.testedItems, result.listeningUnderstood, result.readingUnderstood, result.speakingTested, JSONCoding.encodeString(result)])
         }
@@ -1378,24 +1751,6 @@ public final class VocabularyService {
             let selfAssessed = !str(row, "self_rating").isEmpty && cls == .notEvaluated
             evidences.append(VocabularyGrowthEvidence(attemptId: str(row, "attempt_id"), wordId: str(row, "word_id"), meaningId: meaningId, lemma: info?.candidate.headword ?? str(row, "word_id"), cn: info?.sense.cn ?? "", ability: ability, taskType: type, classification: cls, day: str(row, "local_day"), selfAssessed: selfAssessed))
         }
-        func makeRow(id: String, label: String, abilities: [Ability]) -> VocabularyGrowthRow {
-            let list = evidences.filter { abilities.contains($0.ability) }
-            return VocabularyGrowthRow(
-                id: id, label: label, abilities: abilities,
-                independent: list.filter { $0.classification == .independent }.count,
-                assisted: list.filter { $0.classification == .assisted }.count,
-                retry: list.filter { $0.classification == .retry }.count,
-                notEvaluated: list.filter { $0.classification == .notEvaluated }.count,
-                selfAssessed: list.filter { $0.selfAssessed }.count,
-                evidences: Array(list.reversed().prefix(80))
-            )
-        }
-        let growthRows: [VocabularyGrowthRow] = [
-            makeRow(id: "reading", label: "能看懂", abilities: [.reading]),
-            makeRow(id: "listening", label: "能听懂", abilities: [.listening]),
-            makeRow(id: "speaking", label: "能说出", abilities: [.speaking]),
-            makeRow(id: "writing", label: "能写出", abilities: [.writing, .spelling])
-        ]
         let entries = content.allWordEntries()
         let entryByWord = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var resolved = 0
@@ -1406,9 +1761,45 @@ public final class VocabularyService {
             if let audioId = entry.audioId, content.mediaFileURL(id: audioId) != nil { trainable += 1 }
         }
         let masteryRows: [Row] = (try? userDB.queue.read { db in
-            try Row.fetchAll(db, sql: "SELECT target_id, level FROM knowledge_mastery WHERE target_kind = 'word_meaning'")
+            try Row.fetchAll(db, sql: "SELECT target_id, ability, level FROM knowledge_mastery WHERE target_kind = 'word_meaning'")
         }) ?? []
         let masteredIDs = Set(masteryRows.filter { str($0, "level") == MasteryLevel.independent.rawValue || str($0, "level") == MasteryLevel.initialIndependent.rawValue }.map { str($0, "target_id") })
+        var initialByAbility: [String: Set<String>] = [:]
+        var stableByAbility: [String: Set<String>] = [:]
+        for row in masteryRows {
+            let ability = str(row, "ability")
+            let target = str(row, "target_id")
+            switch str(row, "level") {
+            case MasteryLevel.initialIndependent.rawValue: initialByAbility[ability, default: []].insert(target)
+            case MasteryLevel.independent.rawValue: stableByAbility[ability, default: []].insert(target)
+            default: break
+            }
+        }
+        func initialCount(_ abilities: [Ability]) -> Int {
+            Set(abilities.flatMap { initialByAbility[$0.rawValue] ?? [] }).count
+        }
+        func stableCount(_ abilities: [Ability]) -> Int {
+            Set(abilities.flatMap { stableByAbility[$0.rawValue] ?? [] }).count
+        }
+        func makeRow(id: String, label: String, abilities: [Ability]) -> VocabularyGrowthRow {
+            let list = evidences.filter { abilities.contains($0.ability) }
+            return VocabularyGrowthRow(
+                id: id, label: label, abilities: abilities,
+                independent: list.filter { $0.classification == .independent }.count,
+                assisted: list.filter { $0.classification == .assisted }.count,
+                retry: list.filter { $0.classification == .retry }.count,
+                notEvaluated: list.filter { $0.classification == .notEvaluated }.count,
+                selfAssessed: list.filter { $0.selfAssessed }.count,
+                evidences: Array(list.reversed().prefix(80)),
+                initialIndependent: initialCount(abilities), stable: stableCount(abilities)
+            )
+        }
+        let growthRows: [VocabularyGrowthRow] = [
+            makeRow(id: "reading", label: "能看懂", abilities: [.reading]),
+            makeRow(id: "listening", label: "能听懂", abilities: [.listening]),
+            makeRow(id: "speaking", label: "能说出", abilities: [.speaking]),
+            makeRow(id: "writing", label: "能写出", abilities: [.writing, .spelling])
+        ]
         let learningIDs = Set(masteryRows.map { str($0, "target_id") }).union(evidences.map { $0.meaningId })
         let tasks = activeMeaningReviewTasks()
         let dueToday = tasks.filter { $0.dueDay <= today }.count

@@ -760,18 +760,51 @@ public final class LearningService {
         )
     }
 
+    /// 课程与词汇共享的自动复习预算：min(当日剩余, 本次可用, 每日自动复习上限 − 已完成自动复习)。
+    public struct DailyReviewBudget: Equatable, Sendable {
+        public var dayBudgetMinutes: Int
+        public var todaySeconds: Int
+        public var dayRemainingMinutes: Int
+        public var sessionMinutes: Int
+        public var autoReviewCapMinutes: Int
+        public var autoReviewCompletedMinutes: Int
+        public var autoReviewRemainingMinutes: Int
+        public var availableForAutoReviewMinutes: Int
+        public var vocabularyAutoReviewCompleted: Int
+        public var courseAutoReviewCompleted: Int
+    }
+
+    public func dailyReviewBudget(now: Date = Date(), availableMinutes: Int? = nil) -> DailyReviewBudget {
+        let today = DayClock.dayKey(for: now)
+        let dayBudget = max(5, userDB.intPreference("day_budget_minutes", default: 60))
+        let todaySeconds = userDB.effectiveSeconds(day: today)
+        let sessionMinutes = max(0, availableMinutes ?? userDB.intPreference("session_minutes", default: 5))
+        let cap = min(15, dayBudget / 2)
+        let counts: (course: Int, vocab: Int) = (try? userDB.queue.read { db -> (Int, Int) in
+            let course = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM learning_record WHERE formal = 1 AND session_kind = 'review' AND local_day = ? AND submitted_at IS NOT NULL", arguments: [today]) ?? 0
+            let vocab = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM vocabulary_attempt WHERE submitted_at IS NOT NULL AND local_day = ? AND review_auto = 1", arguments: [today]) ?? 0
+            return (course, vocab)
+        }) ?? (0, 0)
+        let completedMinutes = (counts.course + counts.vocab) * 3
+        let capRemaining = max(0, cap - completedMinutes)
+        let dayRemaining = max(0, dayBudget - todaySeconds / 60)
+        let available = min(dayRemaining, sessionMinutes, capRemaining)
+        return DailyReviewBudget(
+            dayBudgetMinutes: dayBudget, todaySeconds: todaySeconds, dayRemainingMinutes: dayRemaining,
+            sessionMinutes: sessionMinutes, autoReviewCapMinutes: cap, autoReviewCompletedMinutes: completedMinutes,
+            autoReviewRemainingMinutes: capRemaining, availableForAutoReviewMinutes: available,
+            vocabularyAutoReviewCompleted: counts.vocab, courseAutoReviewCompleted: counts.course
+        )
+    }
+
     public func todayPlan(catalog: ContentCatalog, availableMinutes: Int, cannotSpeak: Bool, cannotListen: Bool, now: Date = Date()) -> TodayPlan {
         let today = DayClock.dayKey(for: now)
         let dayBudget = userDB.intPreference("day_budget_minutes", default: 60)
         let todaySeconds = userDB.effectiveSeconds(day: today)
         let allTasks = activeReviewTasks()
         let dueTasks = allTasks.filter { $0.dueDay <= today }
-        let reviewCap = min(15, dayBudget / 2)
-        let reviewDoneToday = (try? userDB.queue.read { db in
-            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM learning_record WHERE formal = 1 AND session_kind = 'review' AND local_day = ? AND submitted_at IS NOT NULL", arguments: [today]) ?? 0
-        }) ?? 0
-        let reviewRemainingMinutes = max(0, reviewCap - reviewDoneToday * 3)
-        let availableForReview = min(availableMinutes, reviewRemainingMinutes)
+        let budget = dailyReviewBudget(now: now, availableMinutes: availableMinutes)
+        let availableForReview = budget.availableForAutoReviewMinutes
 
         var hero: NextTask?
         var upcoming: [NextTask] = []

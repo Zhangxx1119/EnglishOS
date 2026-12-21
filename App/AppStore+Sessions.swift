@@ -698,6 +698,7 @@ extension AppStore {
     }
 
     func stopRecordingInterrupted() {
+        let week1WasRecording = week1RecordingURL != nil || recorder.isRecording && week1SelectedDay != nil
         if recorder.isRecording {
             let url = recorder.stop()
             let elapsed = recorder.elapsed
@@ -705,6 +706,11 @@ extension AppStore {
                 c.recordingURL = url
                 c.recordingDuration = elapsed
                 c.recordingInterrupted = true
+            }
+            if week1WasRecording, week1SelectedDay != nil {
+                week1RecordingURL = url ?? week1RecordingURL
+                week1RecordingElapsed = elapsed
+                week1RecordingInterrupted = true
             }
         }
         recorder.stopPlayback()

@@ -9,18 +9,20 @@ enum VocabTestSupport {
     }
     static var starterPackURL: URL { projectRoot.appendingPathComponent("App/Resources/StarterPack.eospack") }
     static var dictionaryPackURL: URL { projectRoot.appendingPathComponent("App/Resources/VocabularyCore.eospack") }
+    static var week1PackURL: URL { projectRoot.appendingPathComponent("App/Resources/Week1.eospack") }
     static var catalogURL: URL { projectRoot.appendingPathComponent("App/Resources/vocabulary_catalog.json") }
 
     static func tempRoot() -> URL {
         FileManager.default.temporaryDirectory.appendingPathComponent("eos-vocab-\(UUID().uuidString)")
     }
 
-    static func makeEngine(includeDictionary: Bool = true, includeCatalog: Bool = true) throws -> EnglishOSEngine {
+    static func makeEngine(includeDictionary: Bool = true, includeCatalog: Bool = true, includeWeek1: Bool = false) throws -> EnglishOSEngine {
         try EnglishOSEngine(
             root: tempRoot(),
             builtinPackURL: starterPackURL,
             builtinDictionaryURL: includeDictionary ? dictionaryPackURL : nil,
-            vocabularyCatalogURL: includeCatalog ? catalogURL : nil
+            vocabularyCatalogURL: includeCatalog ? catalogURL : nil,
+            builtinWeek1URL: includeWeek1 ? week1PackURL : nil
         )
     }
 

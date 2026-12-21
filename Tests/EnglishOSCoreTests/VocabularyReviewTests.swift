@@ -138,6 +138,7 @@ final class VocabularyReviewTests: XCTestCase {
         // 听音识义：答错 → 待复练，保留看/拼证据
         let listenStart = try eng.vocabulary.startAttempt(task: practiceTask(eng, c, .listening), catalog: eng.catalog, now: d0)
         XCTAssertNotNil(listenStart.audioId)
+        eng.vocabulary.markAudioPlayed(attemptId: listenStart.attemptId)
         let wrongIndex = (try XCTUnwrap(listenStart.correctIndex) + 1) % listenStart.options.count
         let listenOut = try eng.vocabulary.submitAttempt(attemptId: listenStart.attemptId, answer: listenStart.options[wrongIndex], catalog: eng.catalog, now: d0)
         XCTAssertEqual(listenOut.classification, .retry)

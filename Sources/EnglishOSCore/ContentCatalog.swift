@@ -26,6 +26,19 @@ public final class ContentCatalog {
 
     public var packInfos: [PackDBInfo] { packs.map { $0.database.info } }
 
+    /// 首周课程只来自显式声明的 WEEK1 课程包，避免与普通课程/词典混用。
+    public var week1Database: ContentDatabase? {
+        packs.first(where: { $0.activation.packId == PackManager.week1PackId && $0.database.hasWeek1 })?.database
+            ?? packs.first(where: { $0.database.hasWeek1 })?.database
+    }
+
+    public var hasWeek1: Bool { week1Database != nil }
+    public func week1Lessons() -> [Week1LessonRecord] { guard let db = week1Database else { return [] }; return (try? db.week1Lessons()) ?? [] }
+    public func week1Dialogues(day: Int? = nil) -> [Week1DialogueRecord] { guard let db = week1Database else { return [] }; return (try? db.week1Dialogues(day: day)) ?? [] }
+    public func week1Cards(day: Int? = nil) -> [Week1CardRecord] { guard let db = week1Database else { return [] }; return (try? db.week1Cards(day: day)) ?? [] }
+    public func week1Listening(meaningId: String? = nil) -> [Week1ListeningRecord] { guard let db = week1Database else { return [] }; return (try? db.week1Listening(meaningId: meaningId)) ?? [] }
+    public func week1Transfers() -> [Week1TransferRecord] { guard let db = week1Database else { return [] }; return (try? db.week1Transfers()) ?? [] }
+
     private func databases() -> [ContentDatabase] { packs.map { $0.database } }
 
     public func courseList() -> [CourseInfo] {

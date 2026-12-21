@@ -51,7 +51,7 @@ struct VocabularyStudyView: View {
             .keyboardShortcut(.cancelAction)
             .accessibilityIdentifier("vocab.study.exit")
             Spacer()
-            if session.start.isNew { StatusBadge(text: "新词", foreground: Theme.accent, background: Theme.mintSoft) }
+            if session.start.isNew { StatusBadge(text: "教学预览", foreground: Theme.accent, background: Theme.mintSoft) } else { StatusBadge(text: "独立检查", foreground: Theme.amberText, background: Theme.amberBg) }
             if session.start.isReview { StatusBadge(text: "复习", foreground: Theme.amberText, background: Theme.amberBg) }
             StatusBadge(text: session.start.taskType.displayName, foreground: Theme.accent, background: Theme.mintSoft)
             StatusBadge(text: session.start.ability.masteryLabel, foreground: Theme.textSecondary, background: Theme.neutralBadgeBg)
@@ -150,9 +150,9 @@ struct VocabularyStudyView: View {
                     Text("听发音，选出中文释义")
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
-                    Text("先听完整发音再作答；重听不会自动标为辅助，使用下方「看提示」会记为辅助。")
+                    Text(session.start.audioPlayed ? "已播放音频；重听不会自动标为辅助，使用下方「看提示」会记为辅助。" : "请先播放音频；音频未成功播放前不能选择或提交。")
                         .font(.system(size: 12))
-                        .foregroundStyle(Theme.textTertiary)
+                        .foregroundStyle(session.start.audioPlayed ? Theme.textTertiary : Theme.amberText)
                 }
                 Spacer()
                 if session.start.audioId != nil {
@@ -169,11 +169,11 @@ struct VocabularyStudyView: View {
                     .accessibilityIdentifier("vocab.study.play")
                 }
             }
-            optionsList(session.start.options)
+            optionsList(session.start.options, disabled: !session.start.audioPlayed)
         }
     }
 
-    private func optionsList(_ options: [String]) -> some View {
+    private func optionsList(_ options: [String], disabled: Bool = false) -> some View {
         VStack(spacing: 10) {
             ForEach(Array(options.enumerated()), id: \.offset) { index, option in
                 let selected = session.selectedIndex == index
@@ -201,6 +201,8 @@ struct VocabularyStudyView: View {
                     .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(.plain)
+                .disabled(disabled)
+                .opacity(disabled ? 0.55 : 1)
                 .keyboardShortcut(optionKey(index), modifiers: [])
                 .accessibilityIdentifier("vocab.option.\(index)")
             }
@@ -214,10 +216,12 @@ struct VocabularyStudyView: View {
                     .font(.system(size: 28, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
                 HStack(spacing: 8) {
-                    if !session.start.phonetic.isEmpty { Text(session.start.phonetic).font(.system(size: 14)).foregroundStyle(Theme.textSecondary) }
-                    if session.start.pos.isEmpty || session.start.pos == "待完善" {
-                        StatusBadge(text: "词性、音标待完善", foreground: Theme.amberText, background: Theme.amberBg)
+                    if !session.start.pos.isEmpty && session.start.pos != "待完善" {
+                        Text(session.start.pos).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.accent)
                     }
+                    Text("作答前隐藏英文与音标，提交后再显示")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.textTertiary)
                 }
             }
             TextField("输入英文单词后按 Return 或点提交", text: Binding(get: { store.vocabularySession?.answerText ?? "" }, set: { store.vocabularySetAnswerText($0) }))
@@ -278,10 +282,10 @@ struct VocabularyStudyView: View {
             HStack(spacing: 12) {
                 IconTile(symbol: "text.badge.checkmark", size: 44)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(session.start.lemma)
+                    Text("场景搭配")
                         .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
-                    Text("选择正确的英文搭配")
+                    Text("选择正确的英文搭配；作答前隐藏目标词与例句")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -479,7 +483,7 @@ struct VocabularyDiagnosisView: View {
                 Text("词汇量摸底")
                     .font(Theme.titleFont)
                     .foregroundStyle(Theme.textPrimary)
-                Text("12 词：基础 6 · 职场 3 · 技术 2 · 电商 1。先听音理解，再看词选义，最后从已理解项抽 3 个口头回应。限时 5 分钟；未完成项记未测。")
+                Text(state.session.items.count == 12 ? "12 词：基础 6 · 职场 3 · 技术 2 · 电商 1。先听音理解，再看词选义，最后从已理解项抽 3 个口头回应。限时 5 分钟；未完成项记未测。" : "当前仅有 \(state.session.items.count) 个可播条目（按基础/职场/技术/电商 6/3/2/1 比例补位）；先听音理解，再看词选义。限时 5 分钟；未测项不外推。")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -515,30 +519,35 @@ struct VocabularyDiagnosisView: View {
                     .buttonStyle(LinkButtonStyle(color: Theme.textSecondary))
             }
             if isListening {
-                HStack(spacing: 14) {
-                    IconTile(symbol: "headphones", size: 48)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("听发音，选出中文释义")
-                            .font(.system(size: 18, weight: .bold))
-                            .foregroundStyle(Theme.textPrimary)
-                        Text("不要先看拼写；点按钮播放发音。")
-                            .font(.system(size: 12))
-                            .foregroundStyle(Theme.textTertiary)
-                    }
-                    Spacer()
-                    if let audioId = item.audioId {
-                        Button {
-                            _ = store.playAudio(mediaId: audioId, token: "diag.\(item.candidateId)")
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "speaker.wave.2.fill").font(.system(size: 13, weight: .semibold))
-                                Text("播放发音")
-                            }
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 14) {
+                        IconTile(symbol: "headphones", size: 48)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("听发音，选出中文释义")
+                                .font(.system(size: 18, weight: .bold))
+                                .foregroundStyle(Theme.textPrimary)
+                            Text(state.audioPlayed ? "音频已成功播放，可以选择答案。" : (state.audioFailed ? "音频播放失败：可重试，或跳过听辨继续看词（不计听辨结果）。" : "请先播放发音；音频未成功播放前不能作答。"))
+                                .font(.system(size: 12))
+                                .foregroundStyle(state.audioPlayed ? Theme.textTertiary : Theme.amberText)
                         }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .accessibilityIdentifier("vocab.diag.play")
-                    } else {
-                        Text("本词暂无音频，可跳过或选一个选项").font(.system(size: 12)).foregroundStyle(Theme.amberText)
+                        Spacer()
+                        if item.audioId != nil {
+                            Button {
+                                store.vocabularyDiagnosisPlayAudio()
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "speaker.wave.2.fill").font(.system(size: 13, weight: .semibold))
+                                    Text(state.audioPlayed ? "重播发音" : "播放发音")
+                                }
+                            }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .accessibilityIdentifier("vocab.diag.play")
+                        }
+                    }
+                    if !state.audioPlayed {
+                        Button("跳过听辨，继续看词（不计听辨）") { store.vocabularyDiagnosisSkipListening() }
+                            .buttonStyle(SecondaryButtonStyle())
+                            .accessibilityIdentifier("vocab.diag.skipListening")
                     }
                 }
             } else {
@@ -551,6 +560,7 @@ struct VocabularyDiagnosisView: View {
                         .foregroundStyle(Theme.textPrimary)
                 }
             }
+            let optionsDisabled = isListening && !state.audioPlayed
             VStack(spacing: 10) {
                 ForEach(Array(options.enumerated()), id: \.offset) { index, option in
                     Button {
@@ -576,6 +586,8 @@ struct VocabularyDiagnosisView: View {
                         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
                     .buttonStyle(.plain)
+                    .disabled(optionsDisabled)
+                    .opacity(optionsDisabled ? 0.5 : 1)
                     .keyboardShortcut(optionKey(index), modifiers: [])
                     .accessibilityIdentifier("vocab.diag.option.\(index)")
                 }
@@ -633,7 +645,7 @@ struct VocabularyDiagnosisView: View {
                         Text(state.timedOut ? "5 分钟时间到 · 摸底结束" : "摸底完成")
                             .font(.system(size: 20, weight: .bold))
                             .foregroundStyle(Theme.textPrimary)
-                        Text("已测 \(result.testedItems)/\(result.totalItems) 词 · 未测 \(result.untestedItems) 词 · 口头自评 \(result.speakingTested) 个")
+                        Text("有效听辨 \(result.effectiveListeningTested)/\(result.totalItems) 题 · 有效阅读 \(result.effectiveReadingTested)/\(result.totalItems) 题 · 未测 \(result.untestedItems) 词 · 口头自评 \(result.speakingTested) 个")
                             .font(.system(size: 13))
                             .foregroundStyle(Theme.textSecondary)
                     }

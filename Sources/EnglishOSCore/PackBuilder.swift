@@ -11,6 +11,8 @@ public enum PackError: Error, LocalizedError, Equatable {
     case unsafePath(String)
     case validationFailed([String])
     case spaceInsufficient(requiredBytes: Int64, availableBytes: Int64)
+    case versionDowngrade(packId: String, current: String, incoming: String)
+    case sameVersionConflict(packId: String, version: String)
     case io(String)
 
     public var errorDescription: String? {
@@ -25,6 +27,10 @@ public enum PackError: Error, LocalizedError, Equatable {
         case .validationFailed(let issues): return "课包内容校验失败：\(issues.joined(separator: "；"))"
         case .spaceInsufficient(let required, let available):
             return "空间不足：需要 \(ByteCountFormatter.string(fromByteCount: required, countStyle: .file))，可用 \(ByteCountFormatter.string(fromByteCount: available, countStyle: .file))"
+        case .versionDowngrade(let packId, let current, let incoming):
+            return "不能降级课包 \(packId)：本机已安装 \(current)，导入包为 \(incoming)。如需回退，请使用资源中心的回退功能"
+        case .sameVersionConflict(let packId, let version):
+            return "课包 \(packId) 版本号 \(version) 已存在但内容不同，已拒绝安装并保留原版本；请提升课包版本号后重试"
         case .io(let message): return "读写失败：\(message)"
         }
     }
@@ -86,7 +92,8 @@ public enum PackBuilder {
     CREATE TABLE answer_variant(id TEXT PRIMARY KEY, question_id TEXT NOT NULL, text TEXT NOT NULL, note TEXT);
     CREATE TABLE media_resource(
         id TEXT PRIMARY KEY, kind TEXT NOT NULL, rel_path TEXT NOT NULL, voice TEXT, accent TEXT,
-        duration_ms INTEGER NOT NULL, sha256 TEXT NOT NULL, bytes INTEGER NOT NULL, mime TEXT NOT NULL, text TEXT, sentence_id TEXT
+        duration_ms INTEGER NOT NULL, sha256 TEXT NOT NULL, bytes INTEGER NOT NULL, mime TEXT NOT NULL, text TEXT, sentence_id TEXT,
+        purpose TEXT, source_id TEXT
     );
     CREATE TABLE id_mapping(from_id TEXT NOT NULL, to_id TEXT NOT NULL, kind TEXT NOT NULL, note TEXT, PRIMARY KEY(from_id, to_id, kind));
     CREATE TABLE grammar(id TEXT PRIMARY KEY, title TEXT NOT NULL, cn_explanation TEXT NOT NULL, lesson_id TEXT, examples_json TEXT);
@@ -95,6 +102,35 @@ public enum PackBuilder {
     CREATE TABLE phonetics(id TEXT PRIMARY KEY, symbol TEXT NOT NULL, example_word TEXT NOT NULL, example_zh TEXT, audio_media_id TEXT, group_name TEXT);
     CREATE TABLE word_list(id TEXT PRIMARY KEY, name TEXT NOT NULL, source TEXT, version TEXT);
     CREATE TABLE word_list_item(list_id TEXT NOT NULL, word_id TEXT NOT NULL, rank INTEGER NOT NULL, PRIMARY KEY(list_id, word_id));
+    CREATE TABLE week1_lesson(
+        day INTEGER PRIMARY KEY, goal TEXT NOT NULL, focus_json TEXT NOT NULL, frames_json TEXT NOT NULL,
+        cue TEXT NOT NULL, swap TEXT NOT NULL, exit_text TEXT NOT NULL
+    );
+    CREATE TABLE week1_dialogue(
+        day INTEGER NOT NULL, line INTEGER NOT NULL, speaker TEXT NOT NULL,
+        en TEXT NOT NULL, zh TEXT NOT NULL, audio_media_id TEXT,
+        PRIMARY KEY(day, line)
+    );
+    CREATE TABLE week1_card(
+        candidate_id TEXT PRIMARY KEY, meaning_id TEXT NOT NULL UNIQUE, word_id TEXT NOT NULL,
+        lemma TEXT NOT NULL, day INTEGER NOT NULL, pos TEXT NOT NULL, ipa_us TEXT NOT NULL,
+        forms_json TEXT NOT NULL, phrase TEXT NOT NULL, phrase_zh TEXT NOT NULL,
+        prompt_zh TEXT NOT NULL, model TEXT NOT NULL, en_gloss TEXT NOT NULL,
+        example TEXT NOT NULL, translation TEXT NOT NULL,
+        example_sentence_id TEXT, example_audio_id TEXT
+    );
+    CREATE INDEX idx_week1_card_day ON week1_card(day);
+    CREATE TABLE week1_listening(
+        family TEXT PRIMARY KEY, meaning_id TEXT NOT NULL, script TEXT NOT NULL,
+        correct_zh TEXT NOT NULL, distractor_zh TEXT NOT NULL, audio_media_id TEXT NOT NULL,
+        CHECK(correct_zh <> distractor_zh)
+    );
+    CREATE INDEX idx_week1_listening_meaning ON week1_listening(meaning_id);
+    CREATE TABLE week1_transfer(
+        family TEXT PRIMARY KEY, from_day INTEGER NOT NULL, script TEXT NOT NULL,
+        prompt TEXT NOT NULL, must_json TEXT NOT NULL, oral_json TEXT NOT NULL,
+        message TEXT NOT NULL, reject TEXT NOT NULL, why TEXT NOT NULL, audio_media_id TEXT NOT NULL
+    );
     """
 
     public static func validate(_ content: PackContent, resourceType: String = PackFormat.resourceTypeCourse, availableMediaRelPaths: Set<String>? = nil) -> [String] {
@@ -241,7 +277,61 @@ public enum PackBuilder {
             if let lessonId = phrase.lessonId, !lessonIDs.contains(lessonId) { issues.append("短语 \(phrase.id) 引用了不存在的课时 \(lessonId)") }
             if let wordId = phrase.wordId, !wordIDs.contains(wordId) { issues.append("短语 \(phrase.id) 引用了不存在的单词 \(wordId)") }
         }
+        if let week1 = content.week1 {
+            validateWeek1(week1, content: content, mediaIDs: mediaIDs, sentenceIDs: sentenceIDs, issues: &issues)
+        }
         return issues
+    }
+
+    private static func validateWeek1(_ week1: Week1ContentRecord, content: PackContent, mediaIDs: Set<String>, sentenceIDs: Set<String>, issues: inout [String]) {
+        let sentenceTexts = Set(content.sentences.map { $0.text })
+        let sentenceZhs = Set(content.sentences.map { $0.zh })
+        let lessonDays = Set(week1.lessons.map { $0.day })
+        if week1.lessons.isEmpty || week1.cards.isEmpty || week1.listening.isEmpty || week1.transfers.isEmpty {
+            issues.append("首周课程缺少课时、卡片、听辨或复测内容")
+        }
+        if lessonDays.count != week1.lessons.count { issues.append("首周课时天数重复") }
+        for lesson in week1.lessons where !(1...7).contains(lesson.day) || lesson.goal.isEmpty || lesson.cue.isEmpty || lesson.swap.isEmpty || lesson.exit.isEmpty || lesson.focus.count < 2 || lesson.frames.isEmpty {
+            issues.append("首周课时 D\(lesson.day) 字段不完整")
+        }
+        for dialogue in week1.dialogues ?? [] {
+            if !lessonDays.contains(dialogue.day) || dialogue.line < 1 || !["A", "B"].contains(dialogue.speaker) || dialogue.en.isEmpty || dialogue.zh.isEmpty {
+                issues.append("首周对话 D\(dialogue.day).\(dialogue.line) 无效")
+            }
+            if let audioId = dialogue.audioId, !mediaIDs.contains(audioId) { issues.append("首周对话音频缺失：\(audioId)") }
+            if sentenceTexts.contains(dialogue.en) || sentenceZhs.contains(dialogue.zh) { issues.append("首周对话进入了普通句子搜索：D\(dialogue.day).\(dialogue.line)") }
+        }
+        let cardMeanings = Set(week1.cards.map { $0.meaningId })
+        if cardMeanings.count != week1.cards.count { issues.append("首周卡片义项重复") }
+        for card in week1.cards {
+            if card.candidateId.isEmpty || card.meaningId.isEmpty || card.wordId.isEmpty || card.lemma.isEmpty || !(1...7).contains(card.day) || card.pos.isEmpty || card.ipaUs.isEmpty || card.phrase.isEmpty || card.model.isEmpty || card.example.isEmpty || card.translation.isEmpty {
+                issues.append("首周卡片 \(card.candidateId) 字段不完整")
+            }
+            if let sentenceId = card.exampleSentenceId, !sentenceIDs.contains(sentenceId) { issues.append("首周卡片 \(card.candidateId) 的例句句子缺失") }
+            if let audioId = card.exampleAudioId, !mediaIDs.contains(audioId) { issues.append("首周卡片 \(card.candidateId) 的例句音频缺失") }
+        }
+        var listeningFamilies = Set<String>()
+        for item in week1.listening {
+            if item.family.isEmpty || !listeningFamilies.insert(item.family).inserted { issues.append("首周听辨族重复或为空：\(item.family)") }
+            if !cardMeanings.contains(item.meaningId) { issues.append("首周听辨 \(item.family) 引用了未知义项") }
+            if item.script.isEmpty || item.correctZh.isEmpty || item.distractorZh.isEmpty || item.correctZh == item.distractorZh { issues.append("首周听辨 \(item.family) 字段异常") }
+            if !mediaIDs.contains(item.audioId) { issues.append("首周听辨音频缺失：\(item.audioId)") }
+            if sentenceTexts.contains(item.script) || sentenceZhs.contains(item.correctZh) || sentenceZhs.contains(item.distractorZh) {
+                issues.append("首周听辨脚本或答案进入了普通句子搜索：\(item.family)")
+            }
+        }
+        var transferFamilies = Set<String>()
+        for item in week1.transfers {
+            if item.family.isEmpty || !transferFamilies.insert(item.family).inserted { issues.append("首周复测族重复或为空：\(item.family)") }
+            if !lessonDays.contains(item.fromDay) || item.script.isEmpty || item.prompt.isEmpty || item.message.isEmpty || item.reject.isEmpty || item.why.isEmpty {
+                issues.append("首周复测 \(item.family) 字段不完整")
+            }
+            if item.must.count < 2 || item.oral.count < 2 || item.oral.contains(item.reject) { issues.append("首周复测 \(item.family) 规则不足") }
+            if !mediaIDs.contains(item.audioId) { issues.append("首周复测音频缺失：\(item.audioId)") }
+            if sentenceTexts.contains(item.script) || sentenceTexts.contains(item.message) || sentenceTexts.contains(item.reject) {
+                issues.append("首周复测脚本或答案进入了普通句子搜索：\(item.family)")
+            }
+        }
     }
 
     public static func build(content: PackContent, manifest: PackManifest, mediaFiles: [String: ManifestFile], into dbURL: URL, mediaRoot: URL) throws {
@@ -308,7 +398,24 @@ public enum PackBuilder {
             }
             for m in content.media {
                 guard let file = mediaFiles[m.relPath] else { throw PackError.missingFile(m.relPath) }
-                try db.execute(sql: "INSERT INTO media_resource(id, kind, rel_path, voice, accent, duration_ms, sha256, bytes, mime, text, sentence_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)", arguments: [m.id, m.kind, m.relPath, m.voice, m.accent, m.durationMs, file.sha256, file.bytes, m.mime, m.text, m.sentenceId])
+                try db.execute(sql: "INSERT INTO media_resource(id, kind, rel_path, voice, accent, duration_ms, sha256, bytes, mime, text, sentence_id, purpose, source_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", arguments: [m.id, m.kind, m.relPath, m.voice, m.accent, m.durationMs, file.sha256, file.bytes, m.mime, m.text, m.sentenceId, m.purpose, m.sourceId])
+            }
+            if let week1 = content.week1 {
+                for l in week1.lessons {
+                    try db.execute(sql: "INSERT INTO week1_lesson(day, goal, focus_json, frames_json, cue, swap, exit_text) VALUES (?,?,?,?,?,?,?)", arguments: [l.day, l.goal, JSONCoding.encodeString(l.focus), JSONCoding.encodeString(l.frames), l.cue, l.swap, l.exit])
+                }
+                for d in week1.dialogues ?? [] {
+                    try db.execute(sql: "INSERT INTO week1_dialogue(day, line, speaker, en, zh, audio_media_id) VALUES (?,?,?,?,?,?)", arguments: [d.day, d.line, d.speaker, d.en, d.zh, d.audioId])
+                }
+                for c in week1.cards {
+                    try db.execute(sql: "INSERT INTO week1_card(candidate_id, meaning_id, word_id, lemma, day, pos, ipa_us, forms_json, phrase, phrase_zh, prompt_zh, model, en_gloss, example, translation, example_sentence_id, example_audio_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", arguments: [c.candidateId, c.meaningId, c.wordId, c.lemma, c.day, c.pos, c.ipaUs, JSONCoding.encodeString(c.forms), c.phrase, c.phraseZh, c.promptZh, c.model, c.enGloss, c.example, c.translation, c.exampleSentenceId, c.exampleAudioId])
+                }
+                for l in week1.listening {
+                    try db.execute(sql: "INSERT INTO week1_listening(family, meaning_id, script, correct_zh, distractor_zh, audio_media_id) VALUES (?,?,?,?,?,?)", arguments: [l.family, l.meaningId, l.script, l.correctZh, l.distractorZh, l.audioId])
+                }
+                for t in week1.transfers {
+                    try db.execute(sql: "INSERT INTO week1_transfer(family, from_day, script, prompt, must_json, oral_json, message, reject, why, audio_media_id) VALUES (?,?,?,?,?,?,?,?,?,?)", arguments: [t.family, t.fromDay, t.script, t.prompt, JSONCoding.encodeString(t.must), JSONCoding.encodeString(t.oral), t.message, t.reject, t.why, t.audioId])
+                }
             }
             let listID = "list.\(manifest.packId.lowercased()).core"
             let listName = resourceType == PackFormat.resourceTypeDictionary ? manifest.title : "\(manifest.packId) 核心词"

@@ -484,7 +484,7 @@ struct Week1ListeningSection: View {
                     StatusBadge(text: "已处理 \(progress.listeningDone + progress.listeningSkipped)/\(progress.listeningTotal)", foreground: Theme.accent, background: Theme.mintSoft)
                 }
                 Spacer()
-                Button(progress?.listeningDone == 0 && (progress?.listeningSkipped ?? 0) == 0 ? "开始听辨" : "继续听辨") {
+                Button((progress?.listeningDone == 0 && (progress?.listeningSkipped ?? 0) == 0 && !store.week1HasOpenListeningDraft(day: day)) ? "开始听辨" : "继续听辨") {
                     store.week1StartNextListening(day: day)
                 }
                 .buttonStyle(PrimaryButtonStyle())

@@ -41,4 +41,4 @@
 
 - 新增 `Tests/EnglishOSCoreTests/Week1Tests.swift`（13 项）：A1–A5 回归、Week1 内容与搜索隔离、D1–D6 解锁/听辨/来源族调度、共享预算、D7 正式/练习/评估/预览、版本守卫与更新保留个人数据。
 - 更新既有测试：schema 版本断言 → 4；听力提交前标记音频已播放；备份版本断言 → 4；迁移测试 v2 模拟同步清除 v4 记录/表。
-- 结果：Swift 70 项全过（0 跳过，九包真实导入执行）；Python 编辑基线 5/5；`validate-week1` 0 问题；`verify_curriculum.py` 九包通过；Release 构建成功；隔离 Release 启动初始化 schema v4 与 3 个内置包。交互式 UI 走查因屏幕锁定/CUA 关闭阻塞，详见 `Test-Report.md` 与 `Pending-Issues.md`。
+- 结果：Swift 70 项全过（0 跳过，九包真实导入执行）；Python 编辑基线 5/5；`validate-week1` 0 问题；`verify_curriculum.py` 九包通过；Release 构建成功；隔离 Release 启动初始化 schema v4 与 3 个内置包。解锁屏幕后完成隔离 Release UI 走查：首周页签、摸底门禁、D1 完整路径与 D2 解锁、D7 正式首组与放弃降练习、资源中心与成长分列均走通；走查后修复“有草稿但处理数为 0 时按钮显示开始听辨”为“继续听辨”（`AppStore.week1HasOpenListeningDraft` + `Week1View`），重编 Release 并复测；D2–D6 逐日 UI 与麦克风系统弹窗未单独实测，详见 `Test-Report.md` 与 `Pending-Issues.md`。

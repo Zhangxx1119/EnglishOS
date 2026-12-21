@@ -1457,6 +1457,10 @@ final class AppStore: ObservableObject {
         engine.week1.listeningState(day: day, family: family)
     }
 
+    func week1HasOpenListeningDraft(day: Int) -> Bool {
+        engine.week1.breakpoint(day: day, catalog: engine.catalog)?.openAttempt != nil
+    }
+
     func openWeek1Day(_ day: Int) {
         if day == 7 {
             guard week1Overview?.d7Unlocked == true else {

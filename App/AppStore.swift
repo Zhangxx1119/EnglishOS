@@ -19,6 +19,78 @@ enum AppPage: Hashable {
     case courses
     case courseDetail(String)
     case review
+    // 2.0 七入口
+    case v2Today
+    case v2Courses
+    case v2Unit(String)
+    case v2Specialty
+    case v2Scenes
+    case v2Scene(String)
+    case v2Teacher
+    case v2Center
+    case v2Settings
+    case v2Step(String)
+}
+
+/// 导航模式：2.0 七入口或原有经典视图。经典视图的入口与页面全部保留。
+enum NavMode: String, CaseIterable {
+    case v2
+    case classic
+
+    var title: String {
+        switch self {
+        case .v2: return "2.0 导航"
+        case .classic: return "经典视图"
+        }
+    }
+}
+
+enum V2Section: String, CaseIterable, Identifiable {
+    case today, courses, specialty, scenes, teacher, center, settings
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .today: return "今日学习"
+        case .courses: return "系统课程"
+        case .specialty: return "专项训练"
+        case .scenes: return "场景实战"
+        case .teacher: return "AI 教师"
+        case .center: return "学习中心"
+        case .settings: return "设置"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .today: return "sun.max"
+        case .courses: return "graduationcap"
+        case .specialty: return "target"
+        case .scenes: return "bubble.left.and.bubble.right"
+        case .teacher: return "person.bust"
+        case .center: return "chart.bar.xaxis"
+        case .settings: return "gearshape"
+        }
+    }
+
+    var page: AppPage {
+        switch self {
+        case .today: return .v2Today
+        case .courses: return .v2Courses
+        case .specialty: return .v2Specialty
+        case .scenes: return .v2Scenes
+        case .teacher: return .v2Teacher
+        case .center: return .v2Center
+        case .settings: return .v2Settings
+        }
+    }
+}
+
+enum V2Phase: Equatable {
+    case idle
+    case loading
+    case ready
+    case failed(String)
 }
 
 enum SidebarItem: String, CaseIterable, Identifiable {
@@ -391,6 +463,30 @@ final class AppStore: ObservableObject {
     @Published var isRestoring: Bool = false
     @Published var showBackupImporter: Bool = false
 
+    // MARK: 2.0
+    @Published var navMode: NavMode = .v2
+    @Published var v2Phase: V2Phase = .idle
+    @Published var v2Issues: [String] = []
+    @Published var v2Warnings: [String] = []
+    @Published var v2Plan: V2Plan?
+    @Published var v2Budget: Int = 30
+    @Published var v2Quiet: Bool = false
+    @Published var v2PlanMessage: String?
+    @Published var v2Step: V2StepSession?
+    @Published var v2SceneID: String?
+    @Published var v2SceneProgress: V2SceneProgress?
+    @Published var v2SceneOutcome: V2SceneRoundOutcome?
+    @Published var v2SceneMessage: String?
+    @Published var v2TeacherQuestion: String = ""
+    @Published var v2TeacherReply: V2TeacherReply?
+    @Published var v2TeacherBusy: Bool = false
+    @Published var v2TeacherAIEnabled: Bool = false
+    @Published var v2TeacherSendsText: Bool = false
+    @Published var v2ObjectiveProgress: [V2ObjectiveProgress] = []
+    @Published var v2LinkedAttempts: Int = 0
+    @Published var v2Exposures: [V2ExposureRow] = []
+    var v2: V2Services?
+
     // MARK: Clock internals
     private var clockTimer: Timer?
     private var pendingSeconds: Int = 0
@@ -402,18 +498,24 @@ final class AppStore: ObservableObject {
 
     // MARK: Init
 
-    init() throws {
-        let bundleURL = Bundle.main.url(forResource: "StarterPack", withExtension: "eospack")
-        let dictionaryURL = Bundle.main.url(forResource: "VocabularyCore", withExtension: "eospack")
-        let plusURL = Bundle.main.url(forResource: "VocabularyPlus", withExtension: "eospack")
-        let week1URL = Bundle.main.url(forResource: "Week1", withExtension: "eospack")
-        let catalogURL = Bundle.main.url(forResource: "vocabulary_catalog", withExtension: "json")
-        self.builtinPackURL = bundleURL
-        self.builtinDictionaryURL = dictionaryURL
-        self.builtinPlusURL = plusURL
-        self.builtinWeek1URL = week1URL
-        self.vocabularyCatalogURL = catalogURL
-        self.engine = try EnglishOSEngine(builtinPackURL: bundleURL, builtinDictionaryURL: dictionaryURL, vocabularyCatalogURL: catalogURL, builtinWeek1URL: week1URL, builtinPlusURL: plusURL)
+    /// 引擎与课包在后台线程构造，避免大词库初始化阻塞首窗。
+    nonisolated static func makeEngine() throws -> EnglishOSEngine {
+        try EnglishOSEngine(
+            builtinPackURL: Bundle.main.url(forResource: "StarterPack", withExtension: "eospack"),
+            builtinDictionaryURL: Bundle.main.url(forResource: "VocabularyCore", withExtension: "eospack"),
+            vocabularyCatalogURL: Bundle.main.url(forResource: "vocabulary_catalog", withExtension: "json"),
+            builtinWeek1URL: Bundle.main.url(forResource: "Week1", withExtension: "eospack"),
+            builtinPlusURL: Bundle.main.url(forResource: "VocabularyPlus", withExtension: "eospack")
+        )
+    }
+
+    init(engine: EnglishOSEngine) throws {
+        self.builtinPackURL = Bundle.main.url(forResource: "StarterPack", withExtension: "eospack")
+        self.builtinDictionaryURL = Bundle.main.url(forResource: "VocabularyCore", withExtension: "eospack")
+        self.builtinPlusURL = Bundle.main.url(forResource: "VocabularyPlus", withExtension: "eospack")
+        self.builtinWeek1URL = Bundle.main.url(forResource: "Week1", withExtension: "eospack")
+        self.vocabularyCatalogURL = Bundle.main.url(forResource: "vocabulary_catalog", withExtension: "json")
+        self.engine = engine
         if !engine.packs.startupWarnings.isEmpty {
             self.resourceMessage = engine.packs.startupWarnings.joined(separator: "；")
         }
@@ -434,9 +536,15 @@ final class AppStore: ObservableObject {
         // 清理异常退出残留的临时录音
         let tempRecordingDir = engine.packs.stagingDirectory.appendingPathComponent("recording-tmp", isDirectory: true)
         try? FileManager.default.removeItem(at: tempRecordingDir)
+        if let saved = engine.userDB.preference("nav_mode"), let mode = NavMode(rawValue: saved) {
+            self.navMode = mode
+        }
+        // 首次启动没有偏好时按默认导航模式落根页面，避免首屏停在经典视图。
+        self.pages = [navMode == .v2 ? .v2Today : .today]
         refreshHome()
         loadModelsState()
         refreshFavoritesAndLookups()
+        loadV2()
         NotificationCenter.default.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.handleResignActive() }
         }
@@ -467,6 +575,31 @@ final class AppStore: ObservableObject {
         case .resources: return .resources
         case .models: return .models
         case .backup: return .backup
+        case .v2Today, .v2Courses, .v2Unit, .v2Specialty, .v2Scenes, .v2Scene, .v2Teacher, .v2Center, .v2Settings, .v2Step:
+            return .today
+        }
+    }
+
+    var v2SectionSelection: V2Section {
+        switch currentPage {
+        case .v2Courses, .v2Unit: return .courses
+        case .v2Specialty: return .specialty
+        case .v2Scenes, .v2Scene: return .scenes
+        case .v2Teacher: return .teacher
+        case .v2Center: return .center
+        case .v2Settings: return .settings
+        case .v2Step: return .today
+        default: return .today
+        }
+    }
+
+    /// 当前页面是否属于经典视图。2.0 页面与经典页面共用侧栏时用它避免双高亮。
+    var isClassicPage: Bool {
+        switch currentPage {
+        case .v2Today, .v2Courses, .v2Unit, .v2Specialty, .v2Scenes, .v2Scene, .v2Teacher, .v2Center, .v2Settings, .v2Step:
+            return false
+        default:
+            return true
         }
     }
 
@@ -492,6 +625,16 @@ final class AppStore: ObservableObject {
         case .courses: return ["课程", "系统课程"]
         case .courseDetail(let id): return ["课程", "系统课程", id]
         case .review: return ["巩固", "复习"]
+        case .v2Today: return ["今日学习"]
+        case .v2Courses: return ["系统课程"]
+        case .v2Unit(let id): return ["系统课程", id]
+        case .v2Specialty: return ["专项训练"]
+        case .v2Scenes: return ["场景实战"]
+        case .v2Scene(let id): return ["场景实战", id]
+        case .v2Teacher: return ["AI 教师"]
+        case .v2Center: return ["学习中心"]
+        case .v2Settings: return ["设置"]
+        case .v2Step(let stepID): return ["今日学习", stepID]
         }
     }
 
@@ -619,6 +762,24 @@ final class AppStore: ObservableObject {
             courseDetailId = id
         case .review:
             refreshReviewQueue()
+        case .v2Today:
+            refreshV2Today()
+        case .v2Courses, .v2Unit:
+            break
+        case .v2Specialty:
+            break
+        case .v2Scenes:
+            refreshV2Scenes()
+        case .v2Scene(let id):
+            openV2Scene(id)
+        case .v2Teacher:
+            refreshV2Teacher()
+        case .v2Center:
+            refreshV2Center()
+        case .v2Settings:
+            refreshV2Teacher()
+        case .v2Step(let stepID):
+            openV2Step(stepID: stepID)
         }
     }
 

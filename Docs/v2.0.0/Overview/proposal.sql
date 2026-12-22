@@ -16,7 +16,7 @@ CREATE TABLE eos2_step (
  position INTEGER NOT NULL CHECK(position>=0),
  objective_id TEXT NOT NULL, ability TEXT NOT NULL,
  source_kind TEXT NOT NULL, source_id TEXT NOT NULL, source_version TEXT NOT NULL,
- family TEXT NOT NULL, expected_seconds INTEGER NOT NULL CHECK(expected_seconds>0),
+ family TEXT NOT NULL, variant_group TEXT NOT NULL, expected_seconds INTEGER NOT NULL CHECK(expected_seconds>0),
  status TEXT NOT NULL CHECK(status IN ('ready','started','done','deferred','missing')),
  substitute_for TEXT, attempt_ns TEXT, attempt_id TEXT, updated_at REAL NOT NULL,
  CHECK ((attempt_ns IS NULL)=(attempt_id IS NULL)),

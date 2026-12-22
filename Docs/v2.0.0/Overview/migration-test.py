@@ -39,7 +39,7 @@ def blocked(sql):
  raise AssertionError('expected constraint failure')
 c.execute("INSERT INTO eos2_plan VALUES ('p','2026-12-22',1,60,0,'active','r1',1)")
 blocked("INSERT INTO eos2_plan VALUES ('q','2026-12-22',2,5,1,'active','r1',1)")
-c.execute("INSERT INTO eos2_step(step_id,plan_id,position,objective_id,ability,source_kind,source_id,source_version,family,expected_seconds,status,updated_at) VALUES ('s','p',0,'o','listening','lesson','demo','1','family',60,'ready',1)")
+c.execute("INSERT INTO eos2_step(step_id,plan_id,position,objective_id,ability,source_kind,source_id,source_version,family,variant_group,expected_seconds,status,updated_at) VALUES ('s','p',0,'o','listening','lesson','demo','1','family','group',60,'ready',1)")
 blocked("UPDATE eos2_step SET status='done'")
 blocked("UPDATE eos2_step SET plan_id='notfound'")
 c.execute('BEGIN')

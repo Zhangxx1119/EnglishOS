@@ -1,18 +1,18 @@
 import SwiftUI
 import AppKit
+import EnglishOSCore
+
+/// 引擎在后台线程构造，跨并发边界传递时用盒子包装。
+private final class EngineBox: @unchecked Sendable {
+    let engine: EnglishOSEngine
+    init(_ engine: EnglishOSEngine) { self.engine = engine }
+}
 
 @main
 struct EnglishOSApp: App {
     @State private var store: AppStore?
     @State private var startupError: String?
-
-    init() {
-        do {
-            _store = State(initialValue: try AppStore())
-        } catch {
-            _startupError = State(initialValue: error.localizedDescription)
-        }
-    }
+    @State private var isPreparing = false
 
     var body: some Scene {
         Window("EnglishOS", id: "main") {
@@ -20,12 +20,15 @@ struct EnglishOSApp: App {
                 if let store {
                     RootView()
                         .environmentObject(store)
+                } else if let startupError {
+                    StartupErrorView(message: startupError) { retry() }
                 } else {
-                    StartupErrorView(message: startupError ?? "无法打开个人学习库")
+                    StartupPreparingView()
                 }
             }
             .frame(minWidth: 1120, minHeight: 700)
             .background(Theme.pageBackground)
+            .task { await prepare() }
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1248, height: 742)
@@ -37,6 +40,14 @@ struct EnglishOSApp: App {
                     store?.quickFocusTick += 1
                 }
                 .keyboardShortcut("k", modifiers: .command)
+            }
+            CommandMenu("2.0") {
+                ForEach(V2Section.allCases) { section in
+                    Button(section.title) { store?.selectV2Section(section) }
+                }
+                Divider()
+                Button("切换到经典视图") { store?.setNavMode(.classic) }
+                Button("切换到 2.0 导航") { store?.setNavMode(.v2) }
             }
             CommandMenu("学习") {
                 Button("继续学习") {
@@ -56,10 +67,50 @@ struct EnglishOSApp: App {
             }
         }
     }
+
+    private func retry() {
+        startupError = nil
+        Task { await prepare() }
+    }
+
+    /// 首窗先出现，引擎与课包在后台构造；重复触发只执行一次。
+    private func prepare() async {
+        guard store == nil, !isPreparing else { return }
+        isPreparing = true
+        defer { isPreparing = false }
+        do {
+            let box = try await Task.detached(priority: .userInitiated) {
+                EngineBox(try AppStore.makeEngine())
+            }.value
+            store = try AppStore(engine: box.engine)
+        } catch {
+            startupError = error.localizedDescription
+        }
+    }
+}
+
+struct StartupPreparingView: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            ProgressView().controlSize(.large)
+            Text("正在准备本机教材与个人学习库…")
+                .font(Theme.bodyFont)
+                .foregroundStyle(Theme.textPrimary)
+            Text("首次启动需要解包课包并核对词库，期间不联网，也不会改动已有学习记录。")
+                .font(Theme.smallFont)
+                .foregroundStyle(Theme.textSecondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 460)
+        }
+        .padding(48)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.pageBackground)
+    }
 }
 
 struct StartupErrorView: View {
     let message: String
+    var onRetry: (() -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 16) {
@@ -77,6 +128,10 @@ struct StartupErrorView: View {
             Text("个人学习库和课包仍保留在本机。请检查磁盘空间或备份后重新打开应用。")
                 .font(Theme.smallFont)
                 .foregroundStyle(Theme.textTertiary)
+            if let onRetry {
+                Button("重试") { onRetry() }
+                    .buttonStyle(PrimaryButtonStyle())
+            }
         }
         .padding(48)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -40,6 +40,8 @@ public struct AttemptRecord: Equatable, Sendable {
     public var difficulty: String
     public var sessionKind: String
     public var sourceFamily: String
+    /// 开题时钉住的内容代，用于作答索引与内容更新判定。
+    public var contentVersion: String
     public var formal: Bool
     public var startedAt: Double
     public var submittedAt: Double?
@@ -184,12 +186,22 @@ public final class LearningService {
         }
     }
 
+    /// 断点续接用：返回该题尚未提交的作答。重新开题会清掉同题草稿与已记录的帮助，
+    /// 因此续接必须复用这条记录，不能再调用 startAttempt。
+    public func openAttempt(questionId: String) -> AttemptRecord? {
+        try? userDB.queue.read { db in
+            guard let row = try Row.fetchOne(db, sql: "SELECT * FROM learning_record WHERE question_id = ? AND submitted_at IS NULL ORDER BY started_at DESC, rowid DESC LIMIT 1", arguments: [questionId]) else { return nil }
+            return self.record(from: row)
+        }
+    }
+
     private func record(from row: Row) -> AttemptRecord {
         let helpRaw: [String] = (optStr(row, "help_json")).flatMap { JSONCoding.decode([String].self, fromString: $0) } ?? []
         return AttemptRecord(
             attemptId: str(row, "attempt_id"), questionId: str(row, "question_id"), lessonId: str(row, "lesson_id"),
             knowledgePointId: str(row, "knowledge_point_id"), ability: Ability(rawValue: str(row, "ability")) ?? .listening,
             difficulty: str(row, "difficulty"), sessionKind: str(row, "session_kind"), sourceFamily: str(row, "source_family"),
+            contentVersion: str(row, "content_version"),
             formal: int(row, "formal") != 0, startedAt: { let v: Double? = row["started_at"]; return v ?? 0 }(),
             submittedAt: { let v: Double? = row["submitted_at"]; return v }(), localDay: str(row, "local_day"),
             firstAnswer: str(row, "first_answer"), answerKind: str(row, "answer_kind"),

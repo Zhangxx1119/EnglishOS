@@ -1,0 +1,776 @@
+{
+ "schema": "englishos.v2-preview/1",
+ "version": "2.0.0",
+ "packId": "EOS2-PREVIEW",
+ "packVersion": "0.1.0",
+ "contentVersionId": "cv.eos2.preview.0.1.0",
+ "status": "editorial-preview",
+ "reviewStatus": "needs-review",
+ "evidenceNote": "全部步骤为 demo 或 selfCheck，只能作为练习，不计入正式成绩。",
+ "lesson": {
+  "lessonID": "eos2.work.u02.l01",
+  "courseID": "EOS2",
+  "title": "确认会议时间",
+  "objective": "在改期后听清新时间并礼貌确认",
+  "level": "A1",
+  "intent": "meeting.confirm",
+  "prerequisites": [
+   "听懂整点",
+   "理解简单请求"
+  ],
+  "budgetMinutes": 60,
+  "wordLinks": [
+   {
+    "candidateId": "V0011",
+    "wordId": "confirm",
+    "meaningId": "m.confirm.1"
+   },
+   {
+    "candidateId": "V0061",
+    "wordId": "meeting",
+    "meaningId": "m.meeting.1"
+   },
+   {
+    "candidateId": "V0065",
+    "wordId": "time",
+    "meaningId": "m.time.1"
+   }
+  ],
+  "steps": [
+   {
+    "stepKey": "u02.s01",
+    "questionID": "q.eos2.u02.s01",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "listening",
+    "evidenceAbility": "listening",
+    "interaction": "choice",
+    "minutes": 8,
+    "prompt": "同事想改到几点？",
+    "family": "u02.time.dialogue",
+    "variantGroup": "u02.teaching",
+    "evidencePolicy": "demo",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K05.22.01",
+     "K05.22.02",
+     "K05.22.03",
+     "K05.22.04",
+     "K05.22.05"
+    ],
+    "hints": [
+     "注意听数字和时间词。",
+     "three this afternoon 是今天下午三点。",
+     "句首是 Can we move the meeting to …"
+    ],
+    "teacherNote": "改期请求的关键是 move … to 后面的时间。先抓数字，再确认是上午还是下午。",
+    "audioLine": 0,
+    "audioZh": "我们能把会议改到今天下午三点吗？",
+    "audioID": "a.eos2.line00",
+    "audioText": "Can we move the meeting to three this afternoon?"
+   },
+   {
+    "stepKey": "u02.s02",
+    "questionID": "q.eos2.u02.s02",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "soundRecognition",
+    "evidenceAbility": "listening",
+    "interaction": "choice",
+    "minutes": 5,
+    "prompt": "confirm 重音在哪里？",
+    "family": "u02.request.phrase",
+    "variantGroup": "u02.teaching",
+    "evidencePolicy": "demo",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K01.03.01",
+     "K01.03.02",
+     "K01.03.03",
+     "K01.03.04"
+    ],
+    "hints": [
+     "注意哪个音节读得更重更长。",
+     "前半拍轻，后半拍重。",
+     "重音在第二个音节：con·FIRM。"
+    ],
+    "teacherNote": "重音位置决定听感。confirm 的重音在第二音节，读请求句时把 firm 读清楚。",
+    "audioLine": 2,
+    "audioZh": "confirm",
+    "audioID": "a.eos2.line02",
+    "audioText": "confirm"
+   },
+   {
+    "stepKey": "u02.s03",
+    "questionID": "q.eos2.u02.s03",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "wordRecognition",
+    "evidenceAbility": "reading",
+    "interaction": "choice",
+    "minutes": 7,
+    "prompt": "Could you confirm the time?",
+    "family": "u02.request.phrase",
+    "variantGroup": "u02.teaching",
+    "evidencePolicy": "demo",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K02.06.01",
+     "K02.06.02",
+     "K02.06.03",
+     "K02.06.04"
+    ],
+    "hints": [
+     "看句子在请求什么动作。",
+     "Could you confirm the time? 是请对方确认时间。",
+     "confirm = 确认。"
+    ],
+    "teacherNote": "同一词在不同句子里可能对应不同义项。这里接 time，表示确认时间。",
+    "wordLinks": [
+     {
+      "candidateId": "V0011",
+      "wordId": "confirm",
+      "meaningId": "m.confirm.1"
+     }
+    ]
+   },
+   {
+    "stepKey": "u02.s04",
+    "questionID": "q.eos2.u02.s04",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "grammar",
+    "evidenceAbility": "reading",
+    "interaction": "choice",
+    "minutes": 8,
+    "prompt": "Could you ___ the meeting time?",
+    "family": "u02.request.phrase",
+    "variantGroup": "u02.teaching",
+    "evidencePolicy": "demo",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K03.13.01",
+     "K03.13.02",
+     "K03.13.03",
+     "K03.13.04",
+     "K03.13.05"
+    ],
+    "hints": [
+     "看 could 后面应该跟什么形式。",
+     "情态动词后接动词原形。",
+     "填 confirm。"
+    ],
+    "teacherNote": "Could you + 动词原形是礼貌请求的骨架。换成 Would you mind 时要接动名词。"
+   },
+   {
+    "stepKey": "u02.s05",
+    "questionID": "q.eos2.u02.s05",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "sentenceAssembly",
+    "evidenceAbility": "writing",
+    "interaction": "assembly",
+    "minutes": 6,
+    "prompt": "请你确认会议时间，好吗？",
+    "family": "u02.request.phrase",
+    "variantGroup": "u02.teaching",
+    "evidencePolicy": "demo",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K04.18.01",
+     "K04.18.02",
+     "K04.18.03",
+     "K04.18.04",
+     "K04.18.05"
+    ],
+    "hints": [
+     "先放表示请求的开头。",
+     "接着是动作 confirm。",
+     "最后是对象 the meeting time 和问号。"
+    ],
+    "teacherNote": "组句先定骨架：请求开头 + 动作 + 对象。语序错了意思会变，撤回重排比猜更快。",
+    "chunks": [
+     "the meeting",
+     "Could",
+     "time?",
+     "confirm",
+     "you"
+    ],
+    "correctOrder": [
+     1,
+     4,
+     3,
+     0,
+     2
+    ]
+   },
+   {
+    "stepKey": "u02.s06",
+    "questionID": "q.eos2.u02.s06",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "speaking",
+    "evidenceAbility": "speaking",
+    "interaction": "speaking",
+    "minutes": 8,
+    "prompt": "听一遍，分意群跟读。",
+    "family": "u02.request.phrase",
+    "variantGroup": "u02.teaching",
+    "evidencePolicy": "selfCheck",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K06.27.01",
+     "K06.27.02",
+     "K06.27.03",
+     "K06.27.04"
+    ],
+    "hints": [
+     "按 Could you / confirm / the meeting time? 分三段读。",
+     "重读 firm 和 time。",
+     "示范：Could you confirm the meeting time?"
+    ],
+    "teacherNote": "这一步只记录你实际开口的练习与自评，不产生发音分数，也不计独立口语成绩。",
+    "audioLine": 1,
+    "audioZh": "你能确认一下会议时间吗？",
+    "checklist": [
+     "我已完整开口说出一句",
+     "说清了请求开头",
+     "说出了确认动作",
+     "说出了会议时间"
+    ],
+    "audioID": "a.eos2.line01",
+    "audioText": "Could you confirm the meeting time?"
+   },
+   {
+    "stepKey": "u02.s07",
+    "questionID": "q.eos2.u02.s07",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "reading",
+    "evidenceAbility": "reading",
+    "interaction": "choice",
+    "minutes": 5,
+    "prompt": "The meeting was at two. It now starts at three.",
+    "family": "u02.time.dialogue",
+    "variantGroup": "u02.teaching",
+    "evidencePolicy": "demo",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K07.32.01",
+     "K07.32.02",
+     "K07.32.03",
+     "K07.32.04"
+    ],
+    "hints": [
+     "找出原来的时间和现在的时间。",
+     "was 是原定，now 是现在。",
+     "两点变三点，推迟一小时。"
+    ],
+    "teacherNote": "读变更先找对比词：was / now。原时间与新时间一比，变化就出来了。"
+   },
+   {
+    "stepKey": "u02.s08",
+    "questionID": "q.eos2.u02.s08",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "writing",
+    "evidenceAbility": "writing",
+    "interaction": "writing",
+    "minutes": 6,
+    "prompt": "请同事确认会议时间。",
+    "family": "u02.request.phrase",
+    "variantGroup": "u02.teaching",
+    "evidencePolicy": "selfCheck",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K08.37.01",
+     "K08.37.02",
+     "K08.37.03",
+     "K08.37.04"
+    ],
+    "hints": [
+     "先写请求开头。",
+     "再写动作 confirm。",
+     "最后写对象 the meeting time。"
+    ],
+    "teacherNote": "写完先自查意图、动作、对象和礼貌程度，再决定自评。参考表达不要求照抄。",
+    "gate": {
+     "requiresLatin": true,
+     "patterns": []
+    },
+    "checklist": [
+     "有明确请求（Could you / Can you / Would you mind）",
+     "有确认动作 confirm",
+     "写明会议时间",
+     "语气礼貌"
+    ]
+   },
+   {
+    "stepKey": "u02.s09",
+    "questionID": "q.eos2.u02.s09",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "intentRecognition",
+    "evidenceAbility": "listening",
+    "interaction": "choice",
+    "minutes": 7,
+    "prompt": "同事提出改期，请确认具体时间。",
+    "family": "u02.time.dialogue",
+    "variantGroup": "u02.teaching",
+    "evidencePolicy": "demo",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K09.42.01",
+     "K09.42.02",
+     "K09.42.03",
+     "K09.42.04",
+     "K09.42.05"
+    ],
+    "hints": [
+     "对方提了时间，你需要确认哪一天。",
+     "Just to confirm 用来核对具体信息。",
+     "选包含 do you mean two today 的那句。"
+    ],
+    "teacherNote": "改期后最容易漏的是日期。用 Just to confirm 把时间说完整，再让对方确认。",
+    "audioLine": 20,
+    "audioZh": "我们两点见可以吗？",
+    "audioID": "a.eos2.line20",
+    "audioText": "Can we meet at two?"
+   }
+  ],
+  "silentSubstitute": {
+   "stepKey": "u02.r01",
+   "questionID": "q.eos2.u02.r01",
+   "objectiveID": "eos2.confirm.meeting",
+   "ability": "writing",
+   "evidenceAbility": "writing",
+   "interaction": "writing",
+   "minutes": 6,
+   "prompt": "请把 “Confirm the time.” 改为礼貌的英文请求。",
+   "family": "u02.request.phrase",
+   "variantGroup": "u02.teaching",
+   "evidencePolicy": "selfCheck",
+   "reviewStatus": "needs-review",
+   "topicsInModule": [
+    "K08.36.01",
+    "K08.36.02",
+    "K08.36.03",
+    "K08.36.04"
+   ],
+   "hints": [
+    "把命令改成请求：加上 Could you。",
+    "Would you mind 后接动名词。",
+    "示范：Could you confirm the time?"
+   ],
+   "teacherNote": "静默改写替代开口练习，意思不变、语气变礼貌。原口语任务保留为待补。",
+   "gate": {
+    "requiresLatin": true,
+    "patterns": [
+     "(could|can|would)\\s+you",
+     "would you mind"
+    ]
+   },
+   "checklist": [
+    "以请求形式开头",
+    "保留 confirm",
+    "保留 the time"
+   ],
+   "substitutesFor": "u02.s06"
+  },
+  "supplementary": [
+   {
+    "stepKey": "u02.x01",
+    "questionID": "q.eos2.u02.x01",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "listening",
+    "evidenceAbility": "listening",
+    "interaction": "choice",
+    "minutes": 5,
+    "prompt": "这段话要求你完成什么？",
+    "family": "u02.deadline.request",
+    "variantGroup": "u02.supplement",
+    "evidencePolicy": "demo",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K05.24.01",
+     "K05.24.02",
+     "K05.24.03",
+     "K05.24.04"
+    ],
+    "hints": [
+     "先抓动作词。",
+     "by five 表示最晚时间。",
+     "动作是 send the report。"
+    ],
+    "teacherNote": "听指令先抓动作和对象，再抓最晚时间。by 和 at 的区别会改变要求。",
+    "audioLine": 6,
+    "audioZh": "请在五点前把报告发给我。",
+    "audioID": "a.eos2.line06",
+    "audioText": "Please send me the report by five."
+   },
+   {
+    "stepKey": "u02.x02",
+    "questionID": "q.eos2.u02.x02",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "listening",
+    "evidenceAbility": "listening",
+    "interaction": "choice",
+    "minutes": 4,
+    "prompt": "听到的是哪两个数字？",
+    "family": "u02.number.pair",
+    "variantGroup": "u02.supplement",
+    "evidencePolicy": "demo",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K05.22.01",
+     "K05.22.02",
+     "K05.22.03",
+     "K05.22.04",
+     "K05.22.05"
+    ],
+    "hints": [
+     "注意尾音是 /n/ 还是元音。",
+     "thirteen 结尾有 /n/。",
+     "是 13 和 30。"
+    ],
+    "teacherNote": "数字听辨靠尾音：thirteen 有 /n/，thirty 以元音结尾。",
+    "audioLine": 14,
+    "audioZh": "你说的是十三还是三十？",
+    "audioID": "a.eos2.line14",
+    "audioText": "Did you say thirteen or thirty?"
+   },
+   {
+    "stepKey": "u02.x03",
+    "questionID": "q.eos2.u02.x03",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "reading",
+    "evidenceAbility": "reading",
+    "interaction": "choice",
+    "minutes": 5,
+    "prompt": "The build failed, so we need more time. 最恰当的进度说明是？",
+    "family": "u02.status.message",
+    "variantGroup": "u02.supplement",
+    "evidencePolicy": "demo",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K03.15.01",
+     "K03.15.02",
+     "K03.15.03",
+     "K03.15.04",
+     "K03.15.05"
+    ],
+    "hints": [
+     "先看发生了什么。",
+     "再说影响是什么。",
+     "选先说 build failed 的那句。"
+    ],
+    "teacherNote": "进度消息的顺序是：先问题，再影响，最后下一步。"
+   },
+   {
+    "stepKey": "u02.x04",
+    "questionID": "q.eos2.u02.x04",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "listening",
+    "evidenceAbility": "listening",
+    "interaction": "choice",
+    "minutes": 4,
+    "prompt": "同事想把会议改到几点？",
+    "family": "u02.time.dialogue",
+    "variantGroup": "u02.transfer",
+    "evidencePolicy": "demo",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K05.22.01",
+     "K05.22.02",
+     "K05.22.03",
+     "K05.22.04",
+     "K05.22.05"
+    ],
+    "hints": [
+     "注意听数字。",
+     "four 是四点。",
+     "改到四点。"
+    ],
+    "teacherNote": "这是同族换题：结构相同、数字不同。已接触过同族材料时只作练习。",
+    "audioLine": 18,
+    "audioZh": "我们能把会议改到四点吗？",
+    "variantOf": "u02.s01",
+    "audioID": "a.eos2.line18",
+    "audioText": "Can we move the meeting to four?"
+   },
+   {
+    "stepKey": "u02.x05",
+    "questionID": "q.eos2.u02.x05",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "grammar",
+    "evidenceAbility": "reading",
+    "interaction": "choice",
+    "minutes": 4,
+    "prompt": "Could you ___ the release date?",
+    "family": "u02.request.phrase",
+    "variantGroup": "u02.transfer",
+    "evidencePolicy": "demo",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K03.13.01",
+     "K03.13.02",
+     "K03.13.03",
+     "K03.13.04",
+     "K03.13.05"
+    ],
+    "hints": [
+     "看 could 后面跟什么。",
+     "情态动词后接原形。",
+     "填 confirm。"
+    ],
+    "teacherNote": "这是同族换题：换了宾语，结构不变。",
+    "variantOf": "u02.s04"
+   }
+  ]
+ },
+ "variants": {
+  "u02.s01": "u02.x04",
+  "u02.s04": "u02.x05"
+ },
+ "budgets": {
+  "5": [
+   "u02.s02"
+  ],
+  "15": [
+   "u02.s01",
+   "u02.s03"
+  ],
+  "30": [
+   "u02.s01",
+   "u02.s04",
+   "u02.s06",
+   "u02.s08"
+  ],
+  "60": [
+   "u02.s01",
+   "u02.s02",
+   "u02.s03",
+   "u02.s04",
+   "u02.s05",
+   "u02.s06",
+   "u02.s07",
+   "u02.s08",
+   "u02.s09"
+  ]
+ },
+ "silentSubstitutes": {
+  "u02.s06": "u02.r01"
+ },
+ "placement": {
+  "steps": [
+   "u02.x02",
+   "u02.x01",
+   "u02.x03"
+  ],
+  "note": "三道客观题，只给建议起点；说写分项保持未评估。"
+ },
+ "levels": [
+  {
+   "id": "L0",
+   "title": "起步",
+   "focus": "音节和数字",
+   "task": "分辨 13 与 30",
+   "startStep": "u02.x02"
+  },
+  {
+   "id": "A1",
+   "title": "入门",
+   "focus": "请求澄清",
+   "task": "确认会议时间",
+   "startStep": "u02.s01"
+  },
+  {
+   "id": "A2",
+   "title": "基础",
+   "focus": "日期与期限",
+   "task": "听懂截止时间",
+   "startStep": "u02.x01"
+  },
+  {
+   "id": "B1",
+   "title": "独立",
+   "focus": "说明问题",
+   "task": "汇报构建失败",
+   "startStep": "u02.x03"
+  },
+  {
+   "id": "B2",
+   "title": "工作沟通",
+   "focus": "方案讨论",
+   "task": "协商测试范围",
+   "startStep": null
+  },
+  {
+   "id": "C1",
+   "title": "进阶",
+   "focus": "观点整合",
+   "task": "主持技术评审",
+   "startStep": null
+  },
+  {
+   "id": "C2",
+   "title": "精通",
+   "focus": "语域与隐含意义",
+   "task": "跨文化谈判",
+   "startStep": null
+  }
+ ],
+ "units": [
+  {
+   "id": "U01",
+   "task": "没听清时请求重复",
+   "key": "Could you repeat that?",
+   "grammar": "情态动词",
+   "transfer": "电话里核对名字",
+   "status": "planned"
+  },
+  {
+   "id": "U02",
+   "task": "确认时间",
+   "key": "Could you confirm …?",
+   "grammar": "问句",
+   "transfer": "核对评审时间与时区",
+   "status": "editorial-preview",
+   "lessonID": "eos2.work.u02.l01"
+  },
+  {
+   "id": "U03",
+   "task": "确认范围",
+   "key": "Do you mean …?",
+   "grammar": "指代",
+   "transfer": "排除一个不在范围内的需求",
+   "status": "planned"
+  },
+  {
+   "id": "U04",
+   "task": "报告进度",
+   "key": "We are working on …",
+   "grammar": "进行时",
+   "transfer": "说明当前阻塞项",
+   "status": "planned"
+  },
+  {
+   "id": "U05",
+   "task": "说明故障",
+   "key": "The build failed because …",
+   "grammar": "过去时与原因",
+   "transfer": "解释影响和应急措施",
+   "status": "planned"
+  },
+  {
+   "id": "U06",
+   "task": "商量延期",
+   "key": "Can we move … to …?",
+   "grammar": "时间介词",
+   "transfer": "改期后写跟进消息",
+   "status": "planned"
+  },
+  {
+   "id": "U07",
+   "task": "确认数据",
+   "key": "Does this include …?",
+   "grammar": "数量和限定",
+   "transfer": "核对库存口径和时间范围",
+   "status": "planned"
+  },
+  {
+   "id": "U08",
+   "task": "协调发布",
+   "key": "If the tests pass …",
+   "grammar": "条件",
+   "transfer": "带条件地承诺下一次更新时间",
+   "status": "planned"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "scene.eos2.meeting",
+   "moduleID": "K09.42",
+   "category": "会议",
+   "title": "会议改期",
+   "context": "与 Alex 敲定会议时间",
+   "note": "场景选择计为理解练习，不产生口语成绩。",
+   "rounds": [
+    {
+     "prompt": "Can we meet at two?",
+     "promptZh": "我们两点见可以吗？",
+     "options": [
+      "Sure. Two today?",
+      "We shipped it yesterday."
+     ],
+     "correct": 0,
+     "explanationZh": "先确认具体时间，再决定是否结束对话。",
+     "audioID": "a.eos2.line20"
+    },
+    {
+     "prompt": "Yes, two this afternoon.",
+     "promptZh": "对，今天下午两点。",
+     "options": [
+      "Great. See you then.",
+      "What color is it?"
+     ],
+     "correct": 0,
+     "explanationZh": "确认具体时间后，用 See you then 结束对话。"
+    }
+   ]
+  },
+  {
+   "id": "scene.eos2.release",
+   "moduleID": "K09.43",
+   "category": "开发",
+   "title": "确认发布计划",
+   "context": "提出测试条件，再确认日期",
+   "note": "场景选择计为理解练习，不产生口语成绩。",
+   "rounds": [
+    {
+     "prompt": "Can we deploy on Friday?",
+     "promptZh": "我们周五能发布吗？",
+     "options": [
+      "The screen is blue.",
+      "Yes, if the tests pass."
+     ],
+     "correct": 1,
+     "explanationZh": "先用 if 说明条件。",
+     "audioID": "a.eos2.line21"
+    },
+    {
+     "prompt": "When will you have the results?",
+     "promptZh": "你什么时候能拿到结果？",
+     "options": [
+      "I will update you by noon.",
+      "Yes, the coffee is hot."
+     ],
+     "correct": 0,
+     "explanationZh": "再用 by 交代最晚更新时间。"
+    }
+   ]
+  },
+  {
+   "id": "scene.eos2.daily",
+   "moduleID": "K09.41",
+   "category": "生活",
+   "title": "接待来访同事",
+   "context": "听懂需要并回应",
+   "note": "场景选择计为理解练习，不产生口语成绩。",
+   "rounds": [
+    {
+     "prompt": "Could I have a glass of water, please?",
+     "promptZh": "能给我一杯水吗？",
+     "options": [
+      "Of course. Still or sparkling?",
+      "No, I am a developer."
+     ],
+     "correct": 0,
+     "explanationZh": "先答应，再确认需求。",
+     "audioID": "a.eos2.line22"
+    },
+    {
+     "prompt": "Still, please.",
+     "promptZh": "不含气的，谢谢。",
+     "options": [
+      "What is the deadline?",
+      "Here you go."
+     ],
+     "correct": 1,
+     "explanationZh": "still water 是不含气的水。递给对方时可以说 Here you go。"
+    }
+   ]
+  }
+ ]
+}

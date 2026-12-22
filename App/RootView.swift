@@ -83,6 +83,26 @@ struct RootView: View {
             CourseDetailView(courseId: id)
         case .review:
             ReviewView()
+        case .v2Today:
+            V2TodayView()
+        case .v2Courses:
+            V2CoursesView()
+        case .v2Unit(let id):
+            V2UnitView(unitID: id)
+        case .v2Specialty:
+            V2SpecialtyView()
+        case .v2Scenes:
+            V2ScenesView()
+        case .v2Scene(let id):
+            V2SceneView(sceneID: id)
+        case .v2Teacher:
+            V2TeacherView()
+        case .v2Center:
+            V2CenterView()
+        case .v2Settings:
+            V2SettingsView()
+        case .v2Step(let id):
+            V2StepView(stepID: id)
         }
     }
 }
@@ -161,6 +181,11 @@ struct SidebarView: View {
             brand.padding(.top, 54).padding(.horizontal, 20).padding(.bottom, 20)
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 3) {
+                    sectionLabel("2.0 导航")
+                    ForEach(V2Section.allCases) { item in
+                        v2SidebarButton(item)
+                    }
+                    sectionLabel("经典视图").padding(.top, 14)
                     sectionLabel("学习")
                     sidebarButton(.today)
                     sidebarButton(.wordbook)
@@ -209,7 +234,7 @@ struct SidebarView: View {
     }
 
     private func sidebarButton(_ item: SidebarItem) -> some View {
-        let selected = store.sidebarSelection == item
+        let selected = store.isClassicPage && store.sidebarSelection == item
         return Button {
             store.selectSidebar(item)
         } label: {
@@ -230,6 +255,30 @@ struct SidebarView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("sidebar.\(item.rawValue)")
+    }
+
+    private func v2SidebarButton(_ item: V2Section) -> some View {
+        let selected = !store.isClassicPage && store.v2SectionSelection == item
+        return Button {
+            store.selectV2Section(item)
+        } label: {
+            HStack(spacing: 11) {
+                Image(systemName: item.symbol)
+                    .font(.system(size: 15, weight: .medium))
+                    .frame(width: 20)
+                Text(item.title)
+                    .font(.system(size: 15, weight: selected ? .semibold : .regular))
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(selected ? Theme.accent : Theme.textSecondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .background(selected ? Theme.selection : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("sidebar.v2.\(item.rawValue)")
     }
 
     private var footer: some View {

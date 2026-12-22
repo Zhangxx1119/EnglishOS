@@ -432,6 +432,7 @@ public struct VocabularyAttemptStart: Equatable, Sendable {
     public var materialFamily: String? = nil
     public var contentVersion: String = ""
     public var promptVersion: String = ""
+    public var textExposed: Bool = false
 }
 
 public struct VocabularyAttemptOutcome: Equatable, Sendable {
@@ -1091,6 +1092,7 @@ public final class VocabularyService {
         let hasHelp = !helpJSON.isEmpty && helpJSON != "[]"
         let storedPrompt = str(row, "prompt")
         let prompt = storedPrompt.isEmpty ? defaultPrompt(taskType: taskType, candidate: candidate, attemptId: str(row, "attempt_id")) : storedPrompt
+        let textExposed = helpJSON.contains("\"text_revealed\"")
         return VocabularyAttemptStart(
             attemptId: str(row, "attempt_id"), wordId: candidate.wordId, meaningId: sense.meaningId,
             lemma: candidate.headword, pos: sense.pos, cn: sense.cn, phonetic: phonetic, audioId: audioId,
@@ -1104,7 +1106,7 @@ public final class VocabularyService {
             hintShown: int(row, "hint_shown") != 0 || hasHelp, helpUsed: int(row, "help_used") != 0 || hasHelp,
             audioPlayed: int(row, "audio_played") != 0, planId: optStr(row, "plan_id"),
             materialFamily: optStr(row, "material_family"), contentVersion: str(row, "content_version"),
-            promptVersion: str(row, "prompt_version")
+            promptVersion: str(row, "prompt_version"), textExposed: textExposed
         )
     }
 
@@ -1113,7 +1115,7 @@ public final class VocabularyService {
     }
 
     /// 开始或恢复一次词汇作答：同一 plan/材料族/义项/能力 的未提交草稿恢复原 attemptId、选项、输入与提示。
-    public func startAttempt(task: VocabularyTask, catalog content: ContentCatalog, now: Date = Date(), planId: String?, materialFamily: String?, promptVersion: String = "p1", contentVersion: String? = nil, customCorrectAnswer: String? = nil, customWrongAnswers: [String] = [], customPrompt: String? = nil, customScenario: String? = nil, audioIdOverride: String? = nil) throws -> VocabularyAttemptStart {
+    public func startAttempt(task: VocabularyTask, catalog content: ContentCatalog, now: Date = Date(), planId: String?, materialFamily: String?, promptVersion: String = "p1", contentVersion: String? = nil, customCorrectAnswer: String? = nil, customWrongAnswers: [String] = [], customPrompt: String? = nil, customScenario: String? = nil, audioIdOverride: String? = nil, forceExposure: Bool = false) throws -> VocabularyAttemptStart {
         guard let info = self.catalog.meaningInfo(meaningId: task.meaningId) else { throw VocabularyError.meaningNotFound(task.meaningId) }
         let candidate = info.candidate
         let sense = info.sense
@@ -1179,10 +1181,21 @@ public final class VocabularyService {
                 expectedAnswer = choice.collocation.text
                 prompt = customPrompt ?? defaultPrompt(taskType: .collocation, candidate: candidate, attemptId: attemptId, collocation: choice.collocation)
             }
+            let initialHelpJSON: String
+            if forceExposure {
+                let event: [String: Any] = ["kind": "text_revealed", "detail": materialFamily ?? "", "at": now.timeIntervalSince1970]
+                if let data = try? JSONSerialization.data(withJSONObject: [event], options: []), let json = String(data: data, encoding: .utf8) {
+                    initialHelpJSON = json
+                } else {
+                    initialHelpJSON = "[]"
+                }
+            } else {
+                initialHelpJSON = "[]"
+            }
             try db.execute(sql: """
                 INSERT INTO vocabulary_attempt(attempt_id, meaning_id, word_id, ability, difficulty, session_kind, task_type, source_scenario, is_new, local_day, started_at, draft_key, plan_id, material_family, content_version, prompt_version, prompt, options_json, correct_index, expected_answer, selected_index, draft_text, hint_shown, help_used, help_json, audio_played, updated_at, review_auto)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,'',0,0,'[]',0,?,?)
-                """, arguments: [attemptId, sense.meaningId, candidate.wordId, task.taskType.ability.rawValue, Self.difficulty, sessionKind, task.taskType.rawValue, scenario, isNew ? 1 : 0, day, now.timeIntervalSince1970, draftKey, planId, materialFamily, resolvedContentVersion, promptVersion, prompt, JSONCoding.encodeString(options), correctIndex, expectedAnswer, now.timeIntervalSince1970, reviewAuto])
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,'',?,?,?,0,?,?)
+                """, arguments: [attemptId, sense.meaningId, candidate.wordId, task.taskType.ability.rawValue, Self.difficulty, sessionKind, task.taskType.rawValue, scenario, isNew ? 1 : 0, day, now.timeIntervalSince1970, draftKey, planId, materialFamily, resolvedContentVersion, promptVersion, prompt, JSONCoding.encodeString(options), correctIndex, expectedAnswer, forceExposure ? 1 : 0, forceExposure ? 1 : 0, initialHelpJSON, now.timeIntervalSince1970, reviewAuto])
             savedRow = try Row.fetchOne(db, sql: "SELECT * FROM vocabulary_attempt WHERE attempt_id = ?", arguments: [attemptId])
         }
         guard let row = savedRow else { throw VocabularyError.attemptNotFound("draft") }
@@ -1221,7 +1234,7 @@ public final class VocabularyService {
         }
     }
 
-    public func submitAttempt(attemptId: String, answer: String?, selfRating: String? = nil, helpUsed: Bool = false, catalog content: ContentCatalog, now: Date = Date()) throws -> VocabularyAttemptOutcome {
+    public func submitAttempt(attemptId: String, answer: String?, selfRating: String? = nil, helpUsed: Bool = false, catalog content: ContentCatalog, now: Date = Date(), transactionHook: ((Database) throws -> Void)? = nil) throws -> VocabularyAttemptOutcome {
         let initialRow: Row = try userDB.queue.read { db in
             guard let r = try Row.fetchOne(db, sql: "SELECT * FROM vocabulary_attempt WHERE attempt_id = ?", arguments: [attemptId]) else {
                 throw VocabularyError.attemptNotFound(attemptId)
@@ -1320,6 +1333,7 @@ public final class VocabularyService {
             }
             let receipt = VocabularyReceipt(classification: classification.rawValue, correct: correct, answer: trimmedAnswer, selfRating: rating, nextDueDay: dueDay, intervalDays: intervalDays)
             try db.execute(sql: "UPDATE vocabulary_attempt SET receipt_json = ? WHERE attempt_id = ?", arguments: [JSONCoding.encodeString(receipt), attemptId])
+            try transactionHook?(db)
             receiptDue = dueDay
             receiptInterval = intervalDays
             hasReceipt = true

@@ -208,11 +208,68 @@ struct ResourceCenterView: View {
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+            week1AudioCoverageCard
             VStack(spacing: 8) {
                 ForEach(store.packResourceInfos) { pack in
                     packRow(pack)
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var week1AudioCoverageCard: some View {
+        if let coverage = store.week1AudioCoverage, coverage.totalWords > 0 {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    Text("首周词头发音覆盖")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Theme.textPrimary)
+                    StatusBadge(
+                        text: "\(coverage.wordAvailable)/\(coverage.totalWords) 词头 · \(coverage.exampleAvailable)/\(coverage.totalExamples) 例句",
+                        foreground: coverage.isComplete ? Theme.greenText : Theme.amberText,
+                        background: coverage.isComplete ? Theme.greenSoft : Theme.amberBg
+                    )
+                    Spacer()
+                }
+                Text("词头与例句发音分别计数，例句播放不会算作词头播放。")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.textSecondary)
+                if coverage.isComplete {
+                    Text("首周 60/60 词头与 60/60 例句音频齐全（需离线实播确认）。")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.greenText)
+                } else {
+                    Text("缺少 \(coverage.missingWordCount) 个词头发音，按来源课包分组：")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Theme.amberText)
+                    ForEach(coverage.missingGroups) { group in
+                        HStack(alignment: .top, spacing: 8) {
+                            Text(group.pack)
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(Theme.accent)
+                                .frame(width: 44, alignment: .leading)
+                            Text("\(group.words.count) 词：\(group.words.joined(separator: "、"))")
+                                .font(.system(size: 12))
+                                .foregroundStyle(Theme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityIdentifier("resources.week1Audio.\(group.pack)")
+                    }
+                    HStack(spacing: 8) {
+                        Button("导入本地资源包补装（B02–B08 / B15）") { store.showPackImporter = true }
+                            .buttonStyle(SecondaryButtonStyle())
+                            .accessibilityIdentifier("resources.week1Audio.import")
+                        Text("补装失败会保留现有课包与进度；无需复制词条到其他包。")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.textTertiary)
+                    }
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(Theme.cardMuted)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
     }
 

@@ -96,7 +96,7 @@ final class VocabularyCatalogTests: XCTestCase {
         let eng = try engine()
         XCTAssertTrue(eng.packs.startupWarnings.isEmpty, "\(eng.packs.startupWarnings)")
         let active = eng.packs.activationRows(status: "active")
-        XCTAssertTrue(active.contains { $0.packId == "VOCAB-CORE" && $0.packVersion == "1.2.0" })
+        XCTAssertTrue(active.contains { $0.packId == "VOCAB-CORE" && $0.packVersion == "1.2.2" })
         let dictPack = try XCTUnwrap(eng.catalog.packs.first { $0.activation.packId == "VOCAB-CORE" })
         XCTAssertEqual(dictPack.database.info.resourceType, "dictionary")
         XCTAssertEqual(dictPack.database.info.formatVersion, 2)

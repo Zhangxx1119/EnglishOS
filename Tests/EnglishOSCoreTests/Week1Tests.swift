@@ -526,8 +526,9 @@ final class P0AndWeek1Tests: XCTestCase {
         XCTAssertEqual(Week1Service.evaluateMessage(text: "I'll book room forty.", record: record1), .incorrect)
         XCTAssertEqual(Week1Service.evaluateMessage(text: "I will book the room.", record: record1), .pending)
         let result = try eng.week1.submitTransfer(attemptId: start.attemptId, oralText: record1.oral[0], messageText: record1.message, recordingAvailable: true, catalog: eng.catalog, now: d0.addingTimeInterval(60))
-        XCTAssertEqual(result.classification, .accepted)
-        XCTAssertEqual(result.oralStatus, .accepted)
+        XCTAssertEqual(result.classification, .notEvaluated)
+        XCTAssertEqual(result.oralStatus, .notEvaluated)
+        XCTAssertEqual(result.oralMatchStatus, .accepted)
         XCTAssertEqual(result.messageStatus, .accepted)
         XCTAssertEqual(result.script, record1.script)
         XCTAssertEqual(result.reject, record1.reject)
@@ -537,7 +538,7 @@ final class P0AndWeek1Tests: XCTestCase {
         XCTAssertTrue(result.isUnseen)
         let duplicate = try eng.week1.submitTransfer(attemptId: start.attemptId, oralText: "changed", messageText: "changed", catalog: eng.catalog, now: d0)
         XCTAssertTrue(duplicate.alreadyExisted)
-        XCTAssertEqual(duplicate.classification, .accepted)
+        XCTAssertEqual(duplicate.classification, .notEvaluated)
         XCTAssertEqual(duplicate.oralText, record1.oral[0])
         // 无录音条件打字：口语未评估，不能用写作替代
         let secondFamily = session.families[1]
@@ -549,7 +550,7 @@ final class P0AndWeek1Tests: XCTestCase {
         XCTAssertEqual(typed.oralStatus, .notEvaluated)
         XCTAssertEqual(typed.messageStatus, .accepted)
         XCTAssertEqual(typed.classification, .notEvaluated)
-        XCTAssertTrue(typed.statusNote.contains("没有录音条件"), typed.statusNote)
+        XCTAssertTrue(typed.statusNote.contains("未评估"), typed.statusNote)
         // 跳过口语同样不能由短消息替代评估
         let thirdFamily = session.families[2]
         let third = try eng.week1.startTransfer(family: thirdFamily, sessionId: session.sessionId, catalog: eng.catalog, now: d0)

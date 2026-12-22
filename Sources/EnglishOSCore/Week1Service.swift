@@ -7,15 +7,40 @@ public enum Week1Error: Error, LocalizedError, Equatable {
     case familyNotFound(String)
     case sessionNotFound(String)
     case audioNotPlayed
+    case bindingMismatch(String)
+    case dayMismatch(expected: Int, actual: Int)
 
     public var errorDescription: String? {
         switch self {
         case .contentMissing: return "首周课程包尚未安装，请在资源中心导入"
         case .dayLocked(let day): return "第 \(day) 天尚未解锁，请先完成前一天的全部听辨材料"
-        case .familyNotFound(let family): return "找不到复测材料 \(family)"
+        case .familyNotFound(let family): return "找不到复测材料或听辨材料 \(family)"
         case .sessionNotFound(let id): return "找不到复测会话 \(id)"
         case .audioNotPlayed: return "请先播放复测音频并确认播放成功后，再提交"
+        case .bindingMismatch(let detail): return "作答绑定校验失败：\(detail)"
+        case .dayMismatch(let expected, let actual): return "材料日序不匹配：应为 D\(expected)，实际传入 D\(actual)"
         }
+    }
+}
+
+public enum Week1OralEvidenceSource: String, Codable, Equatable, Sendable {
+    case recognition
+    case humanReview
+}
+
+public struct Week1OralEvidence: Codable, Equatable, Sendable {
+    public var attemptId: String
+    public var recordingVersion: Int
+    public var recognizedText: String
+    public var source: Week1OralEvidenceSource
+    public var manuallyEdited: Bool
+
+    public init(attemptId: String, recordingVersion: Int, recognizedText: String, source: Week1OralEvidenceSource, manuallyEdited: Bool = false) {
+        self.attemptId = attemptId
+        self.recordingVersion = recordingVersion
+        self.recognizedText = recognizedText
+        self.source = source
+        self.manuallyEdited = manuallyEdited
     }
 }
 
@@ -47,6 +72,8 @@ public struct Week1DayProgress: Identifiable, Equatable, Sendable {
     public var cardTotal: Int
     public var dialogueHeard: Bool
     public var remainingListening: Int { max(0, listeningTotal - listeningDone - listeningSkipped) }
+    /// 真正完成全部听辨（不含跳过/文字替代）才为 true；`completed` 仅表示材料已处理、可继续。
+    public var fullyDone: Bool { listeningTotal > 0 && listeningDone >= listeningTotal }
 }
 
 public struct Week1ProgressSummary: Equatable, Sendable {
@@ -65,6 +92,23 @@ public struct Week1CardMediaInfo: Equatable, Sendable {
     public var exampleAudioAvailable: Bool
     public var wordSourcePack: String?
     public var missingWordAudioHint: String?
+}
+
+public struct Week1AudioDependency: Identifiable, Equatable, Sendable {
+    public var id: String { pack }
+    public var pack: String
+    public var words: [String]
+    public var candidateIds: [String]
+}
+
+public struct Week1AudioCoverage: Equatable, Sendable {
+    public var wordAvailable: Int
+    public var totalWords: Int
+    public var exampleAvailable: Int
+    public var totalExamples: Int
+    public var missingGroups: [Week1AudioDependency]
+    public var isComplete: Bool { totalWords > 0 && wordAvailable == totalWords && exampleAvailable == totalExamples }
+    public var missingWordCount: Int { max(0, totalWords - wordAvailable) }
 }
 
 public struct Week1ListeningBreakpoint: Equatable, Sendable {
@@ -135,6 +179,9 @@ public struct Week1TransferResult: Equatable, Sendable {
     public var must: [String]
     public var oralAccepted: [String]
     public var alreadyExisted: Bool
+    public var oralExplanation: String = ""
+    public var messageExplanation: String = ""
+    public var reliableOralEvidence: Bool = false
 }
 
 /// 首周 6 天课程与第 7 天综合复测：课程只从独立 WEEK1 内容库读取，个人进度写入 english_user.db。
@@ -148,6 +195,9 @@ public final class Week1Service {
         var messageStatus: String
         var recordingAvailable: Bool
         var statusNote: String
+        var oralExplanation: String? = nil
+        var messageExplanation: String? = nil
+        var reliableOralEvidence: Bool? = nil
     }
 
     private struct ProgressRow {
@@ -231,6 +281,38 @@ public final class Week1Service {
             exampleAudioAvailable: exampleAvailable,
             wordSourcePack: candidate?.sourcePack,
             missingWordAudioHint: hint
+        )
+    }
+
+    /// 词头发音与例句发音分开统计；缺失词头按来源课包分组列出，供资源中心补装。
+    public func audioCoverage(catalog: ContentCatalog) -> Week1AudioCoverage {
+        let allCards = catalog.week1Cards()
+        var wordAvailable = 0
+        var exampleAvailable = 0
+        var grouped: [String: (words: [String], ids: [String])] = [:]
+        for card in allCards {
+            let media = cardMedia(card: card, catalog: catalog)
+            if media.wordAudioAvailable {
+                wordAvailable += 1
+            } else {
+                let pack = (media.wordSourcePack?.isEmpty == false) ? media.wordSourcePack! : "VOCAB-CORE"
+                var entry = grouped[pack] ?? ([], [])
+                entry.words.append(card.lemma)
+                entry.ids.append(card.candidateId)
+                grouped[pack] = entry
+            }
+            if media.exampleAudioAvailable {
+                exampleAvailable += 1
+            }
+        }
+        let groups = grouped.keys.sorted().map { pack in
+            let value = grouped[pack] ?? ([], [])
+            return Week1AudioDependency(pack: pack, words: value.words, candidateIds: value.ids)
+        }
+        return Week1AudioCoverage(
+            wordAvailable: wordAvailable, totalWords: allCards.count,
+            exampleAvailable: exampleAvailable, totalExamples: allCards.count,
+            missingGroups: groups
         )
     }
 
@@ -358,8 +440,18 @@ public final class Week1Service {
 
     // MARK: - Listening attempts (shared vocabulary attempt storage)
 
+    private func listeningDay(for record: Week1ListeningRecord, catalog: ContentCatalog) -> Int? {
+        catalog.week1Cards().first { $0.meaningId == record.meaningId }?.day
+    }
+
+    private func hasListeningExposure(family: String) -> Bool {
+        progressRows().contains { $0.kind == "listening_exposure" && $0.itemId == family && $0.state == "revealed" }
+    }
+
     public func startListeningAttempt(family: String, day: Int, catalog: ContentCatalog, now: Date = Date()) throws -> VocabularyAttemptStart {
         guard let record = listeningRecord(family: family, catalog: catalog) else { throw Week1Error.familyNotFound(family) }
+        guard let expectedDay = listeningDay(for: record, catalog: catalog) else { throw Week1Error.familyNotFound(family) }
+        guard expectedDay == day else { throw Week1Error.dayMismatch(expected: expectedDay, actual: day) }
         guard let info = vocabulary.catalog.meaningInfo(meaningId: record.meaningId) else { throw VocabularyError.meaningNotFound(record.meaningId) }
         let candidate = info.candidate
         let sense = info.sense
@@ -370,11 +462,13 @@ public final class Week1Service {
             taskType: .listening, ability: .listening, isNew: false, isReview: false,
             reviewTaskId: nil, dueDay: nil, intervalDays: 0, reason: "首周 D\(day) 听辨"
         )
+        let forceExposure = hasListeningExposure(family: family)
         return try vocabulary.startAttempt(
             task: task, catalog: catalog, now: now, planId: "week1", materialFamily: family,
             promptVersion: "w1-listening-p1", contentVersion: week1Version(catalog: catalog),
             customCorrectAnswer: record.correctZh, customWrongAnswers: [record.distractorZh],
-            customPrompt: "这句话表达了什么？", customScenario: family, audioIdOverride: record.audioId
+            customPrompt: "这句话表达了什么？", customScenario: family, audioIdOverride: record.audioId,
+            forceExposure: forceExposure
         )
     }
 
@@ -382,10 +476,71 @@ public final class Week1Service {
         vocabulary.markAudioPlayed(attemptId: attemptId, now: now)
     }
 
+    /// 展示原文前调用：把暴露事件与材料记录写入同一事务；失败时调用方不得展示原文。
+    @discardableResult
+    public func recordListeningTextExposure(attemptId: String, family: String, catalog: ContentCatalog, now: Date = Date()) throws -> Int {
+        guard let record = listeningRecord(family: family, catalog: catalog) else { throw Week1Error.familyNotFound(family) }
+        guard let day = listeningDay(for: record, catalog: catalog) else { throw Week1Error.familyNotFound(family) }
+        struct ExposureEvent: Codable { var kind: String; var detail: String?; var at: Double }
+        let dayKey = DayClock.dayKey(for: now)
+        let nowTS = now.timeIntervalSince1970
+        return try userDB.queue.write { db in
+            guard let row = try Row.fetchOne(db, sql: "SELECT * FROM vocabulary_attempt WHERE attempt_id = ?", arguments: [attemptId]) else {
+                throw VocabularyError.attemptNotFound(attemptId)
+            }
+            guard optDouble(row, "submitted_at") == nil else {
+                throw Week1Error.bindingMismatch("作答已提交，不能再记录原文暴露")
+            }
+            guard str(row, "plan_id") == "week1", str(row, "material_family") == family, str(row, "task_type") == VocabularyTaskType.listening.rawValue else {
+                throw Week1Error.bindingMismatch("attempt \(attemptId) 不属于材料 \(family)")
+            }
+            var events = JSONCoding.decode([ExposureEvent].self, fromString: str(row, "help_json")) ?? []
+            if !events.contains(where: { $0.kind == "text_revealed" }) {
+                events.append(ExposureEvent(kind: "text_revealed", detail: family, at: nowTS))
+            }
+            try db.execute(sql: "UPDATE vocabulary_attempt SET help_json = ?, help_used = 1, hint_shown = 1, updated_at = ? WHERE attempt_id = ? AND submitted_at IS NULL", arguments: [JSONCoding.encodeString(events), nowTS, attemptId])
+            guard db.changesCount == 1 else {
+                throw Week1Error.bindingMismatch("作答状态已变化，原文暴露未记录")
+            }
+            try Self.upsertProgress(db: db, day: day, kind: "listening_exposure", itemId: family, state: "revealed", dayKey: dayKey, now: now)
+            return day
+        }
+    }
+
+    public func isListeningTextExposed(attemptId: String, family: String? = nil) -> Bool {
+        let exposedInAttempt: Bool = (try? userDB.queue.read { db -> Bool in
+            guard let help = try String.fetchOne(db, sql: "SELECT help_json FROM vocabulary_attempt WHERE attempt_id = ?", arguments: [attemptId]) else { return false }
+            return help.contains("\"text_revealed\"")
+        }) ?? false
+        if exposedInAttempt { return true }
+        if let family {
+            return hasListeningExposure(family: family)
+        }
+        return false
+    }
+
     public func submitListeningAttempt(attemptId: String, family: String, day: Int, answer: String?, helpUsed: Bool = false, catalog: ContentCatalog, now: Date = Date()) throws -> VocabularyAttemptOutcome {
-        let outcome = try vocabulary.submitAttempt(attemptId: attemptId, answer: answer, helpUsed: helpUsed, catalog: catalog, now: now)
-        recordListeningDone(day: day, family: family, now: now)
-        return outcome
+        guard let record = listeningRecord(family: family, catalog: catalog) else { throw Week1Error.familyNotFound(family) }
+        guard let expectedDay = listeningDay(for: record, catalog: catalog) else { throw Week1Error.familyNotFound(family) }
+        guard expectedDay == day else { throw Week1Error.dayMismatch(expected: expectedDay, actual: day) }
+        let attemptRow: Row = try userDB.queue.read { db in
+            guard let row = try Row.fetchOne(db, sql: "SELECT * FROM vocabulary_attempt WHERE attempt_id = ?", arguments: [attemptId]) else {
+                throw VocabularyError.attemptNotFound(attemptId)
+            }
+            return row
+        }
+        guard str(attemptRow, "plan_id") == "week1",
+              str(attemptRow, "material_family") == family,
+              str(attemptRow, "task_type") == VocabularyTaskType.listening.rawValue else {
+            throw Week1Error.bindingMismatch("attempt \(attemptId) 与 family \(family) 不匹配")
+        }
+        let dayKey = DayClock.dayKey(for: now)
+        return try vocabulary.submitAttempt(
+            attemptId: attemptId, answer: answer, helpUsed: helpUsed, catalog: catalog, now: now,
+            transactionHook: { db in
+                try Self.upsertProgress(db: db, day: day, kind: "listening", itemId: family, state: "done", dayKey: dayKey, now: now)
+            }
+        )
     }
 
     public func listeningFeedback(outcome: VocabularyAttemptOutcome, catalog: ContentCatalog) -> String {
@@ -403,6 +558,8 @@ public final class Week1Service {
     @discardableResult
     public func submitListeningTextPractice(day: Int, family: String, answer: String, catalog: ContentCatalog, now: Date = Date()) throws -> Bool {
         guard let record = listeningRecord(family: family, catalog: catalog) else { throw Week1Error.familyNotFound(family) }
+        guard let expectedDay = listeningDay(for: record, catalog: catalog) else { throw Week1Error.familyNotFound(family) }
+        guard expectedDay == day else { throw Week1Error.dayMismatch(expected: expectedDay, actual: day) }
         guard let info = vocabulary.catalog.meaningInfo(meaningId: record.meaningId) else { throw VocabularyError.meaningNotFound(record.meaningId) }
         let candidate = info.candidate
         let sense = info.sense
@@ -599,7 +756,7 @@ public final class Week1Service {
         }
     }
 
-    public func submitTransfer(attemptId: String, oralText: String?, messageText: String?, oralSkipped: Bool = false, recordingAvailable: Bool = false, catalog: ContentCatalog, now: Date = Date()) throws -> Week1TransferResult {
+    public func submitTransfer(attemptId: String, oralText: String?, messageText: String?, oralSkipped: Bool = false, recordingAvailable: Bool = false, oralEvidence: Week1OralEvidence? = nil, catalog: ContentCatalog, now: Date = Date()) throws -> Week1TransferResult {
         let initial = transferRow(attemptId: attemptId)
         guard let initialRow = initial else { throw Week1Error.familyNotFound(attemptId) }
         let family = str(initialRow, "family")
@@ -618,10 +775,40 @@ public final class Week1Service {
             let storedMessage = messageText ?? str(row, "message_text")
             let trimmedOral = oralSkipped ? "" : storedOral.trimmingCharacters(in: .whitespacesAndNewlines)
             let trimmedMessage = storedMessage.trimmingCharacters(in: .whitespacesAndNewlines)
-            let oralMatch = Self.evaluateOral(text: trimmedOral, record: record)
-            let messageStatus = Self.evaluateMessage(text: trimmedMessage, record: record)
-            let oralAvailable = !trimmedOral.isEmpty && !oralSkipped
-            let oralStatus: Week1Evaluation = oralAvailable ? (recordingAvailable ? oralMatch : .notEvaluated) : .notEvaluated
+            let oralTypedDetail = Self.evaluateOralDetailed(text: trimmedOral, record: record)
+            let messageDetail = Self.evaluateMessageDetailed(text: trimmedMessage, record: record)
+            let oralMatch = oralTypedDetail.evaluation
+            let messageStatus = messageDetail.evaluation
+            // 录音文件、识别证据和手打文字分列：没有可靠识别或人工核听时，口语一律未评估。
+            var reliableEvidence = false
+            var evidenceFailure: String?
+            var oralStatus: Week1Evaluation = .notEvaluated
+            var oralExplanation = oralTypedDetail.explanation
+            if oralSkipped {
+                evidenceFailure = "口语已跳过"
+            } else if let evidence = oralEvidence {
+                if !recordingAvailable {
+                    evidenceFailure = "识别证据缺少录音文件"
+                } else if evidence.attemptId != attemptId {
+                    evidenceFailure = "识别证据 attemptId 与本题不匹配"
+                } else if evidence.recordingVersion <= 0 {
+                    evidenceFailure = "识别证据缺少录音版本"
+                } else if evidence.manuallyEdited {
+                    evidenceFailure = "人工修改后失去独立口语资格"
+                } else if evidence.recognizedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    evidenceFailure = "识别证据没有可校验文本"
+                } else {
+                    let recognizedDetail = Self.evaluateOralDetailed(text: evidence.recognizedText, record: record)
+                    reliableEvidence = true
+                    oralStatus = recognizedDetail.evaluation
+                    oralExplanation = "可靠\(evidence.source == .recognition ? "识别" : "人工核听")证据：\(recognizedDetail.explanation)"
+                }
+            } else if recordingAvailable {
+                evidenceFailure = "仅有录音文件，未提供可靠识别或人工核听证据"
+            } else {
+                evidenceFailure = "未提供可靠识别或人工核听证据"
+            }
+            if !reliableEvidence { oralStatus = .notEvaluated }
             let overall: Week1Evaluation
             if oralStatus == .notEvaluated {
                 overall = .notEvaluated
@@ -633,16 +820,25 @@ public final class Week1Service {
                 overall = .pending
             }
             let note: String
-            if oralSkipped || trimmedOral.isEmpty {
-                note = "口语未评估：未作答或跳过，不能用写作替代。"
-            } else if !recordingAvailable {
-                note = "没有录音条件：口语记为未评估，仅对文字反馈作参考。"
-            } else if oralStatus == .pending || messageStatus == .pending {
-                note = "语义可能等价但存在歧义，已进入待确认。"
+            if reliableEvidence {
+                if oralStatus == .pending || messageStatus == .pending {
+                    note = "口语与短消息事实核对后仍有待确认字段；已保留原始作答。"
+                } else {
+                    note = "口语依据可靠识别/人工核听证据与短消息分别判定；请对照 must、oral、message 与 reject。"
+                }
+            } else if oralSkipped || trimmedOral.isEmpty {
+                note = "口语未评估：未作答或跳过，不能用写作替代。\(evidenceFailure.map { "（\($0)）" } ?? "")"
+            } else if recordingAvailable {
+                note = "口语未评估：\(evidenceFailure ?? "缺少可靠证据")；文字反馈单列，整体不能显示为通过。"
             } else {
-                note = "口语与短消息分别判定；请对照 must、oral、message 与 reject。"
+                note = "口语未评估：\(evidenceFailure ?? "缺少可靠证据")；文字反馈仅作参考。"
             }
-            let detail = StoredDetail(oralStatus: oralStatus.rawValue, oralMatchStatus: oralMatch.rawValue, messageStatus: messageStatus.rawValue, recordingAvailable: recordingAvailable, statusNote: note)
+            let detail = StoredDetail(
+                oralStatus: oralStatus.rawValue, oralMatchStatus: oralMatch.rawValue, messageStatus: messageStatus.rawValue,
+                recordingAvailable: recordingAvailable, statusNote: note,
+                oralExplanation: oralExplanation, messageExplanation: messageDetail.explanation,
+                reliableOralEvidence: reliableEvidence
+            )
             let dayKey = DayClock.dayKey(for: now)
             let nowTS = now.timeIntervalSince1970
             try db.execute(sql: """
@@ -678,125 +874,65 @@ public final class Week1Service {
     }
 
     private func makeTransferResult(row: Row, record: Week1TransferRecord, alreadyExisted: Bool) -> Week1TransferResult {
-        let detail = JSONCoding.decode(StoredDetail.self, fromString: str(row, "detail_json")) ?? StoredDetail(oralStatus: Week1Evaluation.notEvaluated.rawValue, oralMatchStatus: Week1Evaluation.notEvaluated.rawValue, messageStatus: Week1Evaluation.pending.rawValue, recordingAvailable: false, statusNote: "")
+        let detail = JSONCoding.decode(StoredDetail.self, fromString: str(row, "detail_json")) ?? StoredDetail(
+            oralStatus: Week1Evaluation.notEvaluated.rawValue,
+            oralMatchStatus: Week1Evaluation.notEvaluated.rawValue,
+            messageStatus: Week1Evaluation.pending.rawValue,
+            recordingAvailable: false, statusNote: ""
+        )
+        let oralText = str(row, "oral_text")
+        let messageText = str(row, "message_text")
+        let reliable = detail.reliableOralEvidence ?? false
+        let storedOral = Week1Evaluation(rawValue: detail.oralStatus) ?? .notEvaluated
+        let storedOverall = Week1Evaluation(rawValue: str(row, "classification")) ?? .notEvaluated
+        let oralStatus: Week1Evaluation = reliable ? storedOral : .notEvaluated
+        let overall: Week1Evaluation = reliable ? storedOverall : .notEvaluated
+        let oralExplanation = detail.oralExplanation ?? Self.evaluateOralDetailed(text: oralText, record: record).explanation
+        let messageExplanation = detail.messageExplanation ?? Self.evaluateMessageDetailed(text: messageText, record: record).explanation
+        let statusNote: String
+        if reliable {
+            statusNote = detail.statusNote
+        } else if detail.reliableOralEvidence != nil {
+            statusNote = detail.statusNote.isEmpty ? "口语未评估：未提供可靠识别或人工核听证据。" : detail.statusNote
+        } else if detail.recordingAvailable || !oralText.isEmpty {
+            statusNote = "口语未评估：历史记录没有可靠识别或人工核听证据，文字反馈单列，保留原始作答。"
+        } else {
+            statusNote = detail.statusNote.isEmpty ? "口语未评估：未作答或跳过。" : detail.statusNote
+        }
         return Week1TransferResult(
             attemptId: str(row, "attempt_id"), family: record.family, sessionId: str(row, "session_id"),
             mode: str(row, "mode"), isUnseen: int(row, "is_unseen") != 0,
-            classification: Week1Evaluation(rawValue: str(row, "classification")) ?? .notEvaluated,
-            oralStatus: Week1Evaluation(rawValue: detail.oralStatus) ?? .notEvaluated,
+            classification: overall,
+            oralStatus: oralStatus,
             oralMatchStatus: Week1Evaluation(rawValue: detail.oralMatchStatus) ?? .notEvaluated,
             messageStatus: Week1Evaluation(rawValue: detail.messageStatus) ?? .pending,
-            statusNote: detail.statusNote, oralText: str(row, "oral_text"), messageText: str(row, "message_text"),
+            statusNote: statusNote, oralText: oralText, messageText: messageText,
             script: record.script, prompt: record.prompt, message: record.message, reject: record.reject,
-            why: record.why, must: record.must, oralAccepted: record.oral, alreadyExisted: alreadyExisted
+            why: record.why, must: record.must, oralAccepted: record.oral, alreadyExisted: alreadyExisted,
+            oralExplanation: oralExplanation, messageExplanation: messageExplanation,
+            reliableOralEvidence: reliable
         )
     }
 
-    // MARK: - Rule-based semantic feedback
-
-    private static let contractionMap: [(String, String)] = [
-        ("i'll", "i will"), ("we'll", "we will"), ("you'll", "you will"), ("they'll", "they will"),
-        ("won't", "will not"), ("can't", "cannot"), ("don't", "do not"), ("doesn't", "does not"),
-        ("didn't", "did not"), ("isn't", "is not"), ("aren't", "are not"), ("wasn't", "was not"),
-        ("weren't", "were not"), ("i'm", "i am"), ("we're", "we are"), ("they're", "they are"),
-        ("it's", "it is"), ("that's", "that is"), ("there's", "there is")
-    ]
-
-    private static let numberWords: [String: String] = [
-        "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
-        "seven": "7", "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12",
-        "thirteen": "13", "fourteen": "14", "fifteen": "15", "sixteen": "16", "seventeen": "17",
-        "eighteen": "18", "nineteen": "19", "twenty": "20", "thirty": "30", "forty": "40",
-        "fifty": "50", "sixty": "60", "seventy": "70", "eighty": "80", "ninety": "90"
-    ]
-
-    private static let stopWords: Set<String> = [
-        "the", "a", "an", "i", "we", "you", "they", "he", "she", "it", "is", "are", "am", "be",
-        "to", "for", "of", "and", "that", "this", "sure", "ok", "okay", "just", "please", "do",
-        "does", "did", "so", "right", "correct", "yes", "will", "would", "can", "could"
-    ]
-
-    private static let negationTokens: Set<String> = ["not", "no", "never", "only", "instead", "without"]
+    // MARK: - Structured fact evaluation
 
     public static func normalizedTokens(_ text: String) -> [String] {
-        var s = text.lowercased().replacingOccurrences(of: "’", with: "'")
-        s = s.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
-        for (from, to) in contractionMap {
-            s = s.replacingOccurrences(of: "\\b\(NSRegularExpression.escapedPattern(for: from))\\b", with: to, options: .regularExpression)
-        }
-        for (word, digit) in numberWords {
-            s = s.replacingOccurrences(of: "\\b\(word)\\b", with: digit, options: .regularExpression)
-        }
-        let rawTokens = s.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
-        var merged: [String] = []
-        var digits: [String] = []
-        func flushDigits() {
-            guard !digits.isEmpty else { return }
-            if digits.count >= 2 && digits.allSatisfy({ $0.count == 1 }) {
-                merged.append(digits.joined())
-            } else {
-                merged.append(contentsOf: digits)
-            }
-            digits.removeAll()
-        }
-        for token in rawTokens {
-            if token.count == 1, token.first?.isNumber == true {
-                digits.append(token)
-            } else {
-                flushDigits()
-                merged.append(token)
-            }
-        }
-        flushDigits()
-        return merged.filter { !stopWords.contains($0) }
+        Week1TextNormalizer.normalizedTokens(text)
     }
 
-    private static func metrics(_ tokens: [String], against reference: String) -> (f1: Double, recall: Double) {
-        let a = Set(tokens)
-        let b = Set(normalizedTokens(reference))
-        guard !a.isEmpty, !b.isEmpty else { return (0, 0) }
-        let inter = a.intersection(b).count
-        let precision = Double(inter) / Double(a.count)
-        let recall = Double(inter) / Double(b.count)
-        guard precision + recall > 0 else { return (0, recall) }
-        return (2 * precision * recall / (precision + recall), recall)
+    public static func evaluateOralDetailed(text: String, record: Week1TransferRecord) -> Week1EvaluationDetail {
+        TransferFactEvaluator.evaluate(text: text, record: record, mode: .oral)
     }
 
-    private static func missingRequiredNegation(_ tokens: [String], reference: String) -> Bool {
-        let ref = Set(normalizedTokens(reference))
-        let user = Set(tokens)
-        guard !ref.isDisjoint(with: negationTokens) else { return false }
-        return user.isDisjoint(with: negationTokens)
+    public static func evaluateMessageDetailed(text: String, record: Week1TransferRecord) -> Week1EvaluationDetail {
+        TransferFactEvaluator.evaluate(text: text, record: record, mode: .message)
     }
 
     public static func evaluateOral(text: String, record: Week1TransferRecord) -> Week1Evaluation {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return .notEvaluated }
-        let tokens = normalizedTokens(trimmed)
-        guard !tokens.isEmpty else { return .pending }
-        let reject = metrics(tokens, against: record.reject)
-        var bestF1 = 0.0
-        var bestRecall = 0.0
-        var acceptedRef = record.oral.first ?? ""
-        for item in record.oral {
-            let m = metrics(tokens, against: item)
-            if m.f1 > bestF1 { bestF1 = m.f1; bestRecall = m.recall; acceptedRef = item }
-        }
-        if reject.f1 >= 0.78 && reject.recall >= 0.70 && reject.f1 > bestF1 { return .incorrect }
-        if bestF1 >= 0.55 && bestRecall >= 0.55 && !missingRequiredNegation(tokens, reference: acceptedRef) { return .accepted }
-        return .pending
+        evaluateOralDetailed(text: text, record: record).evaluation
     }
 
     public static func evaluateMessage(text: String, record: Week1TransferRecord) -> Week1Evaluation {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return .pending }
-        let tokens = normalizedTokens(trimmed)
-        guard !tokens.isEmpty else { return .pending }
-        let reject = metrics(tokens, against: record.reject)
-        let expected = metrics(tokens, against: record.message)
-        if reject.f1 >= 0.78 && reject.recall >= 0.75 && reject.f1 > expected.f1 { return .incorrect }
-        if expected.f1 >= 0.60 && expected.recall >= 0.60 && !missingRequiredNegation(tokens, reference: record.message) { return .accepted }
-        if reject.f1 >= 0.60 && reject.recall >= 0.75 && reject.f1 > expected.f1 { return .incorrect }
-        return .pending
+        evaluateMessageDetailed(text: text, record: record).evaluation
     }
 }

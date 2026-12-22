@@ -51,14 +51,15 @@ struct Week1HomeView: View {
     }
 
     private func summaryCard(_ overview: Week1ProgressSummary) -> some View {
-        let doneDays = overview.days.filter { $0.completed }.count
+        let fullyDoneDays = overview.days.filter { $0.fullyDone }.count
+        let processedDays = overview.days.filter { $0.completed }.count
         return HStack(alignment: .top, spacing: 14) {
             IconTile(symbol: "calendar.badge.clock", size: 44, tint: Theme.accentStrong, fill: Theme.mintSoft)
             VStack(alignment: .leading, spacing: 5) {
                 Text("首周 60 词 · 七天路径")
                     .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
-                Text("已完成 \(doneDays)/6 个学习日 · 当前进度 D\(overview.currentDay) · 第 7 天综合复测\(overview.d7Unlocked ? "已解锁" : "待解锁")")
+                Text("已练完 \(fullyDoneDays)/6 · 已处理 \(processedDays)/6（含跳过） · 当前进度 D\(overview.currentDay) · 第 7 天综合复测\(overview.d7Unlocked ? "已解锁" : "待解锁")")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                 Text("每天 10 词、20 条听辨；听辨只给音频与两条乱序中文选项，提交后才解释混淆点。")
@@ -72,18 +73,30 @@ struct Week1HomeView: View {
 
     private func dayRow(_ progress: Week1DayProgress) -> some View {
         let lesson = store.week1Lesson(day: progress.day)
+        let statusText: String
+        let statusColor: Color
+        let statusBg: Color
+        if progress.fullyDone {
+            statusText = "已练完"; statusColor = Theme.greenText; statusBg = Theme.greenSoft
+        } else if progress.completed {
+            statusText = "已处理（跳过 \(progress.listeningSkipped)）"; statusColor = Theme.amberText; statusBg = Theme.amberBg
+        } else if progress.unlocked {
+            statusText = "进行中"; statusColor = Theme.accent; statusBg = Theme.mintSoft
+        } else {
+            statusText = "未解锁"; statusColor = Theme.textSecondary; statusBg = Theme.neutralBadgeBg
+        }
         return HStack(alignment: .center, spacing: 14) {
-            IconTile(symbol: progress.completed ? "checkmark.circle.fill" : (progress.unlocked ? "calendar" : "lock.fill"), size: 40, tint: progress.completed ? Theme.greenText : (progress.unlocked ? Theme.accent : Theme.textTertiary), fill: progress.completed ? Theme.greenSoft : Theme.cardMuted)
+            IconTile(symbol: progress.fullyDone ? "checkmark.circle.fill" : (progress.completed ? "minus.circle" : (progress.unlocked ? "calendar" : "lock.fill")), size: 40, tint: statusColor, fill: progress.completed ? statusBg : Theme.cardMuted)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     Text("D\(progress.day)")
                         .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
-                    Text(progress.completed ? "已完成" : (progress.unlocked ? "进行中" : "未解锁"))
+                    Text(statusText)
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(progress.completed ? Theme.greenText : (progress.unlocked ? Theme.accent : Theme.textSecondary))
+                        .foregroundStyle(statusColor)
                         .padding(.horizontal, 8).padding(.vertical, 2)
-                        .background(progress.completed ? Theme.greenSoft : (progress.unlocked ? Theme.mintSoft : Theme.neutralBadgeBg))
+                        .background(statusBg)
                         .clipShape(Capsule())
                     if progress.day == 1 && !progress.completed {
                         StatusBadge(text: "可离线学习", foreground: Theme.accent, background: Theme.mintSoft)
@@ -93,12 +106,12 @@ struct Week1HomeView: View {
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(2)
-                Text("听辨 \(progress.listeningDone + progress.listeningSkipped)/\(progress.listeningTotal)（有效 \(progress.listeningDone)） · 卡片 \(progress.cardsStudied)/\(progress.cardTotal)")
+                Text("听辨完成 \(progress.listeningDone)/\(progress.listeningTotal) · 跳过 \(progress.listeningSkipped) · 卡片 \(progress.cardsStudied)/\(progress.cardTotal)")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.textSecondary)
             }
             Spacer(minLength: 8)
-            Button(progress.completed ? "复习" : "进入") { store.openWeek1Day(progress.day) }
+            Button(progress.fullyDone ? "复习" : "进入") { store.openWeek1Day(progress.day) }
                 .buttonStyle(progress.unlocked ? AnyButtonStyle(PrimaryButtonStyle()) : AnyButtonStyle(SecondaryButtonStyle()))
                 .disabled(!progress.unlocked)
                 .accessibilityIdentifier("week1.day.\(progress.day)")
@@ -184,7 +197,13 @@ struct Week1DayView: View {
                     .accessibilityIdentifier("week1.repair")
             }
             if let info = store.week1Overview?.days.first(where: { $0.day == day }) {
-                StatusBadge(text: info.completed ? "D\(day) 已完成" : "D\(day) 进行中", foreground: info.completed ? Theme.greenText : Theme.accent, background: info.completed ? Theme.greenSoft : Theme.mintSoft)
+                if info.fullyDone {
+                    StatusBadge(text: "D\(day) 已练完", foreground: Theme.greenText, background: Theme.greenSoft)
+                } else if info.completed {
+                    StatusBadge(text: "D\(day) 已处理（跳过 \(info.listeningSkipped)）", foreground: Theme.amberText, background: Theme.amberBg)
+                } else {
+                    StatusBadge(text: "D\(day) 进行中", foreground: Theme.accent, background: Theme.mintSoft)
+                }
             }
         }
     }
@@ -481,7 +500,7 @@ struct Week1ListeningSection: View {
                     .font(Theme.sectionFont)
                     .foregroundStyle(Theme.textPrimary)
                 if let progress {
-                    StatusBadge(text: "已处理 \(progress.listeningDone + progress.listeningSkipped)/\(progress.listeningTotal)", foreground: Theme.accent, background: Theme.mintSoft)
+                    StatusBadge(text: "完成 \(progress.listeningDone) · 跳过 \(progress.listeningSkipped) / \(progress.listeningTotal)", foreground: progress.listeningSkipped > 0 ? Theme.amberText : Theme.accent, background: progress.listeningSkipped > 0 ? Theme.amberBg : Theme.mintSoft)
                 }
                 Spacer()
                 Button((progress?.listeningDone == 0 && (progress?.listeningSkipped ?? 0) == 0 && !store.week1HasOpenListeningDraft(day: day)) ? "开始听辨" : "继续听辨") {
@@ -862,7 +881,7 @@ struct Week1TransferView: View {
                     .background(Theme.cardMuted)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .accessibilityIdentifier("week1.transfer.oral")
-                Week1RecordingControls(note: "没有录音条件时可以打字，口语留作未评估；即使有录音，本机也不伪造转写或发音分数。未评估的口语不能用写作替代。")
+                Week1RecordingControls(note: "录音只用于回放；没有可靠语音识别或人工核听时，即使有录音并手打正确文本，口语仍记未评估、文字反馈单列，综合不能显示通过。未评估的口语不能用写作替代。")
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text("短消息")
@@ -911,6 +930,12 @@ struct Week1TransferView: View {
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.amberText)
                 .fixedSize(horizontal: false, vertical: true)
+            if !result.oralExplanation.isEmpty {
+                feedbackBlock("口语文字反馈判定（单列）", result.oralExplanation)
+            }
+            if !result.messageExplanation.isEmpty {
+                feedbackBlock("短消息事实判定", result.messageExplanation)
+            }
             VStack(alignment: .leading, spacing: 6) {
                 Text("audioText：\(result.script)")
                     .font(.system(size: 13))

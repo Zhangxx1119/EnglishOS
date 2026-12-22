@@ -36,8 +36,8 @@ WEEK1_CACHE = ROOT / "Tools/out/week1-audio-cache"
 OUT_DIR = ROOT / "Tools/out"
 
 PACK_ID = "VOCAB-CORE"
-PACK_VERSION = "1.2.0"
-CONTENT_VERSION_ID = "cv.VOCAB-CORE.1.2.0.v1"
+PACK_VERSION = "1.2.2"
+CONTENT_VERSION_ID = "cv.VOCAB-CORE.1.2.2.v1"
 WEEK1_PACK_ID = "WEEK1"
 WEEK1_PACK_VERSION = "1.2.1"
 WEEK1_CONTENT_VERSION_ID = "cv.WEEK1.1.2.1.v1"
@@ -59,6 +59,7 @@ POS_MAP = {
     "名词": "n.", "不可数名词": "n.", "动词": "v.", "形容词": "adj.", "副词": "adv.",
     "数词": "num.", "感叹词": "interj.", "介词": "prep.", "代词": "pron.", "限定词": "det.",
     "连词": "conj.", "冠词": "art.", "情态动词": "modal", "短语": "phrase",
+    "疑问副词": "adv.",
 }
 
 
@@ -268,33 +269,72 @@ def synth_one(word: str, index: int, tmp_dir: Path) -> int:
         raise RuntimeError(f"生成发音失败 {word}: {exc}") from exc
 
 
+def week1_new_cards(rows):
+    src = {x["candidateId"]: x for x in rows}
+    cards = _csv_rows(WEEK1_DATA / "week1.csv")
+    return {c["candidateId"]: c for c in cards if not src[c["candidateId"]]["legacyId"]}
+
+
 def build_dictionary_content(rows, limit=500, new_limit=None, with_audio=True):
     selected = [x for x in rows[:limit] if not x["legacyId"]]
     if new_limit:
         selected = selected[:new_limit]
     selected = [x for x in selected if x["gloss"].strip()]
-    words, meanings, keywords, media, mappings = [], [], [], [], []
+    new_cards = week1_new_cards(rows)
+    words, meanings, forms, keywords, phrases, sentences, examples, media, mappings = [], [], [], [], [], [], [], [], []
     for i, x in enumerate(selected, 1):
         wid = "w." + x["candidateId"].lower()
         mid = "m." + x["candidateId"].lower() + ".1"
         lemma = x["headword"].strip()
         gloss = x["gloss"].strip()
         media_id = f"media.{x['candidateId'].lower()}.word"
+        card = new_cards.get(x["candidateId"])
+        word_pos = normalize_pos(card["pos"], mid) if card else ""
+        ipa = card["ipaUS"] if card else ""
+        en_gloss = card["enGloss"] if card else ""
         words.append({
-            "id": wid, "lemma": lemma, "pos": "", "ipaUs": "", "ipaUk": None,
+            "id": wid, "lemma": lemma, "pos": word_pos, "ipaUs": ipa, "ipaUk": None,
             "audioId": media_id if with_audio else None, "freqRank": None,
             "reviewStatus": "待完善",
         })
         meanings.append({
-            "id": mid, "wordId": wid, "pos": "", "cn": gloss, "enGloss": "",
+            "id": mid, "wordId": wid, "pos": word_pos, "cn": gloss, "enGloss": en_gloss,
             "senseOrder": 1, "isPrimary": True, "reviewStatus": "待完善",
         })
-        # 中文关键词：完整简义优先，再按标点拆出短词
+        # 中文关键词：完整简义优先，再按标点拆出短词；首周词追加搭配中文
         seen = set()
         for kw, weight in [(gloss, 10)] + [(p.strip(), 5) for p in re.split(r"[，,；;、/\s]+", gloss) if p.strip()]:
             if kw and kw not in seen:
                 seen.add(kw)
                 keywords.append({"keyword": kw, "meaningId": mid, "weight": weight})
+        if card:
+            if card["phraseZh"].strip() and card["phraseZh"].strip() not in seen:
+                seen.add(card["phraseZh"].strip())
+                keywords.append({"keyword": card["phraseZh"].strip(), "meaningId": mid, "weight": 6})
+            for kind, form in zip(card_form_kinds(card["pos"], card["lemma"], card["forms"]), card["forms"].split()):
+                forms.append({"id": f"f.{mid}.{kind}", "wordId": wid, "form": form, "formType": kind})
+            phrases.append({
+                "id": f"phrase.{mid}.1", "text": card["phrase"], "cn": card["phraseZh"],
+                "lessonId": None, "wordId": wid,
+            })
+            sentence_id = "w1.ex." + mid
+            example_audio_id = "teach." + mid
+            sentences.append({
+                "id": sentence_id, "text": x["example"], "zh": x["translation"],
+                "lessonId": None, "role": "teaching", "audioId": example_audio_id,
+                "sourceId": "src.vocab.week1.v122",
+            })
+            examples.append({
+                "id": f"we.{mid}.1", "wordId": wid, "sentenceId": sentence_id,
+                "meaningId": mid, "lessonId": None,
+            })
+            if with_audio:
+                media.append({
+                    "id": example_audio_id, "kind": "example", "relPath": f"audio/teach/{example_audio_id}.m4a",
+                    "voice": VOICE, "accent": "en-US", "durationMs": 0, "mime": "audio/mp4",
+                    "text": x["example"], "sentenceId": sentence_id,
+                    "purpose": "teaching", "sourceId": "src.vocab.week1.v122",
+                })
         if with_audio:
             media.append({
                 "id": media_id, "kind": "word", "relPath": f"audio/vw{i:06d}.m4a",
@@ -304,10 +344,10 @@ def build_dictionary_content(rows, limit=500, new_limit=None, with_audio=True):
         mappings.append({"fromId": x["candidateId"], "toId": wid, "kind": "candidate_word", "note": lemma})
         mappings.append({"fromId": x["candidateId"], "toId": mid, "kind": "candidate_meaning", "note": gloss})
     content = {
-        "catalogVersion": "1.0",
+        "catalogVersion": "1.1",
         "courses": [], "lessons": [], "knowledgePoints": [], "questions": [], "answerVariants": [],
-        "words": words, "wordMeanings": meanings, "wordForms": [], "wordPhonetics": [],
-        "wordKeywords": keywords, "phrases": [], "sentences": [], "wordExamples": [],
+        "words": words, "wordMeanings": meanings, "wordForms": forms, "wordPhonetics": [],
+        "wordKeywords": keywords, "phrases": phrases, "sentences": sentences, "wordExamples": examples,
         "media": media,
         "sources": [{
             "id": "src.vocabulary.v1", "title": "EnglishOS 单词模块候选清单 v1.0",
@@ -315,6 +355,12 @@ def build_dictionary_content(rows, limit=500, new_limit=None, with_audio=True):
             "license": "内部学习草案，待语言与发布审校",
             "attribution": "EnglishOS 词汇项目",
             "notes": "新增候选释义为释义草案；发音为本机合成语音 Samantha，仅供个人学习测试，非人工审校音频。",
+        }, {
+            "id": "src.vocab.week1.v122", "title": "EnglishOS 首周 17 个新词词典同步 v1.2.2",
+            "organization": "EnglishOS", "url": "",
+            "license": "内部学习草案，待语言与发布审校",
+            "attribution": "EnglishOS 词汇项目（来源：WEEK1 1.2.1 编辑草案与 v1.2.0 候选清单）",
+            "notes": "只合并 17 个新词的 IPA、词性、词形、搭配与教学例句，保留待完善审校状态；不包含听辨题、复测答案或对话题干；例句音频复用 WEEK1 合成音。",
         }],
         "idMappings": mappings,
     }
@@ -329,15 +375,39 @@ def build_manifest(files, selected_count, with_audio, content_sha):
         "minClientVersion": "1.0.0",
         "resourceType": "dictionary",
         "title": "EnglishOS 核心词汇 · 新增候选",
-        "summary": f"纯词典资源包：首批 500 中的 {selected_count} 个新增候选词条（释义草案，待完善）。旧课包 208 词继续由课程包提供。",
+        "summary": f"纯词典资源包：首批 500 中的 {selected_count} 个新增候选词条（释义草案，待完善），并同步首周 17 个新词的 IPA、词性、词形、搭配与教学例句。旧课包 208 词继续由课程包提供。",
         "license": "内部学习草案，待语言与发布审校",
         "attribution": "EnglishOS 词汇项目",
-        "releasedAt": "2026-12-21",
+        "releasedAt": "2026-12-22",
         "requiredPacks": [],
         "contentVersionId": CONTENT_VERSION_ID,
         "files": files,
     }
     return manifest
+
+
+def load_pack_media(path: Path):
+    if not path.exists():
+        return {}
+    result = {}
+    with zipfile.ZipFile(path) as z:
+        content = json.loads(z.read("content.json"))
+        for m in content.get("media", []):
+            try:
+                data = z.read(m["relPath"])
+            except KeyError:
+                continue
+            result[m["id"]] = (data, dict(m))
+    return result
+
+
+def synth_text_to_file(text: str, voice: str, m4a: Path, tmp_dir: Path):
+    m4a.parent.mkdir(parents=True, exist_ok=True)
+    key = sha256_bytes(f"synth|{voice}|{RATE}|{text}".encode("utf-8"))[:16]
+    aiff = tmp_dir / f"{key}.aiff"
+    subprocess.run(["say", "-v", voice, "-r", str(RATE), "-o", str(aiff), text], check=True, capture_output=True)
+    subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "32000", str(aiff), str(m4a)], check=True, capture_output=True)
+    aiff.unlink(missing_ok=True)
 
 
 def run_build_pack(args):
@@ -346,6 +416,9 @@ def run_build_pack(args):
         raise SystemExit("校验失败，拒绝生成词典包")
     out = Path(args.out) if args.out else PACK_OUT
     out.parent.mkdir(parents=True, exist_ok=True)
+    # 先读取既有词典与 WEEK1 音频，避免重复合成已有内容
+    reusable = load_pack_media(PACK_OUT)
+    reusable.update(load_pack_media(WEEK1_OUT))
     with tempfile.TemporaryDirectory(prefix="englishos-vocab-pack-") as tmp:
         tmp_dir = Path(tmp)
         audio_dir = tmp_dir / "audio"
@@ -353,42 +426,55 @@ def run_build_pack(args):
         selected, content = build_dictionary_content(rows, limit=args.limit, new_limit=args.new_limit, with_audio=not args.no_audio)
         if not selected:
             raise SystemExit("没有可打包的新增候选")
-        if not args.no_audio:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-                futures = [pool.submit(synth_one, x["headword"].strip(), idx, tmp_dir) for idx, x in enumerate(selected, 1)]
-                durations = [f.result() for f in futures]
-            for m, d in zip(content["media"], durations):
-                m["durationMs"] = d
-        # compute file metadata
         files = []
         if not args.no_audio:
             for m in content["media"]:
                 p = tmp_dir / m["relPath"]
-                if not p.exists():
-                    raise RuntimeError(f"缺少音频 {m['relPath']}")
+                p.parent.mkdir(parents=True, exist_ok=True)
+                source = reusable.get(m["id"])
+                if source and source[1].get("text") == m["text"]:
+                    data, meta = source
+                    p.write_bytes(data)
+                    m["durationMs"] = int(meta.get("durationMs") or 0)
+                    if m["durationMs"] <= 0:
+                        m["durationMs"] = audio_duration_ms(p)
+                else:
+                    synth_text_to_file(m["text"], m.get("voice") or VOICE, p, tmp_dir)
+                    m["durationMs"] = audio_duration_ms(p)
+                if m["durationMs"] <= 0:
+                    raise RuntimeError(f"音频时长异常 {m['id']}")
                 data = p.read_bytes()
                 files.append({"path": m["relPath"], "sha256": sha256_bytes(data), "bytes": len(data), "kind": "media"})
+        else:
+            for m in content["media"]:
+                m["durationMs"] = max(1, int(m.get("durationMs") or 0))
         content_bytes = json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         files.insert(0, {"path": "content.json", "sha256": sha256_bytes(content_bytes), "bytes": len(content_bytes), "kind": "content"})
         manifest = build_manifest(files, len(selected), not args.no_audio, files[0]["sha256"])
         manifest_bytes = json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8")
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-            zi = zipfile.ZipInfo("pack.json", date_time=(2026, 12, 21, 0, 0, 0))
+            zi = zipfile.ZipInfo("pack.json", date_time=(2026, 12, 22, 0, 0, 0))
             zi.compress_type = zipfile.ZIP_DEFLATED
             zi.external_attr = 0o644 << 16
             z.writestr(zi, manifest_bytes)
-            zi = zipfile.ZipInfo("content.json", date_time=(2026, 12, 21, 0, 0, 0))
+            zi = zipfile.ZipInfo("content.json", date_time=(2026, 12, 22, 0, 0, 0))
             zi.compress_type = zipfile.ZIP_DEFLATED
             zi.external_attr = 0o644 << 16
             z.writestr(zi, content_bytes)
             for f in files[1:]:
                 p = tmp_dir / f["path"]
-                zi = zipfile.ZipInfo(f["path"], date_time=(2026, 12, 21, 0, 0, 0))
+                zi = zipfile.ZipInfo(f["path"], date_time=(2026, 12, 22, 0, 0, 0))
                 zi.compress_type = zipfile.ZIP_STORED
                 zi.external_attr = 0o644 << 16
                 z.writestr(zi, p.read_bytes())
     print(f"已生成词典包 {out} ({out.stat().st_size} bytes)")
-    print(json.dumps({"packId": PACK_ID, "version": PACK_VERSION, "newWords": len(selected), "meanings": len(content["wordMeanings"]), "media": len(content["media"]), "keywords": len(content["wordKeywords"]), "sha256": sha256_bytes(out.read_bytes())}, ensure_ascii=False, indent=2))
+    print(json.dumps({
+        "packId": PACK_ID, "version": PACK_VERSION, "newWords": len(selected),
+        "meanings": len(content["wordMeanings"]), "forms": len(content["wordForms"]),
+        "phrases": len(content["phrases"]), "sentences": len(content["sentences"]),
+        "examples": len(content["wordExamples"]), "media": len(content["media"]),
+        "keywords": len(content["wordKeywords"]), "sha256": sha256_bytes(out.read_bytes()),
+    }, ensure_ascii=False, indent=2))
 
 
 def _csv_rows(path: Path):
@@ -762,9 +848,19 @@ def run_all(args):
     run_build_pack(args)
 
 
+def run_build_dictionary_v122(args):
+    run_build_pack(args)
+
+
+def run_all_v122(args):
+    run_validate(args)
+    run_validate_week1(args)
+    run_build_pack(args)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["validate", "build-catalog", "build-pack", "all", "validate-week1", "build-week1", "all-v121"])
+    parser.add_argument("command", choices=["validate", "build-catalog", "build-pack", "all", "validate-week1", "build-week1", "all-v121", "build-dictionary-v122", "all-v122"])
     parser.add_argument("--packs", type=Path, default=None, help="可选：已解压九包目录，用于核对旧词头/义项映射")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--cache", type=Path, default=None)
@@ -773,7 +869,8 @@ def main():
     parser.add_argument("--no-audio", action="store_true")
     args = parser.parse_args()
     {"validate": run_validate, "build-catalog": run_build_catalog, "build-pack": run_build_pack, "all": run_all,
-     "validate-week1": run_validate_week1, "build-week1": run_build_week1, "all-v121": run_all_v121}[args.command](args)
+     "validate-week1": run_validate_week1, "build-week1": run_build_week1, "all-v121": run_all_v121,
+     "build-dictionary-v122": run_build_dictionary_v122, "all-v122": run_all_v122}[args.command](args)
 
 
 if __name__ == "__main__":

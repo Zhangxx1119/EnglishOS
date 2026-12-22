@@ -341,6 +341,7 @@ final class AppStore: ObservableObject {
     @Published var offline: OfflineReadiness?
     @Published var installedPacks: [PackActivationRow] = []
     @Published var packResourceInfos: [PackResourceInfo] = []
+    @Published var week1AudioCoverage: Week1AudioCoverage?
     @Published var resourceMessage: String?
     @Published var isInstallingPack: Bool = false
     @Published var showPackImporter: Bool = false
@@ -1597,7 +1598,8 @@ final class AppStore: ObservableObject {
             guard let record = engine.week1.listeningRecord(family: bp.family, catalog: engine.catalog) else { return }
             let items = engine.week1.listeningItems(forDay: day, catalog: engine.catalog)
             let idx = (items.firstIndex(where: { $0.family == bp.family }) ?? 0) + 1
-            let session = Week1ListeningSession(day: day, record: record, start: start, selectedIndex: start.selectedIndex, itemIndex: idx, itemTotal: items.count)
+            var session = Week1ListeningSession(day: day, record: record, start: start, selectedIndex: start.selectedIndex, itemIndex: idx, itemTotal: items.count)
+            session.textPracticeMode = start.textExposed
             week1ListeningSession = session
             week1AudioIssue = nil
             stopAudio()
@@ -1690,12 +1692,21 @@ final class AppStore: ObservableObject {
     }
 
     func week1StartTextPractice() {
-        guard var session = week1ListeningSession, session.phase == .question else { return }
-        session.textPracticeMode = true
-        session.textPracticeSelected = nil
-        session.textPracticeResult = nil
-        session.inputError = nil
-        week1ListeningSession = session
+        guard var session = week1ListeningSession, session.phase == .question, !session.textPracticeMode else { return }
+        do {
+            _ = try engine.week1.recordListeningTextExposure(attemptId: session.start.attemptId, family: session.record.family, catalog: engine.catalog)
+            session.start.textExposed = true
+            session.start.helpUsed = true
+            session.start.hintShown = true
+            session.textPracticeMode = true
+            session.textPracticeSelected = nil
+            session.textPracticeResult = nil
+            session.inputError = nil
+            week1ListeningSession = session
+        } catch {
+            session.inputError = "无法记录原文暴露，未展示原文：\(error.localizedDescription)"
+            week1ListeningSession = session
+        }
     }
 
     func week1SelectTextPracticeOption(_ index: Int) {
@@ -2273,6 +2284,7 @@ final class AppStore: ObservableObject {
 
     func refreshResources() {
         offline = engine.offlineReadiness()
+        week1AudioCoverage = engine.week1.audioCoverage(catalog: engine.catalog)
         let rows = engine.packs.activationRows()
         installedPacks = rows
         let activeIDs = Set(rows.filter { $0.status == "active" }.map { $0.packId })

@@ -135,6 +135,23 @@ public enum OfflineChecker {
             }
             if week1Issues.isEmpty {
                 items.append(OfflineItem(id: "week1", title: "首周词汇课程", detail: "\(lessons.count) 天 · \(cards.count) 张卡 · \(listening.count) 条听辨 · \(transfers.count) 组复测与配音齐全", status: .ready, symbol: "checkmark"))
+                var wordAudioReady = 0
+                var exampleAudioReady = 0
+                for card in cards {
+                    if let entry = catalog.wordEntry(id: card.wordId),
+                       let audioId = entry.audioId, catalog.mediaFileURL(id: audioId) != nil {
+                        wordAudioReady += 1
+                    }
+                    if let exampleId = card.exampleAudioId, catalog.mediaFileURL(id: exampleId) != nil {
+                        exampleAudioReady += 1
+                    }
+                }
+                let missingWords = max(0, cards.count - wordAudioReady)
+                if missingWords == 0 && exampleAudioReady == cards.count {
+                    items.append(OfflineItem(id: "week1_audio", title: "首周词头与例句发音", detail: "词头 \(wordAudioReady)/\(cards.count) · 例句 \(exampleAudioReady)/\(cards.count) 均可播放（分别计数）", status: .ready, symbol: "checkmark"))
+                } else {
+                    items.append(OfflineItem(id: "week1_audio", title: "首周词头与例句发音", detail: "词头 \(wordAudioReady)/\(cards.count) · 例句 \(exampleAudioReady)/\(cards.count)（分别计数）；缺少 \(missingWords) 个词头发音，可在资源中心按来源课包补装 B02–B08/B15", status: .optional, symbol: "info.circle"))
+                }
             } else {
                 missingRequired += 1
                 if firstIssue == nil { firstIssue = "首周课程的\(week1Issues[0])" }

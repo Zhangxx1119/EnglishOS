@@ -88,7 +88,8 @@ public final class V2Teacher {
         guard caps.chatReady, caps.chatSource != "builtin" else {
             return V2TeacherReply(text: offline.text, source: "offline", usedModel: false, note: "模型不可用，已使用本地教学资源。")
         }
-        var payload: [String: Any] = ["question": request.question]
+        let maySendText = sendsLearnerText && userDB.permission("ai.text")?.value == "1"
+        var payload: [String: Any] = ["question": maySendText ? request.question : "请讲解这一步的练习目标和思路。"]
         if let stepKey = request.stepKey, let step = curriculum.step(stepKey) {
             payload["goal"] = step.prompt
             payload["teacherNote"] = step.teacherNote

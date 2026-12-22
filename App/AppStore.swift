@@ -30,6 +30,9 @@ enum AppPage: Hashable {
     case v2Center
     case v2Settings
     case v2Step(String)
+    case v2Practice(String)
+    case v2Placement
+    case v2Summary
 }
 
 /// 导航模式：2.0 七入口或原有经典视图。经典视图的入口与页面全部保留。
@@ -63,13 +66,13 @@ enum V2Section: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .today: return "sun.max"
-        case .courses: return "graduationcap"
-        case .specialty: return "target"
+        case .today: return "house"
+        case .courses: return "book"
+        case .specialty: return "square.grid.2x2"
         case .scenes: return "bubble.left.and.bubble.right"
-        case .teacher: return "person.bust"
+        case .teacher: return "sparkles"
         case .center: return "chart.bar.xaxis"
-        case .settings: return "gearshape"
+        case .settings: return "slider.horizontal.3"
         }
     }
 
@@ -469,7 +472,19 @@ final class AppStore: ObservableObject {
     @Published var v2Issues: [String] = []
     @Published var v2Warnings: [String] = []
     @Published var v2Plan: V2Plan?
-    @Published var v2Budget: Int = 30
+    @Published var v2Budget: Int = 60
+    @Published var v2ShowBudget = false
+    @Published var v2ShowQuick = false
+    @Published var v2Focus = false
+    @Published var v2LargeText = false
+    @Published var v2Rate: Float = 1
+    @Published var v2PracticeKey: String?
+    @Published var v2RecordingURL: URL?
+    @Published var v2PlacementIndex: Int?
+    @Published var v2PlacementResults: [Classification] = []
+    @Published var v2SuggestedLevel: String?
+    var v2PlacementPreviouslySeen = false
+    @Published var v2TeacherMessages: [V2TeacherMessage] = []
     @Published var v2Quiet: Bool = false
     @Published var v2PlanMessage: String?
     @Published var v2Step: V2StepSession?
@@ -484,6 +499,9 @@ final class AppStore: ObservableObject {
     @Published var v2TeacherSendsText: Bool = false
     @Published var v2ObjectiveProgress: [V2ObjectiveProgress] = []
     @Published var v2LinkedAttempts: Int = 0
+    @Published var v2CenterTab: V2CenterTab = .history
+    @Published var v2BrowseLevel = "A1"
+    @Published var v2MapModuleID = "K01"
     @Published var v2Exposures: [V2ExposureRow] = []
     var v2: V2Services?
 
@@ -531,6 +549,7 @@ final class AppStore: ObservableObject {
             self.recordingIsActive = self.recorder.isRecording
             self.recordingIsPlayingBack = self.recorder.isPlayingBack
             self.recordingSignalDetected = self.recorder.detectedSignal
+            if self.v2RecordingURL != nil && self.recorder.isRecording && self.recorder.elapsed >= 30 { _ = self.recorder.stop() }
             self.objectWillChange.send()
         }
         // 清理异常退出残留的临时录音
@@ -539,7 +558,12 @@ final class AppStore: ObservableObject {
         if let saved = engine.userDB.preference("nav_mode"), let mode = NavMode(rawValue: saved) {
             self.navMode = mode
         }
-        // 首次启动没有偏好时按默认导航模式落根页面，避免首屏停在经典视图。
+        if let minutes = engine.userDB.preference("v2_budget").flatMap(Int.init), V2Planner.budgets.contains(minutes) { v2Budget = minutes }
+        v2SuggestedLevel = engine.userDB.preference("v2_suggested_level")
+        v2BrowseLevel = v2SuggestedLevel ?? "A1"
+        v2Quiet = engine.userDB.boolPreference("v2_quiet", default: false)
+        v2LargeText = engine.userDB.boolPreference("v2_large_text", default: false)
+        v2Rate = engine.userDB.preference("v2_rate").flatMap(Float.init) ?? 1
         self.pages = [navMode == .v2 ? .v2Today : .today]
         refreshHome()
         loadModelsState()
@@ -575,7 +599,7 @@ final class AppStore: ObservableObject {
         case .resources: return .resources
         case .models: return .models
         case .backup: return .backup
-        case .v2Today, .v2Courses, .v2Unit, .v2Specialty, .v2Scenes, .v2Scene, .v2Teacher, .v2Center, .v2Settings, .v2Step:
+        case .v2Today, .v2Courses, .v2Unit, .v2Specialty, .v2Scenes, .v2Scene, .v2Teacher, .v2Center, .v2Settings, .v2Step, .v2Practice, .v2Placement, .v2Summary:
             return .today
         }
     }
@@ -588,7 +612,11 @@ final class AppStore: ObservableObject {
         case .v2Teacher: return .teacher
         case .v2Center: return .center
         case .v2Settings: return .settings
-        case .v2Step: return .today
+        case .v2Practice: return .specialty
+        case .v2Placement: return .courses
+        case .dictionary, .wordbook, .customWordbook: return .specialty
+        case .resources, .models, .backup: return .settings
+        case .v2Step, .v2Summary: return .today
         default: return .today
         }
     }
@@ -596,7 +624,7 @@ final class AppStore: ObservableObject {
     /// 当前页面是否属于经典视图。2.0 页面与经典页面共用侧栏时用它避免双高亮。
     var isClassicPage: Bool {
         switch currentPage {
-        case .v2Today, .v2Courses, .v2Unit, .v2Specialty, .v2Scenes, .v2Scene, .v2Teacher, .v2Center, .v2Settings, .v2Step:
+        case .v2Today, .v2Courses, .v2Unit, .v2Specialty, .v2Scenes, .v2Scene, .v2Teacher, .v2Center, .v2Settings, .v2Step, .v2Practice, .v2Placement, .v2Summary:
             return false
         default:
             return true
@@ -613,7 +641,7 @@ final class AppStore: ObservableObject {
         case .classroom(let lessonId, _):
             return ["练习", "AI 课堂"] + (lessonId.map { [$0] } ?? [])
         case .dictionary:
-            return ["练习", "单词与词组"]
+            return navMode == .v2 ? ["离线词库"] : ["练习", "单词与词组"]
         case .writing(let lessonId, _):
             return ["练习", "写作练习"] + (lessonId.map { [$0] } ?? [])
         case .reading(let lessonId, _):
@@ -634,7 +662,10 @@ final class AppStore: ObservableObject {
         case .v2Teacher: return ["AI 教师"]
         case .v2Center: return ["学习中心"]
         case .v2Settings: return ["设置"]
-        case .v2Step(let stepID): return ["今日学习", stepID]
+        case .v2Step: return ["学习课堂"]
+        case .v2Practice: return ["专项练习"]
+        case .v2Placement: return ["起点自测"]
+        case .v2Summary: return ["学习小结"]
         }
     }
 
@@ -698,6 +729,9 @@ final class AppStore: ObservableObject {
 
     private func stopAudioForNavigation(to page: AppPage) {
         if page != currentPage {
+            v2Focus = false
+            if v2RecordingURL != nil || (v2Step != nil && recorder.isRecording) { v2DiscardRecording() }
+            v2Step = nil
             stopAudio()
             flushClock()
             clockTimer?.invalidate()
@@ -779,7 +813,22 @@ final class AppStore: ObservableObject {
         case .v2Settings:
             refreshV2Teacher()
         case .v2Step(let stepID):
+            v2PracticeKey = nil
+            v2PlacementIndex = nil
             openV2Step(stepID: stepID)
+        case .v2Practice(let key):
+            v2PlacementIndex = nil
+            openV2Practice(key)
+        case .v2Placement:
+            v2PlacementResults = []
+            v2PlacementIndex = 0
+            v2PlacementPreviouslySeen = v2.map { service in
+                service.curriculum.placementSteps.contains { service.planner.isExposed(family: $0.family, variantGroup: $0.variantGroup, eventKind: "answer") }
+            } ?? false
+            openV2PlacementStep()
+        case .v2Summary:
+            refreshV2Today()
+            refreshV2Center()
         }
     }
 
@@ -859,7 +908,7 @@ final class AppStore: ObservableObject {
     // MARK: Clock
 
     func sessionIsActive() -> Bool {
-        listening != nil || classroom != nil || writing != nil || reading != nil || wordSession != nil || vocabularySession != nil || week1SelectedDay != nil
+        v2Step.map { $0.submission == nil } == true || listening != nil || classroom != nil || writing != nil || reading != nil || wordSession != nil || vocabularySession != nil || week1SelectedDay != nil
     }
 
     func noteInteraction() {

@@ -1,6 +1,24 @@
 # EnglishOS 2.0 · 测试与验收报告
 
-2026-12-22 · 本轮已在目标 Mac 上运行原生客户端、核心测试与隔离档案走查。设计阶段的原型与预演记录保留在文末第五节。全部结论只写实际执行过的项目，未运行的一律标注。
+2026-12-22 · 以下增量验收针对原型复刻；其余章节保留 `078771b` 的首轮测试记录，不把历史结果当成本次实测。
+
+## 按交互稿复刻后的实测
+
+| 场景 | 实测结果 |
+|---|---|
+| 首页与预算 | 同一隔离档案在 30 分钟/4 步、60 分钟/9 步间切换；静默替换口语为书面改写；实际时长与预计值分开。见 [首页](screenshots/P50-prototype-today.png) 与 [调整计划](screenshots/P51-prototype-budget.png) |
+| 快练与课堂 | 播放完成后选择答案并提交；快练只显示结束，不追加下一步，退出后每日计划不变；专注模式收起侧栏。组句两块退出后恢复原顺序，题内讲解弹层显示已用辅助。见 [课堂](screenshots/P52-prototype-exercise.png) |
+| 课程、专项与场景 | 课程页打开知识地图和 A1 课次，课次可进入组句；专项卡片进入词库；场景选错停在第一轮，选对后同屏展开第二轮。见 [课程](screenshots/P54-prototype-courses.png) 与 [场景](screenshots/P53-prototype-scene.png) |
+| 教师与词库 | 离线推荐提问返回讲解；词库同时展示 5,000 候选、查询结果与词条细节，`confirm` 未装音频如实标注。见 [教师](screenshots/P55-prototype-teacher.png) 与 [词库](screenshots/P57-prototype-dictionary.png) |
+| 小结与起点 | 5 分钟主计划提交后进入 [1/1 小结](screenshots/P60-prototype-summary.png)；起点三题可选「暂不确定」，已见题走 [练习结果](screenshots/P61-prototype-placement.png)，不改已有起点、不定级 |
+| 设置与兼容 | [设置](screenshots/P58-prototype-settings.png) 与 [学习中心](screenshots/P59-prototype-center.png) 可达；经典入口仍能进入，并切回 2.0。实际窗口 1248×742 |
+| 核心与构建 | 真实课包目录打开全部测试，105 项、0 失败、0 跳过；沙盒 Debug 和未签名 arm64 Release 构建通过 |
+| 正式版复验 | 2.0.0（2）带本机签名、沙盒启用、无调试权限；ZIP 完整性检查通过。先用隔离快照演练 schema 2 → 5，再核对正式升级前后旧学习记录、自定义词与断点一致，正式版启动显示新版首页 |
+| 未实测 | 麦克风授权、实际录音与回放、最小窗口、VoiceOver、联网模型和真人试学未验证。破坏性测试不使用正式档案 |
+
+---
+
+## 首轮实测基线（`078771b`）
 
 ## 一、实测环境
 

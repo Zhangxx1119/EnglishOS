@@ -193,7 +193,7 @@ public final class PackManager {
     public static let builtinDictionaryPackId = "VOCAB-CORE"
     public static let builtinPlusPackId = "VOCAB-PLUS"
     public static let week1PackId = "WEEK1"
-    public static let clientVersion = "1.2.1"
+    public static let clientVersion = "2.0.0"
 
     @discardableResult
     public func installPack(from sourceURL: URL) throws -> PackInstallResult {

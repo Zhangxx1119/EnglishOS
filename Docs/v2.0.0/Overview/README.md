@@ -4,7 +4,7 @@
 
 **想体验**　用浏览器打开 [EnglishOS-2.0.html](EnglishOS-2.0.html)。先点“开始学习”，听完选择时间，试一次查看原文。进入“学习中心 → 复习与错题”体验换题。切到“系统课程”往下看知识地图。按 ⌘K 搜索 confirmed。演示记录仅保存在当前浏览器，设置中可重置。
 
-**想开发**　从 [Qoder 执行单](QODER.md) 开始，查看[开发进度](Development-Progress.md)。原生客户端已实现一轮并实测，未提交未发布。以 [v1.2.3 的集成结果](../../v1.2.3/Vocabulary/Test-Report.md) 为基线。
+**想开发**　从 [Qoder 执行单](QODER.md) 开始，查看[开发进度](Development-Progress.md)。原生客户端 2.0.0 已完成本机打包及升级验证，未上架。以 [v1.2.3 的集成结果](../../v1.2.3/Vocabulary/Test-Report.md) 为基线。
 
 | 阅读顺序 | 文件 | 用途 |
 |---|---|---|

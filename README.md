@@ -3,7 +3,7 @@
 EnglishOS 是一款 **本地优先的原生 macOS 英语学习应用**：课程负责方向，AI 负责因材施教，排课、评分入账、费用和数据权限由产品规则控制。
 本项目依据同目录下的 `EnglishOS-PRD-v1.0.md`、`EnglishOS-macOS-Technical-Design-v1.0.md` 与 `EnglishOS-macOS-Design-v1.0.pdf` 实现。
 
-> 当前版本：**1.0.0（1）**，SwiftUI + GRDB.swift 7.12（本地 Vendor），macOS 14+（arm64）。默认基础离线，无需账号、联网或模型即可完成内置 B01 课程。
+> 当前版本：**2.0.0（2）**，SwiftUI + GRDB.swift 7.12（本地 Vendor），macOS 14+（arm64）。默认基础离线，无需账号、联网或模型即可完成内置 B01 课程。2.0 的新增教材仍是编辑预览，不计正式成绩。
 
 ## 快速开始
 
@@ -16,7 +16,7 @@ xcodebuild -project EnglishOS.xcodeproj -scheme EnglishOS -configuration Release
   -derivedDataPath DerivedData -destination 'platform=macOS,arch=arm64' ARCHS=arm64 \
   -disableAutomaticPackageResolution -skipPackageUpdates build
 
-# 3. 运行（或使用已打包的 build/EnglishOS-1.0.0.zip 解压）
+# 3. 运行（或解压本地构建产物 build/EnglishOS-2.0.0.zip）
 open DerivedData/Build/Products/Release/EnglishOS.app
 
 # 4. 重新生成内置起步包（需要 macOS 的 say / afinfo / ditto）
@@ -28,7 +28,7 @@ python3 Tools/build_b01_starter_pack.py
 
 ## 离线课包 1.1.0
 
-应用版本仍为 1.0.0。运行以下命令可用本机语音生成独立教材，新增内容不会覆盖随应用附带的 B01 或个人库。需要 Python 3.9+，macOS 使用本机已安装的 Samantha。也可用带 flite 滤镜的 FFmpeg，分别为两个构建命令追加 `--voice flite`。合成语音须另行审听。
+课包独立于应用版本。运行以下命令可用本机语音生成独立教材，新增内容不会覆盖随应用附带的 B01 或个人库。需要 Python 3.9+，macOS 使用本机已安装的 Samantha。也可用带 flite 滤镜的 FFmpeg，分别为两个构建命令追加 `--voice flite`。合成语音须另行审听。
 
 ```bash
 python3 Tools/refresh_starter.py

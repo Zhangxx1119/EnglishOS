@@ -7,14 +7,16 @@ struct RootView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            HStack(spacing: 0) {
-                SidebarView()
-                VStack(spacing: 0) {
-                    TopBarView(quickFocused: $quickFocused)
-                    Rectangle().fill(Theme.border).frame(height: 1)
-                    pageContent
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Theme.contentBackground)
+            GeometryReader { geometry in
+                HStack(spacing: 0) {
+                    if !store.v2Focus { SidebarView(width: store.navMode == .v2 && geometry.size.width < 1160 ? 175 : 215) }
+                    VStack(spacing: 0) {
+                        TopBarView(quickFocused: $quickFocused)
+                        if store.navMode == .classic { Rectangle().fill(Theme.border).frame(height: 1) }
+                        pageContent
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(Theme.contentBackground)
+                    }
                 }
             }
             .ignoresSafeArea(.container, edges: .top)
@@ -32,6 +34,8 @@ struct RootView: View {
         .onChange(of: store.quickFocusTick) { _, _ in
             quickFocused = true
         }
+        .sheet(isPresented: $store.v2ShowBudget) { V2BudgetSheet().environmentObject(store) }
+        .sheet(isPresented: $store.v2ShowQuick) { V2QuickSheet().environmentObject(store) }
         .sheet(isPresented: $store.showCustomMinutesSheet) {
             CustomMinutesSheet().environmentObject(store)
         }
@@ -64,7 +68,7 @@ struct RootView: View {
         case .classroom:
             ClassroomView()
         case .dictionary:
-            DictionaryView()
+            if store.navMode == .v2 { V2DictionaryView() } else { DictionaryView() }
         case .writing:
             WritingView()
         case .reading:
@@ -103,6 +107,12 @@ struct RootView: View {
             V2SettingsView()
         case .v2Step(let id):
             V2StepView(stepID: id)
+        case .v2Practice(let key):
+            V2StepView(stepID: key)
+        case .v2Placement:
+            V2StepView(stepID: "placement")
+        case .v2Summary:
+            V2SummaryView()
         }
     }
 }
@@ -175,36 +185,40 @@ struct CustomMinutesSheet: View {
 
 struct SidebarView: View {
     @EnvironmentObject var store: AppStore
+    var width: CGFloat = 215
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             brand.padding(.top, 54).padding(.horizontal, 20).padding(.bottom, 20)
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 3) {
-                    sectionLabel("2.0 导航")
-                    ForEach(V2Section.allCases) { item in
-                        v2SidebarButton(item)
-                    }
-                    sectionLabel("经典视图").padding(.top, 14)
-                    sectionLabel("学习")
-                    sidebarButton(.today)
-                    sidebarButton(.wordbook)
-                    sectionLabel("练习").padding(.top, 14)
-                    ForEach([SidebarItem.listening, .classroom, .dictionary, .writing]) { item in
-                        sidebarButton(item)
-                    }
-                    sectionLabel("我的").padding(.top, 14)
-                    ForEach([SidebarItem.report, .resources, .models, .backup]) { item in
-                        sidebarButton(item)
+                    if store.navMode == .v2 {
+                        sectionLabel("学 习")
+                        ForEach(V2Section.allCases.filter { $0 != .settings }) { item in
+                            if item == .center { Divider().padding(.vertical, 13).padding(.horizontal, 10) }
+                            v2SidebarButton(item)
+                        }
+                    } else {
+                        sectionLabel("学习")
+                        sidebarButton(.today)
+                        sidebarButton(.wordbook)
+                        sectionLabel("练习").padding(.top, 14)
+                        ForEach([SidebarItem.listening, .classroom, .dictionary, .writing]) { sidebarButton($0) }
+                        sectionLabel("我的").padding(.top, 14)
+                        ForEach([SidebarItem.report, .resources, .models, .backup]) { sidebarButton($0) }
+                        Button("返回 2.0") { store.setNavMode(.v2) }.buttonStyle(LinkButtonStyle()).padding(12)
                     }
                 }
                 .padding(.horizontal, 12)
                 .padding(.bottom, 12)
             }
             Spacer(minLength: 6)
+            if store.navMode == .v2 {
+                v2SidebarButton(.settings).padding(.horizontal, 12)
+            }
             footer
         }
-        .frame(width: 232)
+        .frame(width: width)
         .background(Theme.sidebarBackground)
         .overlay(Rectangle().fill(Theme.border).frame(width: 1), alignment: .trailing)
     }
@@ -213,9 +227,12 @@ struct SidebarView: View {
         HStack(spacing: 11) {
             ZStack {
                 RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Theme.hero)
-                Image(systemName: "waveform")
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(Theme.heroMint)
+                if store.navMode == .v2 {
+                    Image(systemName: "book.fill").font(.system(size: 18, weight: .semibold)).foregroundStyle(Color(hex: 0xE7F7EA))
+                    Circle().fill(Color(hex: 0xFFD487)).frame(width: 6, height: 6).offset(x: 9, y: -8)
+                } else {
+                    Image(systemName: "waveform").font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.heroMint)
+                }
             }
             .frame(width: 38, height: 38)
             Text("EnglishOS")
@@ -258,7 +275,7 @@ struct SidebarView: View {
     }
 
     private func v2SidebarButton(_ item: V2Section) -> some View {
-        let selected = !store.isClassicPage && store.v2SectionSelection == item
+        let selected = store.navMode == .v2 && store.v2SectionSelection == item
         return Button {
             store.selectV2Section(item)
         } label: {
@@ -269,10 +286,11 @@ struct SidebarView: View {
                 Text(item.title)
                     .font(.system(size: 15, weight: selected ? .semibold : .regular))
                 Spacer(minLength: 0)
+                if selected { Circle().fill(Theme.accent).frame(width: 6, height: 6) }
             }
             .foregroundStyle(selected ? Theme.accent : Theme.textSecondary)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
             .background(selected ? Theme.selection : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -322,6 +340,7 @@ struct TopBarView: View {
 
     var body: some View {
         HStack(spacing: 8) {
+            if store.navMode == .classic || store.pages.count > 1 || !store.forwardStack.isEmpty {
             Button { store.goBack() } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 13, weight: .semibold))
@@ -343,13 +362,27 @@ struct TopBarView: View {
             .foregroundStyle(store.forwardStack.isEmpty ? Theme.textFaint : Theme.textSecondary)
             .disabled(store.forwardStack.isEmpty)
             .accessibilityLabel("前进")
+            }
 
-            breadcrumb.padding(.leading, 8)
+            if store.navMode == .v2 {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(store.breadcrumb().last ?? "今日学习").font(Theme.titleFont).foregroundStyle(Theme.textPrimary)
+                    Text(store.currentPage == .v2Today ? Date().formatted(.dateTime.month(.wide).day().weekday(.wide)) + " · 本地学习" : "EnglishOS / " + store.v2SectionSelection.title)
+                        .font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+                }
+                .padding(.leading, 8)
+            } else { breadcrumb.padding(.leading, 8) }
             Spacer(minLength: 16)
-            quickLookupField
+            if !store.v2Focus {
+                quickLookupField
+                if store.navMode == .v2 {
+                    Button { store.v2ShowQuick = true } label: { Image(systemName: "bolt").font(.system(size: 19)).padding(10) }
+                        .buttonStyle(.plain).foregroundStyle(Theme.accent).accessibilityLabel("快速练习")
+                }
+            }
         }
-        .padding(.horizontal, 26)
-        .frame(height: 54)
+        .padding(.horizontal, 32)
+        .frame(height: store.navMode == .v2 ? 106 : 54)
         .background(Theme.contentBackground.overlay(WindowDragView()))
     }
 
@@ -373,7 +406,7 @@ struct TopBarView: View {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Theme.textSecondary)
-            TextField("查本机词典", text: $store.quickQuery)
+            TextField(store.navMode == .v2 ? "搜索离线词库" : "查本机词典", text: $store.quickQuery)
                 .textFieldStyle(.plain)
                 .font(.system(size: 13))
                 .focused(quickFocused)

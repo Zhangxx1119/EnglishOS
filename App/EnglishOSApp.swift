@@ -26,12 +26,12 @@ struct EnglishOSApp: App {
                     StartupPreparingView()
                 }
             }
-            .frame(minWidth: 1120, minHeight: 700)
+            .frame(minWidth: 1024, minHeight: 700)
             .background(Theme.pageBackground)
             .task { await prepare() }
         }
         .windowStyle(.hiddenTitleBar)
-        .defaultSize(width: 1248, height: 742)
+        .defaultSize(width: 1440, height: 900)
         .commands {
             CommandGroup(replacing: .newItem) {}
             CommandGroup(after: .appInfo) {
@@ -51,7 +51,7 @@ struct EnglishOSApp: App {
             }
             CommandMenu("学习") {
                 Button("继续学习") {
-                    store?.selectSidebar(.today)
+                    if store?.navMode == .v2 { store?.selectV2Section(.today) } else { store?.selectSidebar(.today) }
                 }
                 .keyboardShortcut("1", modifiers: .command)
                 Button("记单词") { store?.selectSidebar(.wordbook) }

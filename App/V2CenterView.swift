@@ -2,13 +2,14 @@ import SwiftUI
 import EnglishOSCore
 
 enum V2CenterTab: String, CaseIterable, Identifiable {
-    case history, mistakes, favorites, weak, skills, review
+    case history, mistakes, favorites, notes, weak, skills, review
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .history: return "学习历史"
-        case .mistakes: return "错题本"
-        case .favorites: return "收藏与笔记"
+        case .history: return "练习记录"
+        case .mistakes: return "复习与错题"
+        case .favorites: return "收藏"
+        case .notes: return "笔记"
         case .weak: return "薄弱项"
         case .skills: return "分项能力"
         case .review: return "智能复习"
@@ -19,29 +20,51 @@ enum V2CenterTab: String, CaseIterable, Identifiable {
 /// 学习中心：只读投影，不产生新成绩。
 struct V2CenterView: View {
     @EnvironmentObject var store: AppStore
-    @State private var tab: V2CenterTab = .history
+    private var tab: V2CenterTab { store.v2CenterTab }
 
     var body: some View {
         V2Page(title: "学习中心", subtitle: "历史、错题、收藏笔记、薄弱项、分项能力与智能复习；全部来自本机记录。") {
+            recentSkills
             overview
-            Picker("", selection: $tab) {
-                ForEach(V2CenterTab.allCases) { item in
-                    Text(item.title).tag(item)
+            VStack(alignment: .leading, spacing: 20) {
+                V2Wrap {
+                    ForEach([V2CenterTab.history, .mistakes, .favorites, .notes]) { item in
+                        Button(item.title) { store.v2CenterTab = item }.buttonStyle(V2FilterStyle(selected: tab == item))
+                    }
                 }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            content
-            exposures
+                content
+                HStack { Button("回到今日") { store.selectV2Section(.today) }; Button("换场景自测") { store.startV2Practice("u02.x01") }; Button("起点自测") { store.navigate(to: .v2Placement) } }.buttonStyle(SecondaryButtonStyle())
+            }.cardStyle(padding: 24)
+            DisclosureGroup("分项证据与智能复习") {
+                V2Wrap {
+                    ForEach([V2CenterTab.weak, .skills, .review]) { item in Button(item.title) { store.v2CenterTab = item }.buttonStyle(LinkButtonStyle()) }
+                }.padding(.vertical, 12)
+                exposures
+            }.font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
         }
     }
 
+    private var recentSkills: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack { Text("分项练习").font(Theme.sectionFont); Spacer(); StatusBadge(text: "本地档案", foreground: Theme.textSecondary, background: Theme.cardMuted) }
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 16) {
+                ForEach(Ability.reportSkills, id: \.self) { ability in
+                    let row = store.v2History().first { $0.ability == ability }
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack { Text(ability.masteryLabel).fontWeight(.semibold); Spacer(); Text(row?.classification?.displayName ?? "暂无记录").font(Theme.captionFont).foregroundStyle(Theme.textSecondary) }
+                        Text(row?.stem ?? "完成对应练习后，这里会显示实际结果。").font(Theme.smallFont).foregroundStyle(Theme.textSecondary).lineLimit(2)
+                    }.frame(maxWidth: .infinity, alignment: .leading).padding(16).background(Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+            }
+            Text("听懂选项、口语自评与独立表达分开记录。完成不等于掌握。").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+        }.cardStyle(padding: 24)
+    }
+
     private var overview: some View {
-        HStack(spacing: 12) {
-            metric("已索引作答", "\(store.v2LinkedAttempts)")
-            metric("目标进度", "\(store.v2ObjectiveProgress.count)")
-            metric("已暴露答案组", "\(store.v2Exposures.count)")
-            Spacer(minLength: 0)
+        HStack(spacing: 16) {
+            metric("累计提交", "\(store.v2History(limit: 200).count)")
+            metric("待复练", "\(store.v2Mistakes().count)")
+            metric("练过的场景", "\(store.v2?.curriculum.scenes.filter { store.v2SceneProgress(for: $0.id)?.finished == true }.count ?? 0)")
         }
     }
 
@@ -54,8 +77,9 @@ struct V2CenterView: View {
                 .font(Theme.captionFont)
                 .foregroundStyle(Theme.textSecondary)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 20)
         .background(Theme.card)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.border, lineWidth: 1))
@@ -67,6 +91,7 @@ struct V2CenterView: View {
         case .history: historyList
         case .mistakes: mistakeList
         case .favorites: favoritesList
+        case .notes: notesList
         case .weak: weakList
         case .skills: skillsList
         case .review: reviewList
@@ -96,9 +121,10 @@ struct V2CenterView: View {
                 empty("没有待复练的题目。")
             } else {
                 ForEach(rows) { row in
-                    V2HistoryRowView(row: row)
+                    V2HistoryRowView(row: row, offersVariant: true)
                 }
             }
+            if !store.v2ReviewQueue().isEmpty { reviewList }
         }
     }
 
@@ -111,7 +137,7 @@ struct V2CenterView: View {
                 empty("还没有收藏或笔记。")
             }
             ForEach(store.favorites) { fav in
-                Button { store.openFavorite(fav) } label: {
+                Button { store.navigate(to: .dictionary(query: fav.title)); store.dictionarySelectMeaning(fav.refId) } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "bookmark")
                             .font(.system(size: 13, weight: .semibold))
@@ -137,6 +163,12 @@ struct V2CenterView: View {
                 }
                 .buttonStyle(.plain)
             }
+        }
+    }
+
+    private var notesList: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if store.vocabularyNotes.isEmpty { empty("还没有笔记。可以在词条页面写下自己的提示。") }
             ForEach(store.vocabularyNotes) { note in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(note.body)
@@ -316,9 +348,21 @@ struct V2CenterView: View {
 }
 
 struct V2HistoryRowView: View {
+    @EnvironmentObject var store: AppStore
     let row: V2HistoryRow
+    var offersVariant = false
 
     var body: some View {
+        if let service = store.v2, let step = service.curriculum.allSteps.first(where: { $0.questionID == row.questionID }) {
+            Button {
+                let variant = offersVariant ? service.curriculum.variant(of: step.stepKey) : nil
+                let unseen = variant.flatMap { service.planner.isExposed(family: $0.family, variantGroup: $0.variantGroup, eventKind: "answer") ? nil : $0 }
+                store.startV2Practice(unseen?.stepKey ?? step.stepKey)
+            } label: { rowContent }.buttonStyle(.plain)
+        } else { rowContent }
+    }
+
+    private var rowContent: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(row.stem.isEmpty ? row.questionID : row.stem)

@@ -99,7 +99,7 @@ public enum BackupService {
         let due = snapshot.due
 
         let activePacks = packs.activationRows(status: "active").map { BackupPackRef(packId: $0.packId, packVersion: $0.packVersion, generation: $0.generation) }
-        let manifest = BackupManifest(createdAt: now.timeIntervalSince1970, schemaVersion: UserDatabase.currentSchemaVersion, appVersion: "1.0.0", records: records, favoritesAndNotes: favNotes, dueReviews: due, packs: activePacks)
+        let manifest = BackupManifest(createdAt: now.timeIntervalSince1970, schemaVersion: UserDatabase.currentSchemaVersion, appVersion: PackManager.clientVersion, records: records, favoritesAndNotes: favNotes, dueReviews: due, packs: activePacks)
         try JSONCoding.encode(manifest).write(to: staging.appendingPathComponent("manifest.json"))
 
         let fileName = "EnglishOS-Backup-\(stamp).englishbackup"
@@ -193,7 +193,7 @@ public enum BackupService {
             try fm.createDirectory(at: rollbackDir, withIntermediateDirectories: true)
             try userDB.queue.vacuum(into: rollbackDir.appendingPathComponent("english_user.db").path)
             let activePacks = packs.activationRows(status: "active").map { BackupPackRef(packId: $0.packId, packVersion: $0.packVersion, generation: $0.generation) }
-            let currentManifest = BackupManifest(createdAt: now.timeIntervalSince1970, schemaVersion: UserDatabase.currentSchemaVersion, appVersion: "1.0.0", records: 0, favoritesAndNotes: 0, dueReviews: 0, packs: activePacks)
+            let currentManifest = BackupManifest(createdAt: now.timeIntervalSince1970, schemaVersion: UserDatabase.currentSchemaVersion, appVersion: PackManager.clientVersion, records: 0, favoritesAndNotes: 0, dueReviews: 0, packs: activePacks)
             try JSONCoding.encode(currentManifest).write(to: rollbackDir.appendingPathComponent("manifest.json"))
             try? fm.createDirectory(at: packs.backupsDirectory, withIntermediateDirectories: true)
             if fm.fileExists(atPath: rollbackURL.path) { try fm.removeItem(at: rollbackURL) }

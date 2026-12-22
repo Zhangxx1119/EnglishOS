@@ -212,15 +212,16 @@ public final class LearningService {
         )
     }
 
-    public func startAttempt(question: QuestionInfo, sessionKind: SessionKind, contentVersion: String, now: Date = Date()) throws -> StartedAttempt {
+    public func startAttempt(question: QuestionInfo, sessionKind: SessionKind, contentVersion: String, now: Date = Date(), preserveOpenAttempts: Bool = false) throws -> StartedAttempt {
         let day = DayClock.dayKey(for: now)
         let attemptId = "att_\(Int(now.timeIntervalSince1970 * 1000))_\(String(UUID().uuidString.prefix(8)).lowercased())"
         let priorFormal = hasPriorFormal(questionId: question.id)
         let formal = sessionKind != .practice && !priorFormal
         let practiceReason: String? = formal ? nil : (sessionKind == .practice ? "本次是练习，不计入正式检查" : "这道题已有正式检查记录，本次记为复练")
         try userDB.queue.write { db in
-            // 清理同一题未提交的残留草稿记录
-            try db.execute(sql: "DELETE FROM learning_record WHERE question_id = ? AND submitted_at IS NULL", arguments: [question.id])
+            if !preserveOpenAttempts {
+                try db.execute(sql: "DELETE FROM learning_record WHERE question_id = ? AND submitted_at IS NULL", arguments: [question.id])
+            }
             try db.execute(sql: """
                 INSERT INTO learning_record(attempt_id, question_id, question_version, content_version, lesson_id, knowledge_point_id, ability, difficulty, session_kind, source_family, source_valid, formal, started_at, local_day)
                 VALUES (?,?,?,?,?,?,?,?,?,?,1,?,?,?)

@@ -175,6 +175,16 @@ public final class V2Planner {
         }) ?? []
     }
 
+    public func practiceStep(key: String, now: Date = Date()) throws -> V2PlanStep {
+        guard let content = curriculum.step(key) else { throw V2PlanError.conflict("步骤未制作：\(key)") }
+        let timestamp = now.timeIntervalSince1970
+        return V2PlanStep(stepID: "practice.\(key)", planID: "practice.\(key)", position: 0,
+            sourceKind: "practice", sourceID: key, stepKey: key, questionID: content.questionID,
+            objectiveID: content.objectiveID, ability: content.evidenceAbility, family: content.family,
+            variantGroup: content.variantGroup, expectedSeconds: content.minutes * 60, status: "ready",
+            substituteFor: nil, attemptNamespace: nil, attemptID: nil, updatedAt: timestamp)
+    }
+
     // MARK: - 排课
 
     private struct Candidate {
@@ -197,17 +207,18 @@ public final class V2Planner {
         guard V2Planner.budgets.contains(minutes), curriculum.supportedBudgets.contains(minutes) else {
             throw V2PlanError.invalidBudget(minutes)
         }
-        if let existing = activePlan(day: day), existing.minutes == minutes, existing.quiet == quiet {
+        let rules = "\(Self.rulesVersion)|speak=\(cannotSpeak ? 1 : 0)|listen=\(cannotListen ? 1 : 0)"
+        if let existing = activePlan(day: day), existing.minutes == minutes, existing.quiet == quiet, existing.rulesVersion == rules {
             return existing
         }
         let previous = activePlan(day: day)
         let candidates = buildCandidates(day: day, minutes: minutes, quiet: quiet, cannotSpeak: cannotSpeak, cannotListen: cannotListen, catalog: catalog, previous: previous)
         for attempt in 0..<2 {
             do {
-                return try write(day: day, minutes: minutes, quiet: quiet, candidates: candidates, previous: previous, now: now)
+                return try write(day: day, minutes: minutes, quiet: quiet, candidates: candidates, previous: previous, rules: rules, now: now)
             } catch {
                 // 并发冲突：读取有效计划后重算一次，仍不满足请求才报错。
-                if let current = activePlan(day: day), current.minutes == minutes, current.quiet == quiet { return current }
+                if let current = activePlan(day: day), current.minutes == minutes, current.quiet == quiet, current.rulesVersion == rules { return current }
                 if attempt == 1 { throw V2PlanError.conflict(error.localizedDescription) }
             }
         }
@@ -297,7 +308,7 @@ public final class V2Planner {
                 }
                 continue
             }
-            if isExposed(family: step.family, variantGroup: step.variantGroup, eventKind: "answer") {
+            if inherited["lesson|\(step.stepKey)"]?.status != "done", isExposed(family: step.family, variantGroup: step.variantGroup, eventKind: "answer") {
                 // 答案已暴露：改用未见过的同族换题；没有可用换题则不再重复出题。
                 if let variant = curriculum.variant(of: step.stepKey),
                    catalog.question(id: variant.questionID) != nil,
@@ -374,7 +385,7 @@ public final class V2Planner {
         }
     }
 
-    private func write(day: String, minutes: Int, quiet: Bool, candidates: [Candidate], previous: V2Plan?, now: Date) throws -> V2Plan {
+    private func write(day: String, minutes: Int, quiet: Bool, candidates: [Candidate], previous: V2Plan?, rules: String, now: Date) throws -> V2Plan {
         let timestamp = now.timeIntervalSince1970
         let revision = ((try? userDB.queue.read { db in
             try Int.fetchOne(db, sql: "SELECT COALESCE(MAX(revision), 0) FROM eos2_plan WHERE day_key = ?", arguments: [day]) ?? 0
@@ -387,7 +398,7 @@ public final class V2Planner {
                 try db.execute(sql: """
                     INSERT INTO eos2_plan(plan_id, day_key, revision, minutes, quiet, status, rules_version, created_at)
                     VALUES (?,?,?,?,?,'active',?,?)
-                    """, arguments: [planID, day, revision, minutes, quiet ? 1 : 0, V2Planner.rulesVersion, timestamp])
+                    """, arguments: [planID, day, revision, minutes, quiet ? 1 : 0, rules, timestamp])
                 for (index, candidate) in candidates.enumerated() {
                     let stepID = "\(planID)#\(index)"
                     try db.execute(sql: """
@@ -414,7 +425,7 @@ public final class V2Planner {
             throw V2PlanError.database(error.localizedDescription)
         }
         _ = previous
-        return V2Plan(planID: planID, dayKey: day, revision: revision, minutes: minutes, quiet: quiet, rulesVersion: V2Planner.rulesVersion, createdAt: timestamp, steps: written)
+        return V2Plan(planID: planID, dayKey: day, revision: revision, minutes: minutes, quiet: quiet, rulesVersion: rules, createdAt: timestamp, steps: written)
     }
 
     // MARK: - 状态

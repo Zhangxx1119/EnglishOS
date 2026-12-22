@@ -157,6 +157,65 @@ final class V2Tests: XCTestCase {
         XCTAssertEqual(inherited.attemptID, started.attemptID)
     }
 
+    func testStandalonePracticeDoesNotChangeDailyPlan() throws {
+        let fixture = try makeFixture()
+        let plan = try fixture.planner.plan(day: fixture.day, minutes: 60, quiet: false, cannotSpeak: false, cannotListen: false, catalog: fixture.engine.catalog, now: date())
+        let dailyStep = try XCTUnwrap(plan.nextStep())
+        let daily = try fixture.session.start(step: dailyStep, catalog: fixture.engine.catalog, now: date())
+        fixture.session.saveDraft(question: daily.question, sessionKind: daily.sessionKind, attemptID: daily.attemptID, draft: V2Draft(selected: [1]), now: date())
+        let beforePractice = fixture.planner.activePlan(day: fixture.day)?.steps
+        let practice = try fixture.planner.practiceStep(key: try XCTUnwrap(dailyStep.stepKey), now: date())
+        let start = try fixture.session.start(step: practice, catalog: fixture.engine.catalog, now: date())
+        XCTAssertNotEqual(start.attemptID, daily.attemptID)
+        _ = try fixture.session.submit(step: practice, attemptID: start.attemptID, answer: .choice(start.question.payload.correctIndices ?? []), audioHeard: true, catalog: fixture.engine.catalog, now: date())
+        XCTAssertEqual(fixture.planner.activePlan(day: fixture.day)?.steps, beforePractice)
+        let resumed = try fixture.session.start(step: dailyStep, catalog: fixture.engine.catalog, now: date())
+        XCTAssertEqual(resumed.attemptID, daily.attemptID)
+        XCTAssertEqual(resumed.draft?.selected, [1])
+        XCTAssertFalse(start.formal)
+        XCTAssertEqual(fixture.session.attemptLinks().count, 1)
+        let retry = try fixture.session.start(step: practice, catalog: fixture.engine.catalog, now: date())
+        XCTAssertTrue(retry.helpKinds.contains(.priorAnswer), "已看过答案的原题不能再按未见作答")
+        let retryReceipt = try fixture.session.submit(step: practice, attemptID: retry.attemptID, answer: .choice(retry.question.payload.correctIndices ?? []), audioHeard: true, catalog: fixture.engine.catalog, now: date())
+        XCTAssertEqual(retryReceipt.receipt.classification, .assisted)
+    }
+
+    func testPlanChangesAtSameBudgetWhenDeviceConditionsChange() throws {
+        let fixture = try makeFixture()
+        let catalog = fixture.engine.catalog
+        let original = try fixture.planner.plan(day: fixture.day, minutes: 30, quiet: false, cannotSpeak: false, cannotListen: false, catalog: catalog, now: date())
+        let muted = try fixture.planner.plan(day: fixture.day, minutes: 30, quiet: false, cannotSpeak: true, cannotListen: true, catalog: catalog, now: date())
+        XCTAssertGreaterThan(muted.revision, original.revision)
+        XCTAssertFalse(muted.queue.contains { $0.ability == Ability.listening.rawValue || $0.ability == Ability.speaking.rawValue })
+        XCTAssertTrue(muted.queue.contains { $0.sourceKind == "silent" })
+    }
+
+    func testAssemblyOrderAndFinishedAudioSurviveResume() throws {
+        let fixture = try makeFixture()
+        let step = try fixture.planner.practiceStep(key: "u02.s05", now: date())
+        let start = try fixture.session.start(step: step, catalog: fixture.engine.catalog, now: date())
+        let draft = V2Draft(playCount: 1, assembly: [3, 0, 2], audioHeard: false)
+        fixture.session.saveDraft(question: start.question, sessionKind: start.sessionKind, attemptID: start.attemptID, draft: draft, now: date())
+        let resumed = try fixture.session.start(step: step, catalog: fixture.engine.catalog, now: date())
+        XCTAssertEqual(resumed.draft?.assembly, [3, 0, 2])
+        XCTAssertEqual(resumed.draft?.audioHeard, false, "开始播放不能冒充听完")
+        XCTAssertEqual(resumed.attemptID, start.attemptID)
+    }
+
+    func testWrongSceneResponseDoesNotAdvanceRound() throws {
+        let fixture = try makeFixture()
+        let scenes = V2Scenes(userDB: fixture.engine.userDB, curriculum: fixture.curriculum)
+        let scene = try XCTUnwrap(scenes.scenes.first)
+        _ = try scenes.start(sceneID: scene.id, now: date())
+        let wrong = (scene.rounds[0].correct + 1) % scene.rounds[0].options.count
+        let result = try scenes.answer(sceneID: scene.id, round: 0, choice: wrong, now: date())
+        XCTAssertFalse(result.correct)
+        XCTAssertEqual(scenes.progress(sceneID: scene.id)?.roundIndex, 0)
+        XCTAssertEqual(scenes.progress(sceneID: scene.id)?.answers, [])
+        _ = try scenes.answer(sceneID: scene.id, round: 0, choice: scene.rounds[0].correct, now: date())
+        XCTAssertEqual(scenes.progress(sceneID: scene.id)?.roundIndex, 1)
+    }
+
     // MARK: - 作答协调
 
     func testStartReusesOpenAttemptAndKeepsDraft() throws {

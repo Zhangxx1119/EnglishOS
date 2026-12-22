@@ -1,141 +1,65 @@
 import SwiftUI
 import EnglishOSCore
 
-/// 2.0 设置：导航模式、AI 教师开关、内容状态与经典功能入口。
 struct V2SettingsView: View {
     @EnvironmentObject var store: AppStore
-
     var body: some View {
-        V2Page(title: "设置", subtitle: "导航模式、AI 教师授权、内容状态与经典功能入口。") {
-            navMode
-            teacherSwitches
-            contentStatus
-            classicLinks
-            dataNote
-        }
-    }
-
-    private var navMode: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("导航模式").font(Theme.sectionFont).foregroundStyle(Theme.textPrimary)
-            HStack(spacing: 10) {
-                ForEach(NavMode.allCases, id: \.self) { mode in
-                    TagChip(text: mode.title, isSelected: store.navMode == mode) {
-                        store.setNavMode(mode)
+        V2Page(title: "设置") {
+            V2Columns {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("学习偏好").font(Theme.sectionFont)
+                    setting("每日目标", "\(store.v2Budget) 分钟", "clock") { store.v2ShowBudget = true }
+                    setting("静默模式", store.v2Quiet ? "已开启 · 用改写替代口语" : "关闭", "mic") { store.toggleV2Quiet() }
+                    setting("示范语速", "\(String(format: "%.1f", store.v2Rate))× · 点击切换", "waveform") {
+                        let rates: [Float] = [0.6, 0.8, 1, 1.2]
+                        let index = rates.firstIndex(of: store.v2Rate) ?? 2
+                        store.v2SetRate(rates[(index + 1) % rates.count])
                     }
+                    setting("练习大字", store.v2LargeText ? "已开启" : "关闭", "textformat.size") { store.v2ToggleLargeText() }
+                    setting("教材与词库", "本地数据覆盖和教材状态", "book") { store.navigate(to: .resources) }
+                }.cardStyle(padding: 24)
+                VStack(alignment: .leading, spacing: 18) {
+                    Text("数据与隐私").font(Theme.sectionFont)
+                    Text("原生 EnglishOS · 本地学习档案。默认使用内置示范音频和本地词库，讲解使用本地教学资源。").foregroundStyle(Theme.textSecondary)
+                    Text("记录与偏好保存在本机。麦克风录音仅用于本页回听，离开即丢弃。").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+                    Button("导出学习备份") { store.exportBackup() }.buttonStyle(SecondaryButtonStyle(fullWidth: true))
+                    Button("备份与恢复") { store.navigate(to: .backup) }.buttonStyle(SecondaryButtonStyle(fullWidth: true))
+                    Button("模型与权限") { store.navigate(to: .models) }.buttonStyle(SecondaryButtonStyle(fullWidth: true))
+                    if let backup = store.lastBackupSummary { Text("已导出：" + backup.fileName).font(Theme.captionFont).foregroundStyle(Theme.accent) }
+                }.cardStyle(padding: 24)
+            }
+            V2Columns(ratio: 1) {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("AI 教师授权").font(Theme.sectionFont)
+                    Toggle("使用模型讲解", isOn: Binding(get: { store.v2TeacherAIEnabled }, set: { store.setV2TeacherAI($0) }))
+                    Toggle("允许发送我的作答文本", isOn: Binding(get: { store.v2TeacherSendsText }, set: { store.setV2TeacherSendsText($0) }))
+                    Text("两个开关默认关闭。模型不可用时仍使用本地讲解，个人材料还受系统级授权控制。").font(Theme.captionFont).foregroundStyle(Theme.textSecondary)
+                }.cardStyle(padding: 24)
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("经典功能").font(Theme.sectionFont)
+                    Text("原来的词书、首周课程、报告与所有学习记录都保留。切换只改变导航。").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+                    HStack { Button("切换到经典视图") { store.setNavMode(.classic) }.buttonStyle(SecondaryButtonStyle()); Button("记单词") { store.selectSidebar(.wordbook) }.buttonStyle(LinkButtonStyle()) }
+                    Button("学习报告") { store.navigate(to: .report) }.buttonStyle(LinkButtonStyle())
+                }.cardStyle(padding: 24)
+            }
+            DisclosureGroup("教材状态与资料声明") {
+                if let v2 = store.v2 {
+                    Text("内容版本：" + v2.curriculum.manifest.contentVersionId).font(Theme.captionFont)
+                    V2ContentStatusBar()
+                    Text("示范音频为合成语音，当前教材未经过人工审校，不作为正式评测。词库与课程的来源、许可与包状态可在资源中心检查。").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
                 }
-                Spacer(minLength: 0)
-            }
-            Text("经典视图的全部入口与页面都保留；切换不会改动任何学习数据。")
-                .font(Theme.captionFont)
-                .foregroundStyle(Theme.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle()
-    }
-
-    private var teacherSwitches: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("AI 教师授权").font(Theme.sectionFont).foregroundStyle(Theme.textPrimary)
-            row(
-                title: "使用模型讲解",
-                detail: "默认关闭。关闭时只用本地教学资源。",
-                isOn: store.v2TeacherAIEnabled
-            ) { store.setV2TeacherAI($0) }
-            row(
-                title: "允许发送我的作答文本",
-                detail: "默认关闭。关闭时不外发个人学习材料。",
-                isOn: store.v2TeacherSendsText
-            ) { store.setV2TeacherSendsText($0) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle()
-    }
-
-    private func row(title: String, detail: String, isOn: Bool, action: @escaping (Bool) -> Void) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
-                Text(detail)
-                    .font(Theme.captionFont)
-                    .foregroundStyle(Theme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 8)
-            Toggle("", isOn: Binding(get: { isOn }, set: { action($0) }))
-                .toggleStyle(.switch)
-                .labelsHidden()
+            }.padding(20).background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 12))
         }
     }
 
-    @ViewBuilder
-    private var contentStatus: some View {
-        if let v2 = store.v2 {
-            let manifest = v2.curriculum.manifest
-            VStack(alignment: .leading, spacing: 8) {
-                Text("内容状态").font(Theme.sectionFont).foregroundStyle(Theme.textPrimary)
-                info("内容版本", manifest.contentVersionId)
-                info("清单状态", manifest.status)
-                info("审校状态", manifest.reviewStatus)
-                info("课包", "\(manifest.packId) \(manifest.packVersion)\(v2.packInstalled ? "（已安装）" : "（未安装）")")
-                info("课程", "\(manifest.lesson.lessonID) · \(v2.curriculum.lessonSteps.count) 步正课")
-                Text(manifest.evidenceNote)
-                    .font(Theme.captionFont)
-                    .foregroundStyle(Theme.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cardStyle()
-        }
-    }
-
-    private func info(_ title: String, _ value: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text(title)
-                .font(Theme.captionFont)
-                .foregroundStyle(Theme.textTertiary)
-                .frame(width: 72, alignment: .leading)
-            Text(value)
-                .font(Theme.smallFont)
-                .foregroundStyle(Theme.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-    }
-
-    private var classicLinks: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("经典功能").font(Theme.sectionFont).foregroundStyle(Theme.textPrimary)
-            HStack(spacing: 18) {
-                Button("模型与权限") { store.navigate(to: .models) }
-                    .buttonStyle(LinkButtonStyle())
-                Button("资源中心") { store.navigate(to: .resources) }
-                    .buttonStyle(LinkButtonStyle())
-                Button("备份与恢复") { store.navigate(to: .backup) }
-                    .buttonStyle(LinkButtonStyle())
-                Button("学习报告") { store.navigate(to: .report) }
-                    .buttonStyle(LinkButtonStyle())
-                Spacer(minLength: 0)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .softCard()
-    }
-
-    private var dataNote: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("数据边界")
-                .font(Theme.sectionFont)
-                .foregroundStyle(Theme.textPrimary)
-            Text("2.0 只新增计划、步骤、作答索引与曝光记录；成绩仍由原有评估服务写入，讲解与场景练习不写成绩。经典视图的词书、收藏、笔记、复习计划与首周教材都不受影响。")
-                .font(Theme.smallFont)
-                .foregroundStyle(Theme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .softCard()
+    private func setting(_ title: String, _ detail: String, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                IconTile(symbol: symbol)
+                VStack(alignment: .leading, spacing: 4) { Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.textPrimary); Text(detail).font(Theme.smallFont).foregroundStyle(Theme.textSecondary) }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(Theme.textSecondary)
+            }.padding(.vertical, 12).overlay(alignment: .bottom) { Rectangle().fill(Theme.border).frame(height: 1) }
+        }.buttonStyle(.plain)
     }
 }

@@ -34,7 +34,7 @@ public enum Evaluator {
     public static func helpUsed(helpKinds: [HelpKind]) -> Bool {
         helpKinds.contains { kind in
             switch kind {
-            case .replay, .slow, .subtitle, .originalText, .translation, .hint, .modelAnswer, .board, .dictionary:
+            case .replay, .slow, .subtitle, .originalText, .translation, .hint, .modelAnswer, .board, .dictionary, .priorAnswer:
                 return true
             }
         }

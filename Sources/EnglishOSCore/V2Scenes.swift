@@ -87,6 +87,9 @@ public final class V2Scenes {
         var progress = try (self.progress(sceneID: sceneID) ?? start(sceneID: sceneID, now: now))
         guard !progress.finished else { throw V2SceneError.alreadyFinished(sceneID) }
         guard progress.roundIndex == round else { throw V2SceneError.roundOutOfRange(progress.roundIndex) }
+        if choice != item.correct {
+            return V2SceneRoundOutcome(sceneID: sceneID, roundIndex: round, correct: false, explanationZh: "这句话没有回应对方的问题。再看一遍对方想知道什么。", finished: false, nextRoundIndex: round)
+        }
         progress.answers.append(choice)
         let next = round + 1
         progress.finished = next >= scene.rounds.count

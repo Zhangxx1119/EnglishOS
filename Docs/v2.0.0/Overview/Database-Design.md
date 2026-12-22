@@ -55,7 +55,7 @@
 
 ### eos2_resume　断点
 
-`session_id` 为主键，保存 `route`、`step_id`、`source_version`、`anchor_json`、`updated_at`。正文草稿仍由原服务持有，此表只存可恢复路由与锚点，JSON 采用白名单字段。
+`session_id` 为主键，保存 `route`、`step_id`、`source_version`、`anchor_json`、`updated_at`。2.0 的路由锚点仍以计划或单项练习为粒度；草稿在同一张表按 `eos2.draft.<attempt_id>` 单独保存选项、词块顺序、文本、播放完成状态与已用提示层级，提交后清理。原经典断点仍由原服务持有；可读取早期 2.0 断点。录音不进入草稿或备份。无需新增表或迁移。
 
 ## 3　一致性规则
 

@@ -24,20 +24,21 @@ extension Color {
 }
 
 enum Theme {
-    static let pageBackground = Color.dynamic(light: 0xEDF3F0, dark: 0x101614)
-    static let sidebarBackground = Color.dynamic(light: 0xF4F8F6, dark: 0x151D1A)
-    static let contentBackground = Color.dynamic(light: 0xFFFFFF, dark: 0x1A2220)
+    static let pageBackground = Color.dynamic(light: 0xF6F8F6, dark: 0x141C19)
+    static let sidebarBackground = Color.dynamic(light: 0xFFFFFF, dark: 0x18211D)
+    static let contentBackground = Color.dynamic(light: 0xF6F8F6, dark: 0x141C19)
     static let card = Color.dynamic(light: 0xFFFFFF, dark: 0x1E2825)
     static let cardMuted = Color.dynamic(light: 0xF5F8F6, dark: 0x222D29)
     static let border = Color.dynamic(light: 0xE2EAE6, dark: 0x2C3834)
     static let borderStrong = Color.dynamic(light: 0xCFDCD6, dark: 0x394743)
 
-    static let textPrimary = Color.dynamic(light: 0x16211E, dark: 0xF0F5F2)
-    static let textSecondary = Color.dynamic(light: 0x64736F, dark: 0xA2B2AC)
+    static let textPrimary = Color.dynamic(light: 0x1A3331, dark: 0xF0F5F2)
+    static let textSecondary = Color.dynamic(light: 0x667B78, dark: 0xA2B2AC)
     static let textTertiary = Color.dynamic(light: 0x93A19C, dark: 0x74837E)
     static let textFaint = Color.dynamic(light: 0xB4C0BB, dark: 0x5C6A65)
 
-    static let accent = Color.dynamic(light: 0x0E6F57, dark: 0x3FAE8B)
+    static let accent = Color.dynamic(light: 0x106653, dark: 0x66C3A4)
+    static let primaryFill = Color.dynamic(light: 0x106653, dark: 0x17674F)
     static let accentStrong = Color.dynamic(light: 0x0C5D49, dark: 0x58C4A1)
     static let mintSoft = Color.dynamic(light: 0xE3F2EB, dark: 0x1F3A31)
     static let mintSoftStrong = Color.dynamic(light: 0xD3EDE1, dark: 0x26483C)
@@ -61,7 +62,7 @@ enum Theme {
     static let dangerBg = Color.dynamic(light: 0xFBEDEA, dark: 0x3B2421)
     static let neutralBadgeBg = Color.dynamic(light: 0xEEF2F0, dark: 0x2A3532)
 
-    static let titleFont = Font.system(size: 30, weight: .bold)
+    static let titleFont = Font.system(size: 27, weight: .bold)
     static let sectionFont = Font.system(size: 19, weight: .semibold)
     static let bodyFont = Font.system(size: 15)
     static let smallFont = Font.system(size: 13)
@@ -79,7 +80,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .padding(.horizontal, 22)
             .padding(.vertical, 11)
             .frame(maxWidth: fullWidth ? .infinity : nil)
-            .background(Theme.accent.opacity(configuration.isPressed ? 0.82 : 1))
+            .background(Theme.primaryFill.opacity(configuration.isPressed ? 0.82 : 1))
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
@@ -317,6 +318,108 @@ struct KeyCaptureView: NSViewRepresentable {
             case 36, 76: onReturn()
             default: super.keyDown(with: event)
             }
+        }
+    }
+}
+
+struct V2Columns: Layout {
+    var ratio: CGFloat = 2.15
+    var minimumWidth: CGFloat = 720
+    var spacing: CGFloat = 21
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? 900
+        let widths = columnWidths(width)
+        let heights = subviews.enumerated().map { index, view in
+            view.sizeThatFits(ProposedViewSize(width: widths[min(index, 1)], height: nil)).height
+        }
+        return CGSize(width: width, height: width >= minimumWidth ? (heights.max() ?? 0) : heights.reduce(0, +) + spacing * CGFloat(max(0, heights.count - 1)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let widths = columnWidths(bounds.width)
+        var y = bounds.minY
+        for (index, view) in subviews.enumerated() {
+            let width = widths[min(index, 1)]
+            let size = view.sizeThatFits(ProposedViewSize(width: width, height: nil))
+            let x = bounds.minX + (bounds.width >= minimumWidth && index > 0 ? widths[0] + spacing : 0)
+            view.place(at: CGPoint(x: x, y: bounds.width >= minimumWidth ? bounds.minY : y), anchor: .topLeading, proposal: ProposedViewSize(width: width, height: size.height))
+            y += size.height + spacing
+        }
+    }
+
+    private func columnWidths(_ width: CGFloat) -> [CGFloat] {
+        guard width >= minimumWidth else { return [width, width] }
+        let right = max(255, (width - spacing) / (ratio + 1))
+        return [width - spacing - right, right]
+    }
+}
+
+struct V2Wrap: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        positions(width: proposal.width ?? 800, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let layout = positions(width: bounds.width, subviews: subviews)
+        for (index, view) in subviews.enumerated() {
+            let item = layout.items[index]
+            view.place(at: CGPoint(x: bounds.minX + item.origin.x, y: bounds.minY + item.origin.y), anchor: .topLeading, proposal: ProposedViewSize(item.size))
+        }
+    }
+
+    private func positions(width: CGFloat, subviews: Subviews) -> (size: CGSize, items: [CGRect]) {
+        let width = width.isFinite ? max(1, width) : 800
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var items: [CGRect] = []
+        for view in subviews {
+            let size = view.sizeThatFits(ProposedViewSize(width: width, height: nil))
+            if x > 0 && x + size.width > width {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            items.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        return (CGSize(width: width, height: y + rowHeight), items)
+    }
+}
+
+struct V2FilterStyle: ButtonStyle {
+    let selected: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(.system(size: 13, weight: selected ? .semibold : .medium))
+            .foregroundStyle(selected ? Theme.accent : Theme.textSecondary)
+            .padding(.horizontal, 13).padding(.vertical, 9)
+            .background(selected ? Theme.mintSoft : configuration.isPressed ? Theme.cardMuted : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: 9))
+            .contentShape(RoundedRectangle(cornerRadius: 9))
+    }
+}
+
+struct V2Bubble: View {
+    let text: String
+    var mine: Bool = false
+
+    var body: some View {
+        HStack {
+            if mine { Spacer(minLength: 48) }
+            Text(text)
+                .font(.system(size: 15))
+                .foregroundStyle(Theme.textPrimary)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 14)
+                .background(mine ? Theme.mintSoft : Theme.cardMuted)
+                .clipShape(RoundedRectangle(cornerRadius: 15))
+            if !mine { Spacer(minLength: 48) }
         }
     }
 }

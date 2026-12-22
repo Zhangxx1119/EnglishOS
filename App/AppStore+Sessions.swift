@@ -140,6 +140,10 @@ extension AppStore {
     }
 
     func saveActiveBreakpointIfNeeded() {
+        if v2Step != nil {
+            saveV2Draft()
+            return
+        }
         if let bp = currentBreakpoint() {
             engine.learning.saveBreakpoint(bp)
         } else if sessionHasSubmittedReceipt() {

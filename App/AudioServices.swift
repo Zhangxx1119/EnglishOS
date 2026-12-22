@@ -105,13 +105,14 @@ final class AudioPlayerService: NSObject, AVAudioPlayerDelegate {
 
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         Task { @MainActor in
+            guard self.player === player else { return }
             self.timer?.invalidate()
             self.state.isPlaying = false
             self.state.currentTime = self.state.duration
             let cb = self.completion
             self.completion = nil
             self.onState?(self.state)
-            cb?()
+            if flag { cb?() }
         }
     }
 

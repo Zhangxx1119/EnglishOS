@@ -1,6 +1,12 @@
 import SwiftUI
 import EnglishOSCore
 
+struct V2TeacherMessage: Identifiable {
+    let id = UUID()
+    let question: String
+    let reply: V2TeacherReply
+}
+
 struct V2ExposureRow: Identifiable, Equatable {
     var family: String
     var variantGroup: String
@@ -29,6 +35,7 @@ struct V2StepSession: Equatable {
     var assembly: [Int] = []
     var text: String = ""
     var playCount: Int = 0
+    var audioHeard: Bool = false
     var hintLevel: Int = 0
     var helpKinds: [HelpKind] = []
     var helps: [HelpKind: V2HelpPayload] = [:]
@@ -85,6 +92,10 @@ extension AppStore {
                     self.v2Issues = services.issues
                     self.v2Warnings = services.warnings
                     self.v2Phase = .ready
+                    if let existing = services.planner.activePlan(day: DayClock.dayKey()) {
+                        if engine.userDB.preference("v2_budget") == nil { self.v2Budget = existing.minutes }
+                        if engine.userDB.preference("v2_quiet") == nil { self.v2Quiet = existing.quiet }
+                    }
                     self.refreshV2Today()
                     self.refreshV2Teacher()
                 }
@@ -135,11 +146,13 @@ extension AppStore {
 
     func setV2Budget(_ minutes: Int) {
         v2Budget = minutes
+        engine.userDB.setPreference("v2_budget", String(minutes))
         refreshV2Today()
     }
 
     func toggleV2Quiet() {
         v2Quiet.toggle()
+        engine.userDB.setPreference("v2_quiet", v2Quiet ? "1" : "0")
         refreshV2Today()
     }
 
@@ -153,6 +166,57 @@ extension AppStore {
         navigate(to: .v2Step(step.stepID))
     }
 
+    func startV2Practice(_ key: String) {
+        navigate(to: .v2Practice(key))
+    }
+
+    func openV2Practice(_ key: String) {
+        guard let v2 else { return }
+        do {
+            let step = try v2.planner.practiceStep(key: key)
+            v2PracticeKey = key
+            try prepareV2Session(step)
+        } catch { alertMessage = error.localizedDescription }
+    }
+
+    func openV2PlacementStep() {
+        guard let index = v2PlacementIndex, let steps = v2?.curriculum.placementSteps, steps.indices.contains(index) else { return }
+        openV2Practice(steps[index].stepKey)
+    }
+
+    func continueV2Placement() {
+        if let result = v2Step?.submission?.receipt.classification { v2PlacementResults.append(result) }
+        v2PlacementIndex = (v2PlacementIndex ?? 0) + 1
+        v2Step = nil
+        if v2PlacementResults.count == v2?.curriculum.placementSteps.count, !v2PlacementPreviouslySeen {
+            let levels = ["L0", "A1", "A2", "B1"]
+            let level = levels[v2PlacementResults.firstIndex { $0 != .independent } ?? 3]
+            v2SuggestedLevel = level
+            v2BrowseLevel = level
+            engine.userDB.setPreference("v2_suggested_level", level)
+        } else { openV2PlacementStep() }
+    }
+
+    private func prepareV2Session(_ step: V2PlanStep) throws {
+        guard let v2 else { return }
+        let start = try v2.session.start(step: step, catalog: engine.catalog)
+        var session = V2StepSession(step: step, content: step.stepKey.flatMap { v2.curriculum.step($0) }, start: start)
+        session.helpKinds = start.helpKinds
+        session.checklist = v2.session.checklist(step: step)
+        if let draft = start.draft {
+            session.selected = Set(draft.selected)
+            session.assembly = draft.assembly
+            session.text = draft.text
+            session.playCount = draft.playCount
+            session.audioHeard = draft.audioHeard
+            session.hintLevel = draft.hintLevel
+        }
+        v2Step = session
+        clockSource = "lesson"
+        clockRefId = step.stepID
+        startClockIfNeeded()
+    }
+
     // MARK: - 步骤作答
 
     func openV2Step(stepID: String) {
@@ -163,20 +227,7 @@ extension AppStore {
             return
         }
         do {
-            let start = try v2.session.start(step: step, catalog: engine.catalog)
-            var session = V2StepSession(step: step, content: step.stepKey.flatMap { v2.curriculum.step($0) }, start: start)
-            session.helpKinds = start.helpKinds
-            session.checklist = v2.session.checklist(step: step)
-            if let draft = start.draft {
-                session.selected = Set(draft.selected)
-                session.text = draft.text
-                session.playCount = draft.playCount
-                session.hintLevel = draft.hintLevel
-            }
-            v2Step = session
-            clockSource = "lesson"
-            clockRefId = step.stepID
-            startClockIfNeeded()
+            try prepareV2Session(step)
         } catch {
             v2Step = nil
             alertMessage = error.localizedDescription
@@ -193,20 +244,30 @@ extension AppStore {
         guard let v2, let session = v2Step, session.submission == nil else { return }
         let draft = V2Draft(
             selected: Array(session.selected).sorted(), text: session.text,
-            playCount: session.playCount, hintLevel: session.hintLevel, subtitleMode: "off"
+            playCount: session.playCount, hintLevel: session.hintLevel, subtitleMode: "off", assembly: session.assembly, audioHeard: session.audioHeard
         )
         v2.session.saveDraft(question: session.start.question, sessionKind: session.start.sessionKind, attemptID: session.start.attemptID, draft: draft)
     }
 
     func v2PlayAudio() {
-        guard var session = v2Step, let audioID = session.audioID else { return }
+        guard var session = v2Step, let audioID = session.audioID, !recorder.isRecording else { return }
+        recorder.stopPlayback()
         noteInteraction()
         if session.playCount >= 1, let v2 {
             // 重播记为帮助：重复听同一段不算独立完成。
             _ = try? v2.session.help(step: session.step, attemptID: session.start.attemptID, kind: .replay, catalog: engine.catalog)
             session.helpKinds = v2.session.learning.helpEvents(attemptId: session.start.attemptID)
         }
-        if playAudio(mediaId: audioID, token: "v2.\(session.step.stepID)") {
+        if v2Rate != 1, let v2 {
+            _ = try? v2.session.help(step: session.step, attemptID: session.start.attemptID, kind: .slow, catalog: engine.catalog)
+            session.helpKinds = v2.session.learning.helpEvents(attemptId: session.start.attemptID)
+        }
+        let attemptID = session.start.attemptID
+        if playAudio(mediaId: audioID, rate: v2Rate, token: "v2.\(session.step.stepID)", onFinish: { [weak self] in
+            guard let self, self.v2Step?.start.attemptID == attemptID else { return }
+            self.updateV2Step { $0.audioHeard = true }
+            self.saveV2Draft()
+        }) {
             session.playCount += 1
             v2Step = session
             saveV2Draft()
@@ -240,18 +301,21 @@ extension AppStore {
         session.assembly.append(index)
         session.message = nil
         v2Step = session
+        saveV2Draft()
     }
 
     func v2RemoveChunk(at position: Int) {
         guard var session = v2Step, session.assembly.indices.contains(position) else { return }
         session.assembly.remove(at: position)
         v2Step = session
+        saveV2Draft()
     }
 
     func v2ResetAssembly() {
         guard var session = v2Step else { return }
         session.assembly = []
         v2Step = session
+        saveV2Draft()
     }
 
     func v2SetText(_ text: String) {
@@ -333,7 +397,7 @@ extension AppStore {
         do {
             let submission = try v2.session.submit(
                 step: session.step, attemptID: session.start.attemptID, answer: resolved,
-                audioHeard: session.playCount > 0, catalog: engine.catalog
+                audioHeard: session.audioHeard, catalog: engine.catalog
             )
             session.isSubmitting = false
             session.submission = submission
@@ -374,7 +438,52 @@ extension AppStore {
         leaveV2Step()
     }
 
+    func v2SetRate(_ rate: Float) {
+        v2Rate = rate
+        engine.userDB.setPreference("v2_rate", String(rate))
+        audioPlayer.setRate(rate)
+        if rate != 1, let v2, let session = v2Step, session.submission == nil {
+            _ = try? v2.session.help(step: session.step, attemptID: session.start.attemptID, kind: .slow, catalog: engine.catalog)
+            updateV2Step { $0.helpKinds = v2.session.learning.helpEvents(attemptId: session.start.attemptID) }
+        }
+    }
+
+    func v2ToggleLargeText() {
+        v2LargeText.toggle()
+        engine.userDB.setPreference("v2_large_text", v2LargeText ? "1" : "0")
+    }
+
+    func v2ToggleRecording() {
+        if recorder.isRecording { _ = recorder.stop(); return }
+        guard let attemptID = v2Step?.start.attemptID else { return }
+        Task { @MainActor in
+            var granted = RecordingService.microphoneAuthorization == .authorized
+            if RecordingService.microphoneAuthorization == .notDetermined { granted = await RecordingService.requestMicrophoneAccess() }
+            guard self.v2Step?.start.attemptID == attemptID else { return }
+            guard granted else { self.updateV2Step { $0.message = "未获得麦克风权限。可以自行跟读，也可以改写一句话。" }; return }
+            self.stopAudio()
+            self.recorder.discard()
+            do {
+                self.v2RecordingURL = try self.recorder.start(in: self.engine.packs.stagingDirectory.appendingPathComponent("recording-tmp"))
+            } catch { self.updateV2Step { $0.message = error.localizedDescription } }
+        }
+    }
+
+    func v2PlayRecording() {
+        guard let url = v2RecordingURL else { return }
+        stopAudio()
+        if recorder.isPlayingBack { recorder.stopPlayback() }
+        else { do { try recorder.play(url: url) } catch { alertMessage = error.localizedDescription } }
+    }
+
+    func v2DiscardRecording() {
+        recorder.discard()
+        v2RecordingURL = nil
+    }
+
     func leaveV2Step() {
+        v2DiscardRecording()
+        v2Focus = false
         saveV2Draft()
         stopAudio()
         flushClock()
@@ -460,6 +569,9 @@ extension AppStore {
         Task { @MainActor in
             let reply = await v2.teacher.explain(request)
             self.v2TeacherReply = reply
+            self.v2TeacherMessages.append(V2TeacherMessage(question: question, reply: reply))
+            if self.v2TeacherMessages.count > 5 { self.v2TeacherMessages.removeFirst() }
+            self.v2TeacherQuestion = ""
             self.v2TeacherBusy = false
         }
     }

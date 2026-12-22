@@ -1,7 +1,7 @@
 import SwiftUI
+import AppKit
 import EnglishOSCore
 
-/// 2.0 页面的统一外壳：加载、失败、内容状态与已知问题都如实展示。
 struct V2Page<Content: View>: View {
     @EnvironmentObject var store: AppStore
     let title: String
@@ -9,115 +9,106 @@ struct V2Page<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        PageScroll {
-            VStack(alignment: .leading, spacing: 20) {
-                PageHeader(title: title, subtitle: subtitle)
-                switch store.v2Phase {
-                case .idle, .loading:
-                    loading
-                case .failed(let message):
-                    failure(message)
-                case .ready:
-                    V2ContentStatusBar()
-                    ForEach(store.v2Warnings, id: \.self) { warning in
-                        notice(warning, tone: .warning)
+        GeometryReader { geometry in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 21) {
+                    switch store.v2Phase {
+                    case .idle, .loading:
+                        HStack(spacing: 12) { ProgressView(); Text("正在准备本机课程…") }.cardStyle()
+                    case .failed(let message):
+                        VStack(alignment: .leading, spacing: 16) {
+                            Text("课程暂时无法打开").font(Theme.sectionFont)
+                            Text(message).foregroundStyle(Theme.textSecondary)
+                            Button("重试") { store.loadV2(force: true) }.buttonStyle(PrimaryButtonStyle())
+                        }.cardStyle()
+                    case .ready:
+                        content()
+                        if !store.v2Issues.isEmpty || !store.v2Warnings.isEmpty {
+                            DisclosureGroup("教材状态与问题") {
+                                ForEach(store.v2Warnings + store.v2Issues, id: \.self) { Text($0).font(Theme.smallFont) }
+                            }.foregroundStyle(Theme.textSecondary).padding(16).background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
                     }
-                    ForEach(store.v2Issues, id: \.self) { issue in
-                        notice(issue, tone: .warning)
-                    }
-                    content()
                 }
+                .font(.system(size: store.v2LargeText ? 17 : 14))
+                .frame(maxWidth: 1310, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, geometry.size.width < 900 ? 24 : 38)
+                .padding(.top, 24)
+                .padding(.bottom, 50)
             }
+            .background(Theme.contentBackground)
         }
-    }
-
-    private var loading: some View {
-        HStack(spacing: 12) {
-            ProgressView().controlSize(.small)
-            Text("正在准备 2.0 课程内容…")
-                .font(Theme.bodyFont)
-                .foregroundStyle(Theme.textSecondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle()
-    }
-
-    private func failure(_ message: String) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("2.0 内容暂不可用")
-                .font(Theme.sectionFont)
-                .foregroundStyle(Theme.textPrimary)
-            Text(message)
-                .font(Theme.bodyFont)
-                .foregroundStyle(Theme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 12) {
-                Button("重试") { store.loadV2(force: true) }
-                    .buttonStyle(PrimaryButtonStyle())
-                Button("切回经典视图") { store.setNavMode(.classic) }
-                    .buttonStyle(SecondaryButtonStyle())
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle()
-    }
-
-    private func notice(_ text: String, tone: V2NoticeTone) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: tone == .warning ? "exclamationmark.triangle" : "info.circle")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Theme.amberText)
-            Text(text)
-                .font(Theme.smallFont)
-                .foregroundStyle(Theme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(14)
-        .background(Theme.amberBg)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.amberBorder, lineWidth: 1))
     }
 }
 
-enum V2NoticeTone {
-    case info
-    case warning
-}
-
-/// 清单自述的内容状态。未审校内容只能作为练习出现，不得显示为正式教材。
 struct V2ContentStatusBar: View {
     @EnvironmentObject var store: AppStore
-
     var body: some View {
         if let v2 = store.v2 {
-            let manifest = v2.curriculum.manifest
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    StatusBadge(
-                        text: manifest.status == "published" ? "已发布" : "编辑预览",
-                        foreground: manifest.status == "published" ? Theme.greenText : Theme.amberText,
-                        background: manifest.status == "published" ? Theme.greenSoft : Theme.amberBg
-                    )
-                    StatusBadge(
-                        text: v2.curriculum.isReviewed ? "已审校" : "未审校",
-                        foreground: v2.curriculum.isReviewed ? Theme.greenText : Theme.amberText,
-                        background: v2.curriculum.isReviewed ? Theme.greenSoft : Theme.amberBg
-                    )
-                    StatusBadge(
-                        text: v2.packInstalled ? "课包已安装" : "课包未安装",
-                        foreground: v2.packInstalled ? Theme.accent : Theme.amberText,
-                        background: v2.packInstalled ? Theme.mintSoft : Theme.amberBg
-                    )
-                    Spacer(minLength: 0)
-                }
-                Text(manifest.evidenceNote)
-                    .font(Theme.smallFont)
-                    .foregroundStyle(Theme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .softCard()
+            HStack(spacing: 8) {
+                Image(systemName: "info.circle")
+                Text(v2.curriculum.isReviewed ? "已审校课程" : "编辑预览 · 本课尚未审校，仅记录练习，不计正式成绩")
+                Spacer(minLength: 0)
+            }.font(Theme.captionFont).foregroundStyle(Theme.textSecondary)
+        }
+    }
+}
+
+extension V2Step {
+    var displayTitle: String {
+        switch stepKey {
+        case "u02.s01": return "先听，再选时间"
+        case "u02.s02": return "辨别单词重音"
+        case "u02.s03": return "记住 confirm"
+        case "u02.s04": return "礼貌地提出请求"
+        case "u02.s05": return "组出完整问句"
+        case "u02.s06": return "开口确认时间"
+        case "u02.s07": return "看懂会议变更"
+        case "u02.s08": return "写一条确认消息"
+        case "u02.s09": return "回应同事的改期请求"
+        case "u02.r01": return "改写请求"
+        case "u02.x01": return "听懂截止时间"
+        case "u02.x02": return "数字听辨"
+        case "u02.x03": return "阅读短消息"
+        case "u02.x04": return "确认新的会议时间"
+        case "u02.x05": return "确认发布日期"
+        default: return prompt
+        }
+    }
+    var displayAbility: String {
+        switch stepKey {
+        case "u02.s01": return "听力"
+        case "u02.s02": return "发音"
+        case "u02.s03": return "词汇"
+        case "u02.s04": return "语法"
+        case "u02.s05": return "句型"
+        case "u02.s06": return "口语"
+        case "u02.s07": return "阅读"
+        case "u02.s08", "u02.r01": return "写作"
+        case "u02.s09": return "实战"
+        default: return evidenceAbilityValue?.masteryLabel ?? "练习"
+        }
+    }
+    var displaySymbol: String {
+        switch displayAbility {
+        case "听力", "听辨": return "headphones"
+        case "发音": return "waveform"
+        case "词汇", "阅读", "认读": return "book"
+        case "语法": return "textformat"
+        case "句型": return "square.grid.2x2"
+        case "口语": return "mic"
+        case "实战": return "bubble.left.and.bubble.right"
+        default: return "pencil"
+        }
+    }
+    var displayTint: Color {
+        switch displayAbility {
+        case "听力", "句型": return Color(hex: 0x426D9D)
+        case "发音", "阅读": return Color(hex: 0x75559A)
+        case "语法", "写作": return Color(hex: 0x97621F)
+        case "口语": return Color(hex: 0xB85946)
+        default: return Theme.accent
         }
     }
 }
@@ -126,247 +117,225 @@ struct V2TodayView: View {
     @EnvironmentObject var store: AppStore
 
     var body: some View {
-        V2Page(title: "今日学习", subtitle: "按你今天能用的时间排课；每一步都写明为什么出现在这里。") {
-            budgetRow
-            conditionsRow
-            if let message = store.v2PlanMessage {
-                Text(message)
-                    .font(Theme.smallFont)
-                    .foregroundStyle(Theme.danger)
-                    .fixedSize(horizontal: false, vertical: true)
+        V2Page(title: "今日学习") {
+            V2Columns {
+                hero
+                progress
             }
-            resumeBanner
-            planSection
-            footerLinks
+            V2Columns {
+                checklist
+                VStack(alignment: .leading, spacing: 21) {
+                    review
+                    expression
+                    Button { store.navigate(to: .v2Placement) } label: {
+                        Label("首次使用？做个起点自测", systemImage: "flag").frame(maxWidth: .infinity)
+                    }.buttonStyle(SecondaryButtonStyle())
+                }
+            }
+            V2ContentStatusBar()
         }
     }
 
-    private var budgetRow: some View {
+    private var hero: some View {
+        ZStack(alignment: .leading) {
+            LinearGradient(colors: [Color(hex: 0xE1F2E4), Color(hex: 0xC8E6DC)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            GeometryReader { geometry in
+                if let url = Bundle.main.url(forResource: "V2Lighthouse", withExtension: "png"), let image = NSImage(contentsOf: url) {
+                    Image(nsImage: image).resizable().scaledToFill()
+                        .frame(width: geometry.size.width * 0.72, height: geometry.size.height)
+                        .clipped().frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            }.allowsHitTesting(false)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
+                    Text("A1 · 职场沟通").font(.system(size: 12, weight: .semibold)).padding(.horizontal, 10).padding(.vertical, 5).background(.white.opacity(0.65)).clipShape(Capsule())
+                    Text("单元 02 · 第 1 课").font(.system(size: 12))
+                }
+                Text("确认会议时间").font(.system(size: 34, weight: .bold)).tracking(-1)
+                Text("听懂时间变化，用英语礼貌地确认。").font(.system(size: 15)).foregroundStyle(Color(hex: 0x3B6257))
+                HStack(spacing: 10) {
+                    Button {
+                        if let resume = store.v2Resume(), !resume.contentChanged { store.navigate(to: .v2Step(resume.stepID)) }
+                        else if let next = store.v2Plan?.nextStep() { store.startV2Step(next) }
+                        else { store.navigate(to: .v2Summary) }
+                    } label: { Label(primaryTitle, systemImage: "arrow.right") }.buttonStyle(PrimaryButtonStyle())
+                    Button("5 分钟快练", systemImage: "bolt") { store.v2ShowQuick = true }.buttonStyle(SecondaryButtonStyle())
+                }.padding(.top, 18)
+            }.padding(30).foregroundStyle(Color(hex: 0x143F37))
+        }
+        .frame(height: 280)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+    }
+
+    private var primaryTitle: String {
+        if store.v2Resume() != nil { return "继续学习" }
+        if store.v2Plan?.nextStep() == nil { return "查看小结" }
+        return store.v2Plan?.queue.contains(where: { $0.status == "done" }) == true ? "继续学习" : "开始学习"
+    }
+
+    private var progress: some View {
+        let plan = store.v2Plan
+        let done = plan?.queue.filter { $0.status == "done" }.count ?? 0
+        let total = plan?.queue.count ?? 0
+        let fraction = total > 0 ? Double(done) / Double(total) : 0
+        let budgetFraction = min(1, Double(plan?.doneSeconds ?? 0) / Double(max(1, store.v2Budget * 60)))
+        return VStack(alignment: .leading, spacing: 22) {
+            HStack {
+                Text("今日进度").font(Theme.sectionFont)
+                Spacer(minLength: 6)
+                Button("调整计划") { store.v2ShowBudget = true }.buttonStyle(LinkButtonStyle())
+            }
+            HStack(spacing: 16) {
+                ZStack {
+                    Circle().stroke(Theme.cardMuted, lineWidth: 10)
+                    Circle().trim(from: 0, to: budgetFraction).stroke(Theme.accent, style: StrokeStyle(lineWidth: 10, lineCap: .round)).rotationEffect(.degrees(-90))
+                    VStack(spacing: 0) { Text("\(Int((budgetFraction * 100).rounded()))%").font(.system(size: 26, weight: .bold)); Text("已完成").font(Theme.captionFont).foregroundStyle(Theme.textSecondary) }
+                }.frame(width: 100, height: 100)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\((plan?.doneSeconds ?? 0) / 60)").font(.system(size: 30, weight: .bold))
+                    Text("/ \(store.v2Budget) 分钟").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+                    Text("按任务预计时长折算").font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
+                }
+            }.frame(maxWidth: .infinity)
+            VStack(spacing: 8) {
+                HStack { Text("学习任务").foregroundStyle(Theme.textSecondary); Spacer(); Text("\(done) / \(total)").fontWeight(.semibold) }.font(Theme.smallFont)
+                ProgressView(value: fraction).tint(Theme.accent)
+                Text("实际已学 \(store.todaySeconds / 60) 分钟").font(.system(size: 11)).foregroundStyle(Theme.textTertiary).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }.frame(height: 232).cardStyle(padding: 24)
+    }
+
+    private var checklist: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                ForEach(V2Planner.budgets, id: \.self) { minutes in
-                    TagChip(text: "\(minutes) 分钟", isSelected: store.v2Budget == minutes) {
-                        store.setV2Budget(minutes)
-                    }
-                }
-                Spacer(minLength: 0)
+            HStack {
+                Text("学习清单").font(Theme.sectionFont)
+                Spacer()
+                Button(store.v2Quiet ? "静默学习中" : "切换静默模式", systemImage: store.v2Quiet ? "checkmark" : "mic") { store.toggleV2Quiet() }.buttonStyle(LinkButtonStyle())
             }
-            HStack(spacing: 18) {
-                toggle("静默模式：不便开口时改用书面完成", isOn: store.v2Quiet) { store.toggleV2Quiet() }
-                toggle("现在不能出声", isOn: store.cannotSpeak) { store.toggleCannotSpeak() }
-                toggle("暂时不能听音频", isOn: store.cannotListen) { store.toggleCannotListen() }
-                Spacer(minLength: 0)
-            }
-        }
-    }
-
-    private var conditionsRow: some View {
-        HStack(spacing: 12) {
-            Text("今天已学 \(store.todaySeconds / 60) 分钟 / 本次预算 \(store.v2Budget) 分钟")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Theme.textSecondary)
-            Spacer(minLength: 0)
+            if let message = store.v2PlanMessage { Text(message).font(Theme.smallFont).foregroundStyle(Theme.danger) }
             if let plan = store.v2Plan {
-                Text("本计划 \(plan.queue.count) 步 · 预计 \(max(1, plan.totalSeconds / 60)) 分钟")
-                    .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                ForEach(plan.queue) { step in V2PlanStepRow(step: step, isNext: step.stepID == plan.nextStep()?.stepID) }
+                if plan.queue.isEmpty { Text("当前没有可排的步骤，可以到专项训练里自由练习。").foregroundStyle(Theme.textSecondary) }
             }
-        }
+        }.frame(maxWidth: .infinity, alignment: .leading).cardStyle(padding: 24)
     }
 
-    private func toggle(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 13, weight: .semibold))
-                Text(title).font(.system(size: 12, weight: isOn ? .semibold : .regular))
+    private var review: some View {
+        let count = store.v2Mistakes().count
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack { Text("复习与巩固").font(Theme.sectionFont); Spacer(); Image(systemName: "arrow.counterclockwise").foregroundStyle(Theme.textSecondary) }
+            HStack {
+                Text("\(count)").font(.system(size: 30, weight: .bold)) + Text(" 项待复练").font(Theme.smallFont)
+                Spacer()
+                Button("去复习") { store.v2CenterTab = .mistakes; store.selectV2Section(.center) }.buttonStyle(LinkButtonStyle())
             }
-            .foregroundStyle(isOn ? Theme.accent : Theme.textSecondary)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+            Text(count == 0 ? "今天还没有待复练项，试试换个场景。" : "先重做答错或看过提示的题。").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+            Button("换场景自测") { store.startV2Practice("u02.x01") }.buttonStyle(SecondaryButtonStyle(fullWidth: true))
+        }.cardStyle(padding: 24)
     }
 
-    @ViewBuilder
-    private var resumeBanner: some View {
-        if let resume = store.v2Resume(), let attemptID = resume.attemptID, !resume.contentChanged {
-            HStack(spacing: 12) {
-                Image(systemName: "arrow.counterclockwise")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("上次有一道题没做完")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Theme.textPrimary)
-                    Text("作答号 \(attemptID) · 草稿与已记录的帮助都会保留。")
-                        .font(Theme.captionFont)
-                        .foregroundStyle(Theme.textSecondary)
-                }
-                Spacer(minLength: 0)
-                Button("继续") { store.navigate(to: .v2Step(resume.stepID)) }
-                    .buttonStyle(MintButtonStyle())
+    private var expression: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text("今日表达").font(Theme.sectionFont)
+                Spacer()
+                Button { store.playSentenceText("Could you confirm the meeting time?") } label: { Image(systemName: "speaker.wave.2").font(.system(size: 18)) }.buttonStyle(.plain).foregroundStyle(Theme.accent).accessibilityLabel("播放今日表达")
             }
-            .padding(16)
-            .background(Theme.mintSoft)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        } else if let resume = store.v2Resume(), resume.contentChanged {
-            HStack(spacing: 12) {
-                Image(systemName: "exclamationmark.triangle")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.amberText)
-                Text("内容已更新：旧草稿只读保留，本次改做新题。")
-                    .font(Theme.smallFont)
-                    .foregroundStyle(Theme.textSecondary)
-                Spacer(minLength: 0)
-            }
-            .padding(16)
-            .background(Theme.amberBg)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        }
-    }
-
-    @ViewBuilder
-    private var planSection: some View {
-        if let plan = store.v2Plan {
-            let queue = plan.queue
-            if queue.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("这个档位今天没有可排的步骤")
-                        .font(Theme.sectionFont)
-                        .foregroundStyle(Theme.textPrimary)
-                    Text("可以换一个时长档位，或到专项训练里自由练习。")
-                        .font(Theme.smallFont)
-                        .foregroundStyle(Theme.textSecondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .cardStyle()
-            } else {
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(queue) { step in
-                        V2PlanStepRow(step: step, isNext: step.stepID == plan.nextStep()?.stepID)
-                    }
-                    let deferred = plan.steps.filter { $0.status == "deferred" }
-                    if !deferred.isEmpty {
-                        Text("已改期 \(deferred.count) 步：静默模式下改用书面替代，原步骤保留在课程里。")
-                            .font(Theme.captionFont)
-                            .foregroundStyle(Theme.textTertiary)
-                    }
+            Text("Could you ") + Text("confirm").foregroundColor(Theme.accent) + Text(" the meeting time?")
+            Text("可以请你确认一下会议时间吗？").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+            Divider()
+            HStack {
+                Button("查看 confirm") { store.navigate(to: .dictionary(query: "confirm")) }.buttonStyle(LinkButtonStyle())
+                Spacer()
+                if let word = store.engine.vocabulary.catalog.candidates.first(where: { $0.headword.lowercased() == "confirm" }) {
+                    let favorite = store.favorites.contains { $0.kind == "word_meaning" && $0.refId == word.primaryMeaningId }
+                    Button {
+                        _ = store.engine.vocabulary.toggleFavoriteMeaning(wordId: word.wordId, meaningId: word.primaryMeaningId, title: word.headword, subtitle: word.gloss, sourceKind: "catalog", sourceId: "V5000", sourceLesson: nil)
+                        store.refreshFavoritesAndLookups()
+                    } label: { Image(systemName: favorite ? "star.fill" : "star") }.buttonStyle(LinkButtonStyle()).accessibilityLabel(favorite ? "取消收藏 confirm" : "收藏 confirm")
                 }
             }
-        } else {
-            Text("还没有生成今天的计划。")
-                .font(Theme.bodyFont)
-                .foregroundStyle(Theme.textSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .cardStyle()
-        }
-    }
-
-    private var footerLinks: some View {
-        HStack(spacing: 18) {
-            Button("系统课程") { store.selectV2Section(.courses) }
-                .buttonStyle(LinkButtonStyle())
-            Button("专项训练") { store.selectV2Section(.specialty) }
-                .buttonStyle(LinkButtonStyle())
-            Button("场景实战") { store.selectV2Section(.scenes) }
-                .buttonStyle(LinkButtonStyle())
-            Button("学习中心") { store.selectV2Section(.center) }
-                .buttonStyle(LinkButtonStyle())
-            Spacer(minLength: 0)
-            Button("经典今日") { store.setNavMode(.classic) }
-                .buttonStyle(LinkButtonStyle(color: Theme.textSecondary))
-        }
+        }.font(.system(size: 23, design: .serif)).cardStyle(padding: 24)
     }
 }
 
 struct V2PlanStepRow: View {
     @EnvironmentObject var store: AppStore
     let step: V2PlanStep
-    var isNext: Bool = false
+    var isNext = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(step.status == "done" ? Theme.greenSoft : Theme.mintSoft)
-                Text("\(step.position + 1)")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(step.status == "done" ? Theme.greenText : Theme.accent)
-            }
-            .frame(width: 34, height: 34)
-
-            VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 8) {
-                    Text(title)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Theme.textPrimary)
-                    StatusBadge(text: statusLabel, foreground: statusColor, background: statusBackground)
-                    if let ability = Ability(rawValue: step.ability) {
-                        StatusBadge(text: ability.masteryLabel, foreground: Theme.textSecondary, background: Theme.neutralBadgeBg)
-                    }
+        let content = step.stepKey.flatMap { store.v2?.curriculum.step($0) }
+        Button {
+            if step.status == "done", let key = step.stepKey { store.startV2Practice(key) }
+            else if step.status != "done" { store.startV2Step(step) }
+        } label: {
+            HStack(spacing: 14) {
+                IconTile(symbol: step.status == "done" ? "checkmark" : (content?.displaySymbol ?? "book"), size: 42, tint: content?.displayTint ?? Theme.accent, fill: (content?.displayTint ?? Theme.accent).opacity(0.1))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(content?.displayTitle ?? "到期复习").font(.system(size: store.v2LargeText ? 18 : 15, weight: .semibold)).foregroundStyle(Theme.textPrimary)
+                    Text("\(content?.displayAbility ?? "复习")训练 · \(max(1, step.expectedSeconds / 60)) 分钟").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
                 }
-                Text(step.reason)
-                    .font(Theme.smallFont)
-                    .foregroundStyle(Theme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("预计 \(max(1, step.expectedSeconds / 60)) 分钟")
-                    .font(Theme.captionFont)
-                    .foregroundStyle(Theme.textTertiary)
+                Spacer(minLength: 8)
+                Text(step.status == "done" ? "已完成" : step.status == "started" ? "继续" : isNext ? "下一项" : "").font(Theme.smallFont).foregroundStyle(Theme.accent)
+                Image(systemName: isNext ? "play.fill" : "chevron.right").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+            }.padding(.horizontal, isNext ? 12 : 4).padding(.vertical, 14)
+                .background(isNext ? Theme.cardMuted : Color.clear).clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(alignment: .bottom) { if !isNext { Rectangle().fill(Theme.border).frame(height: 1) } }
+                .contentShape(Rectangle())
+        }.buttonStyle(.plain)
+    }
+}
+
+struct V2BudgetSheet: View {
+    @EnvironmentObject var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack { Text("今天能学多久？").font(Theme.sectionFont); Spacer(); Button("关闭", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly).buttonStyle(.plain) }
+            Text("选择适合当前时间的组合。切换计划会保留已有的练习记录。").foregroundStyle(Theme.textSecondary)
+            ForEach(V2Planner.budgets, id: \.self) { minutes in
+                Button { store.setV2Budget(minutes); dismiss() } label: {
+                    HStack { Text("\(minutes) 分钟").fontWeight(.semibold); Text(label(minutes)).foregroundStyle(Theme.textSecondary); Spacer(); if store.v2Budget == minutes { Image(systemName: "checkmark").foregroundStyle(Theme.accent) } }.frame(maxWidth: .infinity).padding(14)
+                        .background(store.v2Budget == minutes ? Theme.mintSoft : Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 10))
+                }.buttonStyle(.plain)
             }
-            Spacer(minLength: 8)
-            if step.status == "done" {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 18))
-                    .foregroundStyle(Theme.greenText)
-            } else if isNext {
-                Button("开始") { store.startV2Step(step) }
-                    .buttonStyle(MintButtonStyle())
-            } else {
-                Button("进入") { store.startV2Step(step) }
-                    .buttonStyle(SecondaryButtonStyle())
+            Toggle("现在不能出声", isOn: Binding(get: { store.cannotSpeak }, set: { _ in store.toggleCannotSpeak(); store.refreshV2Today() }))
+            Toggle("暂时不能听音频", isOn: Binding(get: { store.cannotListen }, set: { _ in store.toggleCannotListen(); store.refreshV2Today() }))
+        }.padding(26).frame(width: 490).background(Theme.card)
+    }
+    private func label(_ minutes: Int) -> String { switch minutes { case 5: return "单词重音"; case 15: return "听辨与词义"; case 30: return "听辨、语法、表达与写作"; default: return "完整学习清单" } }
+}
+
+struct V2QuickSheet: View {
+    @EnvironmentObject var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack { Text("5 分钟快练").font(Theme.sectionFont); Spacer(); Button("关闭", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly).buttonStyle(.plain) }
+            Text("只练一项，完成后即可结束，不会改动今天的计划。").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+            ForEach(["u02.s02", "u02.x02", "u02.x03"], id: \.self) { key in
+                if let step = store.v2?.curriculum.step(key) {
+                    Button { dismiss(); store.startV2Practice(key) } label: {
+                        HStack(spacing: 14) { IconTile(symbol: step.displaySymbol, tint: step.displayTint, fill: step.displayTint.opacity(0.1)); VStack(alignment: .leading) { Text(step.displayTitle).fontWeight(.semibold); Text("\(step.minutes) 分钟 · \(step.displayAbility)").font(Theme.smallFont).foregroundStyle(Theme.textSecondary) }; Spacer(); Image(systemName: "chevron.right") }.padding(14).background(Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 12))
+                    }.buttonStyle(.plain).disabled(store.cannotListen && step.requiresAudio)
+                }
             }
-        }
-        .padding(16)
-        .background(isNext ? Theme.mintSoft.opacity(0.55) : Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(isNext ? Theme.accent.opacity(0.45) : Theme.border, lineWidth: 1))
+        }.padding(26).frame(width: 490).background(Theme.card)
     }
+}
 
-    private var title: String {
-        if let key = step.stepKey, let content = store.v2?.curriculum.step(key) {
-            return content.prompt
-        }
-        if step.sourceKind == "review" {
-            return "到期复习"
-        }
-        return step.questionID
-    }
-
-    private var statusLabel: String {
-        switch step.status {
-        case "done": return "已完成"
-        case "started": return "进行中"
-        case "deferred": return "已改期"
-        case "missing": return "资源缺失"
-        default: return "待开始"
-        }
-    }
-
-    private var statusColor: Color {
-        switch step.status {
-        case "done": return Theme.greenText
-        case "started": return Theme.accent
-        case "deferred", "missing": return Theme.amberText
-        default: return Theme.textSecondary
-        }
-    }
-
-    private var statusBackground: Color {
-        switch step.status {
-        case "done": return Theme.greenSoft
-        case "started": return Theme.mintSoft
-        case "deferred", "missing": return Theme.amberBg
-        default: return Theme.neutralBadgeBg
+struct V2SummaryView: View {
+    @EnvironmentObject var store: AppStore
+    var body: some View {
+        V2Page(title: "学习小结") {
+            VStack(alignment: .leading, spacing: 20) {
+                StatusBadge(text: "本次学习 · 练习记录")
+                Text("完成了 \(store.v2Plan?.queue.filter { $0.status == "done" }.count ?? 0) / \(store.v2Plan?.queue.count ?? 0) 项任务").font(Theme.titleFont)
+                Text("完成任务不等于掌握。口语跟读和自由写作只记录自评，已用提示的题目保留辅助标记。").foregroundStyle(Theme.textSecondary)
+                ForEach(store.v2Plan?.queue.filter { $0.status == "done" } ?? []) { V2PlanStepRow(step: $0) }
+                HStack { Button("查看复习") { store.selectV2Section(.center) }.buttonStyle(PrimaryButtonStyle()); Button("回到今日") { store.selectV2Section(.today) }.buttonStyle(SecondaryButtonStyle()) }
+            }.frame(maxWidth: .infinity, alignment: .leading).cardStyle(padding: 30).frame(maxWidth: 830).frame(maxWidth: .infinity)
         }
     }
 }

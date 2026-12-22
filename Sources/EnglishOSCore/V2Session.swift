@@ -20,19 +20,20 @@ public enum V2SessionError: Error, LocalizedError {
 }
 
 /// 断点草稿。正文由原有断点机制持有，这里只做结构化读写。
-public struct V2Draft: Equatable, Sendable {
+public struct V2Draft: Codable, Equatable, Sendable {
     public var selected: [Int]
     public var text: String
     public var playCount: Int
     public var hintLevel: Int
     public var subtitleMode: String
+    public var assembly: [Int]
+    public var audioHeard: Bool
 
-    public init(selected: [Int] = [], text: String = "", playCount: Int = 0, hintLevel: Int = 0, subtitleMode: String = "off") {
+    public init(selected: [Int] = [], text: String = "", playCount: Int = 0, hintLevel: Int = 0, subtitleMode: String = "off", assembly: [Int] = [], audioHeard: Bool = false) {
         self.selected = selected; self.text = text; self.playCount = playCount
         self.hintLevel = hintLevel; self.subtitleMode = subtitleMode
+        self.assembly = assembly; self.audioHeard = audioHeard
     }
-
-    public var audioHeard: Bool { playCount > 0 }
 }
 
 public struct V2SessionStart: Equatable, Sendable {
@@ -105,6 +106,7 @@ public final class V2Session {
     /// 其余一律按练习处理，并在回执中给出原因。
     public func sessionKind(for step: V2PlanStep, catalog: ContentCatalog) -> (kind: SessionKind, reason: String?) {
         if step.sourceKind == "review" { return (.review, nil) }
+        if step.sourceKind == "practice" { return (.practice, "单项练习不计入正式成绩") }
         guard let content = step.stepKey.flatMap({ curriculum.step($0) }) else {
             return (.practice, "该步骤不在 2.0 清单中，本次只作练习")
         }
@@ -132,18 +134,22 @@ public final class V2Session {
         let resumed: Bool
         var formal = false
         var practiceReason = gate.reason
-        if let existing = learning.openAttempt(questionId: question.id), existing.submittedAt == nil {
-            // 续接必须复用未提交作答：重新开题会清掉草稿与已记录的帮助。
+        let anchor = resume(planID: step.planID, catalog: catalog)
+        let pendingID = anchor?.contentChanged == true ? nil : step.attemptID ?? (anchor?.stepID == step.stepID ? anchor?.attemptID : nil)
+        if let pendingID, let existing = learning.attempt(attemptId: pendingID), existing.submittedAt == nil, existing.questionId == question.id, existing.contentVersion == contentVersion {
             attemptID = existing.attemptId
             resumed = true
             formal = existing.formal
             if !formal { practiceReason = practiceReason ?? "续接未完成的作答" }
         } else {
-            let started = try learning.startAttempt(question: question, sessionKind: gate.kind, contentVersion: contentVersion, now: now)
+            let started = try learning.startAttempt(question: question, sessionKind: gate.kind, contentVersion: contentVersion, now: now, preserveOpenAttempts: true)
             attemptID = started.attemptId
             resumed = false
             formal = started.formal
             practiceReason = started.practiceReason ?? gate.reason
+            if step.sourceKind == "practice", planner.isExposed(family: step.family, variantGroup: step.variantGroup, eventKind: "answer") {
+                learning.recordHelp(attemptId: attemptID, kind: .priorAnswer, ability: question.ability, now: now)
+            }
         }
         planner.updateStatus(stepID: step.stepID, status: "started", attemptNamespace: V2Planner.namespace, attemptID: attemptID, now: now)
         if step.sourceKind != "review" {
@@ -205,25 +211,27 @@ public final class V2Session {
     // MARK: - 草稿与断点
 
     public func saveDraft(question: QuestionInfo, sessionKind: SessionKind, attemptID: String, draft: V2Draft, now: Date = Date()) {
-        let bp = Breakpoint(
-            attemptId: attemptID, questionId: question.id, lessonId: question.lessonId, kind: question.kind.rawValue,
-            startedAt: now.timeIntervalSince1970, localDay: DayClock.dayKey(for: now),
-            helpKinds: learning.helpEvents(attemptId: attemptID).map { $0.rawValue },
-            selected: draft.selected.sorted(), draftText: draft.text, playCount: draft.playCount,
-            sessionKind: sessionKind.rawValue, route: "eos2", reviewTaskId: nil,
-            hintLevel: draft.hintLevel, subtitleMode: draft.subtitleMode
-        )
-        learning.saveBreakpoint(bp)
+        try? userDB.queue.write { db in
+            try db.execute(sql: """
+                INSERT INTO eos2_resume(session_id, route, step_id, source_version, anchor_json, updated_at)
+                VALUES (?, 'eos2.draft', ?, ?, ?, ?)
+                ON CONFLICT(session_id) DO UPDATE SET anchor_json = excluded.anchor_json, updated_at = excluded.updated_at
+                """, arguments: ["eos2.draft.\(attemptID)", question.id, curriculum.manifest.contentVersionId, JSONCoding.encodeString(draft), now.timeIntervalSince1970])
+        }
     }
 
     /// 草稿只属于原作答号，其他步骤的草稿不会被误用到新题。
     public func loadDraft(attemptID: String) -> V2Draft? {
+        if let json = try? userDB.queue.read({ db in
+            try String.fetchOne(db, sql: "SELECT anchor_json FROM eos2_resume WHERE session_id = ?", arguments: ["eos2.draft.\(attemptID)"])
+        }), let draft = JSONCoding.decode(V2Draft.self, fromString: json) { return draft }
         guard let bp = learning.loadBreakpoint(), bp.route == "eos2", bp.attemptId == attemptID else { return nil }
         return V2Draft(selected: bp.selected, text: bp.draftText, playCount: bp.playCount, hintLevel: bp.hintLevel, subtitleMode: bp.subtitleMode)
     }
 
     public func clearDraft(attemptID: String) {
-        guard let bp = learning.loadBreakpoint(), bp.attemptId == attemptID else { return }
+        clearResume(planID: "eos2.draft.\(attemptID)")
+        guard let bp = learning.loadBreakpoint(), bp.route == "eos2", bp.attemptId == attemptID else { return }
         learning.clearBreakpoint()
     }
 
@@ -285,7 +293,7 @@ public final class V2Session {
             } else if case .selfAssess = answer {
                 throw V2SessionError.policyViolation("本题不接受自评")
             }
-            if content.requiresAudio, !audioHeard, learning.helpEvents(attemptId: attemptID).isEmpty {
+            if content.requiresAudio, !audioHeard, Self.answerBearing.isDisjoint(with: learning.helpEvents(attemptId: attemptID)) {
                 switch answer {
                 case .skipped, .deviceFailure: break
                 default: throw V2SessionError.audioNotHeard

@@ -77,6 +77,7 @@ public enum HelpKind: String, Codable, CaseIterable, Sendable {
     case modelAnswer = "model_answer"
     case board
     case dictionary
+    case priorAnswer = "prior_answer"
 
     public var displayName: String {
         switch self {
@@ -89,6 +90,7 @@ public enum HelpKind: String, Codable, CaseIterable, Sendable {
         case .modelAnswer: return "查看范句"
         case .board: return "课堂板书"
         case .dictionary: return "查词"
+        case .priorAnswer: return "已见过答案"
         }
     }
 }

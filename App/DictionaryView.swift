@@ -1,6 +1,145 @@
 import SwiftUI
 import EnglishOSCore
 
+struct V2DictionaryView: View {
+    @EnvironmentObject var store: AppStore
+    @State private var query = ""
+    @State private var domain = ""
+    @State private var range = 5000
+    @State private var limit = 25
+    @State private var candidates: [VocabularyCandidate] = []
+    @State private var selected: VocabularyCandidate?
+    @State private var meaningID: String?
+    @State private var showFullDictionary = false
+    @State private var showMeaning = false
+    @State private var note = ""
+    @State private var favorite = false
+
+    var body: some View {
+        V2Page(title: "离线词库") {
+            HStack {
+                Button("专项训练", systemImage: "arrow.left") { store.selectV2Section(.specialty) }.buttonStyle(LinkButtonStyle())
+                Spacer()
+                ForEach([500, 1000, 2000, 3000, 5000], id: \.self) { count in
+                    Button("\(count) 词") { range = count; search() }.buttonStyle(V2FilterStyle(selected: range == count))
+                }
+            }
+            V2Columns {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 10) {
+                        TextField("单词、词形或中文", text: $query).textFieldStyle(.plain).padding(12).background(Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 10)).onChange(of: query) { _, _ in search() }.accessibilityIdentifier("v2.dictionary.search")
+                        Picker("领域", selection: $domain) {
+                            Text("全部领域").tag("")
+                            ForEach(store.engine.vocabulary.catalog.domains, id: \.self) { Text($0).tag($0) }
+                        }.labelsHidden().frame(width: 130).onChange(of: domain) { _, _ in search() }
+                    }
+                    Text("匹配 \(candidates.count) 词 · 当前范围 \(range) 词").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+                    ScrollView {
+                        LazyVStack(spacing: 0) {
+                            ForEach(candidates.prefix(limit)) { candidate in
+                                Button { select(candidate) } label: {
+                                    HStack(spacing: 12) {
+                                        Text(candidate.headword).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.textPrimary).frame(width: 115, alignment: .leading)
+                                        Text(candidate.gloss).font(Theme.smallFont).foregroundStyle(Theme.textSecondary).frame(maxWidth: .infinity, alignment: .leading)
+                                        Image(systemName: "chevron.right").font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
+                                    }.padding(12).background(selected?.id == candidate.id ? Theme.mintSoft : Color.clear).overlay(alignment: .bottom) { Rectangle().fill(Theme.border).frame(height: 1) }
+                                }.buttonStyle(.plain)
+                            }
+                            if candidates.count > limit { Button("再显示 50 词") { limit += 50 }.buttonStyle(LinkButtonStyle()).padding(14) }
+                        }
+                    }.frame(height: 470)
+                }.cardStyle(padding: 24)
+                detail
+            }
+            HStack {
+                Text("词库、笔记与收藏均保存在本机。").font(Theme.captionFont).foregroundStyle(Theme.textSecondary)
+                Spacer()
+                Button("完整词典与待查清单") { store.setDictionaryQuery(query); showFullDictionary = true }.buttonStyle(LinkButtonStyle())
+                Button("记单词与我的词书") { store.navigate(to: .wordbook) }.buttonStyle(LinkButtonStyle())
+            }
+        }
+        .sheet(isPresented: $showFullDictionary) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack { Text("本机词典").font(Theme.sectionFont); Spacer(); Button("关闭", systemImage: "xmark") { showFullDictionary = false }.labelStyle(.iconOnly).buttonStyle(.plain) }.padding(18)
+                DictionaryView().environmentObject(store)
+            }.frame(minWidth: 770, minHeight: 570)
+        }
+        .onAppear { query = store.lookupQuery; search() }
+    }
+
+    @ViewBuilder private var detail: some View {
+        if let candidate = selected {
+            let entry = store.lookupResult?.entries.first(where: { $0.id == candidate.wordId || $0.lemma.lowercased() == candidate.headword.lowercased() })
+            let senses = store.engine.vocabulary.mergedSenses(candidate: candidate, entry: entry)
+            let sense = senses.first(where: { $0.meaningId == meaningID }) ?? senses.first
+            VStack(alignment: .leading, spacing: 16) {
+                HStack { StatusBadge(text: candidate.candidateId); Spacer(); Button { toggleFavorite(candidate) } label: { Image(systemName: favorite ? "star.fill" : "star").foregroundStyle(Theme.accent) }.buttonStyle(.plain).accessibilityLabel(favorite ? "取消收藏" : "收藏词条") }
+                Text(candidate.headword).font(.system(size: 38, design: .serif)).foregroundStyle(Theme.textPrimary).textSelection(.enabled)
+                HStack {
+                    Button { if entry != nil { store.dictionaryPlayWord() } else { store.playSentenceText(candidate.headword) } } label: { Image(systemName: "speaker.wave.2").font(.system(size: 20)) }.buttonStyle(.plain).foregroundStyle(Theme.accent).accessibilityLabel("播放发音")
+                    if let phonetic = entry?.ipaUs { Text(phonetic).font(Theme.smallFont).foregroundStyle(Theme.textSecondary) }
+                }
+                if senses.count > 1 {
+                    Picker("义项", selection: Binding(get: { sense?.meaningId ?? "" }, set: { selectMeaning($0) })) {
+                        ForEach(senses, id: \.meaningId) { Text($0.cn).tag($0.meaningId) }
+                    }
+                }
+                if showMeaning { Text(sense.map { $0.pos + " " + $0.cn } ?? candidate.gloss).font(.system(size: 17, weight: .semibold)).textSelection(.enabled) }
+                else { Text("先回忆词义，再点下方按钮核对。").font(Theme.smallFont).foregroundStyle(Theme.textSecondary) }
+                Text(candidate.domain + " · " + candidate.topic).font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+                if let forms = entry?.forms, !forms.isEmpty { Text(forms.map { $0.form }.joined(separator: " / ")).font(Theme.smallFont).padding(14).background(Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 12)) }
+                if let example = entry?.examples.first { Divider(); Text(example.en).font(.system(size: 19, design: .serif)).textSelection(.enabled); Text(example.zh).font(Theme.smallFont).foregroundStyle(Theme.textSecondary) }
+                if entry == nil { Text("当前词条音频尚未安装，可使用本机英语语音朗读。").font(Theme.captionFont).foregroundStyle(Theme.textSecondary) }
+                Divider()
+                Text("我的笔记").font(Theme.smallFont)
+                TextEditor(text: Binding(get: { note }, set: { value in
+                    note = value
+                    store.engine.vocabulary.saveNote(meaningId: meaningID ?? candidate.primaryMeaningId, body: value)
+                })).font(Theme.smallFont).scrollContentBackground(.hidden).frame(height: 85).padding(10).background(Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 10))
+                Button(showMeaning ? "词义自测" : "显示词义") { showMeaning.toggle() }.buttonStyle(PrimaryButtonStyle())
+            }.frame(maxWidth: .infinity, alignment: .leading).cardStyle(padding: 24)
+        } else {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("没有匹配项").font(Theme.sectionFont)
+                Text("试试切换学习范围或领域。").foregroundStyle(Theme.textSecondary)
+                Button("恢复全部词") { query = ""; domain = ""; range = 5000; search() }.buttonStyle(SecondaryButtonStyle())
+            }.frame(maxWidth: .infinity, alignment: .leading).cardStyle(padding: 24)
+        }
+    }
+
+    private func search() {
+        let hits = store.engine.vocabulary.searchCandidates(query: query, domain: domain, catalog: store.engine.catalog)
+        let normalized = WordNormalizer.normalize(query)
+        candidates = hits.filter { $0.rank <= range }.sorted { a, b in
+            let left = WordNormalizer.normalize(a.headword) == normalized ? 0 : 1
+            let right = WordNormalizer.normalize(b.headword) == normalized ? 0 : 1
+            return (left, a.rank) < (right, b.rank)
+        }
+        limit = 25
+        if let candidate = candidates.first { select(candidate) } else { selected = nil }
+    }
+
+    private func select(_ candidate: VocabularyCandidate) {
+        selected = candidate
+        store.setDictionaryQuery(candidate.headword)
+        showMeaning = true
+        selectMeaning(candidate.primaryMeaningId)
+    }
+
+    private func selectMeaning(_ id: String) {
+        meaningID = id
+        note = store.engine.vocabulary.noteBody(meaningId: id)
+        favorite = store.engine.vocabulary.isFavoriteMeaning(id)
+    }
+
+    private func toggleFavorite(_ candidate: VocabularyCandidate) {
+        let id = meaningID ?? candidate.primaryMeaningId
+        let subtitle = store.engine.vocabulary.meaningDetail(meaningId: id, catalog: store.engine.catalog)?.cn ?? candidate.gloss
+        favorite = store.engine.vocabulary.toggleFavoriteMeaning(wordId: candidate.wordId, meaningId: id, title: candidate.headword, subtitle: subtitle, sourceKind: "catalog", sourceId: "V5000", sourceLesson: nil)
+        store.refreshFavoritesAndLookups()
+    }
+}
+
 struct DictionaryView: View {
     @EnvironmentObject var store: AppStore
 

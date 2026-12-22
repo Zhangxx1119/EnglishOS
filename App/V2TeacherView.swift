@@ -1,168 +1,40 @@
 import SwiftUI
 import EnglishOSCore
 
-/// AI 教师：离线讲解始终可用；模型讲解受独立开关控制，失败自动回退本地教学资源。
-/// 讲解不写成绩、不写掌握度，也不直接给出答案内容。
 struct V2TeacherView: View {
     @EnvironmentObject var store: AppStore
-    @State private var stepKey: String?
-
     var body: some View {
-        V2Page(title: "AI 教师", subtitle: "先给本地讲解；只有你打开模型开关才会调用模型，失败时自动回到本地教学资源。") {
-            switches
-            questionBox
-            reply
-            policy
-        }
-    }
-
-    private var switches: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            toggleRow(
-                title: "使用模型讲解",
-                detail: "默认关闭。关闭时只用本地教学资源，不产生任何外部请求。",
-                isOn: store.v2TeacherAIEnabled
-            ) { store.setV2TeacherAI($0) }
-            toggleRow(
-                title: "允许发送我的作答文本",
-                detail: "默认关闭。关闭时只讲解题目本身，不外发个人学习材料。",
-                isOn: store.v2TeacherSendsText
-            ) { store.setV2TeacherSendsText($0) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle()
-    }
-
-    private func toggleRow(title: String, detail: String, isOn: Bool, action: @escaping (Bool) -> Void) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
-                Text(detail)
-                    .font(Theme.captionFont)
-                    .foregroundStyle(Theme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 8)
-            Toggle("", isOn: Binding(get: { isOn }, set: { action($0) }))
-                .toggleStyle(.switch)
-                .labelsHidden()
-        }
-    }
-
-    private var questionBox: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("想问什么")
-                .font(Theme.sectionFont)
-                .foregroundStyle(Theme.textPrimary)
-            if let v2 = store.v2 {
-                Menu {
-                    Button("不指定步骤") { stepKey = nil }
-                    ForEach(v2.curriculum.allSteps) { step in
-                        Button("\(step.stepKey) · \(step.prompt)") { stepKey = step.stepKey }
-                    }
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "list.bullet")
-                        Text(stepKey ?? "不指定步骤")
-                            .font(Theme.smallFont)
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 11, weight: .semibold))
-                    }
-                    .foregroundStyle(Theme.textPrimary)
-                    .padding(.horizontal, 12)
-                    .frame(height: 36)
-                    .background(Theme.cardMuted)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        V2Page(title: "AI 教师") {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 12) {
+                    IconTile(symbol: "sparkles")
+                    VStack(alignment: .leading, spacing: 3) { Text("随课答疑").font(Theme.sectionFont); Text("本地讲解 · 模型调用受独立授权控制").font(Theme.smallFont).foregroundStyle(Theme.textSecondary) }
                 }
-                .menuStyle(.borderlessButton)
-            }
-            TextEditor(text: $store.v2TeacherQuestion)
-                .font(Theme.bodyFont)
-                .frame(minHeight: 88)
-                .padding(10)
-                .background(Theme.cardMuted)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            HStack(spacing: 12) {
-                Button {
-                    store.askV2Teacher(stepKey: stepKey)
-                } label: {
-                    if store.v2TeacherBusy {
-                        HStack(spacing: 8) {
-                            ProgressView().controlSize(.small)
-                            Text("讲解中…")
-                        }
-                    } else {
-                        Text("请老师讲解")
+                V2Bubble(text: "今天我们练习确认时间。可以问我语法、发音或怎么回复同事。")
+                ForEach(store.v2TeacherMessages) { message in
+                    V2Bubble(text: message.question, mine: true)
+                    V2Bubble(text: message.reply.text)
+                    if message.reply.usedModel { Text(message.reply.source == "local" ? "本机模型" : "联网模型").font(Theme.captionFont).foregroundStyle(Theme.accent) }
+                    if let note = message.reply.note { Text(note).font(Theme.captionFont).foregroundStyle(Theme.textSecondary) }
+                }
+                V2Wrap {
+                    ForEach(["为什么用 could？", "confirm 怎么读？", "怎么回复同事？"], id: \.self) { question in
+                        Button(question) { ask(question) }.buttonStyle(SecondaryButtonStyle()).disabled(store.v2TeacherBusy)
                     }
                 }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(store.v2TeacherBusy || store.v2TeacherQuestion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                Button("清空") {
-                    store.v2TeacherQuestion = ""
-                    store.v2TeacherReply = nil
+                HStack(spacing: 12) {
+                    TextField("试试问 could 或 confirm", text: $store.v2TeacherQuestion).textFieldStyle(.plain).padding(13).background(Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 10)).onSubmit { ask(store.v2TeacherQuestion) }
+                    Button(store.v2TeacherBusy ? "讲解中…" : "发送") { ask(store.v2TeacherQuestion) }.buttonStyle(PrimaryButtonStyle()).disabled(store.v2TeacherBusy || store.v2TeacherQuestion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
-                .buttonStyle(SecondaryButtonStyle())
-                Spacer(minLength: 0)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle()
-    }
-
-    @ViewBuilder
-    private var reply: some View {
-        if let reply = store.v2TeacherReply {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    StatusBadge(
-                        text: sourceLabel(reply.source),
-                        foreground: reply.usedModel ? Theme.accent : Theme.textSecondary,
-                        background: reply.usedModel ? Theme.mintSoft : Theme.neutralBadgeBg
-                    )
-                    if reply.usedModel {
-                        StatusBadge(text: "模型讲解", foreground: Theme.accent, background: Theme.mintSoft)
-                    }
-                    Spacer(minLength: 0)
-                }
-                Text(reply.text)
-                    .font(Theme.bodyFont)
-                    .foregroundStyle(Theme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let note = reply.note {
-                    Text(note)
-                        .font(Theme.captionFont)
-                        .foregroundStyle(Theme.amberText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cardStyle()
+                HStack { Button("清空对话") { store.v2TeacherMessages = []; store.v2TeacherReply = nil; store.v2TeacherQuestion = "" }.buttonStyle(LinkButtonStyle()); Spacer(); Button("练习这个句型", systemImage: "arrow.right") { store.startV2Practice("u02.s05") }.buttonStyle(LinkButtonStyle()) }
+                Text("讲解不写成绩。需要原文、译文或参考答案时，请在题目内查看帮助。").font(Theme.captionFont).foregroundStyle(Theme.textSecondary)
+            }.cardStyle(padding: 30).frame(maxWidth: 830).frame(maxWidth: .infinity)
         }
     }
-
-    private var policy: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("讲解边界")
-                .font(Theme.sectionFont)
-                .foregroundStyle(Theme.textPrimary)
-            Text("讲解不会给出原文、译文、板书或范句；要查看这些内容请在题目里使用帮助按钮，查看后会记为辅助完成。讲解也不写任何成绩或掌握度。")
-                .font(Theme.smallFont)
-                .foregroundStyle(Theme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .softCard()
-    }
-
-    private func sourceLabel(_ source: String) -> String {
-        switch source {
-        case "offline": return "本地教学资源"
-        case "local": return "本机模型"
-        case "online": return "联网模型"
-        default: return source
-        }
+    private func ask(_ question: String) {
+        guard !store.v2TeacherBusy, !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        store.v2TeacherQuestion = question
+        let key = question.contains("读") || question.contains("发音") ? "u02.s02" : question.contains("回复") ? "u02.s09" : "u02.s04"
+        store.askV2Teacher(stepKey: key)
     }
 }

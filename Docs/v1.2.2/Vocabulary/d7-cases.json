@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "mode": "message",
+  "scenarios": [
+    {
+      "family": "w1.transfer.1",
+      "fact": "room",
+      "cases": [
+        {
+          "input": "I'll book room fourteen for the team.",
+          "expected": "accepted"
+        },
+        {
+          "input": "I will book room 14 for our team.",
+          "expected": "accepted"
+        },
+        {
+          "input": "I'll book room fifteen for the team.",
+          "expected": "incorrect"
+        },
+        {
+          "input": "I'll book a room.",
+          "expected": "pending"
+        }
+      ]
+    },
+    {
+      "family": "w1.transfer.2",
+      "fact": "deadline",
+      "cases": [
+        {
+          "input": "I'll send the returns list by Thursday, without damaged items or the optional photos.",
+          "expected": "accepted"
+        },
+        {
+          "input": "By Thursday I'll send the returns list without damaged items or optional photos.",
+          "expected": "accepted"
+        },
+        {
+          "input": "I'll send the returns list by Friday, without damaged items or the optional photos.",
+          "expected": "incorrect"
+        },
+        {
+          "input": "I'll send a list.",
+          "expected": "pending"
+        }
+      ]
+    },
+    {
+      "family": "w1.transfer.3",
+      "fact": "deadline",
+      "cases": [
+        {
+          "input": "The data check is still running. I'll send an update by eleven.",
+          "expected": "accepted"
+        },
+        {
+          "input": "The data check is still running. I will send a progress update by 11.",
+          "expected": "accepted"
+        },
+        {
+          "input": "The data check is still running. I'll send an update by twelve.",
+          "expected": "incorrect"
+        },
+        {
+          "input": "I'll send an update.",
+          "expected": "pending"
+        }
+      ]
+    },
+    {
+      "family": "w1.transfer.4",
+      "fact": "since",
+      "cases": [
+        {
+          "input": "Since Monday, only new users have reported an error when uploading photos.",
+          "expected": "accepted"
+        },
+        {
+          "input": "Only new users have reported an error when uploading photos since Monday.",
+          "expected": "accepted"
+        },
+        {
+          "input": "Since Tuesday, only new users have reported an error when uploading photos.",
+          "expected": "incorrect"
+        },
+        {
+          "input": "There is a problem.",
+          "expected": "pending"
+        }
+      ]
+    },
+    {
+      "family": "w1.transfer.5",
+      "fact": "duration",
+      "cases": [
+        {
+          "input": "Use the backup printer and monitor the main one for twenty minutes before switching back.",
+          "expected": "accepted"
+        },
+        {
+          "input": "Use the backup printer and monitor the main one for 20 minutes before switching back.",
+          "expected": "accepted"
+        },
+        {
+          "input": "Use the backup printer and monitor the main one for ten minutes before switching back.",
+          "expected": "incorrect"
+        },
+        {
+          "input": "Use a printer.",
+          "expected": "pending"
+        }
+      ]
+    },
+    {
+      "family": "w1.transfer.6",
+      "fact": "recipient",
+      "cases": [
+        {
+          "input": "Hi Mia, now that the demo is over, I've attached the latest price list. Please confirm you received it.",
+          "expected": "accepted"
+        },
+        {
+          "input": "Hi Mia, the demo is over. The latest price list is attached. Please confirm receipt.",
+          "expected": "accepted"
+        },
+        {
+          "input": "Hi Jo, now that the demo is over, I've attached the latest price list. Please confirm you received it.",
+          "expected": "incorrect"
+        },
+        {
+          "input": "Please confirm receipt.",
+          "expected": "pending"
+        }
+      ]
+    }
+  ]
+}

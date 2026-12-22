@@ -51,11 +51,11 @@ struct VocabularyRootView: View {
     private var header: some View {
         PageHeader(
             title: "单词学习",
-            subtitle: "首周 60 词 → 首批 500 词 → 5,000 候选词库。按义项、能力和难度分别记录证据；离线可用，自评不计独立通过。",
+            subtitle: "首周 60 词 → 累计 500/1,000/2,000/3,000/5,000 词与七领域筛选。5,000 词离线词典按义项、能力和难度分别记录证据；不虚报已装或可练，自评不计独立通过。",
             trailing: AnyView(
                 HStack(spacing: 10) {
                     if let growth = store.vocabularyGrowth {
-                        StatusBadge(text: "词库 \(growth.totalCandidates) · 可查 \(growth.resolvedCandidates)", foreground: Theme.accent, background: Theme.mintSoft)
+                        StatusBadge(text: "候选 \(growth.totalCandidates) · 已装 \(growth.resolvedCandidates) · 可练 \(growth.trainableCandidates)", foreground: Theme.accent, background: Theme.mintSoft)
                     }
                     Button {
                         store.navigate(to: .customWordbook)
@@ -393,7 +393,7 @@ struct VocabularyPlanPanel: View {
             Text("选词与学习计划")
                 .font(Theme.sectionFont)
                 .foregroundStyle(Theme.textPrimary)
-            Text("切换清单只改变每日新词的来源，不会清空历史记录、收藏或复习队列。首周 60 词优先打通完整学习路径；首批 500 词中新增候选的释义为草案，已显示“待完善”。")
+            Text("切换清单只改变每日新词的来源，不会清空历史记录、收藏、笔记或复习队列。支持首周 60 词、累计 500/1,000/2,000/3,000/5,000 词、V0501 起新增词与七领域筛选；新计划只从已安装且可查的词条中安排新词，未安装词条不会计为可练。")
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -425,7 +425,7 @@ struct VocabularyPlanPanel: View {
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let preview {
-                    Text("已掌握口径 \(preview.mastered)（初次独立 \(preview.initialIndependent) · 稳定通过 \(preview.stable)） · 学习中 \(preview.learning) · 新词 \(preview.newItems) · 新增义项 \(preview.senseCount)\(preview.pendingCount > 0 ? " · 待补齐 \(preview.pendingCount)" : "")")
+                    Text("已掌握口径 \(preview.mastered)（初次独立 \(preview.initialIndependent) · 稳定通过 \(preview.stable)） · 学习中 \(preview.learning) · 新词 \(preview.newItems) · 义项 \(preview.senseCount) · 已装 \(preview.installedCount) · 可练 \(preview.trainableCount)\(preview.pendingCount > 0 ? " · 无释义 \(preview.pendingCount)" : "")")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.textTertiary)
                 }
@@ -458,7 +458,7 @@ struct VocabularyLibraryPanel: View {
                     .foregroundStyle(Theme.textTertiary)
                 Spacer()
                 if let growth = store.vocabularyGrowth {
-                    Text("全库 \(growth.totalCandidates) 候选 · \(growth.glossCandidates) 有简义 · 可查 \(growth.resolvedCandidates) · 可练 \(growth.trainableCandidates)")
+                    Text("候选 \(growth.totalCandidates) · 有释义 \(growth.glossCandidates) · 已安装可查 \(growth.resolvedCandidates) · 可练 \(growth.trainableCandidates) · 已掌握 \(growth.masteredMeanings)")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.textTertiary)
                 }
@@ -467,7 +467,7 @@ struct VocabularyLibraryPanel: View {
                 VStack(spacing: 10) {
                     IconTile(symbol: "books.vertical", size: 48)
                     Text("没有匹配的词条").font(.system(size: 17, weight: .bold)).foregroundStyle(Theme.textPrimary)
-                    Text("试试其他拼写、中文简义或清空筛选条件。候选清单中的未编义词条会显示“待补齐”。")
+                    Text("支持英文原形、词形、中文释义、搭配与场景检索。未安装词条可在词卡中查看目录信息，安装对应课包后才可查、可练与播放发音。")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -488,7 +488,7 @@ struct VocabularyLibraryPanel: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Theme.accent)
-                TextField("搜索英文、中文简义或场景，如 hear、听见、站会", text: Binding(get: { store.vocabularyLibraryFilter.query }, set: { store.vocabularyLibraryFilter.query = $0; store.refreshVocabularyLibrary() }))
+                TextField("搜索英文、词形、中文释义或场景，如 checked、幂等的、站会", text: Binding(get: { store.vocabularyLibraryFilter.query }, set: { store.vocabularyLibraryFilter.query = $0; store.refreshVocabularyLibrary() }))
                     .textFieldStyle(.plain)
                     .font(.system(size: 14))
                     .accessibilityIdentifier("vocab.library.search")
@@ -571,6 +571,7 @@ struct VocabularyLibraryPanel: View {
 
     private func libraryRow(_ c: VocabularyCandidate) -> some View {
         let pending = !c.hasGloss
+        let installed = store.vocabularyInstalledWordIDs.contains(c.wordId)
         return HStack(alignment: .top, spacing: 12) {
             Text(String(format: "%04d", c.rank))
                 .font(.system(size: 11, weight: .medium))
@@ -582,10 +583,11 @@ struct VocabularyLibraryPanel: View {
                     Text(c.headword)
                         .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
-                    StatusBadge(text: c.status, foreground: pending ? Theme.amberText : Theme.accent, background: pending ? Theme.amberBg : Theme.mintSoft)
+                    StatusBadge(text: c.status.isEmpty ? c.reviewStatus : c.status, foreground: pending ? Theme.amberText : Theme.accent, background: pending ? Theme.amberBg : Theme.mintSoft)
+                    StatusBadge(text: installed ? "已安装" : "未安装", foreground: installed ? Theme.greenText : Theme.textSecondary, background: installed ? Theme.greenSoft : Theme.neutralBadgeBg)
                     if c.isLegacy { StatusBadge(text: c.sourcePack, foreground: Theme.textSecondary, background: Theme.neutralBadgeBg) }
                 }
-                Text(pending ? "待补齐：尚未编写中文简义" : c.gloss)
+                Text(pending ? "暂无中文释义" : c.gloss)
                     .font(.system(size: 13))
                     .foregroundStyle(pending ? Theme.amberText : Theme.textSecondary)
                     .lineLimit(2)
@@ -751,10 +753,10 @@ struct VocabularyGrowthPanel: View {
                 .font(Theme.sectionFont)
                 .foregroundStyle(Theme.textPrimary)
             HStack(spacing: 10) {
-                growthCell("候选词头", "\(report.totalCandidates)", "本地清单")
-                growthCell("有中文简义", "\(report.glossCandidates)", "其中前 2000 条")
-                growthCell("已接入可查", "\(report.resolvedCandidates)", "当前可查询")
-                growthCell("可练词条", "\(report.trainableCandidates)", "含可播音频")
+                growthCell("候选词头", "\(report.totalCandidates)", "本地清单去重")
+                growthCell("有中文释义", "\(report.glossCandidates)", "目录层已填释义")
+                growthCell("已安装可查", "\(report.resolvedCandidates)", "内容库含该词条")
+                growthCell("可练词条", "\(report.trainableCandidates)", "已装且词头音频可播")
                 growthCell("学习中", "\(report.learningMeanings)", "有作答或掌握记录")
                 growthCell("已掌握", "\(report.masteredMeanings)", "至少一项能力独立")
                 growthCell("今日待复习", "\(report.dueToday)", "自动 + 手动")
@@ -932,6 +934,12 @@ struct VocabularyWordDetailSheet: View {
                     Text(detail.lemma)
                         .font(.system(size: 32, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
+                    if !detail.availableInContent {
+                        StatusBadge(text: "未安装/不可查", foreground: Theme.amberText, background: Theme.amberBg)
+                    }
+                    if !detail.status.isEmpty {
+                        StatusBadge(text: detail.status, foreground: Theme.accent, background: Theme.mintSoft)
+                    }
                     if detail.reviewStatus != "published" {
                         StatusBadge(text: detail.reviewStatus, foreground: Theme.amberText, background: Theme.amberBg)
                     }
@@ -960,7 +968,7 @@ struct VocabularyWordDetailSheet: View {
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("vocab.detail.play")
             } else {
-                Text("暂无音频")
+                Text(detail.availableInContent ? "词头音频缺失" : "未安装词条与音频")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.amberText)
             }
@@ -975,7 +983,7 @@ struct VocabularyWordDetailSheet: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textTertiary)
             if detail.senses.isEmpty {
-                Text("这个候选词头尚未编写义项，标记为待补齐，不参与正式学习。")
+                Text("这个候选词头尚无可用义项；候选清单信息不等于已安装或可练。")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.amberText)
             } else {
@@ -999,6 +1007,9 @@ struct VocabularyWordDetailSheet: View {
                                         StatusBadge(text: sense.reviewStatus, foreground: Theme.amberText, background: Theme.amberBg)
                                     }
                                 }
+                                if !sense.enGloss.isEmpty {
+                                    Text(sense.enGloss).font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
+                                }
                                 Text(sense.meaningId).font(.system(size: 11)).foregroundStyle(Theme.textTertiary)
                             }
                             Spacer()
@@ -1018,7 +1029,7 @@ struct VocabularyWordDetailSheet: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("示范例句").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.textTertiary)
             if detail.example.isEmpty {
-                Text("示范例句待完善；当前不开放依赖例句的正式检查。").font(.system(size: 13)).foregroundStyle(Theme.amberText)
+                Text("暂无已审示范例句；未审校的编辑稿不会显示或用于正式检查。").font(.system(size: 13)).foregroundStyle(Theme.amberText)
             } else {
                 Text(detail.example).font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.textPrimary).fixedSize(horizontal: false, vertical: true)
                 Text(detail.translation).font(.system(size: 13)).foregroundStyle(Theme.textSecondary).fixedSize(horizontal: false, vertical: true)
@@ -1031,7 +1042,7 @@ struct VocabularyWordDetailSheet: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("常用搭配").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.textTertiary)
             if detail.collocations.isEmpty {
-                Text("搭配材料待完善；暂不开放搭配专项。").font(.system(size: 13)).foregroundStyle(Theme.amberText)
+                Text("暂无已审搭配材料；暂不开放搭配专项。").font(.system(size: 13)).foregroundStyle(Theme.amberText)
             } else {
                 ForEach(detail.collocations, id: \.text) { item in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -1046,12 +1057,17 @@ struct VocabularyWordDetailSheet: View {
     private func reviewActions(_ detail: VocabularyWordDetail, sense: VocabularySense) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("练习与复习").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.textTertiary)
+            if !detail.availableInContent {
+                Text("当前只显示候选目录信息；安装对应课程包/词典后才可练习并记录词义证据。")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.amberText)
+            }
             HStack(spacing: 8) {
-                practiceButton("看词识义", .recognition, enabled: true)
-                practiceButton("听音识义", .listening, enabled: detail.audioAvailable)
-                practiceButton("单词拼写", .spelling, enabled: true)
-                practiceButton("主动口语", .speaking, enabled: true)
-                practiceButton("场景搭配", .collocation, enabled: !detail.collocations.isEmpty)
+                practiceButton("看词识义", .recognition, enabled: detail.availableInContent)
+                practiceButton("听音识义", .listening, enabled: detail.availableInContent && detail.audioAvailable)
+                practiceButton("单词拼写", .spelling, enabled: detail.availableInContent)
+                practiceButton("主动口语", .speaking, enabled: detail.availableInContent)
+                practiceButton("场景搭配", .collocation, enabled: detail.availableInContent && !detail.collocations.isEmpty)
             }
             HStack(spacing: 8) {
                 ForEach([Ability.reading, .listening, .speaking, .spelling], id: \.self) { ability in
@@ -1121,9 +1137,10 @@ struct VocabularyWordDetailSheet: View {
     }
 
     private func sourceLine(_ detail: VocabularyWordDetail) -> some View {
-        let packs = detail.sourcePackIds.isEmpty ? "来源待补齐" : detail.sourcePackIds.joined(separator: "、")
+        let packs = detail.sourcePackIds.isEmpty ? (detail.availableInContent ? "来源待补齐" : "未安装") : detail.sourcePackIds.joined(separator: "、")
         let suffix = detail.candidateId.map { " · 候选 \($0)" } ?? ""
-        return Text("来源：\(packs)\(suffix) · 评价状态：\(detail.reviewStatus == "published" ? "已发布" : detail.reviewStatus)")
+        let status = detail.status.isEmpty ? "" : " · 目录状态：\(detail.status)"
+        return Text("来源：\(packs)\(suffix)\(status) · 评价状态：\(detail.reviewStatus == "published" ? "已发布" : detail.reviewStatus)")
             .font(.system(size: 11))
             .foregroundStyle(Theme.textTertiary)
     }

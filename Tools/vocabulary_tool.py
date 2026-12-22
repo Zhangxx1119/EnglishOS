@@ -227,10 +227,20 @@ def run_validate(args):
     print("候选词表 v1.0 基线通过")
 
 
+def guard_legacy_output(path: Path, expected_legacy_sha: str, label: str):
+    """v1.2.3 起 App/Resources 由新入口维护，旧版 2,000 简义工具不得覆盖新清单或 1.2.3 词典。"""
+    if not path.exists():
+        return
+    actual = sha256_bytes(path.read_bytes())
+    if actual != expected_legacy_sha:
+        raise SystemExit(f"拒绝用旧版 v1.2.0 流程覆盖 {path.relative_to(ROOT)}（{label}）。请使用 Tools/sync_vocabulary_5000.py 或显式 --out。")
+
+
 def run_build_catalog(args):
     rows = load_rows()
     if validate_rows(rows):
         raise SystemExit("校验失败，拒绝生成目录")
+    guard_legacy_output(CATALOG_OUT, "3a56d2c37412ffcd442aa3e8523f36603f0f7d9a065e699a1a707875c5ea026f", "旧 2,000 简义清单")
     CATALOG_OUT.parent.mkdir(parents=True, exist_ok=True)
     CATALOG_OUT.write_bytes(SRC.read_bytes())
     print(f"已生成 {CATALOG_OUT.relative_to(ROOT)} ({CATALOG_OUT.stat().st_size} bytes, {len(rows)} 条)")
@@ -415,6 +425,8 @@ def run_build_pack(args):
     if validate_rows(rows):
         raise SystemExit("校验失败，拒绝生成词典包")
     out = Path(args.out) if args.out else PACK_OUT
+    if out == PACK_OUT:
+        guard_legacy_output(PACK_OUT, "0d08ba6f194be29454386f9d17bd7f74e693738e317b4b18286909d02ef25360", "旧 1.2.2 词典")
     out.parent.mkdir(parents=True, exist_ok=True)
     # 先读取既有词典与 WEEK1 音频，避免重复合成已有内容
     reusable = load_pack_media(PACK_OUT)

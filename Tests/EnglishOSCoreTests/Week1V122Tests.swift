@@ -354,7 +354,7 @@ final class Week1V122Tests: XCTestCase {
     func testDictionarySyncSeventeenNewWordsAndLegacyIsolation() throws {
         let eng = try engine()
         let active = eng.packs.activationRows(status: "active")
-        XCTAssertTrue(active.contains { $0.packId == "VOCAB-CORE" && $0.packVersion == "1.2.2" })
+        XCTAssertTrue(active.contains { $0.packId == "VOCAB-CORE" && $0.packVersion == "1.2.3" })
         XCTAssertTrue(active.contains { $0.packId == "WEEK1" && $0.packVersion == "1.2.1" })
         // 先验 hear
         let hearLookup = eng.lookup("hear")
@@ -397,15 +397,16 @@ final class Week1V122Tests: XCTestCase {
         let content = try JSONDecoder().decode(PackContent.self, from: Data(contentsOf: dictDir.appendingPathComponent("content.json")))
         XCTAssertEqual(content.courses.count, 0)
         XCTAssertEqual(content.questions.count, 0)
-        XCTAssertEqual(content.wordForms.count, 34)
-        XCTAssertEqual(content.phrases.count, 17)
-        XCTAssertEqual(content.sentences.count, 17)
-        XCTAssertEqual(content.wordExamples.count, 17)
+        XCTAssertEqual(content.wordForms.count, 351)
+        XCTAssertEqual(content.phrases.count, 171)
+        XCTAssertEqual(content.sentences.count, 171)
+        XCTAssertEqual(content.wordExamples.count, 171)
         XCTAssertTrue(content.sources.contains { $0.id == "src.vocab.week1.v122" })
         let listeningScripts = Set(eng.catalog.week1Listening().map { $0.script })
         let transferTexts = Set(eng.catalog.week1Transfers().flatMap { [$0.script, $0.message, $0.reject] })
         for sentence in content.sentences {
-            XCTAssertEqual(sentence.role, "teaching")
+            // v1.2.3 词典同步后同时包含 teaching 与 example；仍不得包含首周听辨或复测脚本。
+            XCTAssertTrue(["teaching", "example"].contains(sentence.role), "\(sentence.id) \(sentence.role)")
             XCTAssertFalse(listeningScripts.contains(sentence.text), sentence.id)
             XCTAssertFalse(transferTexts.contains(sentence.text), sentence.id)
         }
@@ -449,7 +450,7 @@ final class Week1V122Tests: XCTestCase {
             XCTAssertEqual(dueDay, due)
         }
         _ = try eng.packs.installPack(from: VocabTestSupport.dictionaryPackURL)
-        XCTAssertEqual(eng.packs.activationRows(status: "active").first { $0.packId == "VOCAB-CORE" }?.packVersion, "1.2.2")
+        XCTAssertEqual(eng.packs.activationRows(status: "active").first { $0.packId == "VOCAB-CORE" }?.packVersion, "1.2.3")
         let upgraded = try XCTUnwrap(eng.catalog.wordEntry(id: "w.v0004"))
         XCTAssertEqual(upgraded.forms.count, 4)
         XCTAssertEqual(upgraded.reviewStatus, "待完善")

@@ -13,6 +13,11 @@ public struct LoadedPack: Equatable {
 /// 安装/回退某个包不会影响其他包与个人学习记录。
 public final class ContentCatalog {
     public private(set) var packs: [LoadedPack]
+    private let cacheLock = NSLock()
+    private var cachedWordEntries: [WordEntry]?
+    private var cachedWordEntriesByID: [String: WordEntry]?
+    private var cachedAllMedia: [MediaInfo]?
+    private var cachedMediaURLs: [String: [URL]]?
 
     public init(packs: [LoadedPack] = []) {
         self.packs = packs.sorted { $0.activation.packId < $1.activation.packId }
@@ -149,27 +154,40 @@ public final class ContentCatalog {
     }
 
     public func media(id: String) -> MediaInfo? {
-        for db in databases() {
-            if let m = try? db.media(id: id) { return m }
+        ensureMediaCache().list.first { $0.id == id }
+    }
+
+    private func ensureMediaCache() -> (list: [MediaInfo], urls: [String: [URL]]) {
+        cacheLock.lock()
+        if let cachedAllMedia, let cachedMediaURLs {
+            cacheLock.unlock()
+            return (cachedAllMedia, cachedMediaURLs)
         }
-        return nil
+        cacheLock.unlock()
+        var seen = Set<String>()
+        var list: [MediaInfo] = []
+        var urls: [String: [URL]] = [:]
+        for db in databases() {
+            guard let items = try? db.allMedia() else { continue }
+            for m in items {
+                urls[m.id, default: []].append(db.mediaRoot.appendingPathComponent(m.relPath))
+                if seen.insert(m.id).inserted { list.append(m) }
+            }
+        }
+        cacheLock.lock()
+        cachedAllMedia = list
+        cachedMediaURLs = urls
+        cacheLock.unlock()
+        return (list, urls)
     }
 
     public func mediaFileURL(id: String) -> URL? {
-        for db in databases() {
-            if let url = db.mediaFileURL(id: id) { return url }
-        }
-        return nil
+        guard let candidates = ensureMediaCache().urls[id] else { return nil }
+        return candidates.first { FileManager.default.fileExists(atPath: $0.path) }
     }
 
     public func allMedia() -> [MediaInfo] {
-        var seen = Set<String>()
-        var results: [MediaInfo] = []
-        for db in databases() {
-            guard let list = try? db.allMedia() else { continue }
-            for m in list where seen.insert(m.id).inserted { results.append(m) }
-        }
-        return results
+        ensureMediaCache().list
     }
 
     public func source(id: String) -> SourceRecord? {
@@ -189,17 +207,13 @@ public final class ContentCatalog {
         return results
     }
 
-    public func wordEntry(id: String) -> WordEntry? {
-        var merged: WordEntry?
-        for db in databases() {
-            if let w = try? db.wordEntry(id: id) {
-                if merged == nil { merged = w } else { Self.merge(entry: w, into: &merged!) }
-            }
+    private func ensureWordCache() -> ([WordEntry], [String: WordEntry]) {
+        cacheLock.lock()
+        if let cachedWordEntries, let cachedWordEntriesByID {
+            cacheLock.unlock()
+            return (cachedWordEntries, cachedWordEntriesByID)
         }
-        return merged
-    }
-
-    public func allWordEntries() -> [WordEntry] {
+        cacheLock.unlock()
         var order: [String] = []
         var merged: [String: WordEntry] = [:]
         for db in databases() {
@@ -215,7 +229,20 @@ public final class ContentCatalog {
                 }
             }
         }
-        return order.compactMap { merged[$0] }
+        let list = order.compactMap { merged[$0] }
+        cacheLock.lock()
+        cachedWordEntries = list
+        cachedWordEntriesByID = merged
+        cacheLock.unlock()
+        return (list, merged)
+    }
+
+    public func wordEntry(id: String) -> WordEntry? {
+        ensureWordCache().1[id]
+    }
+
+    public func allWordEntries() -> [WordEntry] {
+        ensureWordCache().0
     }
 
     public func entry(containingMeaningId meaningId: String) -> WordEntry? {

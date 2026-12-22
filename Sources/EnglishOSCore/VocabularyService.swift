@@ -291,6 +291,8 @@ public struct VocabularyWordDetail: Equatable, Sendable {
     public var sourcePackIds: [String]
     public var candidateId: String?
     public var rank: Int?
+    public var availableInContent: Bool = false
+    public var status: String = ""
 }
 
 public struct VocabularyMeaningDetail: Equatable, Sendable {
@@ -313,6 +315,8 @@ public struct VocabularyMeaningDetail: Equatable, Sendable {
     public var candidateId: String?
     public var rank: Int?
     public var isLegacy: Bool
+    public var availableInContent: Bool = false
+    public var status: String = ""
 }
 
 public struct VocabularyPlanPresetInfo: Identifiable, Equatable, Sendable {
@@ -352,6 +356,8 @@ public struct VocabularyPlanPreview: Equatable, Sendable {
     public var pendingCount: Int
     public var initialIndependent: Int = 0
     public var stable: Int = 0
+    public var installedCount: Int = 0
+    public var trainableCount: Int = 0
 }
 
 public struct VocabularySentencePattern: Identifiable, Equatable, Sendable {
@@ -638,41 +644,66 @@ public final class VocabularyService {
         return entry
     }
 
+    /// 候选清单的义项通常不含词性/英文释义；展示与任务统一合并内容库字段。
+    public func mergedSense(candidate: VocabularyCandidate, sense: VocabularySense, entry: WordEntry?) -> VocabularySense {
+        var merged = sense
+        if let m = entry?.meanings.first(where: { $0.id == sense.meaningId }) {
+            if merged.pos.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { merged.pos = m.pos }
+            if merged.enGloss.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { merged.enGloss = m.enGloss }
+            if merged.cn.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { merged.cn = m.cn }
+        }
+        return merged
+    }
+
+    public func mergedSenses(candidate: VocabularyCandidate, entry: WordEntry?) -> [VocabularySense] {
+        candidate.senses.map { mergedSense(candidate: candidate, sense: $0, entry: entry) }
+    }
+
+    private func preferredExample(candidate: VocabularyCandidate, entry: WordEntry?) -> (en: String, zh: String) {
+        if !candidate.example.isEmpty || !candidate.translation.isEmpty { return (candidate.example, candidate.translation) }
+        if let first = entry?.examples.first { return (first.en, first.zh) }
+        return ("", "")
+    }
+
     public func wordDetail(wordId: String, catalog content: ContentCatalog) -> VocabularyWordDetail? {
         let candidate = self.catalog.candidate(byWordId: wordId)
         let entry = content.wordEntry(id: wordId)
         guard candidate != nil || entry != nil else { return nil }
-        let senses = candidate?.senses ?? []
+        let senses = candidate.map { mergedSenses(candidate: $0, entry: entry) } ?? []
         let audioId = entry?.audioId
         let audioAvailable = audioId.flatMap { content.mediaFileURL(id: $0) != nil } ?? false
+        let example = candidate.map { preferredExample(candidate: $0, entry: entry) } ?? (entry?.examples.first.map { ($0.en, $0.zh) } ?? ("", ""))
         return VocabularyWordDetail(
             wordId: wordId, lemma: candidate?.headword ?? entry?.lemma ?? wordId,
             phonetic: entry?.ipaUs ?? "", audioId: audioId, audioAvailable: audioAvailable,
             forms: entry?.forms ?? [], senses: senses,
             collocations: candidate?.collocations ?? [],
-            example: candidate?.example ?? "", translation: candidate?.translation ?? "",
+            example: example.0, translation: example.1,
             reviewStatus: candidate?.reviewStatus ?? entry?.reviewStatus ?? "published",
             topic: candidate?.topic ?? "", domain: candidate?.domain ?? "",
             sourcePackIds: entry?.sourcePackIds ?? (candidate?.sourcePack.isEmpty == false ? [candidate!.sourcePack] : []),
-            candidateId: candidate?.candidateId, rank: candidate?.rank
+            candidateId: candidate?.candidateId, rank: candidate?.rank,
+            availableInContent: entry != nil, status: candidate?.status ?? ""
         )
     }
 
     public func meaningDetail(meaningId: String, catalog content: ContentCatalog) -> VocabularyMeaningDetail? {
         if let info = self.catalog.meaningInfo(meaningId: meaningId) {
             let candidate = info.candidate
-            let sense = info.sense
             let entry = content.wordEntry(id: candidate.wordId)
+            let sense = mergedSense(candidate: candidate, sense: info.sense, entry: entry)
             let audioId = entry?.audioId
             let audioAvailable = audioId.flatMap { content.mediaFileURL(id: $0) != nil } ?? false
+            let example = preferredExample(candidate: candidate, entry: entry)
             return VocabularyMeaningDetail(
                 wordId: candidate.wordId, meaningId: sense.meaningId, lemma: candidate.headword,
                 pos: sense.pos, cn: sense.cn, enGloss: sense.enGloss,
                 phonetic: entry?.ipaUs ?? "", audioId: audioId, audioAvailable: audioAvailable,
-                collocations: candidate.collocations, example: candidate.example, translation: candidate.translation,
+                collocations: candidate.collocations, example: example.en, translation: example.zh,
                 reviewStatus: candidate.reviewStatus, topic: candidate.topic, domain: candidate.domain,
                 sourcePackIds: entry?.sourcePackIds ?? (candidate.sourcePack.isEmpty ? [] : [candidate.sourcePack]),
-                candidateId: candidate.candidateId, rank: candidate.rank, isLegacy: candidate.isLegacy
+                candidateId: candidate.candidateId, rank: candidate.rank, isLegacy: candidate.isLegacy,
+                availableInContent: entry != nil, status: candidate.status
             )
         }
         // 兼容既有词包中未进入候选清单的义项（例如自定义词不在此列）
@@ -685,10 +716,36 @@ public final class VocabularyService {
                 enGloss: meaning.enGloss, phonetic: entry.ipaUs, audioId: audioId, audioAvailable: audioAvailable,
                 collocations: [], example: entry.examples.first?.en ?? "", translation: entry.examples.first?.zh ?? "",
                 reviewStatus: meaning.reviewStatus ?? entry.reviewStatus ?? "published", topic: "", domain: "",
-                sourcePackIds: entry.sourcePackIds, candidateId: nil, rank: nil, isLegacy: true
+                sourcePackIds: entry.sourcePackIds, candidateId: nil, rank: nil, isLegacy: true,
+                availableInContent: true, status: ""
             )
         }
         return nil
+    }
+
+    public func searchCandidates(query: String = "", domain: String? = nil, topic: String? = nil, stage: Int? = nil, status: String? = nil, catalog content: ContentCatalog) -> [VocabularyCandidate] {
+        let q = WordNormalizer.normalize(query)
+        var matchedWordIDs = Set<String>()
+        if !q.isEmpty {
+            for entry in content.lookup(query).entries { matchedWordIDs.insert(entry.id) }
+        }
+        return catalog.candidates.filter { c in
+            if let domain, !domain.isEmpty, c.domain != domain { return false }
+            if let topic, !topic.isEmpty, c.topic != topic { return false }
+            if let stage, c.stage != stage { return false }
+            if let status, !status.isEmpty, c.status != status { return false }
+            if q.isEmpty { return true }
+            if WordNormalizer.normalize(c.headword).contains(q) { return true }
+            if WordNormalizer.normalize(c.gloss).contains(q) { return true }
+            if WordNormalizer.normalize(c.topic).contains(q) { return true }
+            if WordNormalizer.normalize(c.domain).contains(q) { return true }
+            if WordNormalizer.normalize(c.candidateId).contains(q) { return true }
+            if WordNormalizer.normalize(c.example).contains(q) { return true }
+            if WordNormalizer.normalize(c.translation).contains(q) { return true }
+            if c.collocations.contains(where: { WordNormalizer.normalize($0.text).contains(q) || WordNormalizer.normalize($0.cn).contains(q) }) { return true }
+            if matchedWordIDs.contains(c.wordId) { return true }
+            return false
+        }
     }
 
     // MARK: - Plans
@@ -705,17 +762,33 @@ public final class VocabularyService {
 
     public func presets() -> [VocabularyPlanPresetInfo] {
         guard !catalog.isEmpty else { return [] }
+        let total = catalog.candidates.count
         var result: [VocabularyPlanPresetInfo] = [
-            VocabularyPlanPresetInfo(id: "week1", title: "首周 60 词", subtitle: "请求重说、对齐需求、汇报进度、描述故障、排查恢复、消息交接", count: min(60, catalog.candidates.count)),
-            VocabularyPlanPresetInfo(id: "core500", title: "首批 500 词", subtitle: "208 个课包旧词 + 292 个新增候选（草案待完善）", count: min(500, catalog.candidates.count))
+            VocabularyPlanPresetInfo(id: "week1", title: "首周 60 词", subtitle: "请求重说、对齐需求、汇报进度、描述故障、排查恢复、消息交接", count: min(60, total)),
+            VocabularyPlanPresetInfo(id: "core500", title: "首批 500 词", subtitle: "208 个课包旧词 + 292 个新增词（目录与资源分别就绪）", count: min(500, total))
         ]
-        for domain in ["基础沟通", "职场商务", "软件开发", "电商业务"] {
-            let items = presetCandidates(id: "domain:\(domain)")
-            if !items.isEmpty {
-                result.append(VocabularyPlanPresetInfo(id: "domain:\(domain)", title: domain, subtitle: "首批 500 中的\(domain)场景", count: items.count))
+        if total > 500 {
+            let cumulative: [(String, String, Int)] = [
+                ("core1000", "累计 1,000 词", 1000),
+                ("core2000", "累计 2,000 词", 2000),
+                ("core3000", "累计 3,000 词", 3000),
+                ("core5000", "累计 5,000 词", 5000)
+            ]
+            for (id, title, limit) in cumulative where total >= limit {
+                result.append(VocabularyPlanPresetInfo(id: id, title: title, subtitle: "按排名累计前 \(limit) 词；新词按当前已安装资源就绪状态选择", count: limit))
+            }
+            let newItems = catalog.candidates.filter { $0.rank > 500 }
+            if !newItems.isEmpty {
+                result.append(VocabularyPlanPresetInfo(id: "new4500", title: "V0501 起新增 4,500 词", subtitle: "仅 V0501–V5000 增量词汇，可单独安排新词学习", count: newItems.count))
             }
         }
-        return result
+        for domain in catalog.domains {
+            let count = catalog.candidates.filter { $0.domain == domain }.count
+            if domain != "电商业务" || count > 0 {
+                result.append(VocabularyPlanPresetInfo(id: "domain:\(domain)", title: domain, subtitle: "全部 \(total) 词中的\(domain)领域", count: count))
+            }
+        }
+        return result.filter { $0.count > 0 }
     }
 
     public func presetCandidates(id: String) -> [VocabularyCandidate] {
@@ -724,16 +797,26 @@ public final class VocabularyService {
             return Array(catalog.candidates.prefix(60))
         case "core500":
             return Array(catalog.candidates.prefix(500))
+        case "core1000":
+            return Array(catalog.candidates.prefix(1000))
+        case "core2000":
+            return Array(catalog.candidates.prefix(2000))
+        case "core3000":
+            return Array(catalog.candidates.prefix(3000))
+        case "core5000":
+            return Array(catalog.candidates.prefix(5000))
+        case "new4500", "plus4500":
+            return catalog.candidates.filter { $0.rank > 500 }
         default:
             if id.hasPrefix("domain:") {
                 let domain = String(id.dropFirst("domain:".count))
-                return catalog.candidates.filter { $0.rank <= 500 && $0.domain == domain }
+                return catalog.candidates.filter { $0.domain == domain }
             }
             return []
         }
     }
 
-    public func planPreview(presetId: String, now: Date = Date()) -> VocabularyPlanPreview? {
+    public func planPreview(presetId: String, catalog content: ContentCatalog? = nil, now: Date = Date()) -> VocabularyPlanPreview? {
         let items = presetCandidates(id: presetId)
         guard !items.isEmpty else { return nil }
         let title = presets().first(where: { $0.id == presetId })?.title ?? presetId
@@ -745,6 +828,8 @@ public final class VocabularyService {
         var newCount = 0
         var initialCount = 0
         var stableCount = 0
+        var installedCount = 0
+        var trainableCount = 0
         for c in items {
             let mid = c.primaryMeaningId
             if mastered.contains(mid) { masteredCount += 1 }
@@ -752,9 +837,13 @@ public final class VocabularyService {
             else { newCount += 1 }
             if levels.initial.contains(mid) { initialCount += 1 }
             if levels.stable.contains(mid) { stableCount += 1 }
+            if let content, let entry = content.wordEntry(id: c.wordId) {
+                installedCount += 1
+                if let audioId = entry.audioId, content.mediaFileURL(id: audioId) != nil { trainableCount += 1 }
+            }
         }
         let pending = items.filter { !$0.hasGloss }.count
-        return VocabularyPlanPreview(presetId: presetId, title: title, total: items.count, mastered: masteredCount, learning: learningCount, newItems: newCount, senseCount: items.reduce(0) { $0 + max($1.senses.count, 1) }, pendingCount: pending, initialIndependent: initialCount, stable: stableCount)
+        return VocabularyPlanPreview(presetId: presetId, title: title, total: items.count, mastered: masteredCount, learning: learningCount, newItems: newCount, senseCount: items.reduce(0) { $0 + max($1.senses.count, 1) }, pendingCount: pending, initialIndependent: initialCount, stable: stableCount, installedCount: installedCount, trainableCount: trainableCount)
     }
 
     /// 初次独立与稳定通过分列：初次独立不计入稳定掌握。
@@ -781,11 +870,15 @@ public final class VocabularyService {
         guard !items.isEmpty else { return nil }
         let title = presets().first(where: { $0.id == presetId })?.title ?? presetId
         let version = "v1"
-        try? userDB.queue.write { db in
-            try db.execute(sql: "DELETE FROM vocabulary_plan_item WHERE plan_id = ? AND plan_version = ?", arguments: [presetId, version])
-            for (idx, c) in items.enumerated() {
-                try db.execute(sql: "INSERT INTO vocabulary_plan_item(plan_id, plan_version, meaning_id, word_id, ordinal, state) VALUES (?,?,?,?,?, 'active')", arguments: [presetId, version, c.primaryMeaningId, c.wordId, idx + 1])
+        do {
+            try userDB.queue.write { db in
+                try db.execute(sql: "DELETE FROM vocabulary_plan_item WHERE plan_id = ? AND plan_version = ?", arguments: [presetId, version])
+                for (idx, c) in items.enumerated() {
+                    try db.execute(sql: "INSERT INTO vocabulary_plan_item(plan_id, plan_version, meaning_id, word_id, ordinal, state) VALUES (?,?,?,?,?, 'active')", arguments: [presetId, version, c.primaryMeaningId, c.wordId, idx + 1])
+                }
             }
+        } catch {
+            return nil
         }
         userDB.setPreference("vocab_plan_id", presetId)
         userDB.setPreference("vocab_plan_version", version)
@@ -897,14 +990,15 @@ public final class VocabularyService {
 
     public func makeTask(candidate: VocabularyCandidate, sense: VocabularySense, taskType: VocabularyTaskType, kind: String, catalog content: ContentCatalog, isNew: Bool, reviewTaskId: Int64?, dueDay: String?, intervalDays: Int, reason: String) -> VocabularyTask {
         let entry = content.wordEntry(id: candidate.wordId)
+        let merged = mergedSense(candidate: candidate, sense: sense, entry: entry)
         let audioId = entry?.audioId.flatMap { content.mediaFileURL(id: $0) != nil ? $0 : nil }
         let id: String
-        if let reviewTaskId { id = "review:\(reviewTaskId):\(sense.meaningId):\(taskType.rawValue)" }
-        else if kind == "continue" { id = "continue:\(sense.meaningId):\(taskType.rawValue)" }
-        else { id = "\(kind):\(sense.meaningId):\(taskType.rawValue)" }
+        if let reviewTaskId { id = "review:\(reviewTaskId):\(merged.meaningId):\(taskType.rawValue)" }
+        else if kind == "continue" { id = "continue:\(merged.meaningId):\(taskType.rawValue)" }
+        else { id = "\(kind):\(merged.meaningId):\(taskType.rawValue)" }
         return VocabularyTask(
-            id: id, kind: kind, wordId: candidate.wordId, meaningId: sense.meaningId, lemma: candidate.headword, pos: sense.pos,
-            cn: sense.cn, phonetic: entry?.ipaUs ?? "", audioId: audioId, topic: candidate.topic, domain: candidate.domain,
+            id: id, kind: kind, wordId: candidate.wordId, meaningId: merged.meaningId, lemma: candidate.headword, pos: merged.pos,
+            cn: merged.cn, phonetic: entry?.ipaUs ?? "", audioId: audioId, topic: candidate.topic, domain: candidate.domain,
             reviewStatus: candidate.reviewStatus, taskType: taskType, ability: taskType.ability, isNew: isNew,
             isReview: reviewTaskId != nil || kind == "review", reviewTaskId: reviewTaskId, dueDay: dueDay,
             intervalDays: intervalDays, reason: reason
@@ -931,13 +1025,15 @@ public final class VocabularyService {
         let tasks = activeMeaningReviewTasks()
         let activeTaskMeaningIDs = Set(tasks.map { $0.targetId })
         let allowance = max(0, limit - newIntroducedToday)
+        let requiresInstalled = planInfo.map { $0.planId != "week1" } ?? false
         var newTasks: [VocabularyTask] = []
         for candidate in planCandidates {
             if newTasks.count >= allowance { break }
-            guard let sense = candidate.senses.first(where: { $0.meaningId == candidate.primaryMeaningId }) ?? candidate.senses.first else { continue }
-            let mid = sense.meaningId
+            if requiresInstalled && content.wordEntry(id: candidate.wordId) == nil { continue }
+            guard let rawSense = candidate.senses.first(where: { $0.meaningId == candidate.primaryMeaningId }) ?? candidate.senses.first else { continue }
+            let mid = rawSense.meaningId
             if learningIDs.contains(mid) || activeTaskMeaningIDs.contains(mid) || masteredIDs.contains(mid) { continue }
-            newTasks.append(makeTask(candidate: candidate, sense: sense, taskType: .recognition, kind: "learn", catalog: content, isNew: true, reviewTaskId: nil, dueDay: nil, intervalDays: 0, reason: "新词：先看词回忆释义，再完成一道辨认题"))
+            newTasks.append(makeTask(candidate: candidate, sense: rawSense, taskType: .recognition, kind: "learn", catalog: content, isNew: true, reviewTaskId: nil, dueDay: nil, intervalDays: 0, reason: "新词：先看词回忆释义，再完成一道辨认题"))
         }
         var dueTasks: [VocabularyTask] = []
         var unresolved = 0
@@ -1118,8 +1214,8 @@ public final class VocabularyService {
     public func startAttempt(task: VocabularyTask, catalog content: ContentCatalog, now: Date = Date(), planId: String?, materialFamily: String?, promptVersion: String = "p1", contentVersion: String? = nil, customCorrectAnswer: String? = nil, customWrongAnswers: [String] = [], customPrompt: String? = nil, customScenario: String? = nil, audioIdOverride: String? = nil, forceExposure: Bool = false) throws -> VocabularyAttemptStart {
         guard let info = self.catalog.meaningInfo(meaningId: task.meaningId) else { throw VocabularyError.meaningNotFound(task.meaningId) }
         let candidate = info.candidate
-        let sense = info.sense
         let entry = content.wordEntry(id: candidate.wordId)
+        let sense = mergedSense(candidate: candidate, sense: info.sense, entry: entry)
         let wordAudioId = entry?.audioId.flatMap { content.mediaFileURL(id: $0) != nil ? $0 : nil }
         let audioId: String?
         if let override = audioIdOverride {
@@ -1244,7 +1340,8 @@ public final class VocabularyService {
         let meaningId = str(initialRow, "meaning_id")
         guard let info = catalog.meaningInfo(meaningId: meaningId) else { throw VocabularyError.meaningNotFound(meaningId) }
         let candidate = info.candidate
-        let sense = info.sense
+        let entry = content.wordEntry(id: candidate.wordId)
+        let sense = mergedSense(candidate: candidate, sense: info.sense, entry: entry)
         let initialType = VocabularyTaskType(rawValue: str(initialRow, "task_type")) ?? .recognition
         let initialAbility = Ability(rawValue: str(initialRow, "ability")) ?? initialType.ability
         var wasAlready = false
@@ -1349,8 +1446,9 @@ public final class VocabularyService {
         )
     }
 
-    private func buildOutcome(attemptId: String, candidate: VocabularyCandidate, sense: VocabularySense, taskType: VocabularyTaskType, ability: Ability, classification: Classification, correct: Bool?, answer: String, selfRating: String, catalog content: ContentCatalog, alreadyExisted: Bool, expectedAnswer: String = "", materialFamily: String? = nil, planId: String? = nil, nextDueDayOverride: String? = nil, intervalDaysOverride: Int? = nil, overrideDue: Bool = false) -> VocabularyAttemptOutcome {
+    private func buildOutcome(attemptId: String, candidate: VocabularyCandidate, sense rawSense: VocabularySense, taskType: VocabularyTaskType, ability: Ability, classification: Classification, correct: Bool?, answer: String, selfRating: String, catalog content: ContentCatalog, alreadyExisted: Bool, expectedAnswer: String = "", materialFamily: String? = nil, planId: String? = nil, nextDueDayOverride: String? = nil, intervalDaysOverride: Int? = nil, overrideDue: Bool = false) -> VocabularyAttemptOutcome {
         let entry = content.wordEntry(id: candidate.wordId)
+        let sense = mergedSense(candidate: candidate, sense: rawSense, entry: entry)
         let audioId = entry?.audioId.flatMap { content.mediaFileURL(id: $0) != nil ? $0 : nil }
         let task = self.activeMeaningReviewTasks().first { $0.targetId == sense.meaningId && $0.ability == ability.rawValue }
         let dueDay = overrideDue ? nextDueDayOverride : task?.dueDay
@@ -1405,8 +1503,9 @@ public final class VocabularyService {
         )
     }
 
-    private func buildOutcome(attemptId: String, candidate: VocabularyCandidate, sense: VocabularySense, taskType: VocabularyTaskType, ability: Ability, classification: Classification, correct: Bool?, answer: String, selfRating: String, catalog content: ContentCatalog, alreadyExisted: Bool) -> VocabularyAttemptOutcome {
+    private func buildOutcome(attemptId: String, candidate: VocabularyCandidate, sense rawSense: VocabularySense, taskType: VocabularyTaskType, ability: Ability, classification: Classification, correct: Bool?, answer: String, selfRating: String, catalog content: ContentCatalog, alreadyExisted: Bool) -> VocabularyAttemptOutcome {
         let entry = content.wordEntry(id: candidate.wordId)
+        let sense = mergedSense(candidate: candidate, sense: rawSense, entry: entry)
         let audioId = entry?.audioId.flatMap { content.mediaFileURL(id: $0) != nil ? $0 : nil }
         let task = self.activeMeaningReviewTasks().first { $0.targetId == sense.meaningId && $0.ability == ability.rawValue }
         let headline: String

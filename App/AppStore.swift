@@ -215,6 +215,7 @@ final class AppStore: ObservableObject {
     let speech = SpeechService()
     let builtinPackURL: URL?
     let builtinDictionaryURL: URL?
+    let builtinPlusURL: URL?
     let builtinWeek1URL: URL?
     let vocabularyCatalogURL: URL?
 
@@ -296,6 +297,7 @@ final class AppStore: ObservableObject {
     @Published var vocabularyLibraryFilter = VocabularyLibraryFilter()
     @Published var vocabularyLibraryResults: [VocabularyCandidate] = []
     @Published var vocabularyLibraryTotal: Int = 0
+    @Published var vocabularyInstalledWordIDs: Set<String> = []
     @Published var vocabularyDetail: VocabularyWordDetail?
     @Published var vocabularyDetailMeaningId: String?
     @Published var vocabularyDetailNote: String = ""
@@ -403,13 +405,18 @@ final class AppStore: ObservableObject {
     init() throws {
         let bundleURL = Bundle.main.url(forResource: "StarterPack", withExtension: "eospack")
         let dictionaryURL = Bundle.main.url(forResource: "VocabularyCore", withExtension: "eospack")
+        let plusURL = Bundle.main.url(forResource: "VocabularyPlus", withExtension: "eospack")
         let week1URL = Bundle.main.url(forResource: "Week1", withExtension: "eospack")
         let catalogURL = Bundle.main.url(forResource: "vocabulary_catalog", withExtension: "json")
         self.builtinPackURL = bundleURL
         self.builtinDictionaryURL = dictionaryURL
+        self.builtinPlusURL = plusURL
         self.builtinWeek1URL = week1URL
         self.vocabularyCatalogURL = catalogURL
-        self.engine = try EnglishOSEngine(builtinPackURL: bundleURL, builtinDictionaryURL: dictionaryURL, vocabularyCatalogURL: catalogURL, builtinWeek1URL: week1URL)
+        self.engine = try EnglishOSEngine(builtinPackURL: bundleURL, builtinDictionaryURL: dictionaryURL, vocabularyCatalogURL: catalogURL, builtinWeek1URL: week1URL, builtinPlusURL: plusURL)
+        if !engine.packs.startupWarnings.isEmpty {
+            self.resourceMessage = engine.packs.startupWarnings.joined(separator: "；")
+        }
         self.sessionMinutes = engine.selectedSessionMinutes
         self.cannotSpeak = engine.cannotSpeak
         self.cannotListen = engine.cannotListen
@@ -1225,9 +1232,10 @@ final class AppStore: ObservableObject {
         vocabularyPresets = engine.vocabulary.presets()
         var previews: [String: VocabularyPlanPreview] = [:]
         for preset in vocabularyPresets {
-            if let preview = engine.vocabulary.planPreview(presetId: preset.id) { previews[preset.id] = preview }
+            if let preview = engine.vocabulary.planPreview(presetId: preset.id, catalog: engine.catalog) { previews[preset.id] = preview }
         }
         vocabularyPlanPreviews = previews
+        vocabularyInstalledWordIDs = Set(engine.catalog.allWordEntries().map { $0.id })
         vocabularyFavorites = engine.vocabulary.favoriteMeanings()
         vocabularyNotes = engine.vocabulary.noteRows()
         refreshVocabularyLibrary()
@@ -1242,7 +1250,7 @@ final class AppStore: ObservableObject {
 
     func refreshVocabularyLibrary() {
         let filter = vocabularyLibraryFilter
-        let results = engine.vocabulary.catalog.filtered(query: filter.query, domain: filter.domain, topic: filter.topic, stage: filter.stage, status: filter.status)
+        let results = engine.vocabulary.searchCandidates(query: filter.query, domain: filter.domain, topic: filter.topic, stage: filter.stage, status: filter.status, catalog: engine.catalog)
         vocabularyLibraryTotal = results.count
         vocabularyLibraryResults = Array(results.prefix(120))
     }
@@ -2198,9 +2206,9 @@ final class AppStore: ObservableObject {
 
     func vocabularyTutorFallback(meaningId: String, ability: Ability) -> String {
         guard let detail = engine.vocabulary.meaningDetail(meaningId: meaningId, catalog: engine.catalog) else { return "暂无词条讲解。" }
-        let posText = detail.pos.isEmpty ? "词性待完善" : detail.pos
-        let colloc = detail.collocations.first.map { "\($0.text)（\($0.cn)）" } ?? "搭配材料待完善"
-        let sentence = detail.example.isEmpty ? "示范例句待完善" : "\(detail.example) \(detail.translation)"
+        let posText = detail.pos.isEmpty ? "暂无词性" : detail.pos
+        let colloc = detail.collocations.first.map { "\($0.text)（\($0.cn)）" } ?? "暂无已审搭配材料"
+        let sentence = detail.example.isEmpty ? "暂无已审示范例句" : "\(detail.example) \(detail.translation)"
         let status = detail.reviewStatus == "published" ? "" : "（\(detail.reviewStatus)）"
         return "\(detail.lemma)\(status) · \(posText) · \(detail.cn)\n场景：\(detail.domain) / \(detail.topic)\n搭配：\(colloc)\n例句：\(sentence)\n当前练习：\(ability.masteryLabel)。先听发音/朗读，再回忆中文场景；自评和跟读不计为独立通过。"
     }
@@ -2292,6 +2300,7 @@ final class AppStore: ObservableObject {
         let bundledMap: [String: URL] = [
             PackManager.builtinPackId: builtinPackURL,
             PackManager.builtinDictionaryPackId: builtinDictionaryURL,
+            PackManager.builtinPlusPackId: builtinPlusURL,
             PackManager.week1PackId: builtinWeek1URL
         ].compactMapValues { $0 }
         packResourceInfos = rows.map { row in
@@ -2315,7 +2324,11 @@ final class AppStore: ObservableObject {
             if isWeek1 {
                 deps = required.isEmpty ? "无强制依赖；词条发音按已装课程/词典包提供（缺失时卡片提示待补）" : "需要：" + required.joined(separator: "、")
             } else if resourceType == PackFormat.resourceTypeDictionary {
-                deps = "旧 208 词由课程包提供；本包提供首批 500 中的新增候选释义与发音"
+                if row.packId == PackManager.builtinPlusPackId {
+                    deps = "独立增量词典包：提供 V0501–V5000 释义与词头发音；与课程包、VOCAB-CORE 合并后共 5,000 词，不增加课程与试题"
+                } else {
+                    deps = "基础词典包：提供前 500 词中的新增词条释义、音标与发音；搭配 V0501–V5000 增量包扩展至 5,000 词"
+                }
             } else {
                 deps = required.isEmpty ? "无外部依赖" : "需要：" + required.joined(separator: "、")
             }
@@ -2326,7 +2339,9 @@ final class AppStore: ObservableObject {
             if isWeek1 {
                 impact = "卸载影响：移除首周 D1–D7 教材与配音后暂不可用；已完成进度、草稿与复习日程保留，重新导入后恢复。"
             } else if resourceType == PackFormat.resourceTypeDictionary {
-                impact = "卸载影响：新增候选词条与发音不可查；个人笔记、收藏、复习计划与到期日保留，相关复习显示待补材料。"
+                impact = row.packId == PackManager.builtinPlusPackId
+                    ? "卸载影响：V0501–V5000 词条与发音不可查（最多少 4,500 词，已装课程包与 VOCAB-CORE 词条保留）；个人笔记、收藏、复习计划与到期日保留，相关复习显示待补材料。"
+                    : "卸载影响：VOCAB-CORE 提供的 292 个新词词条与发音不可查；个人笔记、收藏、复习计划与到期日保留，相关复习显示待补材料。"
             } else {
                 impact = "卸载影响：该主题课时、题目与词条发音不可用；个人记录、笔记与复习日期保留，重新导入后按稳定 ID 重连。"
             }
@@ -2345,29 +2360,39 @@ final class AppStore: ObservableObject {
         guard !urls.isEmpty, !isInstallingPack else { return }
         isInstallingPack = true
         resourceMessage = nil
-        defer { isInstallingPack = false }
-        var installed: [String] = []
-        var failures: [String] = []
-        // 各包单独提交。按文件名安装，保证 B02、B03 等课包的顺序可预测。
-        for url in urls.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            do {
-                let result = try engine.packs.installPack(from: url)
-                installed.append("\(result.packId) 第 \(result.generation) 代")
-            } catch {
-                failures.append("\(url.lastPathComponent) — \(error.localizedDescription)")
+        let ordered = urls.sorted(by: { $0.lastPathComponent < $1.lastPathComponent })
+        let packs = engine.packs
+        let started = Date()
+        Task.detached(priority: .userInitiated) {
+            var installed: [String] = []
+            var failures: [String] = []
+            // 各包单独提交。按文件名安装，保证 B02、B03 等课包的顺序可预测。
+            for url in ordered {
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                do {
+                    let result = try packs.installPack(from: url)
+                    installed.append("\(result.packId) 第 \(result.generation) 代")
+                } catch {
+                    failures.append("\(url.lastPathComponent) — \(error.localizedDescription)")
+                }
             }
-        }
-        if !installed.isEmpty {
-            resourceMessage = "已安装并激活 " + installed.joined(separator: "、")
-            showToast("已安装 \(installed.count) 个资源包")
-            refreshResources()
-            refreshHome()
-            loadModelsState()
-        }
-        if !failures.isEmpty {
-            alertMessage = "以下资源包未能安装，成功的课包已保留。\n" + failures.joined(separator: "\n")
+            let elapsed = Date().timeIntervalSince(started)
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                self.isInstallingPack = false
+                if !installed.isEmpty {
+                    self.resourceMessage = "已安装并激活 " + installed.joined(separator: "、") + String(format: "（耗时 %.1f 秒）", elapsed)
+                    self.showToast("已安装 \(installed.count) 个资源包")
+                    self.refreshResources()
+                    self.refreshHome()
+                    self.refreshVocabulary()
+                    self.loadModelsState()
+                }
+                if !failures.isEmpty {
+                    self.alertMessage = "以下资源包未能安装，成功的课包已保留。\n" + failures.joined(separator: "\n")
+                }
+            }
         }
     }
 
@@ -2391,6 +2416,7 @@ final class AppStore: ObservableObject {
         switch packId {
         case PackManager.builtinPackId: url = builtinPackURL
         case PackManager.builtinDictionaryPackId: url = builtinDictionaryURL
+        case PackManager.builtinPlusPackId: url = builtinPlusURL
         case PackManager.week1PackId: url = builtinWeek1URL
         default: url = nil
         }

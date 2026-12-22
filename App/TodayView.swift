@@ -122,7 +122,7 @@ struct TodayView: View {
                 detail = "待复习 \(due) 个 · 今日新词 \(new) 个 · \(overview.weekDayTitle)"
             }
         } else {
-            detail = "首周 60 词 · 5,000 候选词库 · 12 词摸底"
+            detail = "首周 60 词 · 5,000 词离线词库 · 12 词摸底"
         }
         return HStack(spacing: 12) {
             IconTile(symbol: "rectangle.stack", size: 38)

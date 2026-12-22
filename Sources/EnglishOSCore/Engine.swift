@@ -11,7 +11,7 @@ public final class EnglishOSEngine {
     public let week1: Week1Service
     public let ai: AICoordinator
 
-    public init(root: URL = AppPaths.defaultRoot(), builtinPackURL: URL? = nil, builtinDictionaryURL: URL? = nil, vocabularyCatalogURL: URL? = nil, builtinWeek1URL: URL? = nil) throws {
+    public init(root: URL = AppPaths.defaultRoot(), builtinPackURL: URL? = nil, builtinDictionaryURL: URL? = nil, vocabularyCatalogURL: URL? = nil, builtinWeek1URL: URL? = nil, builtinPlusURL: URL? = nil) throws {
         self.root = root
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let dbURL = root.appendingPathComponent("database/english_user.db")
@@ -31,6 +31,9 @@ public final class EnglishOSEngine {
         self.packs.bootstrap(builtinZipURL: builtinPackURL)
         if let builtinDictionaryURL {
             self.packs.activateBundledIfNeeded(from: builtinDictionaryURL)
+        }
+        if let builtinPlusURL {
+            self.packs.activateBundledIfNeeded(from: builtinPlusURL)
         }
         if let builtinWeek1URL {
             self.packs.activateBundledIfNeeded(from: builtinWeek1URL)

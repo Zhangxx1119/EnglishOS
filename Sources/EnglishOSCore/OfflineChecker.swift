@@ -99,9 +99,11 @@ public enum OfflineChecker {
         if !dictionaryPacks.isEmpty {
             var dictIssues: [String] = []
             var wordCount = 0
+            var packCounts: [String] = []
             for pack in dictionaryPacks {
                 let entries = (try? pack.database.allWordEntries()) ?? []
                 wordCount += entries.count
+                packCounts.append("\(pack.activation.packId) \(entries.count)")
                 if entries.isEmpty { dictIssues.append("\(pack.activation.packId) 没有词条") }
                 for media in (try? pack.database.allMedia()) ?? [] {
                     if !FileManager.default.fileExists(atPath: pack.database.mediaRoot.appendingPathComponent(media.relPath).path) {
@@ -110,7 +112,7 @@ public enum OfflineChecker {
                 }
             }
             if dictIssues.isEmpty {
-                items.append(OfflineItem(id: "dictionary", title: "本地词库", detail: "\(dictionaryPacks.count) 个词典包、\(wordCount) 个词条与音频齐全", status: .ready, symbol: "checkmark"))
+                items.append(OfflineItem(id: "dictionary", title: "本地词库", detail: "\(dictionaryPacks.count) 个词典包（\(packCounts.joined(separator: " + "))）、\(wordCount) 个词条与音频齐全", status: .ready, symbol: "checkmark"))
             } else {
                 missingRequired += 1
                 if firstIssue == nil { firstIssue = dictIssues[0] }

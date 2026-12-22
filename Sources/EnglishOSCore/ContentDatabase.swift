@@ -550,7 +550,70 @@ public struct ContentDatabase: Sendable {
 
     public func allWordEntries() throws -> [WordEntry] {
         try queue.read { db in
-            try Row.fetchAll(db, sql: "SELECT * FROM word ORDER BY id").map { try self.buildWordEntry(row: $0, db: db) }
+            let words = try Row.fetchAll(db, sql: "SELECT * FROM word ORDER BY id")
+            guard !words.isEmpty else { return [] }
+            var meaningsByWord: [String: [WordMeaningInfo]] = [:]
+            for r in try Row.fetchAll(db, sql: "SELECT * FROM word_meaning ORDER BY word_id, is_primary DESC, sense_order") {
+                let wid = self.str(r, "word_id")
+                meaningsByWord[wid, default: []].append(WordMeaningInfo(
+                    id: self.str(r, "id"), pos: self.str(r, "pos"), cn: self.str(r, "cn"),
+                    enGloss: self.str(r, "en_gloss"), isPrimary: self.int(r, "is_primary") != 0,
+                    reviewStatus: r.columnNames.contains("review_status") ? self.optStr(r, "review_status") : nil
+                ))
+            }
+            var formsByWord: [String: [WordFormInfo]] = [:]
+            for r in try Row.fetchAll(db, sql: "SELECT * FROM word_form ORDER BY rowid") {
+                formsByWord[self.str(r, "word_id"), default: []].append(WordFormInfo(form: self.str(r, "form"), formType: self.str(r, "form_type")))
+            }
+            var keywordsByWord: [String: [String]] = [:]
+            var keywordSeen: [String: Set<String>] = [:]
+            for r in try Row.fetchAll(db, sql: """
+                SELECT m.word_id AS word_id, k.keyword AS keyword
+                FROM word_keyword k JOIN word_meaning m ON m.id = k.meaning_id
+                ORDER BY m.word_id, k.weight DESC, k.keyword
+                """) {
+                let wid = self.str(r, "word_id")
+                let kw = self.str(r, "keyword")
+                if keywordSeen[wid, default: []].insert(kw).inserted {
+                    keywordsByWord[wid, default: []].append(kw)
+                }
+            }
+            var phrasesByWord: [String: [PhraseInfo]] = [:]
+            for r in try Row.fetchAll(db, sql: "SELECT * FROM phrase ORDER BY rowid") {
+                guard let wid = self.optStr(r, "word_id") else { continue }
+                phrasesByWord[wid, default: []].append(PhraseInfo(
+                    id: self.str(r, "id"), text: self.str(r, "text"), cn: self.str(r, "cn"),
+                    wordId: wid, lessonId: self.optStr(r, "lesson_id")
+                ))
+            }
+            var examplesByWord: [String: [WordExampleInfo]] = [:]
+            for r in try Row.fetchAll(db, sql: """
+                SELECT e.word_id AS word_id, s.id AS sid, s.text AS text, s.zh AS zh,
+                       s.audio_media_id AS audio_id, s.lesson_id AS lesson_id, s.role AS role
+                FROM word_example e JOIN sentence s ON s.id = e.sentence_id
+                WHERE s.role IN ('teaching','example') AND s.id NOT GLOB 's.ex.model*'
+                ORDER BY e.rowid
+                """) {
+                examplesByWord[self.str(r, "word_id"), default: []].append(WordExampleInfo(
+                    sentenceId: self.str(r, "sid"), en: self.str(r, "text"), zh: self.str(r, "zh"),
+                    audioId: self.optStr(r, "audio_id"), lessonId: self.optStr(r, "lesson_id"), role: self.str(r, "role")
+                ))
+            }
+            let packIds = self.info.packId.isEmpty ? [] : [self.info.packId]
+            return words.map { row in
+                let id = self.str(row, "id")
+                let examples = examplesByWord[id] ?? []
+                return WordEntry(
+                    id: id, lemma: self.str(row, "lemma"), pos: self.str(row, "pos"),
+                    ipaUs: self.str(row, "ipa_us"), ipaUk: self.optStr(row, "ipa_uk"),
+                    audioId: self.optStr(row, "audio_media_id"), meanings: meaningsByWord[id] ?? [],
+                    forms: formsByWord[id] ?? [], keywords: keywordsByWord[id] ?? [],
+                    phrases: phrasesByWord[id] ?? [], examples: examples,
+                    sourceLessonId: examples.compactMap { $0.lessonId }.first,
+                    sourcePackIds: packIds,
+                    reviewStatus: row.columnNames.contains("review_status") ? self.optStr(row, "review_status") : nil
+                )
+            }
         }
     }
 

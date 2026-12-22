@@ -172,7 +172,7 @@ struct ReportView: View {
                     Text("单词学习")
                         .font(.system(size: 15, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
-                    Text("查询与学习分开统计：候选词库 \(growth.totalCandidates) 词、\(growth.glossCandidates) 条有简义、\(growth.resolvedCandidates) 条已接入可查。单词证据不占用课程分项样本。")
+                    Text("查询与学习分开统计：候选词库 \(growth.totalCandidates) 词、\(growth.glossCandidates) 条有中文释义、\(growth.resolvedCandidates) 条已安装可查、\(growth.trainableCandidates) 条可练。单词证据不占用课程分项样本。")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

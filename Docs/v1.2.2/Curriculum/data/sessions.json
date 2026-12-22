@@ -1,0 +1,56 @@
+[
+  {
+    "day":8, "goal":"会议改期后，确认时间和碰面地点",
+    "focus":["move the meeting to…","meet downstairs","after lunch"],
+    "frames":["Can we move ___ to ___?","Let's meet ___ at ___."],
+    "dialogue":[["A","Can we move the meeting from ten to two this afternoon?","能把会议从十点改到今天下午两点吗？"],["B","Sure. Are we meeting upstairs?","可以。我们在楼上见吗？"],["A","The room is upstairs, but let's meet downstairs first.","会议室在楼上，不过我们先在楼下碰面。"],["B","Okay. I'll see you downstairs at two.","好的，下午两点楼下见。"]],
+    "cue":"听 from 和 to 后面的时间。复述时说最后约定的时间，区分碰面地点与会议室。",
+    "swap":"通话从下午四点提前到三点。请同事三点在楼上等你。",
+    "exit":"Can we move the call from four to three this afternoon? Please wait for me upstairs at three."
+  },
+  {
+    "day":9, "goal":"核对来访信息，听清字母和数量",
+    "focus":["spell your last name","confirm the date","save a seat"],
+    "frames":["Is that ___ as in ___?","Do you mean ___ or ___?"],
+    "dialogue":[["A","I'm here for the ship visit. My name is Ben Park.","我来参观船只。我叫 Ben Park。"],["B","Is that P as in pen?","是 pen 的 P 吗？"],["A","Yes. We booked three seats, but only two of us are here.","对。我们订了三个座位，但只来了两个人。"],["B","Thanks. Two visitors today. I'll keep the third seat free.","谢谢。今天两位访客。我会把第三个座位空出来。"]],
+    "cue":"three 开头让舌尖轻触上下牙之间送气。听到 but 时，留心原先预订数和实际人数的差别。",
+    "swap":"核实姓名首字母是 B，确认四个人来访，座位号是十四。",
+    "exit":"Is that B as in book? Four visitors and seat fourteen, right?"
+  },
+  {
+    "day":10, "goal":"分清谁改页面，谁负责测试",
+    "focus":["be responsible for","test a feature","let me know"],
+    "frames":["Who's responsible for ___?","Could you ask ___ to ___?"],
+    "dialogue":[["A","Who's responsible for this new feature?","这项新功能由谁负责？"],["B","Maya is the developer. Leo is the tester.","Maya 是开发人员，Leo 是测试人员。"],["A","Could you ask the designer to change the button text?","你能请设计师改一下按钮文字吗？"],["B","Sure. I'll let Leo know when it's ready to test.","可以。能测试时我会通知 Leo。"]],
+    "cue":"先记人名，再记动作。ask someone to do something 表示请某人做某事。let 后面的人名跟动词原形。",
+    "swap":"请开发人员修改页面，准备好后通知测试人员。不要说成已经测完。",
+    "exit":"Could you ask the developer to change the page? Let the tester know when it's ready."
+  },
+  {
+    "day":11, "goal":"确认附件和版本，描述可复现的问题",
+    "focus":["open the attachment","the latest version","run the script"],
+    "frames":["Which version of ___ did you use?","I can ___, but I can't ___."],
+    "dialogue":[["A","I can open the attachment, but the script can't find the file.","我能打开附件，但脚本找不到文件。"],["B","Which version of the script did you run?","你运行的是哪个版本的脚本？"],["A","Version three. The file path is different now.","第三版。文件路径现在变了。"],["B","Please send me the new path. I'll check for a bug.","请把新路径发给我。我会检查是否有程序缺陷。"]],
+    "cue":"读 path 时留意末尾的送气音。能打开附件和脚本能找到文件是两件不同的事。",
+    "swap":"告诉同事你能打开文件，但第二版脚本读不了商品代码。先询问原因，不要断定原因。",
+    "exit":"I can open the file, but version two of the script can't read the product code. Do you know why?"
+  },
+  {
+    "day":12, "goal":"核对换货条件，分清标价与额外费用",
+    "focus":["check the bill","cost extra","exchange it for…"],
+    "frames":["How much does ___ cost?","Is there an extra charge for ___?"],
+    "dialogue":[["A","The cup arrived broken. Can I exchange it?","杯子到货时就破了。我能换货吗？"],["B","Sure. The same cup is available in green instead of blue.","当然。这款杯子现在可以换成绿色，蓝色没有了。"],["A","Does the green one cost extra?","换成绿色要加钱吗？"],["B","No. The price is the same, and there's no delivery charge.","不用。价格相同，也不收配送费。"]],
+    "cue":"留意 no 和 extra。商品价格相同不必然意味着免运费，听到明确说明后再确认。",
+    "swap":"顾客想把坏掉的蓝色杯子换成白色。确认无需补差价，但配送费是两美元。",
+    "exit":"Sure, you can exchange the broken blue cup for a white one. The price is the same, but delivery costs two dollars."
+  },
+  {
+    "day":13, "goal":"串联两周的词，完成一次工作交接",
+    "focus":["confirm the time","check the attachment","give an update"],
+    "frames":["Just to confirm, ___, right?","I'll ___ by ___, but I can't promise ___."],
+    "dialogue":[["A","The meeting has moved to three. Can we see the test result by then?","会议改到三点了。到时能看到测试结果吗？"],["B","The tester is still checking the new version.","测试人员还在检查新版本。"],["A","Then just send an update before the meeting. No need for the final report.","那就会前同步进展即可。不需要最终报告。"],["B","Got it. I'll ask the tester and send an update before three.","明白。我会问测试人员，三点前同步进展。"]],
+    "cue":"听到 then 和 just 时注意对方是否降低了要求。先说已知状态，再复述自己的承诺。",
+    "swap":"会改到下午四点。附件可打开，问题尚未修好。开会前只承诺给进度。请口头确认后再写两句交接。",
+    "exit":"The meeting is at four this afternoon, right? I can open the attachment, but the issue isn't fixed yet. I'll send an update before four."
+  }
+]

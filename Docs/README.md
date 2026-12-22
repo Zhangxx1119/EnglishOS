@@ -8,6 +8,7 @@
 | v1.2.0 | 单词与词典 | [单词模块 PRD v1.0](v1.2.0/Vocabulary/EnglishOS-Vocabulary-PRD-v1.0.md) | [单词模块技术方案 v1.0](v1.2.0/Vocabulary/EnglishOS-Vocabulary-Technical-Design-v1.0.md) | 核心功能已入库，首周完整验收见下一轮 |
 | v1.2.1 | [首周教材与离线词库](v1.2.1/Vocabulary/README.md) | [首周教材](v1.2.1/Vocabulary/Week-1.md) · [内容建设](v1.2.1/Vocabulary/Content-Plan.md) | [数据库设计](v1.2.1/Vocabulary/Database-Design.md) · [Qoder 接手](v1.2.1/Vocabulary/QODER.md) | P0 A1–A5 修复与首周 60 词/离线库/D7 核心接入完成，核心测试、Release 与隔离启动通过；主要 UI 路径已补测，权限与完整验收待补，见 [进度](v1.2.1/Vocabulary/Development-Progress.md)、[测试报告](v1.2.1/Vocabulary/Test-Report.md)、[遗留项](v1.2.1/Vocabulary/Pending-Issues.md) |
 | v1.2.2 | 首周质量与离线体验 | [复核单](v1.2.2/Vocabulary/EnglishOS-v1.2.1-QA.md) | [Qoder 任务](v1.2.2/Vocabulary/QODER.md) · [D7 用例](v1.2.2/Vocabulary/d7-cases.json) | 待开发验证 |
+| v1.2.2 | 第二周教材 M2-01 | [D8–D14 教材](v1.2.2/Curriculum/Week-2.md) | [编辑库与验证](v1.2.2/Curriculum/README.md) | 第 61–110 词编辑稿，待审校、配音及客户端接入 |
 
 **已有课包 1.1.0**　参见[仓库说明](../README.md)中的「离线课包 1.1.0」和[集成提交 a8b2413](https://github.com/Zhangxx1119/EnglishOS/commit/a8b24138d4432047861400ba6c99582342f2e36b)。单词模块沿用这批教材的词条 ID。
 

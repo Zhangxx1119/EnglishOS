@@ -1,0 +1,101 @@
+family,meaningId,script,correctZh,distractorZh
+w2.v0061.a,m.meeting.1,The team meeting ends at noon.,团队会议中午结束,团队会议中午开始
+w2.v0061.b,m.meeting.1,Today's meeting is online.,今天在线开会,今天在办公室开会
+w2.v0062.a,m.move.1,Let's move the demo to Monday.,把演示改到周一,取消周一的演示
+w2.v0062.b,m.move.1,Can we move the class to a bigger room?,换到更大的教室,把课改到更晚
+w2.v0065.a,m.time.1,What time does the bus leave?,问发车时间,问到站地点
+w2.v0065.b,m.time.1,We have enough time for one question.,时间只够回答一个问题,没有时间回答问题
+w2.v0066.a,m.meet.1,I'll meet you at the station.,在车站碰面,在办公室碰面
+w2.v0066.b,m.meet.1,Can we meet before the training starts?,培训前见面,培训后见面
+w2.v0067.a,m.downstairs.1,The visitors are waiting downstairs.,访客在楼下等,访客已经上楼
+w2.v0067.b,m.downstairs.1,Please take these boxes downstairs.,把箱子拿到楼下,把箱子留在原地
+w2.v0076.a,m.afternoon.1,The shop is closed this afternoon.,今天下午店铺不营业,今天下午店铺开门
+w2.v0076.b,m.afternoon.1,We can review the plan on Friday afternoon.,周五下午看方案,周五上午看方案
+w2.v0077.a,m.lunch.1,I left my bag here during lunch.,午饭时把包落在这里,下班时发现包里没东西
+w2.v0077.b,m.lunch.1,The team is out for lunch until one.,团队外出午餐到一点,团队一点才去吃饭
+w2.v0081.a,m.room.1,Room six is free until ten.,六号房间十点前空着,六号房间十点后才空
+w2.v0081.b,m.room.1,Could we use a quieter room for the interview?,想要更安静的面试房间,想延长面试时间
+w2.v0082.a,m.upstairs.1,The printer upstairs is out of paper.,楼上的打印机没纸了,楼下的打印机没纸了
+w2.v0082.b,m.upstairs.1,Please come upstairs when you arrive.,到了请上楼,到了请在门口等
+w2.v0086.a,m.call.1,I missed your call during the demo.,演示时没接到电话,演示时打了电话
+w2.v0086.b,m.call.1,Our next call is about the new price.,下次通话谈新价格,下次通话谈新地址
+w2.v0083.a,m.two.1,Only two tickets are left.,只剩两张票,还差两张票
+w2.v0083.b,m.two.1,The new office has two doors.,新办公室有两扇门,新办公室在二楼
+w2.v0084.a,m.three.1,We need three more days.,还需要三天,总共只需三天
+w2.v0084.b,m.three.1,Take bus number three to the hotel.,坐三路公交,坐公交车三站
+w2.v0085.a,m.four.1,Four boxes arrived this morning.,上午到了四箱,上午到了十四箱
+w2.v0085.b,m.four.1,We'll stop for a break at four.,四点休息,休息四分钟
+w2.v0096.a,m.name.1,The name on the ticket is wrong.,票上的名字不对,票上的日期不对
+w2.v0096.b,m.name.1,Can I have the name of your company?,询问公司名称,询问同事全名
+w2.v0097.a,m.letter.1,Use a capital letter at the start.,开头用大写字母,末尾用大写字母
+w2.v0097.b,m.letter.1,"The middle letter is M, as in Monday.",中间是字母 M,中间是字母 N
+w2.v0104.a,m.number.1,My phone number has changed.,电话号码变了,手机坏了
+w2.v0104.b,m.number.1,Write the flight number on this form.,填写航班号,填写座位号
+w2.v0102.a,m.seat.1,Your seat is by the window.,座位靠窗,座位靠过道
+w2.v0102.b,m.seat.1,There's one seat left at the back.,后排还剩一个座位,前排还剩一个座位
+w2.v0103.a,m.ship.1,The ship is still in port.,船还在港口,船已经离港
+w2.v0103.b,m.ship.1,Which ship goes to the island?,问哪艘船去岛上,问岛上有几艘船
+w2.v0106.a,m.date.1,The delivery date is May tenth.,五月十日送达,五月十二日送达
+w2.v0106.b,m.date.1,The date on the form is missing.,表格缺日期,表格缺签名
+w2.v0107.a,m.visit.1,Our visit to the factory starts at nine.,九点开始参观工厂,九点结束参观工厂
+w2.v0107.b,m.visit.1,How long was your last visit?,问上次来访待了多久,问下次何时来访
+w2.v0063.a,m.test.1,Can you test both links before noon?,中午前测试两个链接,中午后测试一个链接
+w2.v0063.b,m.test.1,I'll test the camera after the break.,休息后测试摄像头,休息前关闭摄像头
+w2.v0064.a,m.help.1,Who can help with the slides?,询问谁能帮忙做幻灯片,询问谁已发幻灯片
+w2.v0064.b,m.help.1,I'll help you find the right room.,帮忙找对的房间,帮忙预订房间
+w2.v0068.a,m.designer.1,The designer needs a larger photo.,设计师需要更大的照片,设计师需要更小的照片
+w2.v0068.b,m.designer.1,Ask the designer about the button color.,问设计师按钮颜色,问开发人员按钮位置
+w2.v0069.a,m.developer.1,The developer will join us at ten.,开发人员十点加入,开发人员十点离开
+w2.v0069.b,m.developer.1,Please show this page to a developer.,把这个页面给开发人员看,请开发人员删除页面
+w2.v0072.a,m.ask.1,Can you ask Sam about the delivery date?,请向 Sam 询问送达日期,请 Sam 改送达地址
+w2.v0072.b,m.ask.1,I'll ask for a new copy.,我会索要一份新副本,我会发一份旧副本
+w2.v0078.a,m.tester.1,The tester is using an older phone.,测试人员在用旧手机,测试人员在用新手机
+w2.v0078.b,m.tester.1,Our tester needs access to the report.,测试人员需要查看报告的权限,测试人员需要删掉报告
+w2.v0087.a,m.change.1,Can we change the delivery address?,想改收货地址,想改送货时间
+w2.v0087.b,m.change.1,Don't change the file name yet.,暂时不要改文件名,立即修改文件名
+w2.v0088.a,m.responsible.1,Lee is responsible for the mobile app.,Lee 负责移动应用,Lee 只负责网站
+w2.v0088.b,m.responsible.1,Who's responsible for the guest list?,问谁负责访客清单,问有多少访客
+w2.v0089.a,m.feature.1,This feature is available to everyone now.,所有人都能用这项功能,只有管理员能用这项功能
+w2.v0089.b,m.feature.1,Which feature should we show first?,问先展示哪项功能,问谁来展示第一项
+w2.v0093.a,m.let.1,Please let the visitors in.,请让访客进来,请访客先离开
+w2.v0093.b,m.let.1,Let me finish this sentence.,让我把这句话说完,请你替我说完
+w2.v0108.a,m.attachment.1,The attachment is too large to send.,附件太大发不出,附件已经发送
+w2.v0108.b,m.attachment.1,Did you see the photo in the attachment?,问是否看到附件里的照片,问是否拍了照片
+w2.v0098.a,m.version.1,Use version five for today's demo.,今天演示用第五版,今天演示用第九版
+w2.v0098.b,m.version.1,This version doesn't support printing.,这个版本不支持打印,这个版本只支持打印
+w2.v0079.a,m.path.1,The path to the folder has changed.,文件夹路径变了,文件夹是空的
+w2.v0079.b,m.path.1,Where can I find the full path to the image?,询问图片的完整路径,询问图片作者
+w2.v0074.a,m.open.1,Please open the second tab.,打开第二个标签页,关闭第二个标签页
+w2.v0074.b,m.open.1,I can't open this document offline.,离线时打不开文档,离线时无法保存文档
+w2.v0101.a,m.code.1,Enter the city code before the number.,先输入城市区号,最后输入城市区号
+w2.v0101.b,m.code.1,The discount code expires on Sunday.,优惠码周日失效,优惠码周日开始生效
+w2.v0109.a,m.script.1,The script runs at midnight every day.,脚本每天零点运行,脚本每周运行一次
+w2.v0109.b,m.script.1,Which script creates this file?,问哪个脚本生成这个文件,问文件存在哪个目录
+w2.v0099.a,m.bug.1,This bug affects the web version only.,这个缺陷只影响网页版,这个缺陷只影响手机端
+w2.v0099.b,m.bug.1,Who reported the bug yesterday?,询问昨天谁报告了缺陷,询问昨天修复了几个缺陷
+w2.v0073.a,m.new.1,We have a new person on the team.,团队有新成员,团队搬到了新办公室
+w2.v0073.b,m.new.1,Please use the new address from now on.,以后用新地址,今天仍用旧地址
+w2.v0105.a,m.copy.1,Can I get a paper copy?,想要纸质副本,想要音频版
+w2.v0105.b,m.copy.1,I saved a copy before making changes.,修改前另存了一份,修改后才保存副本
+w2.v0075.a,m.why.1,Why did the delivery take so long?,问配送为什么这么久,问配送花了多少钱
+w2.v0075.b,m.why.1,I know why the screen went dark.,知道屏幕变暗的原因,已经换了显示屏
+w2.v0070.a,m.price.1,The price is for one pair.,这是一双的价格,这是两双的价格
+w2.v0070.b,m.price.1,Has the price gone up since May?,问五月以来是否涨价,问五月以来是否降价
+w2.v0080.a,m.cost.1,The repair will cost thirty dollars.,维修需要三十美元,维修需要十三美元
+w2.v0080.b,m.cost.1,How much does it cost to add a seat?,问增加一个座位的费用,问增加一个座位所需的时间
+w2.v0100.a,m.bill.1,The bill includes a service fee.,账单已含服务费,服务费另付
+w2.v0100.b,m.bill.1,Could we split the bill?,想分开结账,想要一份账单副本
+w2.v0110.a,m.charge.1,There's a small charge for gift wrapping.,礼品包装要收少量费用,礼品包装免费
+w2.v0110.b,m.charge.1,The second charge was a mistake.,第二笔费用有误,两笔费用都正确
+w2.v0071.a,m.broken.1,"The handle is broken, but the bag is fine.",提手坏了,包的拉链坏了
+w2.v0071.b,m.broken.1,We found a broken chair in the hall.,大厅里有一把坏椅子,大厅里缺一把椅子
+w2.v0090.a,m.exchange.1,I'd like to exchange these shoes for a larger pair.,想换一双大一点的鞋,想把鞋退掉拿退款
+w2.v0090.b,m.exchange.1,Where can I exchange this ticket?,问在哪里换票,问在哪里检票
+w2.v0091.a,m.instead.1,The bus is full. Let's walk instead.,改成步行,等下一班公交
+w2.v0091.b,m.instead.1,We can't meet today. How about Friday instead?,提议改到周五见面,提议今天提前见面
+w2.v0092.a,m.sure.1,"Sure, I can stay a little longer.",同意多留一会儿,必须马上离开
+w2.v0092.b,m.sure.1,"Sure, I'll get you a fresh copy.",答应提供一份新副本,拒绝提供副本
+w2.v0094.a,m.minute.1,The train leaves in one minute.,火车一分钟后开,火车一分钟前开走了
+w2.v0094.b,m.minute.1,Can you give me a minute to read this?,想先花点时间阅读,想让你读给他听
+w2.v0095.a,m.clock.1,The clock in the kitchen has stopped.,厨房的钟停了,厨房的钟快了
+w2.v0095.b,m.clock.1,The clock above the desk is ten minutes slow.,桌子上方的钟慢了十分钟,桌子上方的钟快了十分钟

@@ -1,0 +1,1326 @@
+[
+  {
+    "day": 8,
+    "candidateId": "V0061",
+    "meaningId": "m.meeting.1",
+    "wordId": "meeting",
+    "sourcePack": "B01",
+    "lemma": "meeting",
+    "pos": "名词",
+    "ipaUs": "/ˈmiːtɪŋ/",
+    "cn": "会议",
+    "enGloss": "an event where people come together to discuss something",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "meetings"
+      }
+    ],
+    "phrase": "a short meeting",
+    "phraseZh": "一个短会",
+    "example": "We have a short meeting at ten.",
+    "translation": "我们十点开个短会。",
+    "promptZh": "问会议几点结束",
+    "model": "What time does the meeting end?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 8,
+    "candidateId": "V0062",
+    "meaningId": "m.move.1",
+    "wordId": "move",
+    "sourcePack": "B01",
+    "lemma": "move",
+    "pos": "动词",
+    "ipaUs": "/muːv/",
+    "cn": "改动时间或地点",
+    "enGloss": "to change the time or place of something",
+    "forms": [
+      {
+        "kind": "third_person",
+        "form": "moves"
+      },
+      {
+        "kind": "past",
+        "form": "moved"
+      },
+      {
+        "kind": "past_participle",
+        "form": "moved"
+      },
+      {
+        "kind": "gerund",
+        "form": "moving"
+      }
+    ],
+    "phrase": "move the meeting to Friday",
+    "phraseZh": "把会议改到周五",
+    "example": "Can we move the meeting to Friday?",
+    "translation": "可以把会议改到周五吗？",
+    "promptZh": "提议把通话改到明早",
+    "model": "Can we move the call to tomorrow morning?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 8,
+    "candidateId": "V0065",
+    "meaningId": "m.time.1",
+    "wordId": "time",
+    "sourcePack": "B01",
+    "lemma": "time",
+    "pos": "名词",
+    "ipaUs": "/taɪm/",
+    "cn": "时间，时刻",
+    "enGloss": "a particular point in the day or a period measured in minutes or hours",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "times"
+      }
+    ],
+    "phrase": "a good time",
+    "phraseZh": "合适的时间",
+    "example": "Is now a good time to talk?",
+    "translation": "现在方便聊聊吗？",
+    "promptZh": "问对方几点方便",
+    "model": "What time works for you?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 8,
+    "candidateId": "V0066",
+    "meaningId": "m.meet.1",
+    "wordId": "meet",
+    "sourcePack": "B01",
+    "lemma": "meet",
+    "pos": "动词",
+    "ipaUs": "/miːt/",
+    "cn": "见面，开会",
+    "enGloss": "to come together with someone at a place",
+    "forms": [
+      {
+        "kind": "third_person",
+        "form": "meets"
+      },
+      {
+        "kind": "past",
+        "form": "met"
+      },
+      {
+        "kind": "past_participle",
+        "form": "met"
+      },
+      {
+        "kind": "gerund",
+        "form": "meeting"
+      }
+    ],
+    "phrase": "meet at the door",
+    "phraseZh": "在门口碰面",
+    "example": "Let's meet at the door at nine.",
+    "translation": "我们九点在门口见吧。",
+    "promptZh": "约对方午饭后碰面",
+    "model": "Can we meet after lunch?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 8,
+    "candidateId": "V0067",
+    "meaningId": "m.downstairs.1",
+    "wordId": "downstairs",
+    "sourcePack": "B01",
+    "lemma": "downstairs",
+    "pos": "副词",
+    "ipaUs": "/ˌdaʊnˈsterz/",
+    "cn": "楼下",
+    "enGloss": "on or to a lower floor of a building",
+    "forms": [],
+    "phrase": "wait downstairs",
+    "phraseZh": "在楼下等",
+    "example": "I'll wait downstairs by the door.",
+    "translation": "我会在楼下门旁边等。",
+    "promptZh": "告诉对方你已经在楼下了",
+    "model": "I'm downstairs now.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 8,
+    "candidateId": "V0076",
+    "meaningId": "m.afternoon.1",
+    "wordId": "afternoon",
+    "sourcePack": "B01",
+    "lemma": "afternoon",
+    "pos": "名词",
+    "ipaUs": "/ˌæftərˈnuːn/",
+    "cn": "下午",
+    "enGloss": "the time between noon and evening",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "afternoons"
+      }
+    ],
+    "phrase": "this afternoon",
+    "phraseZh": "今天下午",
+    "example": "Are you free this afternoon?",
+    "translation": "你今天下午有空吗？",
+    "promptZh": "提议明天下午再聊",
+    "model": "Let's talk tomorrow afternoon.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 8,
+    "candidateId": "V0077",
+    "meaningId": "m.lunch.1",
+    "wordId": "lunch",
+    "sourcePack": "B01",
+    "lemma": "lunch",
+    "pos": "名词",
+    "ipaUs": "/lʌntʃ/",
+    "cn": "午饭，午餐",
+    "enGloss": "the meal you eat in the middle of the day",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "lunches"
+      }
+    ],
+    "phrase": "after lunch",
+    "phraseZh": "午饭后",
+    "example": "Can I call you after lunch?",
+    "translation": "我午饭后能给你打电话吗？",
+    "promptZh": "说自己午饭前会核对清单",
+    "model": "I'll check the list before lunch.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 8,
+    "candidateId": "V0081",
+    "meaningId": "m.room.1",
+    "wordId": "room",
+    "sourcePack": "B01",
+    "lemma": "room",
+    "pos": "名词",
+    "ipaUs": "/ruːm/",
+    "cn": "房间",
+    "enGloss": "a part of a building with walls and a door",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "rooms"
+      }
+    ],
+    "phrase": "book a room",
+    "phraseZh": "预订房间",
+    "example": "We need a room for six people.",
+    "translation": "我们需要一间能坐六个人的房间。",
+    "promptZh": "询问哪间会议室空着",
+    "model": "Which room is free?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 8,
+    "candidateId": "V0082",
+    "meaningId": "m.upstairs.1",
+    "wordId": "upstairs",
+    "sourcePack": "B01",
+    "lemma": "upstairs",
+    "pos": "副词",
+    "ipaUs": "/ˌʌpˈsterz/",
+    "cn": "楼上",
+    "enGloss": "on or to a higher floor of a building",
+    "forms": [],
+    "phrase": "go upstairs",
+    "phraseZh": "上楼",
+    "example": "The meeting room is upstairs.",
+    "translation": "会议室在楼上。",
+    "promptZh": "问是否需要一起上楼",
+    "model": "Shall we go upstairs together?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 8,
+    "candidateId": "V0086",
+    "meaningId": "m.call.1",
+    "wordId": "call",
+    "sourcePack": "B01",
+    "lemma": "call",
+    "pos": "名词",
+    "ipaUs": "/kɔːl/",
+    "cn": "通话",
+    "enGloss": "a conversation by phone or over the internet",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "calls"
+      }
+    ],
+    "phrase": "a quick call",
+    "phraseZh": "简短通话",
+    "example": "Do you have time for a quick call?",
+    "translation": "你有空简短通个电话吗？",
+    "promptZh": "告诉对方你正在通话中",
+    "model": "I'm on a call right now.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 9,
+    "candidateId": "V0083",
+    "meaningId": "m.two.1",
+    "wordId": "two",
+    "sourcePack": "B01",
+    "lemma": "two",
+    "pos": "数词",
+    "ipaUs": "/tuː/",
+    "cn": "二，两个",
+    "enGloss": "the number 2",
+    "forms": [],
+    "phrase": "two copies",
+    "phraseZh": "两份副本",
+    "example": "I need two copies of the list.",
+    "translation": "这份清单我需要两份副本。",
+    "promptZh": "确认是否有两位访客",
+    "model": "Are there two visitors?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 9,
+    "candidateId": "V0084",
+    "meaningId": "m.three.1",
+    "wordId": "three",
+    "sourcePack": "B01",
+    "lemma": "three",
+    "pos": "数词",
+    "ipaUs": "/θriː/",
+    "cn": "三，三个",
+    "enGloss": "the number 3",
+    "forms": [],
+    "phrase": "three people",
+    "phraseZh": "三个人",
+    "example": "Three people are joining us today.",
+    "translation": "今天有三个人加入我们。",
+    "promptZh": "询问可否预留三个座位",
+    "model": "Can we reserve three seats?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 9,
+    "candidateId": "V0085",
+    "meaningId": "m.four.1",
+    "wordId": "four",
+    "sourcePack": "B01",
+    "lemma": "four",
+    "pos": "数词",
+    "ipaUs": "/fɔːr/",
+    "cn": "四，四个",
+    "enGloss": "the number 4",
+    "forms": [],
+    "phrase": "four seats",
+    "phraseZh": "四个座位",
+    "example": "We booked four seats in the front row.",
+    "translation": "我们预订了前排的四个座位。",
+    "promptZh": "确认是四位而非十四位",
+    "model": "Do you mean four people or fourteen?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 9,
+    "candidateId": "V0096",
+    "meaningId": "m.name.1",
+    "wordId": "name",
+    "sourcePack": "B02",
+    "lemma": "name",
+    "pos": "名词",
+    "ipaUs": "/neɪm/",
+    "cn": "名字，姓名",
+    "enGloss": "a word that identifies a person",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "names"
+      }
+    ],
+    "phrase": "your full name",
+    "phraseZh": "你的全名",
+    "example": "Could I have your full name, please?",
+    "translation": "请问你的全名是什么？",
+    "promptZh": "请对方再次拼出姓氏",
+    "model": "Could you spell your last name again?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 9,
+    "candidateId": "V0097",
+    "meaningId": "m.letter.1",
+    "wordId": "letter",
+    "sourcePack": "B02",
+    "lemma": "letter",
+    "pos": "名词",
+    "ipaUs": "/ˈletər/",
+    "cn": "字母",
+    "enGloss": "one symbol in an alphabet",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "letters"
+      }
+    ],
+    "phrase": "the first letter",
+    "phraseZh": "第一个字母",
+    "example": "The first letter is B, as in book.",
+    "translation": "第一个字母是 B，book 的 B。",
+    "promptZh": "说最后一个字母是 T，用 team 举例",
+    "model": "The last letter is T, as in team.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 9,
+    "candidateId": "V0104",
+    "meaningId": "m.number.1",
+    "wordId": "number",
+    "sourcePack": "B02",
+    "lemma": "number",
+    "pos": "名词",
+    "ipaUs": "/ˈnʌmbər/",
+    "cn": "数字，号码",
+    "enGloss": "a value or an identifying sequence of digits",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "numbers"
+      }
+    ],
+    "phrase": "a seat number",
+    "phraseZh": "座位号",
+    "example": "What's your seat number?",
+    "translation": "你的座位号是多少？",
+    "promptZh": "问对方能否重说订单号",
+    "model": "Can you repeat the order number?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 9,
+    "candidateId": "V0102",
+    "meaningId": "m.seat.1",
+    "wordId": "seat",
+    "sourcePack": "B02",
+    "lemma": "seat",
+    "pos": "名词",
+    "ipaUs": "/siːt/",
+    "cn": "座位",
+    "enGloss": "a place to sit",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "seats"
+      }
+    ],
+    "phrase": "an empty seat",
+    "phraseZh": "空座",
+    "example": "Is this seat taken?",
+    "translation": "这个座位有人吗？",
+    "promptZh": "请同事给你留个座位",
+    "model": "Could you save me a seat?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 9,
+    "candidateId": "V0103",
+    "meaningId": "m.ship.1",
+    "wordId": "ship",
+    "sourcePack": "B02",
+    "lemma": "ship",
+    "pos": "名词",
+    "ipaUs": "/ʃɪp/",
+    "cn": "船，轮船",
+    "enGloss": "a large boat",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "ships"
+      }
+    ],
+    "phrase": "on the ship",
+    "phraseZh": "在船上",
+    "example": "The team is already on the ship.",
+    "translation": "团队已经在船上了。",
+    "promptZh": "询问船几点离开",
+    "model": "What time does the ship leave?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 9,
+    "candidateId": "V0106",
+    "meaningId": "m.date.1",
+    "wordId": "date",
+    "sourcePack": "B02",
+    "lemma": "date",
+    "pos": "名词",
+    "ipaUs": "/deɪt/",
+    "cn": "日期",
+    "enGloss": "a particular day on a calendar",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "dates"
+      }
+    ],
+    "phrase": "confirm the date",
+    "phraseZh": "确认日期",
+    "example": "Please confirm the date of your visit.",
+    "translation": "请确认你的来访日期。",
+    "promptZh": "问能否改一下日期",
+    "model": "Can we change the date?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 9,
+    "candidateId": "V0107",
+    "meaningId": "m.visit.1",
+    "wordId": "visit",
+    "sourcePack": "B02",
+    "lemma": "visit",
+    "pos": "名词",
+    "ipaUs": "/ˈvɪzɪt/",
+    "cn": "来访，参观",
+    "enGloss": "time spent going to see someone",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "visits"
+      }
+    ],
+    "phrase": "a short visit",
+    "phraseZh": "短暂来访",
+    "example": "Thanks for your visit today.",
+    "translation": "谢谢你今天来访。",
+    "promptZh": "问下次来访是什么时候",
+    "model": "When is your next visit?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 10,
+    "candidateId": "V0063",
+    "meaningId": "m.test.1",
+    "wordId": "test",
+    "sourcePack": "B01",
+    "lemma": "test",
+    "pos": "动词",
+    "ipaUs": "/test/",
+    "cn": "测试，检验",
+    "enGloss": "to try something to see if it works",
+    "forms": [
+      {
+        "kind": "third_person",
+        "form": "tests"
+      },
+      {
+        "kind": "past",
+        "form": "tested"
+      },
+      {
+        "kind": "past_participle",
+        "form": "tested"
+      },
+      {
+        "kind": "gerund",
+        "form": "testing"
+      }
+    ],
+    "phrase": "test the new page",
+    "phraseZh": "测试新页面",
+    "example": "Let's test the new page on a phone.",
+    "translation": "我们在手机上测一下新页面吧。",
+    "promptZh": "请同事测试一下搜索功能",
+    "model": "Could you test the search feature?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 10,
+    "candidateId": "V0064",
+    "meaningId": "m.help.1",
+    "wordId": "help",
+    "sourcePack": "B01",
+    "lemma": "help",
+    "pos": "动词",
+    "ipaUs": "/help/",
+    "cn": "帮助，帮忙",
+    "enGloss": "to make it easier for someone to do something",
+    "forms": [
+      {
+        "kind": "third_person",
+        "form": "helps"
+      },
+      {
+        "kind": "past",
+        "form": "helped"
+      },
+      {
+        "kind": "past_participle",
+        "form": "helped"
+      },
+      {
+        "kind": "gerund",
+        "form": "helping"
+      }
+    ],
+    "phrase": "help with the report",
+    "phraseZh": "帮忙处理报告",
+    "example": "Can you help me with the report?",
+    "translation": "你能帮我处理报告吗？",
+    "promptZh": "说你可以帮忙测试",
+    "model": "I can help with testing.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 10,
+    "candidateId": "V0068",
+    "meaningId": "m.designer.1",
+    "wordId": "designer",
+    "sourcePack": "B07",
+    "lemma": "designer",
+    "pos": "名词",
+    "ipaUs": "/dɪˈzaɪnər/",
+    "cn": "设计师",
+    "enGloss": "someone who plans how something looks or works",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "designers"
+      }
+    ],
+    "phrase": "the product designer",
+    "phraseZh": "产品设计师",
+    "example": "The designer will send a new image.",
+    "translation": "设计师会发一张新图片。",
+    "promptZh": "问设计师今天是否有空",
+    "model": "Is the designer free today?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 10,
+    "candidateId": "V0069",
+    "meaningId": "m.developer.1",
+    "wordId": "developer",
+    "sourcePack": "B03",
+    "lemma": "developer",
+    "pos": "名词",
+    "ipaUs": "/dɪˈveləpər/",
+    "cn": "开发者，开发人员",
+    "enGloss": "someone who builds software",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "developers"
+      }
+    ],
+    "phrase": "a software developer",
+    "phraseZh": "软件开发人员",
+    "example": "Our developer is checking the error.",
+    "translation": "我们的开发人员正在排查报错。",
+    "promptZh": "请对方把日志交给开发人员",
+    "model": "Please send the log to the developer.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 10,
+    "candidateId": "V0072",
+    "meaningId": "m.ask.1",
+    "wordId": "ask",
+    "sourcePack": "B01",
+    "lemma": "ask",
+    "pos": "动词",
+    "ipaUs": "/æsk/",
+    "cn": "询问，请求",
+    "enGloss": "to say or write something in order to get an answer or something you need",
+    "forms": [
+      {
+        "kind": "third_person",
+        "form": "asks"
+      },
+      {
+        "kind": "past",
+        "form": "asked"
+      },
+      {
+        "kind": "past_participle",
+        "form": "asked"
+      },
+      {
+        "kind": "gerund",
+        "form": "asking"
+      }
+    ],
+    "phrase": "ask for help",
+    "phraseZh": "寻求帮助",
+    "example": "I'll ask the team for help.",
+    "translation": "我会请团队帮忙。",
+    "promptZh": "请同事问一下设计师",
+    "model": "Could you ask the designer?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 10,
+    "candidateId": "V0078",
+    "meaningId": "m.tester.1",
+    "wordId": "tester",
+    "sourcePack": "B07",
+    "lemma": "tester",
+    "pos": "名词",
+    "ipaUs": "/ˈtestər/",
+    "cn": "测试人员，测试员",
+    "enGloss": "a person who checks whether a product works",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "testers"
+      }
+    ],
+    "phrase": "the lead tester",
+    "phraseZh": "测试负责人",
+    "example": "Our tester found a problem on mobile.",
+    "translation": "我们的测试人员在移动端发现了问题。",
+    "promptZh": "询问测试人员能否今天再试",
+    "model": "Can the tester try again today?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 10,
+    "candidateId": "V0087",
+    "meaningId": "m.change.1",
+    "wordId": "change",
+    "sourcePack": "B01",
+    "lemma": "change",
+    "pos": "动词",
+    "ipaUs": "/tʃeɪndʒ/",
+    "cn": "改变，更换",
+    "enGloss": "to make something different",
+    "forms": [
+      {
+        "kind": "third_person",
+        "form": "changes"
+      },
+      {
+        "kind": "past",
+        "form": "changed"
+      },
+      {
+        "kind": "past_participle",
+        "form": "changed"
+      },
+      {
+        "kind": "gerund",
+        "form": "changing"
+      }
+    ],
+    "phrase": "change the text",
+    "phraseZh": "修改文字",
+    "example": "Please change the text on this button.",
+    "translation": "请修改这个按钮上的文字。",
+    "promptZh": "提醒对方不要改价格",
+    "model": "Please don't change the price.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 10,
+    "candidateId": "V0088",
+    "meaningId": "m.responsible.1",
+    "wordId": "responsible",
+    "sourcePack": "B07",
+    "lemma": "responsible",
+    "pos": "形容词",
+    "ipaUs": "/rɪˈspɑnsəbəl/",
+    "cn": "负责，有责任的",
+    "enGloss": "having a duty to do something",
+    "forms": [],
+    "phrase": "be responsible for",
+    "phraseZh": "负责",
+    "example": "I'm responsible for the order page.",
+    "translation": "我负责订单页面。",
+    "promptZh": "询问谁负责测试",
+    "model": "Who's responsible for testing?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 10,
+    "candidateId": "V0089",
+    "meaningId": "m.feature.1",
+    "wordId": "feature",
+    "sourcePack": "B08",
+    "lemma": "feature",
+    "pos": "名词",
+    "ipaUs": "/ˈfiːtʃər/",
+    "cn": "功能，特性",
+    "enGloss": "a useful capability of a product",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "features"
+      }
+    ],
+    "phrase": "a search feature",
+    "phraseZh": "搜索功能",
+    "example": "This feature works on small screens.",
+    "translation": "这项功能在小屏幕上也能用。",
+    "promptZh": "询问这个功能是不是可选的",
+    "model": "Is this feature optional?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 10,
+    "candidateId": "V0093",
+    "meaningId": "m.let.1",
+    "wordId": "let",
+    "sourcePack": "B01",
+    "lemma": "let",
+    "pos": "动词",
+    "ipaUs": "/let/",
+    "cn": "让，允许",
+    "enGloss": "to allow someone to do something",
+    "forms": [
+      {
+        "kind": "third_person",
+        "form": "lets"
+      },
+      {
+        "kind": "past",
+        "form": "let"
+      },
+      {
+        "kind": "past_participle",
+        "form": "let"
+      },
+      {
+        "kind": "gerund",
+        "form": "letting"
+      }
+    ],
+    "phrase": "let me know",
+    "phraseZh": "告诉我一声",
+    "example": "Let me know when you're ready.",
+    "translation": "准备好了告诉我一声。",
+    "promptZh": "请对方让你先检查",
+    "model": "Please let me check first.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 11,
+    "candidateId": "V0108",
+    "meaningId": "m.attachment.1",
+    "wordId": "attachment",
+    "sourcePack": "B07",
+    "lemma": "attachment",
+    "pos": "名词",
+    "ipaUs": "/əˈtætʃmənt/",
+    "cn": "附件",
+    "enGloss": "a file sent with a message",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "attachments"
+      }
+    ],
+    "phrase": "an email attachment",
+    "phraseZh": "邮件附件",
+    "example": "I can't see the attachment.",
+    "translation": "我看不到附件。",
+    "promptZh": "请对方把报告作为附件发送",
+    "model": "Please send the report as an attachment.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 11,
+    "candidateId": "V0098",
+    "meaningId": "m.version.1",
+    "wordId": "version",
+    "sourcePack": "B07",
+    "lemma": "version",
+    "pos": "名词",
+    "ipaUs": "/ˈvɝʒən/",
+    "cn": "版本",
+    "enGloss": "one particular form of something",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "versions"
+      }
+    ],
+    "phrase": "the latest version",
+    "phraseZh": "最新版本",
+    "example": "Are you using the latest version?",
+    "translation": "你用的是最新版本吗？",
+    "promptZh": "问哪一个版本有问题",
+    "model": "Which version has the issue?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 11,
+    "candidateId": "V0079",
+    "meaningId": "m.path.1",
+    "wordId": "path",
+    "sourcePack": "B07",
+    "lemma": "path",
+    "pos": "名词",
+    "ipaUs": "/pæθ/",
+    "cn": "路径",
+    "enGloss": "the location of a file or folder",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "paths"
+      }
+    ],
+    "phrase": "the file path",
+    "phraseZh": "文件路径",
+    "example": "Copy the file path into the chat.",
+    "translation": "把文件路径复制到聊天里。",
+    "promptZh": "确认这条路径是否正确",
+    "model": "Is this the right path?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 11,
+    "candidateId": "V0074",
+    "meaningId": "m.open.1",
+    "wordId": "open",
+    "sourcePack": "B01",
+    "lemma": "open",
+    "pos": "动词",
+    "ipaUs": "/ˈoʊpən/",
+    "cn": "打开",
+    "enGloss": "to make something ready to use or look at",
+    "forms": [
+      {
+        "kind": "third_person",
+        "form": "opens"
+      },
+      {
+        "kind": "past",
+        "form": "opened"
+      },
+      {
+        "kind": "past_participle",
+        "form": "opened"
+      },
+      {
+        "kind": "gerund",
+        "form": "opening"
+      }
+    ],
+    "phrase": "open the folder",
+    "phraseZh": "打开文件夹",
+    "example": "I can open the file on my laptop.",
+    "translation": "我在笔记本电脑上能打开这个文件。",
+    "promptZh": "请对方打开最新报告",
+    "model": "Could you open the latest report?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 11,
+    "candidateId": "V0101",
+    "meaningId": "m.code.1",
+    "wordId": "code",
+    "sourcePack": "B02",
+    "lemma": "code",
+    "pos": "名词",
+    "ipaUs": "/koʊd/",
+    "cn": "识别码，代号",
+    "enGloss": "letters or numbers that identify something",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "codes"
+      }
+    ],
+    "phrase": "a product code",
+    "phraseZh": "商品代码",
+    "example": "The product code starts with a letter.",
+    "translation": "商品代码以字母开头。",
+    "promptZh": "请对方核对订单代码",
+    "model": "Please check the order code.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 11,
+    "candidateId": "V0109",
+    "meaningId": "m.script.1",
+    "wordId": "script",
+    "sourcePack": "B08",
+    "lemma": "script",
+    "pos": "名词",
+    "ipaUs": "/skrɪpt/",
+    "cn": "脚本",
+    "enGloss": "a file of instructions for a computer",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "scripts"
+      }
+    ],
+    "phrase": "run the script",
+    "phraseZh": "运行脚本",
+    "example": "This script checks the order list.",
+    "translation": "这个脚本会检查订单清单。",
+    "promptZh": "问同事什么时候运行的脚本",
+    "model": "When did you run the script?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 11,
+    "candidateId": "V0099",
+    "meaningId": "m.bug.1",
+    "wordId": "bug",
+    "sourcePack": "B08",
+    "lemma": "bug",
+    "pos": "名词",
+    "ipaUs": "/bʌɡ/",
+    "cn": "缺陷，程序错误",
+    "enGloss": "a problem in a program",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "bugs"
+      }
+    ],
+    "phrase": "report a bug",
+    "phraseZh": "报告程序缺陷",
+    "example": "We found a bug in the search feature.",
+    "translation": "我们在搜索功能中发现了一个缺陷。",
+    "promptZh": "询问能否复现这个程序缺陷",
+    "model": "Can you reproduce this bug?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 11,
+    "candidateId": "V0073",
+    "meaningId": "m.new.1",
+    "wordId": "new",
+    "sourcePack": "B01",
+    "lemma": "new",
+    "pos": "形容词",
+    "ipaUs": "/nuː/",
+    "cn": "新的",
+    "enGloss": "not existing before",
+    "forms": [
+      {
+        "kind": "comparative",
+        "form": "newer"
+      },
+      {
+        "kind": "superlative",
+        "form": "newest"
+      }
+    ],
+    "phrase": "a new file",
+    "phraseZh": "一个新文件",
+    "example": "I'll send you a new file after the call.",
+    "translation": "通话后我会给你发一个新文件。",
+    "promptZh": "告诉同事新版本已经准备好",
+    "model": "The new version is ready.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 11,
+    "candidateId": "V0105",
+    "meaningId": "m.copy.1",
+    "wordId": "copy",
+    "sourcePack": "B02",
+    "lemma": "copy",
+    "pos": "名词",
+    "ipaUs": "/ˈkɑpi/",
+    "cn": "副本，份",
+    "enGloss": "one more version of the same thing",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "copies"
+      }
+    ],
+    "phrase": "a copy of the report",
+    "phraseZh": "报告的副本",
+    "example": "Keep a copy of the original file.",
+    "translation": "保留一份原文件的副本。",
+    "promptZh": "问对方需要几份副本",
+    "model": "How many copies do you need?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 11,
+    "candidateId": "V0075",
+    "meaningId": "m.why.1",
+    "wordId": "why",
+    "sourcePack": "B01",
+    "lemma": "why",
+    "pos": "副词",
+    "ipaUs": "/waɪ/",
+    "cn": "为什么",
+    "enGloss": "for what reason",
+    "forms": [],
+    "phrase": "why it failed",
+    "phraseZh": "失败原因",
+    "example": "Do we know why it failed?",
+    "translation": "我们知道它为什么失败了吗？",
+    "promptZh": "询问为什么链接打不开",
+    "model": "Why won't the link open?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 12,
+    "candidateId": "V0070",
+    "meaningId": "m.price.1",
+    "wordId": "price",
+    "sourcePack": "B06",
+    "lemma": "price",
+    "pos": "名词",
+    "ipaUs": "/praɪs/",
+    "cn": "价格，价钱",
+    "enGloss": "how much something costs",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "prices"
+      }
+    ],
+    "phrase": "the total price",
+    "phraseZh": "总价",
+    "example": "Does the price include delivery?",
+    "translation": "价格含配送费吗？",
+    "promptZh": "询问两个商品的总价",
+    "model": "What's the total price for both items?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 12,
+    "candidateId": "V0080",
+    "meaningId": "m.cost.1",
+    "wordId": "cost",
+    "sourcePack": "B06",
+    "lemma": "cost",
+    "pos": "动词",
+    "ipaUs": "/kɔst/",
+    "cn": "花费，需付",
+    "enGloss": "have a certain price",
+    "forms": [
+      {
+        "kind": "third_person",
+        "form": "costs"
+      },
+      {
+        "kind": "past",
+        "form": "cost"
+      },
+      {
+        "kind": "past_participle",
+        "form": "cost"
+      },
+      {
+        "kind": "gerund",
+        "form": "costing"
+      }
+    ],
+    "phrase": "cost extra",
+    "phraseZh": "额外收费",
+    "example": "Does delivery cost extra?",
+    "translation": "配送要额外收费吗？",
+    "promptZh": "询问换货的费用",
+    "model": "How much does an exchange cost?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 12,
+    "candidateId": "V0100",
+    "meaningId": "m.bill.1",
+    "wordId": "bill",
+    "sourcePack": "B06",
+    "lemma": "bill",
+    "pos": "名词",
+    "ipaUs": "/bɪl/",
+    "cn": "账单",
+    "enGloss": "a list of charges to pay",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "bills"
+      }
+    ],
+    "phrase": "check the bill",
+    "phraseZh": "核对账单",
+    "example": "This item is on the bill twice.",
+    "translation": "这件商品在账单上出现了两次。",
+    "promptZh": "请对方发账单副本",
+    "model": "Please send me a copy of the bill.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 12,
+    "candidateId": "V0110",
+    "meaningId": "m.charge.1",
+    "wordId": "charge",
+    "sourcePack": "B06",
+    "lemma": "charge",
+    "pos": "名词",
+    "ipaUs": "/tʃɑrdʒ/",
+    "cn": "一笔费用",
+    "enGloss": "an amount requested for a service",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "charges"
+      }
+    ],
+    "phrase": "an extra charge",
+    "phraseZh": "一笔额外费用",
+    "example": "There's no extra charge for this service.",
+    "translation": "这项服务不额外收费。",
+    "promptZh": "询问这笔费用是做什么的",
+    "model": "What's this charge for?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 12,
+    "candidateId": "V0071",
+    "meaningId": "m.broken.1",
+    "wordId": "broken",
+    "sourcePack": "B01",
+    "lemma": "broken",
+    "pos": "形容词",
+    "ipaUs": "/ˈbroʊkən/",
+    "cn": "坏了的，破损的",
+    "enGloss": "not working or damaged",
+    "forms": [],
+    "phrase": "a broken screen",
+    "phraseZh": "破损的屏幕",
+    "example": "The screen was broken when it arrived.",
+    "translation": "到货时屏幕就破了。",
+    "promptZh": "告诉对方箱子里的杯子是破的",
+    "model": "The cup in the box is broken.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 12,
+    "candidateId": "V0090",
+    "meaningId": "m.exchange.1",
+    "wordId": "exchange",
+    "sourcePack": "B06",
+    "lemma": "exchange",
+    "pos": "动词",
+    "ipaUs": "/ɪksˈtʃeɪndʒ/",
+    "cn": "交换，换货",
+    "enGloss": "give one thing and receive another",
+    "forms": [
+      {
+        "kind": "third_person",
+        "form": "exchanges"
+      },
+      {
+        "kind": "past",
+        "form": "exchanged"
+      },
+      {
+        "kind": "past_participle",
+        "form": "exchanged"
+      },
+      {
+        "kind": "gerund",
+        "form": "exchanging"
+      }
+    ],
+    "phrase": "exchange it for a new one",
+    "phraseZh": "换一个新的",
+    "example": "Can I exchange this for a smaller size?",
+    "translation": "我能把这个换成小一号的吗？",
+    "promptZh": "问能否把坏掉的杯子换成新的",
+    "model": "Can I exchange the broken cup for a new one?",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 12,
+    "candidateId": "V0091",
+    "meaningId": "m.instead.1",
+    "wordId": "instead",
+    "sourcePack": "B01",
+    "lemma": "instead",
+    "pos": "副词",
+    "ipaUs": "/ɪnˈsted/",
+    "cn": "代替，而不是",
+    "enGloss": "in place of something else",
+    "forms": [],
+    "phrase": "use this instead",
+    "phraseZh": "改用这个",
+    "example": "The blue one is gone. Try the green one instead.",
+    "translation": "蓝色的没有了，改试绿色的吧。",
+    "promptZh": "提议不打电话，改发消息",
+    "model": "Let's send a message instead of calling.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 12,
+    "candidateId": "V0092",
+    "meaningId": "m.sure.1",
+    "wordId": "sure",
+    "sourcePack": "B01",
+    "lemma": "sure",
+    "pos": "感叹词",
+    "ipaUs": "/ʃʊr/",
+    "cn": "当然，好的",
+    "enGloss": "used to agree to a request",
+    "forms": [],
+    "phrase": "sure, I can help",
+    "phraseZh": "当然，我能帮忙",
+    "example": "Sure, I'll check that for you.",
+    "translation": "好的，我帮你查一下。",
+    "promptZh": "同意给对方再发一次账单",
+    "model": "Sure, I'll send the bill again.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 12,
+    "candidateId": "V0094",
+    "meaningId": "m.minute.1",
+    "wordId": "minute",
+    "sourcePack": "B01",
+    "lemma": "minute",
+    "pos": "名词",
+    "ipaUs": "/ˈmɪnɪt/",
+    "cn": "分钟",
+    "enGloss": "a unit of time equal to 60 seconds",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "minutes"
+      }
+    ],
+    "phrase": "in a minute",
+    "phraseZh": "过一会儿",
+    "example": "I'll be back in a minute.",
+    "translation": "我一会儿就回来。",
+    "promptZh": "请对方等三分钟",
+    "model": "Please wait three minutes.",
+    "reviewStatus": "draft"
+  },
+  {
+    "day": 12,
+    "candidateId": "V0095",
+    "meaningId": "m.clock.1",
+    "wordId": "clock",
+    "sourcePack": "B01",
+    "lemma": "clock",
+    "pos": "名词",
+    "ipaUs": "/klɑːk/",
+    "cn": "时钟",
+    "enGloss": "an instrument that shows the time",
+    "forms": [
+      {
+        "kind": "plural",
+        "form": "clocks"
+      }
+    ],
+    "phrase": "the wall clock",
+    "phraseZh": "挂钟",
+    "example": "The clock on the wall is five minutes fast.",
+    "translation": "墙上的钟快了五分钟。",
+    "promptZh": "询问这个钟是否准确",
+    "model": "Is this clock right?",
+    "reviewStatus": "draft"
+  }
+]

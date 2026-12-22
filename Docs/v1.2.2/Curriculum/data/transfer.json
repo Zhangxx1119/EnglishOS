@@ -1,0 +1,74 @@
+[
+  {
+    "family":"w2.transfer.1","fromDay":8,
+    "audioText":"The interview is at five this afternoon, but meet the guest downstairs at a quarter to five. Then go up to room eight.",
+    "prompt":"先说你会在何时何地接人，再写一条包含面试时间和房间的安排。",
+    "must":["提前接人","区分碰面时间和面试时间","说明房间"],
+    "facts":{"pickupTime":"16:45","pickupPlace":"downstairs","eventTime":"17:00","room":"8"},
+    "oral":["I'll meet the guest downstairs at four forty-five, then go to room eight for the five o'clock interview.","So I'll meet our guest downstairs at a quarter to five and take them to room eight for the interview at five, right?"],
+    "message":"I'll meet the guest downstairs at 4:45 p.m. and go to room 8 for the 5 p.m. interview.",
+    "equivalent":"The interview is at five this afternoon in room eight. I'll meet our guest downstairs at a quarter to five.",
+    "reject":"I'll meet the guest downstairs at 5 p.m. and go to room 8 for the 5 p.m. interview.",
+    "conflict":"pickupTime","why":"把面试开始时间误当成接人时间。","incomplete":"I'll meet the guest downstairs."
+  },
+  {
+    "family":"w2.transfer.2","fromDay":9,
+    "audioText":"For the museum visit on June sixth, please reserve thirteen seats. The group code is B four, B as in book.",
+    "prompt":"确认参观日期、座位数量和小组代号，再发一条预订消息。",
+    "must":["参观日期","座位数","小组代号"],
+    "facts":{"monthDay":"06-06","seats":13,"group":"B4"},
+    "oral":["June sixth, thirteen seats for group B four. Is that correct?","So you need thirteen seats on the sixth of June for B four, B as in book?"],
+    "message":"Please reserve 13 seats for group B4 on June 6.",
+    "equivalent":"On the sixth of June, please book thirteen seats for B4.",
+    "reject":"Please reserve 30 seats for group B4 on June 6.",
+    "conflict":"seats","why":"把 thirteen 听成了 thirty。","incomplete":"Please book seats for our group."
+  },
+  {
+    "family":"w2.transfer.3","fromDay":10,
+    "audioText":"Nina will change the order page. Ask Tom to test it on a tablet, not on a phone.",
+    "prompt":"口头复述分工和测试设备，再给团队写一条说明。",
+    "must":["页面修改人","测试人","只用指定设备"],
+    "facts":{"changeBy":"Nina","page":"order","testBy":"Tom","device":"tablet","excludedDevice":"phone"},
+    "oral":["Nina will change the order page and Tom will test it on a tablet, not a phone. Correct?","So Nina is updating the order page. I'll ask Tom to test it on a tablet instead of a phone."],
+    "message":"Nina will change the order page. Tom will test it on a tablet, not a phone.",
+    "equivalent":"Tom will use a tablet instead of a phone to test the order page after Nina updates it.",
+    "reject":"Tom will change the order page. Nina will test it on a tablet, not a phone.",
+    "conflict":"testBy","why":"两个人的职责反了，单词集合却完全相同。","incomplete":"Tom will test the page."
+  },
+  {
+    "family":"w2.transfer.4","fromDay":11,
+    "audioText":"Version six of the script works. Version seven can't read the product code. Please attach the log from version seven.",
+    "prompt":"说明哪个版本正常、哪个版本出了什么问题，以及要附哪份日志。",
+    "must":["可用版本","故障版本与表现","日志来源"],
+    "facts":{"workingVersion":6,"failedVersion":7,"failure":"read product code","logVersion":7},
+    "oral":["Six works, seven can't read the product code, and you need the log from seven, right?","So version six is fine. Version seven fails to read the product code. I'll attach the version seven log."],
+    "message":"Version 6 works. Version 7 can't read the product code. I'll attach the log from version 7.",
+    "equivalent":"I'll attach the version seven log. That version cannot read the product code, but version six works.",
+    "reject":"Version 6 works. Version 7 can't read the product code. I'll attach the log from version 6.",
+    "conflict":"logVersion","why":"故障版本说对了，但拿错了日志。","incomplete":"I'll send the log."
+  },
+  {
+    "family":"w2.transfer.5","fromDay":12,
+    "audioText":"You can exchange the broken lamp for a new one at no extra cost. Delivery is four dollars.",
+    "prompt":"向顾客说明可以怎么处理破损商品，分开说明商品差价与配送费。",
+    "must":["破损灯可换新","换新差价","配送费和币种"],
+    "facts":{"item":"lamp","action":"exchange","exchangeFeeUSD":0,"deliveryUSD":4},
+    "oral":["We can exchange the broken lamp for a new one for free. Delivery is four dollars.","There's no extra cost to replace your broken lamp. We charge four dollars for delivery."],
+    "message":"You can exchange the broken lamp for a new one at no extra cost. Delivery is $4.",
+    "equivalent":"Delivery costs four dollars. There is no extra charge to replace the broken lamp.",
+    "reject":"You can exchange the broken lamp for a new one for $4. Delivery is free.",
+    "conflict":"deliveryUSD","why":"总金额碰巧一致，但收费项目被颠倒。","incomplete":"We can exchange your lamp."
+  },
+  {
+    "family":"w2.transfer.6","fromDay":13,
+    "audioText":"The test is still running. Send Jo a progress update by noon. Don't promise a fix today.",
+    "prompt":"确认当前状态、收件人和承诺边界，再给对方写一条消息。",
+    "must":["仍在测试","接收人","最迟中午同步进展","不保证当天修复"],
+    "facts":{"status":"testing","recipient":"Jo","deadline":"12:00","commitment":"progress","fixTodayPromised":false},
+    "oral":["Testing is still in progress. I'll update Jo by noon without promising a fix today.","I'll tell Jo by midday how testing is going. It's still running, and there's no promise of a fix today."],
+    "message":"Hi Jo, testing is still in progress. I'll send an update by noon. I can't promise a fix today.",
+    "equivalent":"Jo, the test is still running. You'll get a progress update by midday, but a fix today isn't guaranteed.",
+    "reject":"Hi Jo, testing is still in progress. I'll send an update by noon. I can promise a fix today.",
+    "conflict":"fixTodayPromised","why":"漏掉否定词，把进度说明变成了修复承诺。","incomplete":"Hi Jo, I'll send an update."
+  }
+]

@@ -1,6 +1,6 @@
 # EnglishOS 开发文档
 
-拉取项目后，从下表选择迭代和模块，打开对应的需求与技术方案。当前客户端任务从 [v1.2.2 的 Qoder 接手说明](v1.2.2/Vocabulary/QODER.md) 开始，沿用 v1.2.1 首周教材。目录版本表示规划迭代，文件名中的版本表示文档修订。客户端和课包按各自的版本号发布。
+拉取项目后，从下表选择迭代和模块，打开对应的需求与技术方案。当前客户端任务从 [v1.2.3 的 Qoder 接手说明](v1.2.3/Vocabulary/README.md) 开始，沿用 v1.2.1 首周教材。目录版本表示规划迭代，文件名中的版本表示文档修订。客户端和课包按各自的版本号发布。
 
 | 迭代 | 模块 | 产品需求 | 技术方案 | 状态 |
 |---|---|---|---|---|
@@ -9,6 +9,7 @@
 | v1.2.1 | [首周教材与离线词库](v1.2.1/Vocabulary/README.md) | [首周教材](v1.2.1/Vocabulary/Week-1.md) · [内容建设](v1.2.1/Vocabulary/Content-Plan.md) | [数据库设计](v1.2.1/Vocabulary/Database-Design.md) · [Qoder 接手](v1.2.1/Vocabulary/QODER.md) | P0 A1–A5 修复与首周 60 词/离线库/D7 核心接入完成，核心测试、Release 与隔离启动通过；主要 UI 路径已补测，权限与完整验收待补，见 [进度](v1.2.1/Vocabulary/Development-Progress.md)、[测试报告](v1.2.1/Vocabulary/Test-Report.md)、[遗留项](v1.2.1/Vocabulary/Pending-Issues.md) |
 | v1.2.2 | 首周质量与离线体验 | [复核单](v1.2.2/Vocabulary/EnglishOS-v1.2.1-QA.md) | [Qoder 任务](v1.2.2/Vocabulary/QODER.md) · [D7 用例](v1.2.2/Vocabulary/d7-cases.json) · [数据库/包说明](v1.2.2/Vocabulary/Database-Design.md) | R1–R4 修复、VOCAB-CORE 1.2.2 词典同步、35/60→60/60 离线补包与隔离 Release UI/权限复测完成；见 [计划](v1.2.2/Vocabulary/Development-Plan.md)、[进度](v1.2.2/Vocabulary/Development-Progress.md)、[测试报告](v1.2.2/Vocabulary/Test-Report.md)、[变更](v1.2.2/Vocabulary/ChangeLog.md)、[遗留项](v1.2.2/Vocabulary/Pending-Issues.md) |
 | v1.2.2 | 第二周教材 M2-01 | [D8–D14 教材](v1.2.2/Curriculum/Week-2.md) | [编辑库与验证](v1.2.2/Curriculum/README.md) | 第 61–110 词编辑稿，待审校、配音及客户端接入 |
+| v1.2.3 | 5,000 词离线词典 | [词头核对表](v1.2.3/Vocabulary/EnglishOS-5000.csv) | [Qoder 接入说明](v1.2.3/Vocabulary/README.md) | 资源已备齐，待 macOS 客户端导入与验收 |
 
 **已有课包 1.1.0**　参见[仓库说明](../README.md)中的「离线课包 1.1.0」和[集成提交 a8b2413](https://github.com/Zhangxx1119/EnglishOS/commit/a8b24138d4432047861400ba6c99582342f2e36b)。单词模块沿用这批教材的词条 ID。
 

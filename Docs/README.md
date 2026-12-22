@@ -1,6 +1,6 @@
 # EnglishOS 开发文档
 
-拉取项目后，从下表选择迭代和模块，打开对应的需求与技术方案。当前客户端任务从 [v1.2.3 的 Qoder 接手说明](v1.2.3/Vocabulary/README.md) 开始，沿用 v1.2.1 首周教材。目录版本表示规划迭代，文件名中的版本表示文档修订。客户端和课包按各自的版本号发布。
+拉取项目后，从下表选择迭代和模块，打开对应的需求与技术方案。当前任务从 [2.0 实施说明](v2.0.0/Overview/QODER.md) 开始，沿用 v1.2.3 的词库与首周教材。目录版本表示规划迭代，文件名中的版本表示文档修订。客户端和课包按各自的版本号发布。
 
 | 迭代 | 模块 | 产品需求 | 技术方案 | 状态 |
 |---|---|---|---|---|
@@ -10,10 +10,13 @@
 | v1.2.2 | 首周质量与离线体验 | [复核单](v1.2.2/Vocabulary/EnglishOS-v1.2.1-QA.md) | [Qoder 任务](v1.2.2/Vocabulary/QODER.md) · [D7 用例](v1.2.2/Vocabulary/d7-cases.json) · [数据库/包说明](v1.2.2/Vocabulary/Database-Design.md) | R1–R4 修复、VOCAB-CORE 1.2.2 词典同步、35/60→60/60 离线补包与隔离 Release UI/权限复测完成；见 [计划](v1.2.2/Vocabulary/Development-Plan.md)、[进度](v1.2.2/Vocabulary/Development-Progress.md)、[测试报告](v1.2.2/Vocabulary/Test-Report.md)、[变更](v1.2.2/Vocabulary/ChangeLog.md)、[遗留项](v1.2.2/Vocabulary/Pending-Issues.md) |
 | v1.2.2 | 第二周教材 M2-01 | [D8–D14 教材](v1.2.2/Curriculum/Week-2.md) | [编辑库与验证](v1.2.2/Curriculum/README.md) | 第 61–110 词编辑稿，待审校、配音及客户端接入 |
 | v1.2.3 | 5,000 词离线词典 | [词头核对表](v1.2.3/Vocabulary/EnglishOS-5000.csv) | [Qoder 接入说明](v1.2.3/Vocabulary/README.md) · [计划](v1.2.3/Vocabulary/Development-Plan.md) · [数据库](v1.2.3/Vocabulary/Database-Design.md) | B01–B08/B15 + VOCAB-CORE 1.2.3 + VOCAB-PLUS 1.2.3 + 完整清单接入，累计计划/七领域/离线检索/详情合并完成；86 项核心测试、Release 构建与隔离 UI 抽查通过，不发布/不改真实库；见 [进度](v1.2.3/Vocabulary/Development-Progress.md)、[测试报告](v1.2.3/Vocabulary/Test-Report.md)、[变更](v1.2.3/Vocabulary/ChangeLog.md)、[遗留](v1.2.3/Vocabulary/Pending-Issues.md) |
+| v2.0.0 | [学习体系与交互](v2.0.0/Overview/README.md) | [总体 PRD](v2.0.0/Overview/EnglishOS-Overview-PRD-v2.0.md) · [HTML 原型](v2.0.0/Overview/EnglishOS-2.0.html) | [技术与迁移](v2.0.0/Overview/EnglishOS-Overview-Technical-Design-v2.0.md) · [Qoder 执行单](v2.0.0/Overview/QODER.md) | 设计方向已确认，原生实现待开发。见[任务](v2.0.0/Overview/Backlog.csv)、[进度](v2.0.0/Overview/Development-Progress.md)、[验收](v2.0.0/Overview/Test-Report.md) |
 
 **已有课包 1.1.0**　参见[仓库说明](../README.md)中的「离线课包 1.1.0」和[集成提交 a8b2413](https://github.com/Zhangxx1119/EnglishOS/commit/a8b24138d4432047861400ba6c99582342f2e36b)。单词模块沿用这批教材的词条 ID。
 
-## 单词模块交接
+## v1.2.0 单词模块历史资料
+
+下方数字仅描述初版编辑清单。当前覆盖以 [v1.2.3 测试报告](v1.2.3/Vocabulary/Test-Report.md) 和实际激活的课包为准。请勿用初版工具重建或覆盖现有清单。
 
 1. 阅读模块 PRD 第 2 节的选词范围和第 6 节的验收条件，结合技术方案核对当前分支。
 2. 将 [离线词表](v1.2.0/Vocabulary/EnglishOS-Vocabulary-5000.html) 下载或拉取后用浏览器打开，按场景、内容状态或首周学习日筛选。

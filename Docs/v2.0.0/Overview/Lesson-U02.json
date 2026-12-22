@@ -1,0 +1,227 @@
+{
+  "schema": "englishos.lesson.design/1",
+  "lessonID": "eos2.work.u02.l01",
+  "status": "editorial-preview",
+  "objective": "在改期后听清新时间并礼貌确认",
+  "level": "A1",
+  "intent": "meeting.confirm",
+  "prerequisites": [
+    "听懂整点",
+    "理解简单请求"
+  ],
+  "budgetMinutes": 60,
+  "wordLinks": [
+    {
+      "candidateId": "V0011",
+      "wordId": "confirm",
+      "meaningId": "m.confirm.1"
+    },
+    {
+      "candidateId": "V0061",
+      "wordId": "meeting",
+      "meaningId": "m.meeting.1"
+    },
+    {
+      "candidateId": "V0065",
+      "wordId": "time",
+      "meaningId": "m.time.1"
+    }
+  ],
+  "steps": [
+    {
+      "stepKey": "u02.s01",
+      "objectiveID": "eos2.confirm.meeting",
+      "topicsInModule": [
+        "K05.22.01",
+        "K05.22.02",
+        "K05.22.03",
+        "K05.22.04",
+        "K05.22.05"
+      ],
+      "ability": "listening",
+      "minutes": 8,
+      "prompt": "同事想改到几点？",
+      "referenceForEditorOnly": "下午三点",
+      "audioScript": "Can we move the meeting to three this afternoon?",
+      "mediaID": null,
+      "family": "u02.time.dialogue",
+      "variantGroup": "u02.teaching",
+      "evidencePolicy": "demo",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "stepKey": "u02.s02",
+      "objectiveID": "eos2.confirm.meeting",
+      "topicsInModule": [
+        "K01.03.01",
+        "K01.03.02",
+        "K01.03.03",
+        "K01.03.04"
+      ],
+      "ability": "soundRecognition",
+      "minutes": 5,
+      "prompt": "confirm 重音在哪里？",
+      "referenceForEditorOnly": "第二音节",
+      "audioScript": "confirm",
+      "mediaID": null,
+      "family": "u02.request.phrase",
+      "variantGroup": "u02.teaching",
+      "evidencePolicy": "demo",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "stepKey": "u02.s03",
+      "objectiveID": "eos2.confirm.meeting",
+      "topicsInModule": [
+        "K02.06.01",
+        "K02.06.02",
+        "K02.06.03",
+        "K02.06.04"
+      ],
+      "ability": "wordRecognition",
+      "minutes": 7,
+      "prompt": "Could you confirm the time?",
+      "referenceForEditorOnly": "确认",
+      "audioScript": null,
+      "mediaID": null,
+      "family": "u02.request.phrase",
+      "variantGroup": "u02.teaching",
+      "evidencePolicy": "demo",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "stepKey": "u02.s04",
+      "objectiveID": "eos2.confirm.meeting",
+      "topicsInModule": [
+        "K03.13.01",
+        "K03.13.02",
+        "K03.13.03",
+        "K03.13.04",
+        "K03.13.05"
+      ],
+      "ability": "grammar",
+      "minutes": 8,
+      "prompt": "Could you ___ the meeting time?",
+      "referenceForEditorOnly": "confirm",
+      "audioScript": null,
+      "mediaID": null,
+      "family": "u02.request.phrase",
+      "variantGroup": "u02.teaching",
+      "evidencePolicy": "demo",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "stepKey": "u02.s05",
+      "objectiveID": "eos2.confirm.meeting",
+      "topicsInModule": [
+        "K04.18.01",
+        "K04.18.02",
+        "K04.18.03",
+        "K04.18.04",
+        "K04.18.05"
+      ],
+      "ability": "sentenceAssembly",
+      "minutes": 6,
+      "prompt": "请你确认会议时间，好吗？",
+      "referenceForEditorOnly": "Could you confirm the meeting time?",
+      "audioScript": null,
+      "mediaID": null,
+      "family": "u02.request.phrase",
+      "variantGroup": "u02.teaching",
+      "evidencePolicy": "demo",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "stepKey": "u02.s06",
+      "objectiveID": "eos2.confirm.meeting",
+      "topicsInModule": [
+        "K06.27.01",
+        "K06.27.02",
+        "K06.27.03",
+        "K06.27.04"
+      ],
+      "ability": "speaking",
+      "minutes": 8,
+      "prompt": "听一遍，分意群跟读。",
+      "referenceForEditorOnly": "回听自评，不计独立证据",
+      "audioScript": "Could you confirm the meeting time?",
+      "mediaID": null,
+      "family": "u02.request.phrase",
+      "variantGroup": "u02.teaching",
+      "evidencePolicy": "selfCheck",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "stepKey": "u02.s07",
+      "objectiveID": "eos2.confirm.meeting",
+      "topicsInModule": [
+        "K07.32.01",
+        "K07.32.02",
+        "K07.32.03",
+        "K07.32.04"
+      ],
+      "ability": "reading",
+      "minutes": 5,
+      "prompt": "The meeting was at two. It now starts at three.",
+      "referenceForEditorOnly": "推迟一个小时",
+      "audioScript": null,
+      "mediaID": null,
+      "family": "u02.time.dialogue",
+      "variantGroup": "u02.teaching",
+      "evidencePolicy": "demo",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "stepKey": "u02.s08",
+      "objectiveID": "eos2.confirm.meeting",
+      "topicsInModule": [
+        "K08.37.01",
+        "K08.37.02",
+        "K08.37.03",
+        "K08.37.04"
+      ],
+      "ability": "writing",
+      "minutes": 6,
+      "prompt": "请同事确认会议时间。",
+      "referenceForEditorOnly": "意图为请求，包含确认动作及会议时间，自评",
+      "audioScript": null,
+      "mediaID": null,
+      "family": "u02.request.phrase",
+      "variantGroup": "u02.teaching",
+      "evidencePolicy": "selfCheck",
+      "reviewStatus": "needs-review"
+    },
+    {
+      "stepKey": "u02.s09",
+      "objectiveID": "eos2.confirm.meeting",
+      "topicsInModule": [
+        "K09.42.01",
+        "K09.42.02",
+        "K09.42.03",
+        "K09.42.04",
+        "K09.42.05"
+      ],
+      "ability": "intentRecognition",
+      "minutes": 7,
+      "prompt": "同事提出改期，请确认具体时间。",
+      "referenceForEditorOnly": "Sure. Just to confirm, do you mean two today?",
+      "audioScript": "Can we meet at two?",
+      "mediaID": null,
+      "family": "u02.time.dialogue",
+      "variantGroup": "u02.teaching",
+      "evidencePolicy": "demo",
+      "reviewStatus": "needs-review"
+    }
+  ],
+  "transferDraft": {
+    "family": "u02.transfer.support",
+    "variantGroup": "support.slot",
+    "scenario": "support",
+    "audioScript": "Your support call has been moved from half past ten to eleven. Please confirm the new time.",
+    "intentSlots": [
+      "acknowledge",
+      "eleven"
+    ],
+    "status": "unreviewed-do-not-activate"
+  }
+}

@@ -3,12 +3,14 @@ import GRDB
 
 public enum V2PlanError: Error, LocalizedError {
     case invalidBudget(Int)
+    case unknownLesson(String)
     case conflict(String)
     case database(String)
 
     public var errorDescription: String? {
         switch self {
         case .invalidBudget(let minutes): return "不支持的时长档位：\(minutes) 分钟"
+        case .unknownLesson(let lessonID): return "课次未制作：\(lessonID)"
         case .conflict(let detail): return "计划写入冲突：\(detail)"
         case .database(let detail): return "计划无法保存：\(detail)"
         }
@@ -202,17 +204,27 @@ public final class V2Planner {
         var attemptID: String?
     }
 
-    /// 生成或复用当日计划。相同档位与静默设置直接复用既有计划，不重复写入。
-    public func plan(day: String, minutes: Int, quiet: Bool, cannotSpeak: Bool, cannotListen: Bool, catalog: ContentCatalog, now: Date = Date()) throws -> V2Plan {
-        guard V2Planner.budgets.contains(minutes), curriculum.supportedBudgets.contains(minutes) else {
+    /// 生成或复用当日计划。相同课次、档位与静默设置直接复用既有计划，不重复写入。
+    public func plan(day: String, minutes: Int, quiet: Bool, cannotSpeak: Bool, cannotListen: Bool, catalog: ContentCatalog, lessonID: String? = nil, now: Date = Date()) throws -> V2Plan {
+        let selected: V2Lesson
+        if let lessonID {
+            guard let found = curriculum.lesson(id: lessonID) else { throw V2PlanError.unknownLesson(lessonID) }
+            selected = found
+        } else {
+            selected = curriculum.lesson
+        }
+        guard V2Planner.budgets.contains(minutes), curriculum.supportedBudgets(forLessonID: selected.lessonID).contains(minutes) else {
             throw V2PlanError.invalidBudget(minutes)
         }
-        let rules = "\(Self.rulesVersion)|speak=\(cannotSpeak ? 1 : 0)|listen=\(cannotListen ? 1 : 0)"
+        var rules = "\(Self.rulesVersion)|speak=\(cannotSpeak ? 1 : 0)|listen=\(cannotListen ? 1 : 0)"
+        if selected.lessonID != curriculum.lesson.lessonID {
+            rules += "|lesson=\(selected.lessonID)"
+        }
         if let existing = activePlan(day: day), existing.minutes == minutes, existing.quiet == quiet, existing.rulesVersion == rules {
             return existing
         }
         let previous = activePlan(day: day)
-        let candidates = buildCandidates(day: day, minutes: minutes, quiet: quiet, cannotSpeak: cannotSpeak, cannotListen: cannotListen, catalog: catalog, previous: previous)
+        let candidates = buildCandidates(day: day, minutes: minutes, quiet: quiet, cannotSpeak: cannotSpeak, cannotListen: cannotListen, catalog: catalog, previous: previous, lesson: selected)
         for attempt in 0..<2 {
             do {
                 return try write(day: day, minutes: minutes, quiet: quiet, candidates: candidates, previous: previous, rules: rules, now: now)
@@ -225,7 +237,7 @@ public final class V2Planner {
         throw V2PlanError.conflict("无法生成当日计划")
     }
 
-    private func buildCandidates(day: String, minutes: Int, quiet: Bool, cannotSpeak: Bool, cannotListen: Bool, catalog: ContentCatalog, previous: V2Plan?) -> [Candidate] {
+    private func buildCandidates(day: String, minutes: Int, quiet: Bool, cannotSpeak: Bool, cannotListen: Bool, catalog: ContentCatalog, previous: V2Plan?, lesson: V2Lesson) -> [Candidate] {
         let budgetSeconds = minutes * 60
         let v2Version = curriculum.manifest.contentVersionId
         let catalogVersion = catalog.versionSignature.isEmpty ? "none" : catalog.versionSignature
@@ -294,7 +306,7 @@ public final class V2Planner {
 
         // 3) 课内步骤：按清单档位与课序，未安装、权限不可用与答案已暴露的步骤被过滤。
         var deferredOriginals: [Candidate] = []
-        for step in curriculum.steps(forBudget: minutes) {
+        for step in curriculum.steps(forBudget: minutes, lessonID: lesson.lessonID) {
             guard !usedSourceIDs.contains(step.stepKey), catalog.question(id: step.questionID) != nil else { continue }
             if quiet || cannotSpeak, step.interaction == "speaking" {
                 if let substitute = curriculum.silentSubstitute(for: step.stepKey), available(substitute),
@@ -339,7 +351,7 @@ public final class V2Planner {
 
         // 4) 剩余时间用补充练习补足，按薄弱能力优先，其余保持清单顺序。
         let weak = weakAbilities()
-        let supplements = curriculum.supplementarySteps
+        let supplements = curriculum.supplementarySteps(of: lesson.lessonID)
             .filter { step in
                 guard available(step) else { return false }
                 if (quiet || cannotSpeak) && step.interaction == "speaking" { return false }

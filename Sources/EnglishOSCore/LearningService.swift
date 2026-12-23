@@ -666,19 +666,11 @@ public final class LearningService {
     }
 
     public func noteBody(refKind: String, refId: String) -> String {
-        (try? userDB.queue.read { db in
-            try String.fetchOne(db, sql: "SELECT body FROM note WHERE ref_kind = ? AND ref_id = ? ORDER BY id DESC LIMIT 1", arguments: [refKind, refId])
-        }) ?? ""
+        NoteService(userDB: userDB).body(refKind: refKind, refID: refId)
     }
 
     public func saveNote(refKind: String, refId: String, body: String, now: Date = Date()) {
-        try? userDB.queue.write { db in
-            if let existing = try Int64.fetchOne(db, sql: "SELECT id FROM note WHERE ref_kind = ? AND ref_id = ? ORDER BY id DESC LIMIT 1", arguments: [refKind, refId]) {
-                try db.execute(sql: "UPDATE note SET body = ?, updated_at = ? WHERE id = ?", arguments: [body, now.timeIntervalSince1970, existing])
-            } else {
-                try db.execute(sql: "INSERT INTO note(ref_kind, ref_id, body, created_at, updated_at) VALUES (?,?,?,?,?)", arguments: [refKind, refId, body, now.timeIntervalSince1970, now.timeIntervalSince1970])
-            }
-        }
+        _ = try? NoteService(userDB: userDB).save(refKind: refKind, refID: refId, body: body, now: now)
     }
 
     // MARK: - Records queries

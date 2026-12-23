@@ -1,6 +1,6 @@
 # EnglishOS 2.0 · 交接进度
 
-2026-12-22　根据交互稿完成 2.0 原生界面与流程调整，生成并安装本机正式版 2.0.0（2）。旧应用和学习档案已备份，原学习库通过应用既有迁移升级，不分发个人资料。任务状态见 [Backlog.csv](Backlog.csv)，实测记录见 [Test-Report.md](Test-Report.md)，遗留项见 [Pending-Issues.md](Pending-Issues.md)。
+2026-12-23　统一学习笔记与课程教材继续完善：新增统一笔记核心、学习中心管理及各学习页面入口，复用现有 `note` 表且不新增迁移；U01、U03–U08 七个单元补齐编辑预览课次，与 U02 一起组成八课 120 步多课次预览包。此前已完成按交互稿重做 2.0 原生界面并发布本机正式版 2.0.0（3），旧应用与整份学习档案均已备份，真实库启动核对通过。任务状态见 [Backlog.csv](Backlog.csv)，实测记录见 [Test-Report.md](Test-Report.md)，遗留项见 [Pending-Issues.md](Pending-Issues.md)。
 
 ## 按交互稿重做
 
@@ -30,11 +30,38 @@
 - M1-03：活动课包按实际代次刷新课程状态和教师目录。同一隔离进程把缺示范音的预览包从第 1 代修复为同版本第 2 代，首页告警清除，未审校限制、计划、草稿和成绩原样保留。
 - M6-02／M6-03：5,000 词和 360 天合成历史下，词库查词 p95 16.469 ms，今日计划重排 161.629 ms；全量原生隔离档案修复后物理内存峰值读数 219.1M。全量核心 120 项通过，端到端启动和实际起播待测。详见 [测试报告](Test-Report.md)。
 
+## 课程教材继续完善（2026-12-23）
+
+- 教材：新增 [v2_preview_content.py](../../../Tools/v2_preview_content.py)，为 U01、U03–U08 各制作 15 步编辑预览（9 核心 + 1 静默替代 + 5 补充），连同 U02 共 8 课 120 步。每课含 4 个知识点、听辨/阅读/写作/口语步骤、换题与静默替代；全部保持 `status=editorial-preview`、`reviewStatus=needs-review`、`evidencePolicy` 仅 `demo`/`selfCheck`，`formal=0`，只作练习。
+- 课包：`Tools/build_v2_preview_pack.py` 改为多课次生成，预览课包升至 `0.2.0`，内容版本仍保留 `cv.eos2.preview.0.1.0`，不清空 U02 草稿或断点；清单 schema 为 `englishos.v2-preview/2`，`lessons` 顺序 `[U02, U01, U03…U08]`，U02 保持 `lessons[0]` 且 `allSteps` 前 15 项顺序不变。
+- 核心：`V2Curriculum` 支持多课次加载、按单元取课、四档预算取步与合并换题/静默映射；`V2Planner` 增加 `lessonID` 参数与 `unknownLesson` 错误，非默认课 rules 追加 `|lesson=`，同日切换课次归档旧计划并递增 revision，默认 U02 规则串保持原样。
+- 界面：`AppStore` 新增 `v2LessonID` 与 `v2_lesson` 偏好；今日页、课程详情/单元页、专项训练、学习中心与教师页按当前课次动态显示步骤、表达与入口。经典 5,000 词库与原有导航未改动。
+- 验证：核心 125 项 0 失败 0 跳过（147.9 秒）；`--check` 清单一致；迁移脚本 PASS；原型 46 项 PASS；未签名 arm64 Release 构建成功。本轮新增多课次界面尝试用隔离 QA 副本走查，但副本进程停在 `dyld_start` 后被 launchd 终止，未完成逐页走查，详见 [测试报告](Test-Report.md)。
+
+## 统一学习笔记（2026-12-23）
+
+- 设计：新增 [统一学习笔记设计](Notes-Design.md)，明确五种 `NoteKind`（`word`、`word_meaning`、`v2_lesson`、`v2_step`、`v2_expression`）的入口、`ref_id`、存储复用到页面验证口径；不包含语音、图片、云同步或分享，不向 AI 或成绩表写入。
+- 核心：新增 `Sources/EnglishOSCore/NoteService.swift` 并在 `EnglishOSEngine` 暴露 `notes`；统一逻辑唯一键 `(ref_kind, ref_id)`，规范化 CRLF/CR 与首尾空白、保留内部换行，2,000 字上限，空白保存等同删除，更新保留 `created_at`，读取/列表跳过空白旧行并去重，保留未知旧类型，删除幂等，非法目标拒绝。`LearningService` 与 `VocabularyService` 原笔记 API 签名保留并委托新服务。
+- 数据：完全复用 v1 的 `note` 表与既有备份/恢复/清空表清单，`UserDatabase.currentSchemaVersion` 保持 5；笔记写入不调用 AI、不联网，也不写 `learning_record`、`knowledge_mastery`、`eos2_*`、`review_task`。
+- 界面：新增 `App/V2Notes.swift`（统一目标/列表模型、编辑弹窗、内联摘要与应用内删除确认卡片 `V2NoteDeleteConfirmCard`）与 `App/Theme.swift` 的 `DangerButtonStyle`；`AppStore` 增加 `v2Notes`、`v2NoteEditor`、`v2NoteSearch`、`v2NoteFilter`，在 2.0 加载、进入今日/课程/步骤/练习、学习中心刷新与数据重置时维护。今日表达、课程详情和 2.0 步骤页接入摘要/编辑入口；2.0 离线词库保留自动保存，增加字数统计、2,000 字拦截与空白清除提示；学习中心「笔记」升级为搜索、类型筛选、类型徽标、解析标题/副标题/正文、更新时间、编辑与删除确认（遮罩确认卡片），未知旧类型只读保留；收藏计数改用统一笔记数。
+- 经典兼容：经典词典与经典单词模块保留原输入与保存逻辑，底层改走统一保存，超限或失败不再假提示成功，清空正文提示“笔记已清除”；经典生词本「我的笔记」计数与经典词卡笔记输入区沿用统一服务。
+- 验证：新增 `Tests/EnglishOSCoreTests/NoteTests.swift` 8 项通过（复跑 8/8、0 失败、1.667 秒）；全量核心 133 项 0 失败（4 项外部词包环境跳过）；预览清单 `--check`、迁移脚本与原型 46 项通过；最新改动后的未签名 arm64 Release 构建成功（exit=0，仅证明编译）。改用 `xcodebuild` Debug 覆盖 `PRODUCT_BUNDLE_IDENTIFIER=com.xuexin.EnglishOS.notesqa26` 的唯一 bundle id 沙盒 QA 副本完成笔记界面走查：今日表达/课程/步骤、2.0 离线词库自动保存与超限清空、学习中心重启保留/搜索/筛选/编辑/删除确认、旧类型只读、经典词典与生词本词卡笔记均通过；期间发现系统 `.confirmationDialog` 在走查工具中不可访问，替换为应用内确认卡片并重建副本复测通过。明细与未覆盖边界见 [测试报告](Test-Report.md)。该阶段未发布、未覆盖已安装应用；随后随 2.0.0（3）正式版完成打包、替换与启动核对，见下节。
+
+## 正式版 2.0.0（3）发布（2026-12-23）
+
+- 版本：`App/Info.plist` 的 `CFBundleShortVersionString` 保持 `2.0.0`、`CFBundleVersion` 由 2 升至 3；`PackManager.clientVersion` 保持 `2.0.0` 以兼容课包与备份版本比较；`README.md` 与 [Notes-Design.md](Notes-Design.md) 同步为 2.0.0（3），schema 保持 5。
+- 构建与产物：arm64 Release `xcodebuild` 返回 `BUILD SUCCEEDED`（exit=0）；默认 ad-hoc 与 hardened runtime，entitlements 保留沙盒、联网客户端、用户选择文件读写与麦克风权限，无 `get-task-allow`；`codesign --verify --deep --strict` 通过。安装包 `build/EnglishOS-2.0.0.zip` 与 `~/Downloads/EnglishOS-2.0.0.zip` 同为 47,583,106 字节，SHA-256 `0547229949ae3d79c2963c6ea837f794439c43e1bb24e77823af5e3d4171c6de`，`unzip -tq` 无错误；两者均为忽略文件，不进入 Git。
+- 验证：补齐两个课包目录后全量核心 133 项 0 失败 0 跳过（176.052 秒）；`Tools/build_v2_preview_pack.py --check` 清单一致、`migration-test.py` PASS（33 张旧表）、`prototype-test.cjs` 46 项 PASS；`NoteTests` 8/8。
+- 备份与真实库核对：替换前将旧应用、整份学习档案与旧安装包备份至 `~/Library/Application Support/EnglishOS-2.0.0-b2-rollback.L5UJsi/`（含 `before.sqlite` 快照）。启动正式版后真实库 `integrity_check=ok`，schema 迁移记录保持 5 条；`learning_record=3` 与 `user_word=74` 和备份逐行 diff 一致，`vocabulary_plan_item=60`、`note=0`、`favorite=0`、`review_task=0`、`eos2_resume=0` 保持；内置 `EOS2-PREVIEW` 由 0.1.0 第 1 代升级为 0.2.0 第 2 代 active；`eos2_plan` 由 2 行变 3 行，旧 `eos2.2026-12-23.r1` 归档并生成 `r2`（rules 由 `eos2.plan/1` 升为 `eos2.plan/2`），属正常升级。新首页显示今日学习与“记笔记”入口，设置页可达。
+- 边界：本机 ad-hoc 正式版，未做 Developer ID 公证或商店发布；真实库只做启动与只读核对，未执行笔记写入或破坏性操作；多课次界面人工走查、教材审校、真人试学等仍未完成，见 [Pending-Issues.md](Pending-Issues.md)。
+
 ## 尚未完成
 
-- U02 未审校，仍全是练习；其他七个单元只有大纲，正式检查题、许可复核和审校尚未完成。
+- 八个单元（U01–U08）均已有编辑预览课次，但全部未审校，仍全是练习；正式检查题、许可复核、盲听/变体审校和正式口语写作诊断尚未完成。
+- 多课次切换与动态页面的隔离原生客户端人工走查未完成（本轮统一笔记走查已跑通唯一 bundle id 的 QA 副本，但未覆盖多课次路径）；既有截图和界面走查记录来自 U02 单课次版本。
+- 统一学习笔记已完成核心测试、编译、隔离界面走查与本机正式版启动核对；未覆盖 VoiceOver、备份导出/恢复/清空界面操作、写入失败注入界面、经典自定义 `word` 词条笔记 UI、真实库笔记写入与破坏性操作，以及 Developer ID 签名公证/商店分发；界面走查只覆盖 [测试报告](Test-Report.md) 中记录的路径。
 - 麦克风授权、拒绝、录音回放与设备打断，VoiceOver、真实模型服务和真人试学未验证。
-- 本轮仅交付代码和文档，未发布新版应用、未替换已安装应用，也未修改真实学习档案。
+- 已发布本机正式版 2.0.0（3）并替换启动，未做 Developer ID 公证或商店发布；真实学习库仅在备份后做启动与只读核对，未执行破坏性操作，迁移演练仍在隔离档案。
 
 ## 复验命令
 
@@ -45,6 +72,7 @@ export ENGLISHOS_PACK_DIR="$PWD/Tools/out/handoff-5000/base"
 swift test --package-path .
 
 # 结构与原型预演
+python3 Tools/build_v2_preview_pack.py --check
 python3 Docs/v2.0.0/Overview/migration-test.py Sources/EnglishOSCore/UserDatabase.swift
 node Docs/v2.0.0/Overview/prototype-test.cjs
 
@@ -64,7 +92,7 @@ xcodebuild -project EnglishOS.xcodeproj -scheme EnglishOS -configuration Release
 
 | 原问题 | 承接任务 | 本轮结果 |
 |---|---|---|
-| Q1、Q8 真实库升级与签名 | M0-03、M6-01、M6-03 | 仅在隔离档案演练；真实库替换、正式签名和分发不在授权内 |
+| Q1、Q8 真实库升级与签名 | M0-03、M6-01、M6-03 | 迁移与破坏性演练仍在隔离档案；本机正式版 2.0.0（3）已备份后替换启动并核对真实库数据，未做 Developer ID 公证或商店分发 |
 | Q2 断网实播 | M3-02、M6-02 | 断网零外发已实测；实际听审与设备打断未测 |
 | Q3、Q9 教材审校 | M1-02、M3-01、M5-03 | 内容保持编辑预览与未审校标记，未自动发布 |
 | Q4 首启激活 | M1-05、M6-02 | 已改为后台构造与可见准备态，实测首窗可响应 |

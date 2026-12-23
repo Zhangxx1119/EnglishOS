@@ -1,8 +1,76 @@
 # EnglishOS 2.0 · 测试与验收报告
 
-2026-12-22 · 正式版后的本地续作以 `60265ec` 为基线；下方正式版与首轮章节仅保留历史，不作为本轮证据。
+2026-12-23 · 当前工作区包含「统一学习笔记」与「八课多课次编辑预览」两轮续作，并已构建、替换本机正式版 2.0.0（3）；各轮验证范围分别记录，以 `60265ec` 为基线的正式版后隔离验收与更早章节仅保留历史，不作为这两轮新增界面的走查证据。
 
-## 正式版后的隔离验收
+## 正式版 2.0.0（3）发布验证（2026-12-23）
+
+| 验收项 | 操作与输入 | 实测结果 | 结果 |
+|---|---|---|---|
+| 全量核心回归 | 补齐 `ENGLISHOS_5000_DIR` 与 `ENGLISHOS_PACK_DIR` 后 `swift test --package-path .` | 执行 133 项，0 失败、0 跳过，耗时 176.052 秒；含 `NoteTests` 8 项，既有测试全部保留 | 通过 |
+| 清单、迁移与原型 | `python3 Tools/build_v2_preview_pack.py --check`、`migration-test.py`、`node Docs/v2.0.0/Overview/prototype-test.cjs` | 预览清单与源一致；迁移脚本 PASS（33 张旧表）；原型 46 项 PASS（原型不替代原生实测） | 通过 |
+| 正式版构建与签名 | arm64 Release `xcodebuild`（默认签名、`DerivedData`） | `BUILD SUCCEEDED`（exit=0）；`Info.plist` 为 2.0.0（3）、bundle id `com.xuexin.EnglishOS`；`codesign --verify --deep --strict` 通过，`codesign -dv` 为 `flags=0x10002(adhoc,runtime)`；entitlements 含 `app-sandbox`、`network.client`、`files.user-selected.read-write`、`device.audio-input`，无 `get-task-allow`；内嵌 `V2Preview.eospack` SHA-256 `84a0eb8146a3af29e5abfd88a92710951aae516f2ce3a555443071b53cc3066b` 与源一致，manifest `englishos.v2-preview/2`、0.2.0、8 课 | 通过 |
+| 安装包完整性 | `build/EnglishOS-2.0.0.zip` 与 `~/Downloads/EnglishOS-2.0.0.zip`；`unzip -tq` | 两份均为 47,583,106 字节，SHA-256 均为 `0547229949ae3d79c2963c6ea837f794439c43e1bb24e77823af5e3d4171c6de`；`unzip -tq` 无错误 | 通过 |
+| 升级前备份 | 备份旧应用、整份学习档案与旧安装包 | 位于 `~/Library/Application Support/EnglishOS-2.0.0-b2-rollback.L5UJsi/`；含 `EnglishOS.app`、`LearningProfile/`、`EnglishOS-2.0.0-b2.zip` 与 `before.sqlite` 快照，备份前完整性 `ok` | 通过 |
+| 正式版启动与真实库核对 | `open DerivedData/Build/Products/Release/EnglishOS.app` 后核对界面与真实库 | 进程运行无崩溃日志；界面显示新首页今日学习与“记笔记”入口，设置页可达；真实库 `integrity_check=ok`，schema 迁移记录 5 条；`learning_record=3`、`user_word=74` 与备份逐行 diff 一致；`vocabulary_plan_item=60`、`note=0`、`favorite=0`、`review_task=0`、`eos2_resume=0` 保持；内置 `EOS2-PREVIEW` 由 0.1.0 第 1 代升级为 0.2.0 第 2 代 active；`eos2_plan` 由 2 行变 3 行，旧 `eos2.2026-12-23.r1` 归档并生成 `r2`（rules 由 `eos2.plan/1` 升为 `eos2.plan/2`），属正常升级 | 通过（仅启动与只读核对） |
+
+未覆盖边界：本机为 ad-hoc 正式版，未做 Developer ID 公证或商店发布；真实学习库未执行笔记写入或破坏性操作；未覆盖项见下文各轮清单。破坏性测试与迁移演练仍只在隔离档案进行。
+
+## 统一学习笔记（2026-12-23）
+
+本轮新增统一笔记能力，复用现有 `note` 表，未新增数据库迁移，schema 仍为 5；该轮开发阶段应用版本仍为 2.0.0（2），未发布、未覆盖已安装应用或真实学习库，随后随 2.0.0（3）正式版发布（见上节）。核心测试使用临时目录，界面走查使用唯一 bundle id 的隔离沙盒 QA 容器。
+
+| 验收项 | 操作与输入 | 实测结果 | 结果 |
+|---|---|---|---|
+| 统一笔记核心 | `swift test --package-path . --filter NoteTests` | 8 项全部通过、0 失败，耗时 1.289 秒（2026-12-23 复跑 8/8、0 失败、1.667 秒）：五种 `NoteKind` 保存/更新/读取/排序、规范化与 2,000 字边界、空白删除、重复行去重与清理、未知旧类型保留、删除幂等、非法目标拒绝、旧 API 委托、schema 5 与备份/恢复/清空 | 通过 |
+| 旧数据兼容 | 直接写入同目标重复行、空白旧行与 `custom_legacy` 旧类型 | 读取按 `updated_at DESC, id DESC` 跳过空白并去重；保存时压缩为单行并保留最新行 `created_at`；未知旧类型列表可读、搜索命中、删除后不可见 | 通过 |
+| 数据边界 | 写入课程、步骤、今日表达、词义四类笔记后核对表计数 | `note` 外，`learning_record`、`knowledge_mastery`、`eos2_plan`、`eos2_step`、`review_task` 计数均为 0；schema 版本仍为 5 | 通过 |
+| 备份与清空 | 导出备份、修改笔记后恢复、再清空个人数据 | 备份清单 `favoritesAndNotes == 4`；恢复后四类笔记逐一读回原正文；清空后 `note` 为 0 且 schema 仍为 5 | 通过 |
+| 全量核心回归 | `swift test --package-path .` | 执行 133 项，0 失败、4 项因外部词包目录环境跳过（该阶段未设两个课包目录；最终发布复验补齐后 0 跳过），耗时 103.170 秒；既有 125 项全部保留 | 通过（4 项环境跳过） |
+| 清单、迁移与原型 | `python3 Tools/build_v2_preview_pack.py --check`、`migration-test.py`、`node prototype-test.cjs` | 预览清单与源一致；迁移脚本 PASS（33 张旧表）；原型 46 项断言 PASS（原型不替代原生实测） | 通过 |
+| 客户端编译 | 最新改动后未签名 arm64 Release `xcodebuild` | `BUILD SUCCEEDED`（exit=0），生成 arm64 Release 应用；仅证明编译，不证明界面交互 | 通过（编译范围） |
+| 笔记隔离界面走查 | 构建唯一 bundle id 的隔离沙盒 QA 副本，走查各笔记入口、弹窗、词库、学习中心、经典词典/生词本词卡与旧类型（明细见下） | 下列走查项全部通过；走查发现系统 `.confirmationDialog` 不可访问，替换为应用内确认卡片并重建副本复测通过 | 通过 |
+
+### 隔离界面走查（2026-12-23）
+
+隔离方式：`xcodebuild -project EnglishOS.xcodeproj -scheme EnglishOS -configuration Debug -derivedDataPath /tmp/eos-notes-qa-derived -destination 'platform=macOS,arch=arm64' ARCHS=arm64 -disableAutomaticPackageResolution -skipPackageUpdates PRODUCT_BUNDLE_IDENTIFIER=com.xuexin.EnglishOS.notesqa26 build`，启动唯一 bundle id 的沙盒 QA 副本；数据仅落 `~/Library/Containers/com.xuexin.EnglishOS.notesqa26/Data/Library/Application Support/EnglishOS/database/english_user.db`。未使用真实凭据，未触碰正式应用与真实学习库。
+
+| 验收项 | 操作与输入 | 实测结果 | 结果 |
+|---|---|---|---|
+| 今日表达笔记 | 打开今日表达笔记弹窗，保存 51 字多行正文；重开弹窗；输入 2,001 字；取消 | 保存后 toast “笔记已保存到本机”，卡片显示行内摘要与“编辑笔记”；重开正文回填；2,001 字显示 `2,001 / 2,000 字` 且保存按钮不可用；取消后原正文保留 | 通过 |
+| 课程详情笔记 | 课程详情点“记本课笔记”，保存“本课要练会听时间变化。”，从摘要点“编辑笔记” | 保存后课程头部显示摘要与“编辑笔记”，重开回填；隔离库 `note` 为 `v2_lesson eos2.work.u02.l01` | 通过 |
+| 步骤页笔记 | 步骤工具栏“记笔记”保存两行“这题关键是听清下午三点。\n别和上午混淆。” | 工具栏变为“编辑笔记”，题卡上方显示摘要；数据库 `v2_step` 行正文与输入一致 | 通过 |
+| 2.0 离线词库自动保存 | 为 `confirm` 输入“confirm 是确认，要注意后面接时间。”；切到 `payment` 再切回；对 `confirm` 输入 2,001 字；清空后为 `payment` 保存“payment 相关：付款、款项。” | `confirm` 自动保存为 `word_meaning m.confirm.1`；`payment` 初始为空，切回 `confirm` 自动回填；超限时显示“笔记最多 2000 字，当前 2001 字，本次修改未保存。”，原正文与数据库不变；清空后数据库行删除；`payment` 保存为 `m.v0180.1` | 通过 |
+| 学习中心检索与筛选 | 重启 QA 应用进入学习中心笔记页；搜索“付款”、搜索“不存在zz”；筛选“步骤” | 重启后 4 条笔记保留；搜索“付款”显示 1 条并提示“共 4 条笔记 · 显示 1 条”；无结果显示“没有匹配的笔记。换个关键字或类型筛选试试。”；筛选“步骤”显示 1 条 | 通过 |
+| 学习中心编辑与删除确认 | 将步骤笔记改为“这题关键是听清下午三点，不是上午。”并保存；点“删除”后在确认卡片点“取消”；再次删除并确认 | 编辑保存成功并刷新时间；确认卡片显示“删除这条笔记？”标题、目标副标题及“删除后无法恢复，但不会影响学习记录与成绩。”，取消后仍为 4 条；确认后 toast “笔记已删除”、计数变 3、步骤条目消失 | 通过 |
+| 编辑弹窗内删除 | 打开课程笔记弹窗点“删除笔记”，确认卡片点“取消” | 显示自定义确认卡片；取消后回到编辑表单，原正文 11/2,000 保留 | 通过 |
+| 旧类型只读保留 | 向 QA 库插入 `('custom_legacy','legacy.ref-1','旧版自定义类型笔记，只读保留。',...)`，刷新学习中心 | 显示标题 `legacy.ref-1`、徽标“其他”、raw kind `custom_legacy` 与正文；提示“旧版其他类型笔记 · 只读保留”，无编辑/删除按钮 | 通过 |
+| 今日表达弹窗内删除 | 从今日表达摘要进入编辑，点“删除笔记”并确认 | toast “笔记已删除”，弹窗关闭，行内摘要消失，按钮恢复“记笔记” | 通过 |
+| 经典词典笔记 | 在“完整词典与待查清单”搜索 `check`，保存 `check logs: inspect and verify`；清空后保存 | 保存写入 `word_meaning m.check.1`；清空保存后数据库行删除 | 通过 |
+| 经典生词本与词卡笔记 | 打开“生词本”，核对“我的笔记（1）payment · 付款”并点“查看词卡”；追加 `confirm payment。` 保存；清空保存 | 词卡回填原义项笔记；保存后 `word_meaning m.v0180.1` 更新为 `payment 相关：付款、款项。  confirm payment。`；清空保存后数据库行删除，生词本显示“我的笔记（0）” | 通过 |
+
+走查发现与修复：
+- 系统 `.confirmationDialog` 在当前 macOS 的走查工具中报 `Accessibility is unavailable for the target window`，窗口截图纯白（260×139、全白），Esc 可关闭但 Return/Tab/方向键均无法执行取消或删除。改为应用内 `V2NoteDeleteConfirmCard`（`App/V2Notes.swift`）与 `DangerButtonStyle`（`App/Theme.swift`），学习中心用遮罩卡片（`App/V2CenterView.swift`）；重新构建 QA Debug 副本后取消、确认删除和编辑弹窗内删除均复测通过。
+- 走查环境备注：手动 ad-hoc 重签副本仍被 `amfid` 以 `Code=-423` 拒绝，故改用上述 xcodebuild 覆盖 bundle id 的 Debug 沙盒副本（不绕过系统限制）。期间一次 `paste` 误用系统旧剪贴板，仅向 QA 隔离库临时写入文本，立即用 `setValue` 更正并核对 SQLite 与界面，之后改用 `setValue`/`typeText`；一次按显示名定位窗口误拉起已安装正式应用，立即退出且未在其中操作任何内容。收尾已退出 QA 进程，删除 QA 派生目录、临时日志与容器内数据（容器仅余系统保护的 containermanagerd 元数据空目录）。
+
+未覆盖边界：VoiceOver；备份导出/恢复/清空界面操作（仅核心测试覆盖）；写入失败注入的界面展示；经典自定义 `word` 词条笔记 UI；真实库笔记写入与破坏性操作；Developer ID 签名公证/商店分发（本机 ad-hoc 正式版 2.0.0（3）已构建启动并只读核对真实库数据）。界面走查只证明上述页面与路径，不等同全量可访问性或发布验收。
+
+## 多课次编辑预览（2026-12-23）
+
+本轮只扩展编辑预览教材与多课次核心/界面接入；该轮开发阶段应用版本仍为 2.0.0（2），未新增数据库迁移，验证全部使用临时目录或隔离档案；随后随 2.0.0（3）正式版发布（见上节），多课次界面仍未逐页人工走查，未修改真实学习库。
+
+| 验收项 | 操作与输入 | 实测结果 | 结果 |
+|---|---|---|---|
+| 清单与课包 | `python3 Tools/build_v2_preview_pack.py --check` | 预览清单与源一致；生成 8 课 120 步、课包 `0.2.0`、清单 schema `englishos.v2-preview/2`；内容版本保持 `cv.eos2.preview.0.1.0` | 通过 |
+| 结构与预算映射 | 全量核心测试中的清单校验 | 每课 15 步（9 核心 + `r01` 静默替代 + 5 补充）；四档预算 5/15/30/60 分钟对应 1/2/4/9 步；U02 保留 `lessons[0]` 与 `allSteps` 前 15 顺序；所有题已安装，校验无问题 | 通过 |
+| 旧清单兼容 | 将现有清单改为 schema `/1`、移除 `lessons` 与新增单元 `lessonID` 后解析 | 仍识别单课 U02 15 步、预算与替代映射，U03 无课；原有 U02 行为不变 | 通过 |
+| 多课次排课 | 逐课在独立日期以 60 分钟生成计划，并测试未知课次、同日切换与 U03 静默/换题 | 各课队列与步骤前缀一致；默认课 rules 保持原串，其他课追加 `|lesson=`；`eos2.work.u99.l01` 抛 `unknownLesson`；同日切换归档旧计划、revision 递增，切回恢复；U03 30 分钟静默生成 `u03.r01` 且 `u03.s06` 延后，曝光后次日换为 `u03.x04` | 通过 |
+| 正式成绩边界 | U01 60 分钟 9 步全部作答提交 | 9 条作答均为练习，`isFormal=false`，自评步骤 `.notEvaluated`，`formalRecords` 为空，`allMasteryRows` 为空，未生成下一步或正式掌握 | 通过 |
+| 完整核心回归 | 全量词包目录下 `swift test --package-path .` | 执行 125 项，0 失败、0 跳过，耗时 147.9 秒；既有 120 项全部保留 | 通过 |
+| 迁移与原型 | `migration-test.py` 与 `prototype-test.cjs` | 迁移脚本 PASS；原型 46 项断言 PASS（原型不替代原生实测） | 通过 |
+| 客户端编译 | 未签名 arm64 Release `xcodebuild` | `BUILD SUCCEEDED`；仅证明编译，不证明界面交互 | 通过（编译范围） |
+| 多课次隔离界面走查 | 尝试创建唯一 bundle id 的隔离 QA 副本并以独立数据根启动 | 未完成：副本进程停在 `dyld_start` 后被 launchd 终止，未出现窗口或可访问性树；今日页、课程详情、专项训练、学习中心与教师页的课次切换及返回导航未做逐页人工验证。未触碰真实应用、真实学习库或凭据 | 未运行（启动受阻） |
+
+## 正式版后的隔离验收（2026-12-22，历史）
 
 隔离 Release 保持原生 SwiftUI/AppKit，使用与生产不同的 bundle id 和沙盒；签名内不含联网、麦克风权限。用 `lsof` 确认 QA 只打开自己的 `english_user.db`，未见联网套接字；未启动、替换或查询真实档案和密钥。
 

@@ -13,6 +13,7 @@ struct V2DictionaryView: View {
     @State private var showFullDictionary = false
     @State private var showMeaning = false
     @State private var note = ""
+    @State private var noteError: String?
     @State private var favorite = false
 
     var body: some View {
@@ -65,6 +66,7 @@ struct V2DictionaryView: View {
             }.frame(minWidth: 770, minHeight: 570)
         }
         .onAppear { query = store.lookupQuery; search() }
+        .onDisappear { store.refreshV2Notes() }
     }
 
     @ViewBuilder private var detail: some View {
@@ -93,9 +95,25 @@ struct V2DictionaryView: View {
                 Divider()
                 Text("我的笔记").font(Theme.smallFont)
                 TextEditor(text: Binding(get: { note }, set: { value in
+                    guard value.count <= NoteService.maxBodyLength else {
+                        noteError = "笔记最多 \(NoteService.maxBodyLength) 字，当前 \(value.count) 字，本次修改未保存。"
+                        return
+                    }
                     note = value
-                    store.engine.vocabulary.saveNote(meaningId: meaningID ?? candidate.primaryMeaningId, body: value)
-                })).font(Theme.smallFont).scrollContentBackground(.hidden).frame(height: 85).padding(10).background(Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 10))
+                    noteError = store.saveNote(kind: .wordMeaning, refID: meaningID ?? candidate.primaryMeaningId, body: value, refreshList: false, toast: false)
+                }))
+                .font(Theme.smallFont).scrollContentBackground(.hidden).frame(height: 85).padding(10).background(Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(noteError == nil ? Theme.border : Theme.danger, lineWidth: 1))
+                .accessibilityIdentifier("v2.dictionary.note")
+                HStack(alignment: .firstTextBaseline) {
+                    if let noteError {
+                        Text(noteError).font(Theme.captionFont).foregroundStyle(Theme.danger)
+                    } else {
+                        Text("笔记只保存在本机，自动保存；清空后会自动删除。").font(Theme.captionFont).foregroundStyle(Theme.textTertiary)
+                    }
+                    Spacer(minLength: 8)
+                    Text("\(note.count) / \(NoteService.maxBodyLength)").font(Theme.captionFont).foregroundStyle(note.count > NoteService.maxBodyLength ? Theme.danger : Theme.textTertiary)
+                }
                 Button(showMeaning ? "词义自测" : "显示词义") { showMeaning.toggle() }.buttonStyle(PrimaryButtonStyle())
             }.frame(maxWidth: .infinity, alignment: .leading).cardStyle(padding: 24)
         } else {
@@ -123,7 +141,8 @@ struct V2DictionaryView: View {
 
     private func selectMeaning(_ id: String) {
         meaningID = id
-        note = store.engine.vocabulary.noteBody(meaningId: id)
+        note = store.noteBody(kind: .wordMeaning, refID: id)
+        noteError = nil
         favorite = store.engine.vocabulary.isFavoriteMeaning(id)
     }
 

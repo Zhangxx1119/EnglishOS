@@ -471,6 +471,7 @@ final class AppStore: ObservableObject {
     @Published var v2Phase: V2Phase = .idle
     @Published var v2Warnings: [String] = []
     @Published var v2Plan: V2Plan?
+    @Published var v2LessonID: String = "eos2.work.u02.l01"
     @Published var v2Budget: Int = 60
     @Published var v2ShowBudget = false
     @Published var v2ShowQuick = false
@@ -503,6 +504,10 @@ final class AppStore: ObservableObject {
     @Published var v2BrowseLevel = "A1"
     @Published var v2MapModuleID = "K01"
     @Published var v2Exposures: [V2ExposureRow] = []
+    @Published var v2Notes: [V2NoteItem] = []
+    @Published var v2NoteEditor: V2NoteTarget?
+    @Published var v2NoteSearch: String = ""
+    @Published var v2NoteFilter: V2NoteFilter = .all
     @Published var v2: V2Services?
 
     // MARK: Clock internals
@@ -804,8 +809,9 @@ final class AppStore: ObservableObject {
             refreshReviewQueue()
         case .v2Today:
             refreshV2Today()
+            refreshV2Notes()
         case .v2Courses, .v2Unit:
-            break
+            refreshV2Notes()
         case .v2Specialty:
             break
         case .v2Scenes:
@@ -821,9 +827,11 @@ final class AppStore: ObservableObject {
         case .v2Step(let stepID):
             v2PracticeKey = nil
             v2PlacementIndex = nil
+            refreshV2Notes()
             openV2Step(stepID: stepID)
         case .v2Practice(let key):
             v2PlacementIndex = nil
+            refreshV2Notes()
             openV2Practice(key)
         case .v2Placement:
             v2PlacementResults = []
@@ -1209,13 +1217,25 @@ final class AppStore: ObservableObject {
 
     func saveDictionaryNote() {
         guard let word = lookupResult?.entries.first else { return }
+        let kind: NoteKind
+        let refID: String
         if word.id.hasPrefix("uw.") {
-            engine.learning.saveNote(refKind: "word", refId: word.id, body: dictionaryNote)
+            kind = .word
+            refID = word.id
         } else if let meaning = selectedDictionaryMeaning(for: word) {
-            engine.vocabulary.saveNote(meaningId: meaning.id, body: dictionaryNote)
+            kind = .wordMeaning
+            refID = meaning.id
+        } else {
+            return
+        }
+        if let error = saveNote(kind: kind, refID: refID, body: dictionaryNote, toast: false) {
+            dictionaryNoteSaved = false
+            alertMessage = error
+            return
         }
         dictionaryNoteSaved = true
-        showToast("笔记已保存到本机")
+        let cleared = dictionaryNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        showToast(cleared ? "笔记已清除" : "笔记已保存到本机")
     }
 
     func openFavorite(_ fav: FavoriteRow) {
@@ -2416,9 +2436,13 @@ final class AppStore: ObservableObject {
 
     func vocabularyDetailSaveNote() {
         guard let mid = vocabularyDetailMeaningId else { return }
-        engine.vocabulary.saveNote(meaningId: mid, body: vocabularyDetailNote)
+        if let error = saveNote(kind: .wordMeaning, refID: mid, body: vocabularyDetailNote, toast: false) {
+            alertMessage = error
+            return
+        }
         refreshVocabulary()
-        showToast("笔记已保存到本机")
+        let cleared = vocabularyDetailNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        showToast(cleared ? "笔记已清除" : "笔记已保存到本机")
     }
 
     func vocabularyUnfavorite(_ fav: VocabularyFavoriteRow) {
@@ -3038,6 +3062,10 @@ final class AppStore: ObservableObject {
         v2PlacementIndex = nil
         v2PlacementResults = []
         v2PlacementPreviouslySeen = false
+        v2NoteEditor = nil
+        v2NoteSearch = ""
+        v2NoteFilter = .all
+        v2Notes = []
         refreshV2Scenes()
         clearV2TeacherHistory()
         evidenceAbility = nil

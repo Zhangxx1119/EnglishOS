@@ -1,6 +1,67 @@
 # EnglishOS 2.0 · 变更记录
 
-2026-12-22 · 基线应用 2.0.0（2），课包版本未变。
+2026-12-23 · 应用版本由 2.0.0（2）升至 2.0.0（3）并发布本机正式版；统一笔记复用 `note` 表，schema 保持 5；预览课包由 `0.1.0` 升至 `0.2.0`，内容版本保持 `cv.eos2.preview.0.1.0`。
+
+## 正式版发布 2.0.0（3）（2026-12-23）
+
+- 版本与兼容：`App/Info.plist` 的 `CFBundleShortVersionString` 保持 `2.0.0`、`CFBundleVersion` 由 2 升至 3；`PackManager.clientVersion` 保持 `2.0.0` 以兼容课包与备份版本比较；`README.md` 与 [Notes-Design.md](Notes-Design.md) 同步为 2.0.0（3）；schema 保持 5，无新增迁移。
+- 构建与签名：arm64 Release `xcodebuild` 返回 `BUILD SUCCEEDED`（exit=0）；默认 ad-hoc 与 hardened runtime，entitlements 保留沙盒、联网客户端、用户选择文件读写与麦克风权限，无 `get-task-allow`；`codesign --verify --deep --strict` 通过，内嵌 `V2Preview.eospack` 与源文件 SHA-256 一致（0.2.0，8 课）。安装包 `build/EnglishOS-2.0.0.zip` 与 `~/Downloads/EnglishOS-2.0.0.zip` 同为 47,583,106 字节，SHA-256 `0547229949ae3d79c2963c6ea837f794439c43e1bb24e77823af5e3d4171c6de`，`unzip -tq` 无错误；两者为忽略文件，不进入 Git。
+- 测试：补齐两个课包目录后全量核心 133 项 0 失败 0 跳过（176.052 秒）；`Tools/build_v2_preview_pack.py --check` 清单一致、`migration-test.py` PASS（33 张旧表）、`prototype-test.cjs` 46 项 PASS；`NoteTests` 8/8。
+- 安装与真实库核对：替换前备份旧应用、整份学习档案与旧安装包至 `~/Library/Application Support/EnglishOS-2.0.0-b2-rollback.L5UJsi/`（含 `before.sqlite` 快照）。启动正式版后真实库 `integrity_check=ok`，schema 迁移记录保持 5 条；`learning_record=3` 与 `user_word=74` 和备份逐行 diff 一致，`vocabulary_plan_item=60`、`note=0`、`favorite=0`、`review_task=0`、`eos2_resume=0` 保持；内置 `EOS2-PREVIEW` 由 0.1.0 第 1 代升级为 0.2.0 第 2 代 active；`eos2_plan` 由 2 行变 3 行，旧 `eos2.2026-12-23.r1` 归档并生成 `r2`（rules 由 `eos2.plan/1` 升为 `eos2.plan/2`），属正常升级。新首页显示今日学习与“记笔记”入口，设置页可达。
+- 边界：本机 ad-hoc 正式版，未做 Developer ID 公证或商店发布；真实学习库只做启动与只读核对，未执行笔记写入或破坏性操作；未覆盖边界见 [Test-Report.md](Test-Report.md) 与 [Pending-Issues.md](Pending-Issues.md)。
+
+## 统一学习笔记（`2026-12-23`）
+
+- 新增统一笔记核心 `NoteService`：支持词条 `word`、词义 `word_meaning`、课程 `v2_lesson`、步骤 `v2_step`、今日表达 `v2_expression` 五类目标。规范化换行与首尾空白、保留内部换行，限制 2,000 字，空白保存等同删除，更新保留 `created_at`，同目标重复行读取去重、保存压缩，删除幂等，非法目标拒绝；未知旧 `ref_kind` 原样保留并在界面只读展示。
+- 复用现有 `note` 表及备份/恢复/清空清单，不新增迁移，schema 仍为 5。笔记只写本机 `note` 表，不调用 AI、不联网、不影响学习记录、掌握度、今日计划与复习。
+- 保留 `LearningService`、`VocabularyService` 原笔记 API 签名并由统一服务实现；经典词典与经典单词模块保存改走统一校验，超长/空目标/数据库错误不再显示成功，清空正文提示“笔记已清除”。
+- 新增统一编辑弹窗 `V2NoteEditorSheet`、内联摘要 `V2NoteInlineSummary` 与应用内删除确认卡片 `V2NoteDeleteConfirmCard`：今日表达卡、课程详情、2.0 步骤页工具栏与题卡可查看/编辑对应笔记；2.0 离线词库保留自动保存，增加字数计数、2,000 字拦截和错误提示；学习中心「笔记」增加搜索、类型筛选、解析标题/副标题/正文/更新时间、编辑与删除确认，收藏计数改用统一笔记数。当前 macOS 的系统 `.confirmationDialog` 在走查工具中不可访问，删除确认统一改为应用内卡片（`DangerButtonStyle`）。
+- 发现并修复既有笔记缺口：同目标重复行与空白旧行、无删除/搜索/统一管理入口、2.0 词库自动保存无长度限制、经典保存超长仍假提示成功。
+- 新增 `NoteTests` 8 项与设计文档 [Notes-Design.md](Notes-Design.md)；全量核心 133 项 0 失败（4 项外部词包环境跳过），清单/迁移/原型校验与最新改动后的未签名 arm64 Release 编译通过。改用 `xcodebuild` Debug 覆盖唯一 bundle id 的沙盒 QA 副本完成笔记界面走查：今日表达、课程详情、步骤页、2.0 离线词库自动保存/超限/清空、学习中心搜索/筛选/编辑/删除、旧类型只读、经典词典与经典生词本词卡笔记均通过；走查发现系统 `.confirmationDialog` 不可访问，已替换为应用内确认卡片并复测通过。剩余未覆盖项见 [Test-Report.md](Test-Report.md)。该轮开发验证阶段应用版本、已安装应用与真实学习库均未改动；最终随 2.0.0（3）发布，见上节。
+
+### 修改文件
+
+| 路径 | 变更 |
+|---|---|
+| `Docs/v2.0.0/Overview/Notes-Design.md` | 新增统一笔记设计文档 |
+| `Sources/EnglishOSCore/NoteService.swift` | 新增统一笔记模型、规范化、保存/删除/搜索与旧数据兼容 |
+| `Sources/EnglishOSCore/Engine.swift` | 引擎公开 `notes` 服务 |
+| `Sources/EnglishOSCore/LearningService.swift` · `VocabularyService.swift` | 原笔记 API 改为委托统一服务 |
+| `Tests/EnglishOSCoreTests/NoteTests.swift` | 新增 8 项核心/兼容/边界/备份测试 |
+| `App/V2Notes.swift` | 新增 App 层笔记模型、解析、保存删除动作、编辑弹窗、内联摘要与应用内删除确认卡片 |
+| `App/Theme.swift` | 新增危险操作按钮样式 `DangerButtonStyle` |
+| `App/AppStore.swift` · `App/AppStore+V2.swift` | 笔记状态、刷新/重置钩子、统一保存与错误处理 |
+| `App/V2TodayView.swift` · `V2CoursesView.swift` · `V2StepView.swift` | 今日表达、课程详情、步骤笔记入口与摘要 |
+| `App/DictionaryView.swift` | 2.0 词库笔记统一校验、字数/错误提示与离页刷新；经典词典沿用统一保存 |
+| `App/V2CenterView.swift` · `RootView.swift` | 学习中心笔记搜索/筛选/编辑/删除（应用内遮罩确认）与挂载编辑弹窗 |
+
+## 课程教材继续完善（编辑预览，`2026-12-23`）
+
+- 新增 U01、U03–U08 七个编辑预览课次，与既有 U02 组成 8 课 120 步：每课 9 核心步骤、1 个静默替代和 5 个补充练习，含 4 个知识点与听辨、阅读、写作、口语步骤。全部保持 `status=editorial-preview`、`reviewStatus=needs-review`，证据策略仅 `demo`/`selfCheck`，不计正式成绩；未完成审校、许可复核、正式检查题或口语写作诊断。
+- 预览清单升至 `englishos.v2-preview/2`，新增 `lessons` 数组，顺序为 `[U02, U01, U03, U04, U05, U06, U07, U08]`；顶层保留 U02 的 `lesson`/`variants`/`budgets`/`silentSubstitutes`，兼容旧单课清单及知识地图引用。
+- 核心支持多课次：`V2Curriculum` 增加按课次取课、按单元取课、按四档预算取步与合并换题/静默映射；`V2Planner` 增加 `lessonID` 解析（未知课次抛 `unknownLesson`），非默认课 rules 追加 `|lesson=<lessonID>`，默认课规则串不变；同日切换课次归档旧计划并递增 revision。
+- 客户端新增当前课次状态与 `v2_lesson` 偏好：今日页按当前课次显示主标题、目标、核心表达与快练；课程单元页列出该课步骤并可切换为今日课程；专项训练、学习中心与教师页跟随当前课次。
+- 新增回归覆盖：8 课 120 步结构与预算/替代/换题映射、旧单课清单兼容、逐课独立排课、未知课次、同日切课归档、U03 静默与换题隔离、U01 九步提交仍 `formal=0`。既有 U02 用例全部保留。
+
+### 修改文件
+
+| 路径 | 变更 |
+|---|---|
+| `Tools/v2_preview_content.py` | 新增 U01、U03–U08 编辑预览内容源 |
+| `Tools/build_v2_preview_pack.py` | 改为多课次生成；课包版本 `0.2.0`，清单 schema/2 |
+| `App/Resources/V2Preview.eospack` · `App/Resources/v2_preview_manifest.json` | 重新生成 8 课 120 步预览包与清单 |
+| `Sources/EnglishOSCore/V2Curriculum.swift` | 多课次模型、课次/单元/预算解析、`V2Expression` 公开构造、清单校验 |
+| `Sources/EnglishOSCore/V2Planner.swift` | `lessonID` 排课、未知课次错误、按课次预算与换题/静默 |
+| `App/AppStore.swift` · `App/AppStore+V2.swift` | 当前课次状态、`v2_lesson` 偏好、课次选择与今日计划刷新 |
+| `App/V2TodayView.swift` · `App/V2CoursesView.swift` · `App/V2CenterView.swift` · `App/V2TeacherView.swift` | 当前课次动态文案、步骤入口与课时切换 |
+| `Tests/EnglishOSCoreTests/V2Tests.swift` | 多课次、兼容、排课、切换与正式成绩边界回归 |
+
+### 行为与数据边界
+
+- 未新增数据库迁移，schema 仍为 5；仅新增偏好键 `v2_lesson`，不改变个人词汇、学习记录或既有 U02 进度。
+- 当前课次切换会按现有排课规则归档旧计划并生成新 revision；所有编辑预览步骤仍只写练习记录，`formal=0`。
+- 该轮开发阶段应用版本和已安装应用未变；随后随 2.0.0（3）正式版发布，见上节；经典 5,000 词库、词书、笔记、复习与离线能力未改动。
+- 本轮未完成新增多课次界面的隔离原生客户端逐页走查：隔离 QA 副本启动后停在 `dyld_start` 并被终止；仅完成核心测试、清单/迁移/原型校验与未签名 Release 编译。
 
 ## 正式版后的续作（仅交付代码和文档）
 

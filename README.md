@@ -3,7 +3,7 @@
 EnglishOS 是一款 **本地优先的原生 macOS 英语学习应用**：课程负责方向，AI 负责因材施教，排课、评分入账、费用和数据权限由产品规则控制。
 本项目依据同目录下的 `EnglishOS-PRD-v1.0.md`、`EnglishOS-macOS-Technical-Design-v1.0.md` 与 `EnglishOS-macOS-Design-v1.0.pdf` 实现。
 
-> 当前版本：**2.0.0（2）**，SwiftUI + GRDB.swift 7.12（本地 Vendor），macOS 14+（arm64）。默认基础离线，无需账号、联网或模型即可完成内置 B01 课程。2.0 的新增教材仍是编辑预览，不计正式成绩。
+> 当前版本：**2.0.0（3）**，SwiftUI + GRDB.swift 7.12（本地 Vendor），macOS 14+（arm64）。默认基础离线，无需账号、联网或模型即可完成内置 B01 课程。2.0 的新增教材仍是编辑预览，不计正式成绩。
 
 ## 快速开始
 

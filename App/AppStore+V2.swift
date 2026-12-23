@@ -105,6 +105,10 @@ extension AppStore {
                     self.v2 = services
                     self.v2Warnings = services.warnings
                     self.v2Phase = .ready
+                    if services.curriculum.lesson(id: self.v2LessonID) == nil {
+                        self.v2LessonID = services.curriculum.lesson.lessonID
+                        engine.userDB.setPreference("v2_lesson", self.v2LessonID)
+                    }
                     if !installPack, self.navMode == .v2, !services.contentStatus.packInstalled {
                         self.loadV2(force: true)
                         return
@@ -115,6 +119,7 @@ extension AppStore {
                     }
                     self.refreshV2Today()
                     self.refreshV2Teacher()
+                    self.refreshV2Notes()
                     if self.currentPage == .resources { self.refreshResources() }
                 }
             } catch {
@@ -156,6 +161,7 @@ extension AppStore {
         let minutes = db.preference("v2_budget").flatMap(Int.init) ?? 60
         let rate = db.preference("v2_rate").flatMap(Float.init) ?? 1
         v2Budget = V2Planner.budgets.contains(minutes) ? minutes : 60
+        v2LessonID = db.preference("v2_lesson") ?? "eos2.work.u02.l01"
         v2SuggestedLevel = db.preference("v2_suggested_level")
         v2BrowseLevel = v2SuggestedLevel ?? "A1"
         v2Quiet = db.boolPreference("v2_quiet", default: false)
@@ -171,17 +177,36 @@ extension AppStore {
     func refreshV2Today() {
         guard let v2 else { return }
         if !V2Planner.budgets.contains(v2Budget) { v2Budget = 30 }
+        let fallback = v2.curriculum.lesson
+        let lesson = v2.curriculum.lesson(id: v2LessonID) ?? fallback
+        if lesson.lessonID != v2LessonID {
+            v2LessonID = lesson.lessonID
+            engine.userDB.setPreference("v2_lesson", lesson.lessonID)
+        }
         let day = DayClock.dayKey()
         do {
             v2Plan = try v2.planner.plan(
                 day: day, minutes: v2Budget, quiet: v2Quiet,
-                cannotSpeak: cannotSpeak, cannotListen: cannotListen, catalog: engine.catalog
+                cannotSpeak: cannotSpeak, cannotListen: cannotListen, catalog: engine.catalog,
+                lessonID: lesson.lessonID
             )
             v2PlanMessage = nil
         } catch {
             v2Plan = v2.planner.activePlan(day: day)
             v2PlanMessage = error.localizedDescription
         }
+    }
+
+    var v2CurrentLesson: V2Lesson? {
+        guard let v2 else { return nil }
+        return v2.curriculum.lesson(id: v2LessonID) ?? v2.curriculum.lesson
+    }
+
+    func selectV2Lesson(_ lessonID: String) {
+        guard let v2, let lesson = v2.curriculum.lesson(id: lessonID) else { return }
+        v2LessonID = lesson.lessonID
+        engine.userDB.setPreference("v2_lesson", lesson.lessonID)
+        refreshV2Today()
     }
 
     func setV2Budget(_ minutes: Int) {
@@ -645,6 +670,7 @@ extension AppStore {
     // MARK: - 学习中心
 
     func refreshV2Center() {
+        refreshV2Notes()
         guard let v2 else { return }
         v2ObjectiveProgress = v2.progress.objectiveProgress()
         v2LinkedAttempts = v2.progress.linkedAttemptCount()

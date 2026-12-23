@@ -61,8 +61,19 @@ struct V2ContentStatusBar: View {
     }
 }
 
+extension V2Lesson {
+    var stepPrefix: String {
+        if let unitID, !unitID.isEmpty { return unitID.lowercased() }
+        if let key = steps.first?.stepKey, let prefix = key.split(separator: ".").first { return String(prefix) }
+        return "u02"
+    }
+
+    func stepKey(_ suffix: String) -> String { "\(stepPrefix).\(suffix)" }
+}
+
 extension V2Step {
     var displayTitle: String {
+        if let title, !title.isEmpty { return title }
         switch stepKey {
         case "u02.s01": return "先听，再选时间"
         case "u02.s02": return "辨别单词重音"
@@ -83,6 +94,7 @@ extension V2Step {
         }
     }
     var displayAbility: String {
+        if let abilityLabel, !abilityLabel.isEmpty { return abilityLabel }
         switch stepKey {
         case "u02.s01": return "听力"
         case "u02.s02": return "发音"
@@ -122,6 +134,20 @@ extension V2Step {
 struct V2TodayView: View {
     @EnvironmentObject var store: AppStore
 
+    private var lesson: V2Lesson? { store.v2CurrentLesson }
+    private var expressionData: V2Expression {
+        lesson?.expression ?? V2Expression(en: "Could you confirm the meeting time?", zh: "可以请你确认一下会议时间吗？", focusWord: "confirm")
+    }
+    private var heroUnitLabel: String {
+        let digits = (lesson?.unitID ?? "U02").filter { $0.isNumber }
+        let number = Int(digits).map { String(format: "%02d", $0) } ?? "02"
+        return "单元 \(number) · 第 1 课"
+    }
+    private var heroSubtitle: String {
+        guard let lesson else { return "听懂时间变化，用英语礼貌地确认。" }
+        return lesson.unitID == "U02" ? "听懂时间变化，用英语礼貌地确认。" : lesson.objective + "。"
+    }
+
     var body: some View {
         V2Page(title: "今日学习") {
             V2Columns {
@@ -154,11 +180,11 @@ struct V2TodayView: View {
             }.allowsHitTesting(false)
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Text("A1 · 职场沟通").font(.system(size: 12, weight: .semibold)).padding(.horizontal, 10).padding(.vertical, 5).background(.white.opacity(0.65)).clipShape(Capsule())
-                    Text("单元 02 · 第 1 课").font(.system(size: 12))
+                    Text("\(lesson?.level ?? "A1") · 职场沟通").font(.system(size: 12, weight: .semibold)).padding(.horizontal, 10).padding(.vertical, 5).background(.white.opacity(0.65)).clipShape(Capsule())
+                    Text(heroUnitLabel).font(.system(size: 12))
                 }
-                Text("确认会议时间").font(.system(size: 34, weight: .bold)).tracking(-1)
-                Text("听懂时间变化，用英语礼貌地确认。").font(.system(size: 15)).foregroundStyle(Color(hex: 0x3B6257))
+                Text(lesson?.title ?? "确认会议时间").font(.system(size: 34, weight: .bold)).tracking(-1)
+                Text(heroSubtitle).font(.system(size: 15)).foregroundStyle(Color(hex: 0x3B6257))
                 HStack(spacing: 10) {
                     Button {
                         if let resume = store.v2Resume(), !resume.contentChanged { store.navigate(to: .v2Step(resume.stepID)) }
@@ -236,32 +262,47 @@ struct V2TodayView: View {
                 Button("去复习") { store.v2CenterTab = .mistakes; store.selectV2Section(.center) }.buttonStyle(LinkButtonStyle())
             }
             Text(count == 0 ? "今天还没有待复练项，试试换个场景。" : "先重做答错或看过提示的题。").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
-            Button("换场景自测") { store.startV2Practice("u02.x01") }.buttonStyle(SecondaryButtonStyle(fullWidth: true))
+            Button("换场景自测") { store.startV2Practice(lesson?.stepKey("x01") ?? "u02.x01") }.buttonStyle(SecondaryButtonStyle(fullWidth: true))
         }.cardStyle(padding: 24)
     }
 
     private var expression: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        let exp = expressionData
+        let focus = exp.focusWord ?? ""
+        return VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Text("今日表达").font(Theme.sectionFont)
                 Spacer()
-                Button { store.playSentenceText("Could you confirm the meeting time?") } label: { Image(systemName: "speaker.wave.2").font(.system(size: 18)) }.buttonStyle(.plain).foregroundStyle(Theme.accent).accessibilityLabel("播放今日表达")
+                Button { store.playSentenceText(exp.en) } label: { Image(systemName: "speaker.wave.2").font(.system(size: 18)) }.buttonStyle(.plain).foregroundStyle(Theme.accent).accessibilityLabel("播放今日表达")
             }
-            Text("Could you ") + Text("confirm").foregroundColor(Theme.accent) + Text(" the meeting time?")
-            Text("可以请你确认一下会议时间吗？").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+            expressionHeadline(exp)
+            Text(exp.zh).font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+            if let lesson {
+                V2NoteInlineSummary(target: store.noteTarget(kind: .expression, refID: lesson.lessonID))
+            }
             Divider()
             HStack {
-                Button("查看 confirm") { store.navigate(to: .dictionary(query: "confirm")) }.buttonStyle(LinkButtonStyle())
+                if !focus.isEmpty {
+                    Button("查看 \(focus)") { store.navigate(to: .dictionary(query: focus)) }.buttonStyle(LinkButtonStyle())
+                }
                 Spacer()
-                if let word = store.engine.vocabulary.catalog.candidates.first(where: { $0.headword.lowercased() == "confirm" }) {
+                if !focus.isEmpty, let word = store.engine.vocabulary.catalog.candidates.first(where: { $0.headword.lowercased() == focus.lowercased() }) {
                     let favorite = store.favorites.contains { $0.kind == "word_meaning" && $0.refId == word.primaryMeaningId }
                     Button {
                         _ = store.engine.vocabulary.toggleFavoriteMeaning(wordId: word.wordId, meaningId: word.primaryMeaningId, title: word.headword, subtitle: word.gloss, sourceKind: "catalog", sourceId: "V5000", sourceLesson: nil)
                         store.refreshFavoritesAndLookups()
-                    } label: { Image(systemName: favorite ? "star.fill" : "star") }.buttonStyle(LinkButtonStyle()).accessibilityLabel(favorite ? "取消收藏 confirm" : "收藏 confirm")
+                    } label: { Image(systemName: favorite ? "star.fill" : "star") }.buttonStyle(LinkButtonStyle()).accessibilityLabel(favorite ? "取消收藏 \(focus)" : "收藏 \(focus)")
                 }
             }
         }.font(.system(size: 23, design: .serif)).cardStyle(padding: 24)
+    }
+
+    private func expressionHeadline(_ exp: V2Expression) -> Text {
+        guard let focus = exp.focusWord, !focus.isEmpty,
+              let range = exp.en.range(of: focus, options: .caseInsensitive) else { return Text(exp.en) }
+        return Text(String(exp.en[..<range.lowerBound]))
+            + Text(String(exp.en[range])).foregroundColor(Theme.accent)
+            + Text(String(exp.en[range.upperBound...]))
     }
 }
 
@@ -320,7 +361,7 @@ struct V2QuickSheet: View {
         VStack(alignment: .leading, spacing: 18) {
             HStack { Text("5 分钟快练").font(Theme.sectionFont); Spacer(); Button("关闭", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly).buttonStyle(.plain) }
             Text("只练一项，完成后即可结束，不会改动今天的计划。").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
-            ForEach(["u02.s02", "u02.x02", "u02.x03"], id: \.self) { key in
+            ForEach(["s02", "x02", "x03"].map { store.v2CurrentLesson?.stepKey($0) ?? "u02.\($0)" }, id: \.self) { key in
                 if let step = store.v2?.curriculum.step(key) {
                     Button { dismiss(); store.startV2Practice(key) } label: {
                         HStack(spacing: 14) { IconTile(symbol: step.displaySymbol, tint: step.displayTint, fill: step.displayTint.opacity(0.1)); VStack(alignment: .leading) { Text(step.displayTitle).fontWeight(.semibold); Text("\(step.minutes) 分钟 · \(step.displayAbility)").font(Theme.smallFont).foregroundStyle(Theme.textSecondary) }; Spacer(); Image(systemName: "chevron.right") }.padding(14).background(Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 12))

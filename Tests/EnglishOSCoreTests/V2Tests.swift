@@ -60,20 +60,75 @@ final class V2Tests: XCTestCase {
 
     func testCurriculumValidatesAndResolvesAgainstInstalledCatalog() throws {
         let fixture = try makeFixture()
-        XCTAssertEqual(fixture.curriculum.allSteps.count, 15)
-        XCTAssertEqual(fixture.curriculum.supportedBudgets, [5, 15, 30, 60])
-        XCTAssertEqual(fixture.curriculum.lessonSteps.count, 9)
-        XCTAssertEqual(fixture.curriculum.supplementarySteps.count, 5)
-        XCTAssertEqual(fixture.curriculum.placementSteps.count, 3)
-        XCTAssertFalse(fixture.curriculum.isReviewed, "未审校内容不得按已审校处理")
-        XCTAssertTrue(fixture.curriculum.allSteps.allSatisfy { $0.isTeachingOnly })
-        let issues = fixture.curriculum.issues(catalog: fixture.engine.catalog, graph: fixture.graph)
+        let curriculum = fixture.curriculum
+        XCTAssertEqual(curriculum.lessons.count, 8)
+        XCTAssertEqual(curriculum.allSteps.count, 120)
+        XCTAssertEqual(curriculum.lesson.lessonID, "eos2.work.u02.l01")
+        XCTAssertEqual(curriculum.supportedBudgets, [5, 15, 30, 60])
+        XCTAssertEqual(curriculum.lessonSteps.count, 9)
+        XCTAssertEqual(curriculum.supplementarySteps.count, 5)
+        XCTAssertEqual(curriculum.placementSteps.count, 3)
+        XCTAssertFalse(curriculum.isReviewed, "未审校内容不得按已审校处理")
+        XCTAssertTrue(curriculum.allSteps.allSatisfy { $0.isTeachingOnly })
+        let issues = curriculum.issues(catalog: fixture.engine.catalog, graph: fixture.graph)
         XCTAssertTrue(issues.isEmpty, "清单与已安装课包不一致：\(issues)")
         XCTAssertEqual(fixture.graph.moduleCount, 11)
         XCTAssertEqual(fixture.graph.specialtyModules.count, 8)
-        for step in fixture.curriculum.allSteps {
+
+        let defaultSteps = curriculum.lessonSteps + [curriculum.silentSubstitute] + curriculum.supplementarySteps
+        XCTAssertEqual(Array(curriculum.allSteps.prefix(15)).map(\.stepKey), defaultSteps.map(\.stepKey), "默认课次必须保持原 15 步顺序以兼容知识地图")
+
+        for lesson in curriculum.lessons {
+            XCTAssertNotNil(lesson.unitID, lesson.lessonID)
+            XCTAssertEqual(lesson.steps.count, 9, lesson.lessonID)
+            XCTAssertEqual(lesson.supplementary.count, 5, lesson.lessonID)
+            XCTAssertEqual(lesson.steps.count + 1 + lesson.supplementary.count, 15, lesson.lessonID)
+            XCTAssertTrue(lesson.steps.allSatisfy { $0.title?.isEmpty == false && $0.abilityLabel?.isEmpty == false }, lesson.lessonID)
+            XCTAssertEqual(curriculum.supportedBudgets(forLessonID: lesson.lessonID), [5, 15, 30, 60], lesson.lessonID)
+            XCTAssertEqual(curriculum.steps(forBudget: 5, lessonID: lesson.lessonID).count, 1, lesson.lessonID)
+            XCTAssertEqual(curriculum.steps(forBudget: 15, lessonID: lesson.lessonID).count, 2, lesson.lessonID)
+            XCTAssertEqual(curriculum.steps(forBudget: 30, lessonID: lesson.lessonID).count, 4, lesson.lessonID)
+            XCTAssertEqual(curriculum.steps(forBudget: 60, lessonID: lesson.lessonID).count, 9, lesson.lessonID)
+            XCTAssertEqual(curriculum.silentSubstitute(for: lesson.steps.first { $0.interaction == "speaking" }?.stepKey ?? ""), lesson.silentSubstitute, lesson.lessonID)
+            XCTAssertNotNil(curriculum.lesson(forUnit: lesson.unitID ?? ""), lesson.lessonID)
+            XCTAssertEqual(lesson.silentSubstitute.evidencePolicy, "selfCheck", lesson.lessonID)
+            let variants = lesson.variants ?? [:]
+            XCTAssertFalse(variants.isEmpty, lesson.lessonID)
+            for (original, variant) in variants {
+                XCTAssertEqual(curriculum.variant(of: original)?.stepKey, variant, lesson.lessonID)
+            }
+        }
+        for unit in curriculum.units {
+            XCTAssertNotNil(unit.lessonID, "单元 \(unit.id) 应指向编辑预览课次")
+            XCTAssertEqual(curriculum.lesson(forUnit: unit.id)?.unitID, unit.id)
+        }
+        for step in curriculum.allSteps {
             XCTAssertNotNil(fixture.engine.catalog.question(id: step.questionID), "题目未安装：\(step.questionID)")
         }
+    }
+
+    func testCurriculumKeepsLegacySingleLessonManifestCompatible() throws {
+        let fixture = try makeFixture()
+        let data = try Data(contentsOf: manifestURL)
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        object["schema"] = "englishos.v2-preview/1"
+        object.removeValue(forKey: "lessons")
+        var units = try XCTUnwrap(object["units"] as? [[String: Any]])
+        for index in units.indices where (units[index]["id"] as? String) != "U02" {
+            units[index].removeValue(forKey: "lessonID")
+        }
+        object["units"] = units
+        let directory = makeRoot()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let legacyURL = directory.appendingPathComponent("manifest-v1.json")
+        try JSONSerialization.data(withJSONObject: object).write(to: legacyURL)
+        let legacy = try V2Curriculum(manifestURL: legacyURL)
+        XCTAssertEqual(legacy.lessons.count, 1)
+        XCTAssertEqual(legacy.allSteps.count, 15)
+        XCTAssertEqual(legacy.supportedBudgets, [5, 15, 30, 60])
+        XCTAssertEqual(legacy.steps(forBudget: 60).map(\.stepKey), legacy.lessonSteps.map(\.stepKey))
+        XCTAssertEqual(legacy.lesson(forUnit: "U02")?.lessonID, fixture.curriculum.lesson.lessonID)
+        XCTAssertNil(legacy.lesson(forUnit: "U03"))
     }
 
     func testCourseAvailabilityInvalidatesOnSameVersionRepairAndRollback() throws {
@@ -159,6 +214,98 @@ final class V2Tests: XCTestCase {
         XCTAssertFalse(afterExposure.queue.contains { $0.stepKey == "u02.s01" })
         let variant = try XCTUnwrap(afterExposure.queue.first { $0.sourceKind == "variant" })
         XCTAssertEqual(variant.stepKey, "u02.x04")
+    }
+
+    func testPlannerSchedulesEachLessonIndependently() throws {
+        let fixture = try makeFixture()
+        let catalog = fixture.engine.catalog
+        for (index, lesson) in fixture.curriculum.lessons.enumerated() {
+            let day = DayClock.dayKey(for: date(dayOffset: index))
+            let plan = try fixture.planner.plan(day: day, minutes: 60, quiet: false, cannotSpeak: false, cannotListen: false, catalog: catalog, lessonID: lesson.lessonID, now: date(dayOffset: index))
+            XCTAssertEqual(plan.queue.compactMap(\.stepKey), lesson.steps.map(\.stepKey), lesson.lessonID)
+            let prefix = (lesson.unitID ?? "").lowercased() + "."
+            XCTAssertTrue(plan.queue.allSatisfy { $0.stepKey?.hasPrefix(prefix) == true }, lesson.lessonID)
+            if index == 0 {
+                XCTAssertEqual(plan.rulesVersion, "eos2.plan/2|speak=0|listen=0")
+            } else {
+                XCTAssertTrue(plan.rulesVersion.hasSuffix("|lesson=\(lesson.lessonID)"), lesson.lessonID)
+            }
+        }
+        XCTAssertThrowsError(try fixture.planner.plan(day: fixture.day, minutes: 60, quiet: false, cannotSpeak: false, cannotListen: false, catalog: catalog, lessonID: "eos2.work.u99.l01", now: date())) { error in
+            guard case V2PlanError.unknownLesson(let id) = error else { return XCTFail("应报未知课次，实际：\(error)") }
+            XCTAssertEqual(id, "eos2.work.u99.l01")
+        }
+    }
+
+    func testSwitchingLessonOnSameDayArchivesPreviousPlanAndReusesDefaultRules() throws {
+        let fixture = try makeFixture()
+        let catalog = fixture.engine.catalog
+        let defaultLesson = fixture.curriculum.lesson
+        let first = try fixture.planner.plan(day: fixture.day, minutes: 60, quiet: false, cannotSpeak: false, cannotListen: false, catalog: catalog, now: date())
+        let explicitDefault = try fixture.planner.plan(day: fixture.day, minutes: 60, quiet: false, cannotSpeak: false, cannotListen: false, catalog: catalog, lessonID: defaultLesson.lessonID, now: date())
+        XCTAssertEqual(explicitDefault.planID, first.planID, "显式选择默认课次应复用既有计划")
+
+        let other = try XCTUnwrap(fixture.curriculum.lesson(forUnit: "U03"))
+        let switched = try fixture.planner.plan(day: fixture.day, minutes: 60, quiet: false, cannotSpeak: false, cannotListen: false, catalog: catalog, lessonID: other.lessonID, now: date())
+        XCTAssertGreaterThan(switched.revision, first.revision)
+        XCTAssertEqual(fixture.planner.activePlan(day: fixture.day)?.planID, switched.planID)
+        XCTAssertEqual(switched.queue.compactMap(\.stepKey), other.steps.map(\.stepKey))
+
+        let back = try fixture.planner.plan(day: fixture.day, minutes: 60, quiet: false, cannotSpeak: false, cannotListen: false, catalog: catalog, now: date())
+        XCTAssertGreaterThan(back.revision, switched.revision)
+        XCTAssertEqual(back.queue.compactMap(\.stepKey), fixture.curriculum.lessonSteps.map(\.stepKey))
+    }
+
+    func testSecondaryLessonQuietSubstituteAndVariantStayWithinLesson() throws {
+        let fixture = try makeFixture()
+        let catalog = fixture.engine.catalog
+        let lesson = try XCTUnwrap(fixture.curriculum.lesson(forUnit: "U03"))
+        let quiet = try fixture.planner.plan(day: fixture.day, minutes: 30, quiet: true, cannotSpeak: false, cannotListen: false, catalog: catalog, lessonID: lesson.lessonID, now: date())
+        let substitute = try XCTUnwrap(quiet.queue.first { $0.sourceKind == "silent" })
+        XCTAssertEqual(substitute.stepKey, "u03.r01")
+        XCTAssertEqual(substitute.substituteFor, "u03.s06")
+        XCTAssertEqual(quiet.steps.first { $0.stepKey == "u03.s06" }?.status, "deferred")
+        XCTAssertTrue(quiet.queue.allSatisfy { $0.stepKey?.hasPrefix("u03.") == true }, "排课不得混入其他单元步骤")
+
+        let original = try XCTUnwrap(fixture.curriculum.step("u03.s01"))
+        fixture.planner.recordExposure(family: original.family, variantGroup: original.variantGroup, eventKind: "answer", origin: "test", now: date())
+        let exposedDay = DayClock.dayKey(for: date(dayOffset: 1))
+        let exposed = try fixture.planner.plan(day: exposedDay, minutes: 60, quiet: false, cannotSpeak: false, cannotListen: false, catalog: catalog, lessonID: lesson.lessonID, now: date(dayOffset: 1))
+        XCTAssertFalse(exposed.queue.contains { $0.stepKey == "u03.s01" })
+        let variant = try XCTUnwrap(exposed.queue.first { $0.sourceKind == "variant" })
+        XCTAssertEqual(variant.stepKey, "u03.x04")
+        XCTAssertTrue(exposed.queue.allSatisfy { $0.stepKey?.hasPrefix("u03.") == true })
+    }
+
+    func testSecondaryLessonSubmissionStaysPracticeOnly() throws {
+        let fixture = try makeFixture()
+        let catalog = fixture.engine.catalog
+        let lesson = try XCTUnwrap(fixture.curriculum.lesson(forUnit: "U01"))
+        let plan = try fixture.planner.plan(day: fixture.day, minutes: 60, quiet: false, cannotSpeak: false, cannotListen: false, catalog: catalog, lessonID: lesson.lessonID, now: date())
+        XCTAssertEqual(plan.queue.compactMap(\.stepKey), lesson.steps.map(\.stepKey))
+        for item in plan.queue {
+            let key = try XCTUnwrap(item.stepKey)
+            let content = try XCTUnwrap(fixture.curriculum.step(key))
+            let start = try fixture.session.start(step: item, catalog: catalog, now: date())
+            let answer: AttemptAnswer
+            switch content.interaction {
+            case "choice": answer = .choice(try XCTUnwrap(start.question.payload.correctIndices))
+            case "assembly":
+                let chunks = try XCTUnwrap(content.chunks)
+                let order = try XCTUnwrap(content.correctOrder)
+                answer = .text(order.map { chunks[$0] }.joined(separator: " "))
+            case "speaking", "writing": answer = .selfAssess(true)
+            default: return XCTFail("未覆盖的交互 \(content.interaction)")
+            }
+            let result = try fixture.session.submit(step: item, attemptID: start.attemptID, answer: answer, audioHeard: content.requiresAudio, catalog: catalog, now: date())
+            XCTAssertFalse(result.receipt.isFormal, key)
+            XCTAssertEqual(result.stepStatus, "done", key)
+            if content.requiresSelfAssessment { XCTAssertEqual(result.receipt.classification, .notEvaluated, key) }
+        }
+        XCTAssertEqual(fixture.session.attemptLinks().count, 9)
+        XCTAssertTrue(fixture.engine.learning.formalRecords().isEmpty)
+        XCTAssertTrue(fixture.engine.learning.allMasteryRows().isEmpty)
+        XCTAssertNil(fixture.planner.activePlan(day: fixture.day)?.nextStep())
     }
 
     func testPlannerNeverSchedulesSameSourceTwiceInOnePlan() throws {

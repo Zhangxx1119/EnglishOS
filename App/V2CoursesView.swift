@@ -121,13 +121,27 @@ struct V2UnitView: View {
         V2Page(title: "课程详情") {
             VStack(alignment: .leading, spacing: 20) {
                 Button("学习路线", systemImage: "arrow.left") { store.selectV2Section(.courses) }.buttonStyle(LinkButtonStyle())
-                if let curriculum = store.v2?.curriculum, curriculum.units.contains(where: { $0.id == unitID && $0.lessonID != nil }) {
+                if let curriculum = store.v2?.curriculum, let lesson = curriculum.lesson(forUnit: unitID) {
                     VStack(alignment: .leading, spacing: 18) {
-                        StatusBadge(text: curriculum.lesson.level + " · 职场沟通")
-                        Text(curriculum.lesson.title).font(Theme.titleFont)
-                        Text("本课目标 · " + curriculum.lesson.objective + "。先独立尝试，再对照示范。").foregroundStyle(Theme.textSecondary)
-                        ForEach(curriculum.lessonSteps) { step in
+                        StatusBadge(text: lesson.level + " · 职场沟通")
+                        Text(lesson.title).font(Theme.titleFont)
+                        Text("本课目标 · " + lesson.objective + "。先独立尝试，再对照示范。").foregroundStyle(Theme.textSecondary)
+                        V2NoteInlineSummary(target: store.noteTarget(kind: .lesson, refID: lesson.lessonID), buttonTitle: "记本课笔记")
+                        HStack(spacing: 12) {
+                            Button(store.v2LessonID == lesson.lessonID ? "继续今日课程" : "学习本课", systemImage: "arrow.right") {
+                                store.selectV2Lesson(lesson.lessonID)
+                                store.selectV2Section(.today)
+                            }.buttonStyle(PrimaryButtonStyle())
+                            if store.v2LessonID == lesson.lessonID { StatusBadge(text: "当前今日课程") }
+                        }
+                        ForEach(lesson.steps) { step in
                             Button { store.startV2Practice(step.stepKey) } label: { V2LessonStepRow(step: step) }.buttonStyle(.plain)
+                        }
+                        if !lesson.supplementary.isEmpty {
+                            Text("补充练习").font(Theme.sectionFont).padding(.top, 8)
+                            ForEach(lesson.supplementary) { step in
+                                Button { store.startV2Practice(step.stepKey) } label: { V2LessonStepRow(step: step) }.buttonStyle(.plain)
+                            }
                         }
                         V2ContentStatusBar()
                     }.cardStyle(padding: 30)
@@ -153,12 +167,18 @@ struct V2SpecialtyView: View {
     @EnvironmentObject var store: AppStore
     var body: some View {
         V2Page(title: "专项训练") {
-            HStack { Text("选择想练的能力").font(Theme.sectionFont); Spacer(); Button("起点自测", systemImage: "flag") { store.navigate(to: .v2Placement) }.buttonStyle(SecondaryButtonStyle()) }
+            HStack {
+                Text("选择想练的能力").font(Theme.sectionFont)
+                if let lesson = store.v2CurrentLesson { Text("当前课程 · \(lesson.title)").font(Theme.smallFont).foregroundStyle(Theme.textSecondary) }
+                Spacer()
+                Button("起点自测", systemImage: "flag") { store.navigate(to: .v2Placement) }.buttonStyle(SecondaryButtonStyle())
+            }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 245), spacing: 16)], spacing: 16) {
-                ForEach(["u02.s02", "u02.s03", "u02.s04", "u02.s05", "u02.s01", "u02.s06", "u02.s07", "u02.s08"], id: \.self) { key in
-                    if let step = store.v2?.curriculum.step(key) {
-                        V2NavigationTile(title: step.displayAbility + "训练", subtitle: key == "u02.s03" ? "5,000 词 · 中英文与词形检索" : step.displayTitle, symbol: step.displaySymbol, tint: step.displayTint) {
-                            if key == "u02.s03" { store.navigate(to: .dictionary(query: "")) } else { store.startV2Practice(key) }
+                ForEach(["s02", "s03", "s04", "s05", "s01", "s06", "s07", "s08"], id: \.self) { suffix in
+                    if let lesson = store.v2CurrentLesson, let step = store.v2?.curriculum.step(lesson.stepKey(suffix)) {
+                        let key = step.stepKey
+                        V2NavigationTile(title: step.displayAbility + "训练", subtitle: suffix == "s03" ? "5,000 词 · 中英文与词形检索" : step.displayTitle, symbol: step.displaySymbol, tint: step.displayTint) {
+                            if suffix == "s03" { store.navigate(to: .dictionary(query: "")) } else { store.startV2Practice(key) }
                         }
                     }
                 }
@@ -166,7 +186,7 @@ struct V2SpecialtyView: View {
             }
             VStack(alignment: .leading, spacing: 14) {
                 Text("快捷练习").font(Theme.sectionFont)
-                ForEach(["u02.x02", "u02.s03"], id: \.self) { key in if let step = store.v2?.curriculum.step(key) { Button { store.startV2Practice(key) } label: { V2LessonStepRow(step: step) }.buttonStyle(.plain) } }
+                ForEach(["x02", "s03"].map { store.v2CurrentLesson?.stepKey($0) ?? "u02.\($0)" }, id: \.self) { key in if let step = store.v2?.curriculum.step(key) { Button { store.startV2Practice(key) } label: { V2LessonStepRow(step: step) }.buttonStyle(.plain) } }
             }.cardStyle(padding: 24)
             if let graph = store.v2?.graph { V2KnowledgeView(graph: graph) }
         }

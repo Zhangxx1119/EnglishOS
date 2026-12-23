@@ -19,6 +19,18 @@ public struct V2WordLink: Codable, Equatable, Sendable {
     public var meaningId: String
 }
 
+public struct V2Expression: Codable, Equatable, Sendable {
+    public var en: String
+    public var zh: String
+    public var focusWord: String?
+
+    public init(en: String, zh: String, focusWord: String? = nil) {
+        self.en = en
+        self.zh = zh
+        self.focusWord = focusWord
+    }
+}
+
 public struct V2WritingGate: Codable, Equatable, Sendable {
     public var requiresLatin: Bool
     public var patterns: [String]
@@ -35,6 +47,8 @@ public struct V2Step: Codable, Equatable, Sendable, Identifiable {
     public var interaction: String
     public var minutes: Int
     public var prompt: String
+    public var title: String?
+    public var abilityLabel: String?
     public var family: String
     public var variantGroup: String
     public var evidencePolicy: String
@@ -95,6 +109,7 @@ public struct V2Step: Codable, Equatable, Sendable, Identifiable {
 public struct V2Lesson: Codable, Equatable, Sendable {
     public var lessonID: String
     public var courseID: String
+    public var unitID: String?
     public var title: String
     public var objective: String
     public var level: String
@@ -102,9 +117,13 @@ public struct V2Lesson: Codable, Equatable, Sendable {
     public var prerequisites: [String]
     public var budgetMinutes: Int
     public var wordLinks: [V2WordLink]
+    public var expression: V2Expression?
     public var steps: [V2Step]
     public var silentSubstitute: V2Step
     public var supplementary: [V2Step]
+    public var budgets: [String: [String]]?
+    public var variants: [String: String]?
+    public var silentSubstitutes: [String: String]?
 }
 
 public struct V2SceneRound: Codable, Equatable, Sendable {
@@ -159,6 +178,7 @@ public struct V2PreviewManifest: Codable, Equatable, Sendable {
     public var reviewStatus: String
     public var evidenceNote: String
     public var lesson: V2Lesson
+    public var lessons: [V2Lesson]?
     public var variants: [String: String]
     public var budgets: [String: [String]]
     public var silentSubstitutes: [String: String]
@@ -176,6 +196,9 @@ public struct V2Curriculum: Equatable, Sendable {
     private let stepByKey: [String: V2Step]
     private let sceneByID: [String: V2Scene]
     private let levelByID: [String: V2Level]
+    private let lessonByID: [String: V2Lesson]
+    private let variantMap: [String: String]
+    private let silentMap: [String: String]
 
     public init(manifest: V2PreviewManifest, signature: String) throws {
         try V2Curriculum.validate(manifest)
@@ -186,6 +209,21 @@ public struct V2Curriculum: Equatable, Sendable {
         self.stepByKey = steps
         self.sceneByID = Dictionary(uniqueKeysWithValues: manifest.scenes.map { ($0.id, $0) })
         self.levelByID = Dictionary(uniqueKeysWithValues: manifest.levels.map { ($0.id, $0) })
+        var lessons: [String: V2Lesson] = [:]
+        var variants: [String: String] = [:]
+        var silents: [String: String] = [:]
+        for (index, lesson) in V2Curriculum.allLessons(of: manifest).enumerated() {
+            lessons[lesson.lessonID] = lesson
+            for (key, value) in V2Curriculum.effectiveVariants(lesson, index: index, manifest: manifest) {
+                variants[key] = value
+            }
+            for (key, value) in V2Curriculum.effectiveSilentSubstitutes(lesson, index: index, manifest: manifest) {
+                silents[key] = value
+            }
+        }
+        self.lessonByID = lessons
+        self.variantMap = variants
+        self.silentMap = silents
     }
 
     public init(manifestURL: URL) throws {
@@ -198,10 +236,31 @@ public struct V2Curriculum: Equatable, Sendable {
         try self.init(manifest: manifest, signature: Hashing.sha256Hex(data))
     }
 
-    private static func allSteps(of manifest: V2PreviewManifest) -> [V2Step] {
-        manifest.lesson.steps + [manifest.lesson.silentSubstitute] + manifest.lesson.supplementary
+    private static func allLessons(of manifest: V2PreviewManifest) -> [V2Lesson] {
+        if let lessons = manifest.lessons, !lessons.isEmpty { return lessons }
+        return [manifest.lesson]
     }
 
+    private static func effectiveBudgets(_ lesson: V2Lesson, index: Int, manifest: V2PreviewManifest) -> [String: [String]] {
+        if let budgets = lesson.budgets { return budgets }
+        return index == 0 ? manifest.budgets : [:]
+    }
+
+    private static func effectiveVariants(_ lesson: V2Lesson, index: Int, manifest: V2PreviewManifest) -> [String: String] {
+        if let variants = lesson.variants { return variants }
+        return index == 0 ? manifest.variants : [:]
+    }
+
+    private static func effectiveSilentSubstitutes(_ lesson: V2Lesson, index: Int, manifest: V2PreviewManifest) -> [String: String] {
+        if let substitutes = lesson.silentSubstitutes { return substitutes }
+        return index == 0 ? manifest.silentSubstitutes : [:]
+    }
+
+    private static func allSteps(of manifest: V2PreviewManifest) -> [V2Step] {
+        allLessons(of: manifest).flatMap { $0.steps + [$0.silentSubstitute] + $0.supplementary }
+    }
+
+    public var lessons: [V2Lesson] { V2Curriculum.allLessons(of: manifest) }
     public var lesson: V2Lesson { manifest.lesson }
     public var lessonSteps: [V2Step] { manifest.lesson.steps }
     public var supplementarySteps: [V2Step] { manifest.lesson.supplementary }
@@ -217,21 +276,40 @@ public struct V2Curriculum: Equatable, Sendable {
     public func step(_ key: String) -> V2Step? { stepByKey[key] }
     public func scene(_ id: String) -> V2Scene? { sceneByID[id] }
     public func level(_ id: String) -> V2Level? { levelByID[id] }
+    public func lesson(id: String) -> V2Lesson? { lessonByID[id] }
+
+    public func lesson(forUnit unitID: String) -> V2Lesson? {
+        if let unit = manifest.units.first(where: { $0.id == unitID }), let lessonID = unit.lessonID {
+            return lessonByID[lessonID]
+        }
+        return lessons.first { $0.unitID == unitID }
+    }
+
+    public func lessonSteps(of lessonID: String) -> [V2Step] { lessonByID[lessonID]?.steps ?? [] }
+    public func supplementarySteps(of lessonID: String) -> [V2Step] { lessonByID[lessonID]?.supplementary ?? [] }
+    public func silentSubstitute(of lessonID: String) -> V2Step? { lessonByID[lessonID]?.silentSubstitute }
 
     /// 同族换题：原题答案已暴露后，用未见过的换题验证迁移。
     public func variant(of stepKey: String) -> V2Step? {
-        guard let key = manifest.variants[stepKey] else { return nil }
+        guard let key = variantMap[stepKey] else { return nil }
         return stepByKey[key]
     }
 
     public func silentSubstitute(for stepKey: String) -> V2Step? {
-        guard let key = manifest.silentSubstitutes[stepKey] else { return nil }
+        guard let key = silentMap[stepKey] else { return nil }
         return stepByKey[key]
     }
 
     /// 预算档位对应的课内步骤。档位缺失时返回空数组，由调用方按「无可用步骤」处理。
     public func steps(forBudget minutes: Int) -> [V2Step] {
-        (manifest.budgets[String(minutes)] ?? []).compactMap { stepByKey[$0] }
+        steps(forBudget: minutes, lessonID: lesson.lessonID)
+    }
+
+    public func steps(forBudget minutes: Int, lessonID: String) -> [V2Step] {
+        guard let lesson = lessonByID[lessonID] else { return [] }
+        let index = lessons.firstIndex { $0.lessonID == lessonID } ?? 0
+        let table = V2Curriculum.effectiveBudgets(lesson, index: index, manifest: manifest)
+        return (table[String(minutes)] ?? []).compactMap { stepByKey[$0] }
     }
 
     public var placementSteps: [V2Step] { manifest.placement.steps.compactMap { stepByKey[$0] } }
@@ -243,7 +321,13 @@ public struct V2Curriculum: Equatable, Sendable {
         return suggestions[results.firstIndex { $0 != .independent } ?? results.count]
     }
 
-    public var supportedBudgets: [Int] { manifest.budgets.keys.compactMap { Int($0) }.sorted() }
+    public var supportedBudgets: [Int] { supportedBudgets(forLessonID: lesson.lessonID) }
+
+    public func supportedBudgets(forLessonID lessonID: String) -> [Int] {
+        guard let lesson = lessonByID[lessonID] else { return [] }
+        let index = lessons.firstIndex { $0.lessonID == lessonID } ?? 0
+        return V2Curriculum.effectiveBudgets(lesson, index: index, manifest: manifest).keys.compactMap { Int($0) }.sorted()
+    }
 
     /// 与已安装课包和知识地图交叉核对。返回问题列表；空数组表示全部可解析。
     /// 未安装的题目、缺失的音频和未登记的知识点都必须如实报告，不能用占位内容代替。
@@ -299,15 +383,22 @@ public struct V2Curriculum: Equatable, Sendable {
     }
 
     static func validate(_ manifest: V2PreviewManifest) throws {
-        guard manifest.schema == "englishos.v2-preview/1" else {
+        guard manifest.schema == "englishos.v2-preview/1" || manifest.schema == "englishos.v2-preview/2" else {
             throw V2MapError.invalid("未知的清单版本 \(manifest.schema)")
         }
         guard !manifest.packId.isEmpty, !manifest.packVersion.isEmpty else {
             throw V2MapError.invalid("清单缺少课包标识")
         }
-        let lesson = manifest.lesson
-        guard !lesson.steps.isEmpty else { throw V2MapError.invalid("课程没有步骤") }
-        guard lesson.budgetMinutes > 0 else { throw V2MapError.invalid("课程预算非法") }
+        let lessons: [V2Lesson]
+        if let declared = manifest.lessons {
+            guard !declared.isEmpty else { throw V2MapError.invalid("课程列表为空") }
+            guard declared[0] == manifest.lesson else {
+                throw V2MapError.invalid("清单默认课程与课程列表不一致")
+            }
+            lessons = declared
+        } else {
+            lessons = [manifest.lesson]
+        }
 
         var keys = Set<String>()
         var questionIDs = Set<String>()
@@ -333,34 +424,44 @@ public struct V2Curriculum: Equatable, Sendable {
                 guard !(step.checklist ?? []).isEmpty else { throw V2MapError.invalid("自评步骤缺少核对清单：\(step.stepKey)") }
             }
         }
-        guard !lesson.steps.contains(where: { $0.stepKey == lesson.silentSubstitute.stepKey }) else {
-            throw V2MapError.invalid("静默替代步骤不能同时出现在正课步骤中")
-        }
-        guard lesson.silentSubstitute.interaction != "speaking" else {
-            throw V2MapError.invalid("静默替代步骤不能是口语题")
-        }
 
-        for (original, variant) in manifest.variants {
-            guard let originalStep = stepByKey(original, manifest), let variantStep = stepByKey(variant, manifest) else {
-                throw V2MapError.invalid("换题引用了不存在的步骤：\(original) → \(variant)")
+        var lessonIDs = Set<String>()
+        for (index, lesson) in lessons.enumerated() {
+            guard !lesson.lessonID.isEmpty else { throw V2MapError.invalid("课程缺少标识") }
+            guard lessonIDs.insert(lesson.lessonID).inserted else { throw V2MapError.invalid("课程重复：\(lesson.lessonID)") }
+            guard !lesson.steps.isEmpty else { throw V2MapError.invalid("课程没有步骤：\(lesson.lessonID)") }
+            guard lesson.budgetMinutes > 0 else { throw V2MapError.invalid("课程预算非法：\(lesson.lessonID)") }
+            let local = Dictionary(uniqueKeysWithValues: (lesson.steps + [lesson.silentSubstitute] + lesson.supplementary)
+                .map { ($0.stepKey, $0) })
+            guard !lesson.steps.contains(where: { $0.stepKey == lesson.silentSubstitute.stepKey }) else {
+                throw V2MapError.invalid("静默替代步骤不能同时出现在正课步骤中")
             }
-            guard variantStep.variantOf == originalStep.stepKey else {
-                throw V2MapError.invalid("换题 \(variant) 没有指回原题 \(original)")
+            guard lesson.silentSubstitute.interaction != "speaking" else {
+                throw V2MapError.invalid("静默替代步骤不能是口语题")
             }
-            guard variantStep.variantGroup != originalStep.variantGroup else {
-                throw V2MapError.invalid("换题 \(variant) 与原题处于同一答案暴露组，不能用于迁移检查")
+
+            for (original, variant) in effectiveVariants(lesson, index: index, manifest: manifest) {
+                guard let originalStep = local[original], let variantStep = local[variant] else {
+                    throw V2MapError.invalid("换题引用了不存在的步骤：\(original) → \(variant)")
+                }
+                guard variantStep.variantOf == originalStep.stepKey else {
+                    throw V2MapError.invalid("换题 \(variant) 没有指回原题 \(original)")
+                }
+                guard variantStep.variantGroup != originalStep.variantGroup else {
+                    throw V2MapError.invalid("换题 \(variant) 与原题处于同一答案暴露组，不能用于迁移检查")
+                }
             }
-        }
-        for (original, substitute) in manifest.silentSubstitutes {
-            guard stepByKey(original, manifest) != nil, stepByKey(substitute, manifest) != nil else {
-                throw V2MapError.invalid("静默替代引用了不存在的步骤：\(original) → \(substitute)")
+            for (original, substitute) in effectiveSilentSubstitutes(lesson, index: index, manifest: manifest) {
+                guard local[original] != nil, local[substitute] != nil else {
+                    throw V2MapError.invalid("静默替代引用了不存在的步骤：\(original) → \(substitute)")
+                }
             }
-        }
-        for (budget, list) in manifest.budgets {
-            guard Int(budget) != nil else { throw V2MapError.invalid("预算档位非法：\(budget)") }
-            guard !list.isEmpty else { throw V2MapError.invalid("预算档位 \(budget) 没有步骤") }
-            for key in list where stepByKey(key, manifest) == nil {
-                throw V2MapError.invalid("预算档位 \(budget) 引用了不存在的步骤 \(key)")
+            for (budget, list) in effectiveBudgets(lesson, index: index, manifest: manifest) {
+                guard Int(budget) != nil else { throw V2MapError.invalid("预算档位非法：\(budget)") }
+                guard !list.isEmpty else { throw V2MapError.invalid("预算档位 \(budget) 没有步骤") }
+                for key in list where local[key] == nil {
+                    throw V2MapError.invalid("预算档位 \(budget) 引用了不存在的步骤 \(key)")
+                }
             }
         }
         guard !manifest.placement.steps.isEmpty else { throw V2MapError.invalid("起点自测没有题目") }
@@ -379,8 +480,8 @@ public struct V2Curriculum: Equatable, Sendable {
         var unitIDs = Set<String>()
         for unit in manifest.units {
             guard unitIDs.insert(unit.id).inserted else { throw V2MapError.invalid("单元重复：\(unit.id)") }
-            if let lessonID = unit.lessonID, lessonID != lesson.lessonID {
-                throw V2MapError.invalid("单元 \(unit.id) 指向了其他课程")
+            if let lessonID = unit.lessonID, !lessonIDs.contains(lessonID) {
+                throw V2MapError.invalid("单元 \(unit.id) 指向了不存在的课程")
             }
         }
         var sceneIDs = Set<String>()

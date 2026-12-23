@@ -22,7 +22,7 @@ struct V2TeacherView: View {
                             .font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
                     }
                 }
-                V2Bubble(text: "今天我们练习确认时间。可以问我语法、发音或怎么回复同事。")
+                V2Bubble(text: introCopy)
                 ForEach(store.v2TeacherMessages) { message in
                     V2Bubble(text: message.question, mine: true)
                     V2Bubble(text: message.reply.text)
@@ -59,7 +59,7 @@ struct V2TeacherView: View {
                         store.clearV2TeacherHistory()
                     }.buttonStyle(LinkButtonStyle())
                     Spacer()
-                    Button("练习这个句型", systemImage: "arrow.right") { store.startV2Practice("u02.s05") }.buttonStyle(LinkButtonStyle())
+                    Button("练习这个句型", systemImage: "arrow.right") { store.startV2Practice(store.v2CurrentLesson?.stepKey("s05") ?? "u02.s05") }.buttonStyle(LinkButtonStyle())
                 }
                 Text("讲解不写成绩。需要原文、译文或参考答案时，请在题目内查看帮助。").font(Theme.captionFont).foregroundStyle(Theme.textSecondary)
             }
@@ -72,10 +72,16 @@ struct V2TeacherView: View {
         }
     }
 
+    private var introCopy: String {
+        guard let lesson = store.v2CurrentLesson else { return "今天我们练习确认时间。可以问我语法、发音或怎么回复同事。" }
+        return "今天我们练习\(lesson.title)。可以问我语法、发音或怎么回复同事。"
+    }
+
     private func ask(_ input: String) {
         let question = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard pending == nil, !question.isEmpty, let teacher = store.v2?.teacher else { return }
-        let key = question.contains("读") || question.contains("发音") ? "u02.s02" : question.contains("回复") ? "u02.s09" : "u02.s04"
+        let suffix = question.contains("读") || question.contains("发音") ? "s02" : question.contains("回复") ? "s09" : "s04"
+        let key = store.v2CurrentLesson?.stepKey(suffix) ?? "u02.\(suffix)"
         store.v2TeacherQuestion = ""
         if teacher.aiEnabled {
             pending = PendingQuestion(teacherID: ObjectIdentifier(teacher), request: V2TeacherRequest(question: question, stepKey: key))

@@ -1728,29 +1728,16 @@ public final class VocabularyService {
     }
 
     public func noteBody(meaningId: String) -> String {
-        (try? userDB.queue.read { db in
-            try String.fetchOne(db, sql: "SELECT body FROM note WHERE ref_kind = 'word_meaning' AND ref_id = ? ORDER BY id DESC LIMIT 1", arguments: [meaningId])
-        }) ?? ""
+        NoteService(userDB: userDB).body(kind: .wordMeaning, refID: meaningId)
     }
 
     public func saveNote(meaningId: String, body: String, now: Date = Date()) {
-        try? userDB.queue.write { db in
-            if let existing = try Int64.fetchOne(db, sql: "SELECT id FROM note WHERE ref_kind = 'word_meaning' AND ref_id = ? ORDER BY id DESC LIMIT 1", arguments: [meaningId]) {
-                try db.execute(sql: "UPDATE note SET body = ?, updated_at = ? WHERE id = ?", arguments: [body, now.timeIntervalSince1970, existing])
-            } else {
-                try db.execute(sql: "INSERT INTO note(ref_kind, ref_id, body, created_at, updated_at) VALUES ('word_meaning',?,?,?,?)", arguments: [meaningId, body, now.timeIntervalSince1970, now.timeIntervalSince1970])
-            }
-        }
+        _ = try? NoteService(userDB: userDB).save(kind: .wordMeaning, refID: meaningId, body: body, now: now)
     }
 
     public func noteRows() -> [VocabularyNoteRow] {
-        let rows = (try? userDB.queue.read { db in
-            try Row.fetchAll(db, sql: "SELECT * FROM note WHERE ref_kind = 'word_meaning' ORDER BY updated_at DESC")
-        }) ?? []
-        return rows.map { row in
-            let id: Int64 = row["id"] ?? 0
-            let updated: Double = row["updated_at"] ?? 0
-            return VocabularyNoteRow(id: id, meaningId: str(row, "ref_id"), body: str(row, "body"), updatedAt: updated)
+        NoteService(userDB: userDB).rows(kind: .wordMeaning).map { record in
+            VocabularyNoteRow(id: record.id, meaningId: record.refID, body: record.body, updatedAt: record.updatedAt)
         }
     }
 

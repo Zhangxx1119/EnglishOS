@@ -6,6 +6,7 @@ public final class EnglishOSEngine {
     public let userDB: UserDatabase
     public let packs: PackManager
     public let learning: LearningService
+    public let notes: NoteService
     public let wordbook: WordbookService
     public let vocabulary: VocabularyService
     public let week1: Week1Service
@@ -17,6 +18,7 @@ public final class EnglishOSEngine {
         let dbURL = root.appendingPathComponent("database/english_user.db")
         self.userDB = try UserDatabase(url: dbURL)
         self.learning = LearningService(userDB: userDB)
+        self.notes = NoteService(userDB: userDB)
         self.wordbook = WordbookService(userDB: userDB)
         let vocabularyCatalog: VocabularyCatalog
         if let vocabularyCatalogURL, let data = try? Data(contentsOf: vocabularyCatalogURL), let loaded = try? VocabularyCatalog(data: data) {

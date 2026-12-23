@@ -2,12 +2,13 @@
 """构建 EnglishOS 2.0 预览课包与 v2 预览清单。
 
 来源：
-  - Docs/v2.0.0/Overview/Lesson-U02.json  步骤、目标、题族、证据策略与审校状态（唯一结构来源）
-  - Docs/v2.0.0/Overview/EnglishOS-2.0.html  选项、正确答案、解释与示范音频文本（原型内容）
+  - Docs/v2.0.0/Overview/Lesson-U02.json   U02 步骤、目标、题族、证据策略与审校状态
+  - Docs/v2.0.0/Overview/EnglishOS-2.0.html   U02 选项、正确答案、解释与示范音频文本（原型内容）
+  - Tools/v2_preview_content.py              U01、U03–U08 七个单元的编辑预览内容
 
 产物：
   - App/Resources/V2Preview.eospack        只读内容课包，题目状态为 editorial-preview
-  - App/Resources/v2_preview_manifest.json 步骤、场景、级别、单元与离线讲解清单
+  - App/Resources/v2_preview_manifest.json 八个单元的步骤、场景、级别、单元与离线讲解清单
 
 用法：
     python3 Tools/build_v2_preview_pack.py            # 生成两个产物
@@ -25,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pack_builder import PackBuilder  # noqa: E402
+from v2_preview_content import EXTRA_LESSONS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DESIGN = ROOT / "Docs/v2.0.0/Overview/Lesson-U02.json"
@@ -32,7 +34,8 @@ PACK_OUT = ROOT / "App/Resources/V2Preview.eospack"
 MANIFEST_OUT = ROOT / "App/Resources/v2_preview_manifest.json"
 
 PACK_ID = "EOS2-PREVIEW"
-PACK_VERSION = "0.1.0"
+PACK_VERSION = "0.2.0"
+# U02 内容未变，保留内容代以延续已有草稿与断点；新增单元共用同一内容代。
 CONTENT_VERSION_ID = "cv.eos2.preview.0.1.0"
 LESSON_ID = "eos2.work.u02.l01"
 COURSE_ID = "EOS2"
@@ -497,14 +500,14 @@ LEVELS = [
 PLACEMENT_STEPS = ["u02.x02", "u02.x01", "u02.x03"]
 
 UNITS = [
-    {"id": "U01", "task": "没听清时请求重复", "key": "Could you repeat that?", "grammar": "情态动词", "transfer": "电话里核对名字", "status": "planned"},
+    {"id": "U01", "task": "没听清时请求重复", "key": "Could you repeat that?", "grammar": "情态动词", "transfer": "电话里核对名字", "status": "editorial-preview", "lessonID": "eos2.work.u01.l01"},
     {"id": "U02", "task": "确认时间", "key": "Could you confirm …?", "grammar": "问句", "transfer": "核对评审时间与时区", "status": "editorial-preview", "lessonID": LESSON_ID},
-    {"id": "U03", "task": "确认范围", "key": "Do you mean …?", "grammar": "指代", "transfer": "排除一个不在范围内的需求", "status": "planned"},
-    {"id": "U04", "task": "报告进度", "key": "We are working on …", "grammar": "进行时", "transfer": "说明当前阻塞项", "status": "planned"},
-    {"id": "U05", "task": "说明故障", "key": "The build failed because …", "grammar": "过去时与原因", "transfer": "解释影响和应急措施", "status": "planned"},
-    {"id": "U06", "task": "商量延期", "key": "Can we move … to …?", "grammar": "时间介词", "transfer": "改期后写跟进消息", "status": "planned"},
-    {"id": "U07", "task": "确认数据", "key": "Does this include …?", "grammar": "数量和限定", "transfer": "核对库存口径和时间范围", "status": "planned"},
-    {"id": "U08", "task": "协调发布", "key": "If the tests pass …", "grammar": "条件", "transfer": "带条件地承诺下一次更新时间", "status": "planned"},
+    {"id": "U03", "task": "确认范围", "key": "Do you mean …?", "grammar": "指代", "transfer": "排除一个不在范围内的需求", "status": "editorial-preview", "lessonID": "eos2.work.u03.l01"},
+    {"id": "U04", "task": "报告进度", "key": "We are working on …", "grammar": "进行时", "transfer": "说明当前阻塞项", "status": "editorial-preview", "lessonID": "eos2.work.u04.l01"},
+    {"id": "U05", "task": "说明故障", "key": "The build failed because …", "grammar": "过去时与原因", "transfer": "解释影响和应急措施", "status": "editorial-preview", "lessonID": "eos2.work.u05.l01"},
+    {"id": "U06", "task": "商量延期", "key": "Can we move … to …?", "grammar": "时间介词", "transfer": "改期后写跟进消息", "status": "editorial-preview", "lessonID": "eos2.work.u06.l01"},
+    {"id": "U07", "task": "确认数据", "key": "Does this include …?", "grammar": "数量和限定", "transfer": "核对库存口径和时间范围", "status": "editorial-preview", "lessonID": "eos2.work.u07.l01"},
+    {"id": "U08", "task": "协调发布", "key": "If the tests pass …", "grammar": "条件", "transfer": "带条件地承诺下一次更新时间", "status": "editorial-preview", "lessonID": "eos2.work.u08.l01"},
 ]
 
 TEACHING = [
@@ -512,6 +515,40 @@ TEACHING = [
     ("Could you confirm the meeting time?", "你能确认一下会议时间吗？", "Could you + 动词原形，礼貌请求。"),
     ("Sure. Just to confirm, do you mean two today?", "好的。确认一下，你是说今天两点吗？", "Just to confirm 用来核对具体信息。"),
 ]
+
+# 与原生界面一致的 U02 步骤标题与能力标签；新增单元自带同名字段。
+U02_TITLES = {
+    "s01": "先听，再选时间",
+    "s02": "辨别单词重音",
+    "s03": "记住 confirm",
+    "s04": "礼貌地提出请求",
+    "s05": "组出完整问句",
+    "s06": "开口确认时间",
+    "s07": "看懂会议变更",
+    "s08": "写一条确认消息",
+    "s09": "回应同事的改期请求",
+    "r01": "改写请求",
+    "x01": "听懂截止时间",
+    "x02": "数字听辨",
+    "x03": "阅读短消息",
+    "x04": "确认新的会议时间",
+    "x05": "确认发布日期",
+}
+U02_ABILITY_LABELS = {
+    "s01": "听力", "s02": "发音", "s03": "词汇", "s04": "语法", "s05": "句型",
+    "s06": "口语", "s07": "阅读", "s08": "写作", "s09": "实战", "r01": "写作",
+    "x01": "听辨", "x02": "听辨", "x03": "认读", "x04": "听辨", "x05": "认读",
+}
+EXPRESSIONS = {
+    "u02": ("Could you confirm the meeting time?", "可以请你确认一下会议时间吗？", "confirm"),
+    "u01": ("Could you repeat that, please?", "你能再说一遍吗？", "repeat"),
+    "u03": ("Is this change in scope?", "这个改动在范围内吗？", "scope"),
+    "u04": ("Here is a short progress update.", "这里有一份简短的进度更新。", "progress"),
+    "u05": ("The test failed with an error message.", "测试失败并报了一条错误信息。", "error"),
+    "u06": ("Can we move the deadline to Friday?", "我们能把报告截止时间改到周五吗？", "move"),
+    "u07": ("Please check the total number of items.", "请核对商品的总数。", "check"),
+    "u08": ("We will release the new version after the tests.", "测试之后我们会发布新版本。", "release"),
+}
 
 
 def load_design() -> dict:
@@ -569,12 +606,84 @@ def step_records(design: dict) -> list[dict]:
     return [by_key[k] for k in order]
 
 
-def build_pack(records: list[dict], out_zip: Path) -> Path:
+def unit_key(lesson_id: str) -> str:
+    return lesson_id.split(".")[2]
+
+
+def extra_kps(lesson_id: str, title: str) -> dict:
+    unit = unit_key(lesson_id)
+    return {
+        "listening": (f"kp.eos2_{unit}.listening", f"听清{title}的关键信息"),
+        "reading": (f"kp.eos2_{unit}.reading", f"读懂{title}的表达与语境"),
+        "writing": (f"kp.eos2_{unit}.writing", f"写出{title}的英文表达"),
+        "speaking": (f"kp.eos2_{unit}.speaking", f"开口完成{title}的表达"),
+    }
+
+
+def expression_of(unit: str) -> dict:
+    en, zh, focus = EXPRESSIONS[unit.lower()]
+    return {"en": en, "zh": zh, "focusWord": focus}
+
+
+def u02_lesson(design: dict, records: list[dict]) -> dict:
+    return {
+        "lessonID": design["lessonID"],
+        "unitID": "U02",
+        "title": "确认会议时间",
+        "objective": design["objective"],
+        "level": design["level"],
+        "intent": design["intent"],
+        "prerequisites": design["prerequisites"],
+        "budgetMinutes": design["budgetMinutes"],
+        "wordLinks": design["wordLinks"],
+        "records": records,
+        "budgets": BUDGETS,
+        "variants": {"u02.s01": "u02.x04", "u02.s04": "u02.x05"},
+        "silentSubstitutes": {"u02.s06": "u02.r01"},
+        "teaching": TEACHING,
+        "kps": KPS,
+        "goal": "在改期后听清新时间并礼貌确认",
+        "objectiveText": "Could you confirm the meeting time? → Sure. Just to confirm, do you mean two today?",
+        "explanation": "改期后先听清新时间，再用 Could you confirm …? 核对；确认具体日期后结束对话。",
+        "examTip": "礼貌请求可以是 Can you、Could you 或 Would you mind + doing。漏掉日期会改变事实。",
+        "nextHint": "先听清时间，再确认，最后写一条对方可以行动的消息。",
+        "expression": expression_of("u02"),
+    }
+
+
+def extra_lesson(spec: dict) -> dict:
+    unit = spec["unitID"].lower()
+    return {
+        "lessonID": spec["lessonID"],
+        "unitID": spec["unitID"],
+        "title": spec["title"],
+        "objective": spec["objective"],
+        "level": spec.get("level", "A1"),
+        "intent": spec["intent"],
+        "prerequisites": spec["prerequisites"],
+        "budgetMinutes": spec["budgetMinutes"],
+        "wordLinks": spec["wordLinks"],
+        "records": spec["records"],
+        "budgets": spec["budgets"],
+        "variants": spec["variants"],
+        "silentSubstitutes": spec["silentSubstitutes"],
+        "teaching": spec["teaching"],
+        "kps": extra_kps(spec["lessonID"], spec["title"]),
+        "goal": spec["objective"],
+        "objectiveText": f"{spec['key']} · {spec['grammar']}",
+        "explanation": f"{spec['title']}：先听懂关键信息，再按 {spec['key']} 组织表达；本课为编辑预览，未经审校。",
+        "examTip": f"留意{spec['grammar']}在职场沟通中的用法：{spec['transfer']}。",
+        "nextHint": "先完成听力与词义，再练组句、口语和写作，最后用补充练习核对。",
+        "expression": expression_of(unit),
+    }
+
+
+def build_pack(lessons: list[dict], out_zip: Path) -> Path:
     b = PackBuilder(
         pack_id=PACK_ID,
         version=PACK_VERSION,
-        title="EnglishOS 2.0 预览课包 · 确认会议时间",
-        summary="2.0 示范课 U02 的九步内容与补充练习。全部题目为编辑预览状态，未经语言审校与听审，只作练习，不计入正式成绩。",
+        title="EnglishOS 2.0 预览课包 · 八个单元",
+        summary="2.0 编辑预览课包：U01–U08 八个单元，每单元九步核心内容、一个静默替代与五个补充练习。全部题目为编辑预览状态，未经语言审校与听审，只作练习，不计入正式成绩。",
         license_text="自编预览内容；示范音频由 macOS 系统英语语音合成，待听审，仅用于学习示范。",
         attribution="EnglishOS 课程组（预览）",
         released_at="2026-12-22",
@@ -585,40 +694,39 @@ def build_pack(records: list[dict], out_zip: Path) -> Path:
     )
     b.content["sources"].append({
         "id": SOURCE_ID,
-        "title": "EnglishOS 2.0 U02 确认会议时间（预览）",
+        "title": "EnglishOS 2.0 U01–U08 职场沟通（预览）",
         "organization": "EnglishOS 课程组",
         "url": "",
         "license": "自编预览内容",
         "attribution": "EnglishOS 课程组",
-        "notes": "结构来自 Lesson-U02.json，内容来自确认版原型；未审校，不得进入正式发行包。",
+        "notes": "U02 来自确认版原型与 Lesson-U02.json，其余单元为自编编辑预览内容；全部未审校，不得进入正式发行包。",
     })
     b.content["courses"].append({
-        "id": COURSE_ID, "stage": "A1", "seq": 1, "title": "2.0 预览 · 确认会议时间",
-        "summary": "U02 示范课（编辑预览）。其余单元未制作。", "installed": True, "kind": "core",
+        "id": COURSE_ID, "stage": "A1", "seq": 1, "title": "2.0 预览 · 职场沟通",
+        "summary": "U01–U08 八个单元的编辑预览课程。全部内容未经审校，只作练习。", "installed": True, "kind": "core",
     })
-    b.content["lessons"].append({
-        "id": LESSON_ID, "courseId": COURSE_ID, "seq": 1, "title": "确认会议时间",
-        "goal": "在改期后听清新时间并礼貌确认",
-        "objective": "Could you confirm the meeting time? → Sure. Just to confirm, do you mean two today?",
-        "minutes": 60, "kind": "lesson", "primaryAbility": "listening",
-        "prereq": ["听懂整点", "理解简单请求"],
-        "teaching": [],
-        "explanation": "改期后先听清新时间，再用 Could you confirm …? 核对；确认具体日期后结束对话。",
-        "examTip": "礼貌请求可以是 Can you、Could you 或 Would you mind + doing。漏掉日期会改变事实。",
-        "nextHint": "先听清时间，再确认，最后写一条对方可以行动的消息。",
-        "installed": True,
-    })
-    for ability, (kp_id, title) in KPS.items():
-        b.content["knowledgePoints"].append({
-            "id": kp_id, "lessonId": LESSON_ID, "ability": ability, "title": title,
-            "difficulty": "basic", "kind": "intent", "targetId": None,
+    for seq, lesson_data in enumerate(lessons, start=1):
+        lesson_id = lesson_data["lessonID"]
+        b.content["lessons"].append({
+            "id": lesson_id, "courseId": COURSE_ID, "seq": seq, "title": lesson_data["title"],
+            "goal": lesson_data["goal"], "objective": lesson_data["objectiveText"],
+            "minutes": lesson_data["budgetMinutes"], "kind": "lesson", "primaryAbility": "listening",
+            "prereq": lesson_data["prerequisites"], "teaching": [],
+            "explanation": lesson_data["explanation"], "examTip": lesson_data["examTip"],
+            "nextHint": lesson_data["nextHint"], "installed": True,
         })
+        for ability, (kp_id, title) in lesson_data["kps"].items():
+            b.content["knowledgePoints"].append({
+                "id": kp_id, "lessonId": lesson_id, "ability": ability, "title": title,
+                "difficulty": "basic", "kind": "intent", "targetId": None,
+            })
 
     # 示范音频只登记媒体，不写入句子表，避免答案与板书进入普通搜索。
     used_lines: dict[int, str] = {}
-    for record in records:
-        if record.get("audioLine") is not None:
-            used_lines[record["audioLine"]] = record["audioZh"]
+    for lesson_data in lessons:
+        for record in lesson_data["records"]:
+            if record.get("audioLine") is not None:
+                used_lines[record["audioLine"]] = record["audioZh"]
     for scene in SCENES:
         for rnd in scene["rounds"]:
             if rnd["audioLine"] is not None:
@@ -626,88 +734,141 @@ def build_pack(records: list[dict], out_zip: Path) -> Path:
     for index in sorted(used_lines):
         text = AUDIO_LINES[index]
         b.audio(audio_id(index), f"line{index:02d}", text, voice="Samantha", rate=165, kind="audio_sentence")
+    for lesson_data in lessons:
+        for record in lesson_data["records"]:
+            if record.get("audioLine") is None and record.get("audioEn"):
+                step_key = record["stepKey"]
+                b.audio(f"a.eos2.{step_key}", f"audio_{step_key.replace('.', '_')}", record["audioEn"],
+                        voice="Samantha", rate=165, kind="audio_sentence")
 
-    for i, (en, zh, note) in enumerate(TEACHING):
-        aid = b.audio(f"a.eos2.teach{i + 1}", f"teach{i + 1}", en, voice="Samantha", rate=165, kind="audio_sentence")
-        for lesson in b.content["lessons"]:
-            if lesson["id"] == LESSON_ID:
-                lesson["teaching"].append({
-                    "id": f"teach.{LESSON_ID}.{i + 1}", "en": en, "zh": zh, "note": note,
-                    "audioId": aid, "voice": "Samantha",
-                })
+    for lesson_data in lessons:
+        lesson_id = lesson_data["lessonID"]
+        unit = unit_key(lesson_id)
+        for i, (en, zh, note) in enumerate(lesson_data["teaching"]):
+            if unit == "u02":
+                aid = b.audio(f"a.eos2.teach{i + 1}", f"teach{i + 1}", en, voice="Samantha", rate=165, kind="audio_sentence")
+            else:
+                aid = b.audio(f"a.eos2.teach.{unit}.{i + 1}", f"teach_{unit}_{i + 1}", en, voice="Samantha", rate=165, kind="audio_sentence")
+            for lesson in b.content["lessons"]:
+                if lesson["id"] == lesson_id:
+                    lesson["teaching"].append({
+                        "id": f"teach.{lesson_id}.{i + 1}", "en": en, "zh": zh, "note": note,
+                        "audioId": aid, "voice": "Samantha",
+                    })
 
-    for record in records:
-        qid = record["questionID"]
-        ability = record["evidenceAbility"]
-        kp_id = KPS[ability][0]
-        payload: dict = {"promptZh": record["promptZh"]}
-        if record.get("audioLine") is not None:
-            payload["audioId"] = audio_id(record["audioLine"])
-            payload["audioText"] = AUDIO_LINES[record["audioLine"]]
-            payload["audioZh"] = record["audioZh"]
-        if record["interaction"] == "choice":
-            kind = "listening_choice" if ability == "listening" else "reading_choice"
-            payload["options"] = [{"text": text} for text in record["options"]]
-            payload["correctIndices"] = record["correct"]
-            payload["optionFeedback"] = record["optionFeedback"]
-            payload["explanationZh"] = record["explanationZh"]
-            payload["successZh"] = record["successZh"]
-            payload["hints"] = record["hints"]
-            if kind == "reading_choice":
-                payload["passageEn"] = record["passageEn"]
-                payload["passageZh"] = record["passageZh"]
-        else:
-            kind = "speaking_response" if ability == "speaking" else "writing_prompt"
-            payload["modelAnswer"] = record["modelAnswer"]
-            payload["points"] = record["points"]
-            payload["hints"] = record["hints"]
-            payload["explanationZh"] = record["explanationZh"]
-            payload["successZh"] = record["successZh"]
-            if record.get("sentenceStart"):
-                payload["sentenceStart"] = record["sentenceStart"]
-            board = []
-            for i, (en, zh) in enumerate(record.get("board", [])):
-                aid = b.audio(f"a.eos2.board.{record['stepKey']}.{i + 1}", f"board_{record['stepKey'].replace('.', '_')}_{i + 1}",
-                              en, voice="Samantha", rate=165, kind="audio_sentence")
-                board.append({"en": en, "zh": zh, "audioId": aid})
-            if board:
-                payload["board"] = board
-        b.content["questions"].append({
-            "id": qid, "lessonId": LESSON_ID, "knowledgePointId": kp_id, "ability": ability,
-            "kind": kind, "difficulty": "basic", "seq": int(record["stepKey"][-2:]) if record["stepKey"][-2:].isdigit() else 1,
-            "sourceFamily": record["family"], "variantRole": record["variantRole"],
-            "status": "editorial-preview", "stem": record["stem"], "payload": payload, "rubricVersion": "r1",
-        })
+    for lesson_data in lessons:
+        lesson_id = lesson_data["lessonID"]
+        kps = lesson_data["kps"]
+        for record in lesson_data["records"]:
+            qid = record["questionID"]
+            ability = record["evidenceAbility"]
+            kp_id = kps[ability][0]
+            payload: dict = {"promptZh": record["promptZh"]}
+            if record.get("audioLine") is not None:
+                payload["audioId"] = audio_id(record["audioLine"])
+                payload["audioText"] = AUDIO_LINES[record["audioLine"]]
+                payload["audioZh"] = record["audioZh"]
+            elif record.get("audioEn"):
+                payload["audioId"] = f"a.eos2.{record['stepKey']}"
+                payload["audioText"] = record["audioEn"]
+                payload["audioZh"] = record["audioZh"]
+            if record["interaction"] == "choice":
+                kind = "listening_choice" if ability == "listening" else "reading_choice"
+                payload["options"] = [{"text": text} for text in record["options"]]
+                payload["correctIndices"] = record["correct"]
+                payload["optionFeedback"] = record["optionFeedback"]
+                payload["explanationZh"] = record["explanationZh"]
+                payload["successZh"] = record["successZh"]
+                payload["hints"] = record["hints"]
+                if kind == "reading_choice":
+                    payload["passageEn"] = record["passageEn"]
+                    payload["passageZh"] = record["passageZh"]
+            else:
+                kind = "speaking_response" if ability == "speaking" else "writing_prompt"
+                payload["modelAnswer"] = record["modelAnswer"]
+                payload["points"] = record["points"]
+                payload["hints"] = record["hints"]
+                payload["explanationZh"] = record["explanationZh"]
+                payload["successZh"] = record["successZh"]
+                if record.get("sentenceStart"):
+                    payload["sentenceStart"] = record["sentenceStart"]
+                board = []
+                for i, (en, zh) in enumerate(record.get("board", [])):
+                    aid = b.audio(f"a.eos2.board.{record['stepKey']}.{i + 1}", f"board_{record['stepKey'].replace('.', '_')}_{i + 1}",
+                                  en, voice="Samantha", rate=165, kind="audio_sentence")
+                    board.append({"en": en, "zh": zh, "audioId": aid})
+                if board:
+                    payload["board"] = board
+            b.content["questions"].append({
+                "id": qid, "lessonId": lesson_id, "knowledgePointId": kp_id, "ability": ability,
+                "kind": kind, "difficulty": "basic", "seq": int(record["stepKey"][-2:]) if record["stepKey"][-2:].isdigit() else 1,
+                "sourceFamily": record["family"], "variantRole": record["variantRole"],
+                "status": "editorial-preview", "stem": record["stem"], "payload": payload, "rubricVersion": "r1",
+            })
     return b.write(out_zip)
 
 
-def build_manifest(records: list[dict], design: dict) -> dict:
-    steps = []
-    for record in records:
-        entry = {
-            "stepKey": record["stepKey"],
-            "questionID": record["questionID"],
-            "objectiveID": record["objectiveID"],
-            "ability": record["ability"],
-            "evidenceAbility": record["evidenceAbility"],
-            "interaction": record["interaction"],
-            "minutes": record["minutes"],
-            "prompt": record["prompt"],
-            "family": record["family"],
-            "variantGroup": record["variantGroup"],
-            "evidencePolicy": record["evidencePolicy"],
-            "reviewStatus": record["reviewStatus"],
-            "topicsInModule": record["topicsInModule"],
-            "hints": record["hints"],
-            "teacherNote": record["teacherNote"],
-        }
-        for key in ("audioLine", "audioZh", "chunks", "correctOrder", "gate", "checklist", "wordLinks", "substitutesFor", "variantOf"):
-            if key in record:
-                entry[key] = record[key]
-        if record.get("audioLine") is not None:
-            entry["audioID"] = audio_id(record["audioLine"])
-            entry["audioText"] = AUDIO_LINES[record["audioLine"]]
-        steps.append(entry)
+def manifest_step(record: dict) -> dict:
+    suffix = record["stepKey"].split(".")[1]
+    entry = {
+        "stepKey": record["stepKey"],
+        "questionID": record["questionID"],
+        "objectiveID": record["objectiveID"],
+        "ability": record["ability"],
+        "evidenceAbility": record["evidenceAbility"],
+        "interaction": record["interaction"],
+        "minutes": record["minutes"],
+        "title": record.get("title") or U02_TITLES[suffix],
+        "abilityLabel": record.get("abilityLabel") or U02_ABILITY_LABELS[suffix],
+        "prompt": record["prompt"],
+        "family": record["family"],
+        "variantGroup": record["variantGroup"],
+        "evidencePolicy": record["evidencePolicy"],
+        "reviewStatus": record["reviewStatus"],
+        "topicsInModule": record["topicsInModule"],
+        "hints": record["hints"],
+        "teacherNote": record["teacherNote"],
+    }
+    for key in ("audioLine", "audioZh", "chunks", "correctOrder", "wordLinks", "substitutesFor", "variantOf"):
+        if key in record:
+            entry[key] = record[key]
+    if record["interaction"] == "writing" and record.get("gate"):
+        entry["gate"] = record["gate"]
+    if record.get("checklist"):
+        entry["checklist"] = record["checklist"]
+    if record.get("audioLine") is not None:
+        entry["audioID"] = audio_id(record["audioLine"])
+        entry["audioText"] = AUDIO_LINES[record["audioLine"]]
+    elif record.get("audioEn"):
+        entry["audioID"] = f"a.eos2.{record['stepKey']}"
+        entry["audioText"] = record["audioEn"]
+    return entry
+
+
+def build_manifest(lessons: list[dict]) -> dict:
+    lesson_entries = []
+    for lesson_data in lessons:
+        prefix = unit_key(lesson_data["lessonID"])
+        entries = [manifest_step(r) for r in lesson_data["records"]]
+        lesson_entries.append({
+            "lessonID": lesson_data["lessonID"],
+            "courseID": COURSE_ID,
+            "unitID": lesson_data["unitID"],
+            "title": lesson_data["title"],
+            "objective": lesson_data["objective"],
+            "level": lesson_data["level"],
+            "intent": lesson_data["intent"],
+            "prerequisites": lesson_data["prerequisites"],
+            "budgetMinutes": lesson_data["budgetMinutes"],
+            "wordLinks": lesson_data["wordLinks"],
+            "expression": lesson_data["expression"],
+            "steps": [e for e in entries if e["stepKey"].startswith(f"{prefix}.s")],
+            "silentSubstitute": next(e for e in entries if e["stepKey"] == f"{prefix}.r01"),
+            "supplementary": [e for e in entries if e["stepKey"].startswith(f"{prefix}.x")],
+            "budgets": lesson_data["budgets"],
+            "variants": lesson_data["variants"],
+            "silentSubstitutes": lesson_data["silentSubstitutes"],
+        })
 
     scenes = []
     for scene in SCENES:
@@ -728,8 +889,9 @@ def build_manifest(records: list[dict], design: dict) -> dict:
             "title": scene["title"], "context": scene["context"], "note": scene["note"], "rounds": rounds,
         })
 
+    first = lesson_entries[0]
     return {
-        "schema": "englishos.v2-preview/1",
+        "schema": "englishos.v2-preview/2",
         "version": "2.0.0",
         "packId": PACK_ID,
         "packVersion": PACK_VERSION,
@@ -737,23 +899,11 @@ def build_manifest(records: list[dict], design: dict) -> dict:
         "status": "editorial-preview",
         "reviewStatus": "needs-review",
         "evidenceNote": "全部步骤为 demo 或 selfCheck，只能作为练习，不计入正式成绩。",
-        "lesson": {
-            "lessonID": design["lessonID"],
-            "courseID": COURSE_ID,
-            "title": "确认会议时间",
-            "objective": design["objective"],
-            "level": design["level"],
-            "intent": design["intent"],
-            "prerequisites": design["prerequisites"],
-            "budgetMinutes": design["budgetMinutes"],
-            "wordLinks": design["wordLinks"],
-            "steps": [s for s in steps if s["stepKey"].startswith("u02.s")],
-            "silentSubstitute": next(s for s in steps if s["stepKey"] == "u02.r01"),
-            "supplementary": [s for s in steps if s["stepKey"].startswith("u02.x")],
-        },
-        "variants": {"u02.s01": "u02.x04", "u02.s04": "u02.x05"},
-        "budgets": BUDGETS,
-        "silentSubstitutes": {"u02.s06": "u02.r01"},
+        "lesson": first,
+        "lessons": lesson_entries,
+        "variants": first["variants"],
+        "budgets": first["budgets"],
+        "silentSubstitutes": first["silentSubstitutes"],
         "placement": {"steps": PLACEMENT_STEPS, "note": "三道客观题，只给建议起点；说写分项保持未评估。"},
         "levels": LEVELS,
         "units": UNITS,
@@ -768,7 +918,8 @@ def main() -> int:
 
     design = load_design()
     records = step_records(design)
-    manifest = build_manifest(records, design)
+    lessons = [u02_lesson(design, records)] + [extra_lesson(spec) for spec in EXTRA_LESSONS]
+    manifest = build_manifest(lessons)
     payload = json.dumps(manifest, ensure_ascii=False, indent=1) + "\n"
 
     if args.check:
@@ -782,10 +933,11 @@ def main() -> int:
         return 0
 
     PACK_OUT.parent.mkdir(parents=True, exist_ok=True)
-    build_pack(records, PACK_OUT)
+    build_pack(lessons, PACK_OUT)
     MANIFEST_OUT.write_text(payload, encoding="utf-8")
+    total_steps = sum(len(lesson["records"]) for lesson in lessons)
     print(f"OK 写入 {PACK_OUT.relative_to(ROOT)} ({PACK_OUT.stat().st_size / 1024:.0f} KB)")
-    print(f"OK 写入 {MANIFEST_OUT.relative_to(ROOT)}：{len(records)} 步骤 / {len(SCENES)} 场景 / {len(LEVELS)} 级别")
+    print(f"OK 写入 {MANIFEST_OUT.relative_to(ROOT)}：{len(lessons)} 个单元 / {total_steps} 步骤 / {len(SCENES)} 场景 / {len(LEVELS)} 级别")
     return 0
 
 

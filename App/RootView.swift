@@ -34,6 +34,10 @@ struct RootView: View {
         .onChange(of: store.quickFocusTick) { _, _ in
             quickFocused = true
         }
+        .sheet(item: $store.v2NoteEditor) { target in
+            V2NoteEditorSheet(target: target, initialBody: store.noteBody(kind: target.kind, refID: target.refID))
+                .environmentObject(store)
+        }
         .sheet(isPresented: $store.v2ShowBudget) { V2BudgetSheet().environmentObject(store) }
         .sheet(isPresented: $store.v2ShowQuick) { V2QuickSheet().environmentObject(store) }
         .sheet(isPresented: $store.showCustomMinutesSheet) {

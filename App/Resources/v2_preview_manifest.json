@@ -1,8 +1,8 @@
 {
- "schema": "englishos.v2-preview/1",
+ "schema": "englishos.v2-preview/2",
  "version": "2.0.0",
  "packId": "EOS2-PREVIEW",
- "packVersion": "0.1.0",
+ "packVersion": "0.2.0",
  "contentVersionId": "cv.eos2.preview.0.1.0",
  "status": "editorial-preview",
  "reviewStatus": "needs-review",
@@ -10,6 +10,7 @@
  "lesson": {
   "lessonID": "eos2.work.u02.l01",
   "courseID": "EOS2",
+  "unitID": "U02",
   "title": "确认会议时间",
   "objective": "在改期后听清新时间并礼貌确认",
   "level": "A1",
@@ -36,6 +37,11 @@
     "meaningId": "m.time.1"
    }
   ],
+  "expression": {
+   "en": "Could you confirm the meeting time?",
+   "zh": "可以请你确认一下会议时间吗？",
+   "focusWord": "confirm"
+  },
   "steps": [
    {
     "stepKey": "u02.s01",
@@ -45,6 +51,8 @@
     "evidenceAbility": "listening",
     "interaction": "choice",
     "minutes": 8,
+    "title": "先听，再选时间",
+    "abilityLabel": "听力",
     "prompt": "同事想改到几点？",
     "family": "u02.time.dialogue",
     "variantGroup": "u02.teaching",
@@ -76,6 +84,8 @@
     "evidenceAbility": "listening",
     "interaction": "choice",
     "minutes": 5,
+    "title": "辨别单词重音",
+    "abilityLabel": "发音",
     "prompt": "confirm 重音在哪里？",
     "family": "u02.request.phrase",
     "variantGroup": "u02.teaching",
@@ -106,6 +116,8 @@
     "evidenceAbility": "reading",
     "interaction": "choice",
     "minutes": 7,
+    "title": "记住 confirm",
+    "abilityLabel": "词汇",
     "prompt": "Could you confirm the time?",
     "family": "u02.request.phrase",
     "variantGroup": "u02.teaching",
@@ -139,6 +151,8 @@
     "evidenceAbility": "reading",
     "interaction": "choice",
     "minutes": 8,
+    "title": "礼貌地提出请求",
+    "abilityLabel": "语法",
     "prompt": "Could you ___ the meeting time?",
     "family": "u02.request.phrase",
     "variantGroup": "u02.teaching",
@@ -166,6 +180,8 @@
     "evidenceAbility": "writing",
     "interaction": "assembly",
     "minutes": 6,
+    "title": "组出完整问句",
+    "abilityLabel": "句型",
     "prompt": "请你确认会议时间，好吗？",
     "family": "u02.request.phrase",
     "variantGroup": "u02.teaching",
@@ -207,6 +223,8 @@
     "evidenceAbility": "speaking",
     "interaction": "speaking",
     "minutes": 8,
+    "title": "开口确认时间",
+    "abilityLabel": "口语",
     "prompt": "听一遍，分意群跟读。",
     "family": "u02.request.phrase",
     "variantGroup": "u02.teaching",
@@ -243,6 +261,8 @@
     "evidenceAbility": "reading",
     "interaction": "choice",
     "minutes": 5,
+    "title": "看懂会议变更",
+    "abilityLabel": "阅读",
     "prompt": "The meeting was at two. It now starts at three.",
     "family": "u02.time.dialogue",
     "variantGroup": "u02.teaching",
@@ -269,6 +289,8 @@
     "evidenceAbility": "writing",
     "interaction": "writing",
     "minutes": 6,
+    "title": "写一条确认消息",
+    "abilityLabel": "写作",
     "prompt": "请同事确认会议时间。",
     "family": "u02.request.phrase",
     "variantGroup": "u02.teaching",
@@ -305,6 +327,8 @@
     "evidenceAbility": "listening",
     "interaction": "choice",
     "minutes": 7,
+    "title": "回应同事的改期请求",
+    "abilityLabel": "实战",
     "prompt": "同事提出改期，请确认具体时间。",
     "family": "u02.time.dialogue",
     "variantGroup": "u02.teaching",
@@ -337,6 +361,8 @@
    "evidenceAbility": "writing",
    "interaction": "writing",
    "minutes": 6,
+   "title": "改写请求",
+   "abilityLabel": "写作",
    "prompt": "请把 “Confirm the time.” 改为礼貌的英文请求。",
    "family": "u02.request.phrase",
    "variantGroup": "u02.teaching",
@@ -354,6 +380,7 @@
     "示范：Could you confirm the time?"
    ],
    "teacherNote": "静默改写替代开口练习，意思不变、语气变礼貌。原口语任务保留为待补。",
+   "substitutesFor": "u02.s06",
    "gate": {
     "requiresLatin": true,
     "patterns": [
@@ -365,8 +392,7 @@
     "以请求形式开头",
     "保留 confirm",
     "保留 the time"
-   ],
-   "substitutesFor": "u02.s06"
+   ]
   },
   "supplementary": [
    {
@@ -377,6 +403,8 @@
     "evidenceAbility": "listening",
     "interaction": "choice",
     "minutes": 5,
+    "title": "听懂截止时间",
+    "abilityLabel": "听辨",
     "prompt": "这段话要求你完成什么？",
     "family": "u02.deadline.request",
     "variantGroup": "u02.supplement",
@@ -407,6 +435,8 @@
     "evidenceAbility": "listening",
     "interaction": "choice",
     "minutes": 4,
+    "title": "数字听辨",
+    "abilityLabel": "听辨",
     "prompt": "听到的是哪两个数字？",
     "family": "u02.number.pair",
     "variantGroup": "u02.supplement",
@@ -438,6 +468,8 @@
     "evidenceAbility": "reading",
     "interaction": "choice",
     "minutes": 5,
+    "title": "阅读短消息",
+    "abilityLabel": "认读",
     "prompt": "The build failed, so we need more time. 最恰当的进度说明是？",
     "family": "u02.status.message",
     "variantGroup": "u02.supplement",
@@ -465,6 +497,8 @@
     "evidenceAbility": "listening",
     "interaction": "choice",
     "minutes": 4,
+    "title": "确认新的会议时间",
+    "abilityLabel": "听辨",
     "prompt": "同事想把会议改到几点？",
     "family": "u02.time.dialogue",
     "variantGroup": "u02.transfer",
@@ -497,6 +531,8 @@
     "evidenceAbility": "reading",
     "interaction": "choice",
     "minutes": 4,
+    "title": "确认发布日期",
+    "abilityLabel": "认读",
     "prompt": "Could you ___ the release date?",
     "family": "u02.request.phrase",
     "variantGroup": "u02.transfer",
@@ -517,8 +553,4684 @@
     "teacherNote": "这是同族换题：换了宾语，结构不变。",
     "variantOf": "u02.s04"
    }
-  ]
+  ],
+  "budgets": {
+   "5": [
+    "u02.s02"
+   ],
+   "15": [
+    "u02.s01",
+    "u02.s03"
+   ],
+   "30": [
+    "u02.s01",
+    "u02.s04",
+    "u02.s06",
+    "u02.s08"
+   ],
+   "60": [
+    "u02.s01",
+    "u02.s02",
+    "u02.s03",
+    "u02.s04",
+    "u02.s05",
+    "u02.s06",
+    "u02.s07",
+    "u02.s08",
+    "u02.s09"
+   ]
+  },
+  "variants": {
+   "u02.s01": "u02.x04",
+   "u02.s04": "u02.x05"
+  },
+  "silentSubstitutes": {
+   "u02.s06": "u02.r01"
+  }
  },
+ "lessons": [
+  {
+   "lessonID": "eos2.work.u02.l01",
+   "courseID": "EOS2",
+   "unitID": "U02",
+   "title": "确认会议时间",
+   "objective": "在改期后听清新时间并礼貌确认",
+   "level": "A1",
+   "intent": "meeting.confirm",
+   "prerequisites": [
+    "听懂整点",
+    "理解简单请求"
+   ],
+   "budgetMinutes": 60,
+   "wordLinks": [
+    {
+     "candidateId": "V0011",
+     "wordId": "confirm",
+     "meaningId": "m.confirm.1"
+    },
+    {
+     "candidateId": "V0061",
+     "wordId": "meeting",
+     "meaningId": "m.meeting.1"
+    },
+    {
+     "candidateId": "V0065",
+     "wordId": "time",
+     "meaningId": "m.time.1"
+    }
+   ],
+   "expression": {
+    "en": "Could you confirm the meeting time?",
+    "zh": "可以请你确认一下会议时间吗？",
+    "focusWord": "confirm"
+   },
+   "steps": [
+    {
+     "stepKey": "u02.s01",
+     "questionID": "q.eos2.u02.s01",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "先听，再选时间",
+     "abilityLabel": "听力",
+     "prompt": "同事想改到几点？",
+     "family": "u02.time.dialogue",
+     "variantGroup": "u02.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意听数字和时间词。",
+      "three this afternoon 是今天下午三点。",
+      "句首是 Can we move the meeting to …"
+     ],
+     "teacherNote": "改期请求的关键是 move … to 后面的时间。先抓数字，再确认是上午还是下午。",
+     "audioLine": 0,
+     "audioZh": "我们能把会议改到今天下午三点吗？",
+     "audioID": "a.eos2.line00",
+     "audioText": "Can we move the meeting to three this afternoon?"
+    },
+    {
+     "stepKey": "u02.s02",
+     "questionID": "q.eos2.u02.s02",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "soundRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "辨别单词重音",
+     "abilityLabel": "发音",
+     "prompt": "confirm 重音在哪里？",
+     "family": "u02.request.phrase",
+     "variantGroup": "u02.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K01.03.01",
+      "K01.03.02",
+      "K01.03.03",
+      "K01.03.04"
+     ],
+     "hints": [
+      "注意哪个音节读得更重更长。",
+      "前半拍轻，后半拍重。",
+      "重音在第二个音节：con·FIRM。"
+     ],
+     "teacherNote": "重音位置决定听感。confirm 的重音在第二音节，读请求句时把 firm 读清楚。",
+     "audioLine": 2,
+     "audioZh": "confirm",
+     "audioID": "a.eos2.line02",
+     "audioText": "confirm"
+    },
+    {
+     "stepKey": "u02.s03",
+     "questionID": "q.eos2.u02.s03",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "wordRecognition",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "记住 confirm",
+     "abilityLabel": "词汇",
+     "prompt": "Could you confirm the time?",
+     "family": "u02.request.phrase",
+     "variantGroup": "u02.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K02.06.01",
+      "K02.06.02",
+      "K02.06.03",
+      "K02.06.04"
+     ],
+     "hints": [
+      "看句子在请求什么动作。",
+      "Could you confirm the time? 是请对方确认时间。",
+      "confirm = 确认。"
+     ],
+     "teacherNote": "同一词在不同句子里可能对应不同义项。这里接 time，表示确认时间。",
+     "wordLinks": [
+      {
+       "candidateId": "V0011",
+       "wordId": "confirm",
+       "meaningId": "m.confirm.1"
+      }
+     ]
+    },
+    {
+     "stepKey": "u02.s04",
+     "questionID": "q.eos2.u02.s04",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "礼貌地提出请求",
+     "abilityLabel": "语法",
+     "prompt": "Could you ___ the meeting time?",
+     "family": "u02.request.phrase",
+     "variantGroup": "u02.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "看 could 后面应该跟什么形式。",
+      "情态动词后接动词原形。",
+      "填 confirm。"
+     ],
+     "teacherNote": "Could you + 动词原形是礼貌请求的骨架。换成 Would you mind 时要接动名词。"
+    },
+    {
+     "stepKey": "u02.s05",
+     "questionID": "q.eos2.u02.s05",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "sentenceAssembly",
+     "evidenceAbility": "writing",
+     "interaction": "assembly",
+     "minutes": 6,
+     "title": "组出完整问句",
+     "abilityLabel": "句型",
+     "prompt": "请你确认会议时间，好吗？",
+     "family": "u02.request.phrase",
+     "variantGroup": "u02.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K04.18.01",
+      "K04.18.02",
+      "K04.18.03",
+      "K04.18.04",
+      "K04.18.05"
+     ],
+     "hints": [
+      "先放表示请求的开头。",
+      "接着是动作 confirm。",
+      "最后是对象 the meeting time 和问号。"
+     ],
+     "teacherNote": "组句先定骨架：请求开头 + 动作 + 对象。语序错了意思会变，撤回重排比猜更快。",
+     "chunks": [
+      "the meeting",
+      "Could",
+      "time?",
+      "confirm",
+      "you"
+     ],
+     "correctOrder": [
+      1,
+      4,
+      3,
+      0,
+      2
+     ]
+    },
+    {
+     "stepKey": "u02.s06",
+     "questionID": "q.eos2.u02.s06",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "speaking",
+     "evidenceAbility": "speaking",
+     "interaction": "speaking",
+     "minutes": 8,
+     "title": "开口确认时间",
+     "abilityLabel": "口语",
+     "prompt": "听一遍，分意群跟读。",
+     "family": "u02.request.phrase",
+     "variantGroup": "u02.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K06.27.01",
+      "K06.27.02",
+      "K06.27.03",
+      "K06.27.04"
+     ],
+     "hints": [
+      "按 Could you / confirm / the meeting time? 分三段读。",
+      "重读 firm 和 time。",
+      "示范：Could you confirm the meeting time?"
+     ],
+     "teacherNote": "这一步只记录你实际开口的练习与自评，不产生发音分数，也不计独立口语成绩。",
+     "audioLine": 1,
+     "audioZh": "你能确认一下会议时间吗？",
+     "checklist": [
+      "我已完整开口说出一句",
+      "说清了请求开头",
+      "说出了确认动作",
+      "说出了会议时间"
+     ],
+     "audioID": "a.eos2.line01",
+     "audioText": "Could you confirm the meeting time?"
+    },
+    {
+     "stepKey": "u02.s07",
+     "questionID": "q.eos2.u02.s07",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "看懂会议变更",
+     "abilityLabel": "阅读",
+     "prompt": "The meeting was at two. It now starts at three.",
+     "family": "u02.time.dialogue",
+     "variantGroup": "u02.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K07.32.01",
+      "K07.32.02",
+      "K07.32.03",
+      "K07.32.04"
+     ],
+     "hints": [
+      "找出原来的时间和现在的时间。",
+      "was 是原定，now 是现在。",
+      "两点变三点，推迟一小时。"
+     ],
+     "teacherNote": "读变更先找对比词：was / now。原时间与新时间一比，变化就出来了。"
+    },
+    {
+     "stepKey": "u02.s08",
+     "questionID": "q.eos2.u02.s08",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "writing",
+     "evidenceAbility": "writing",
+     "interaction": "writing",
+     "minutes": 6,
+     "title": "写一条确认消息",
+     "abilityLabel": "写作",
+     "prompt": "请同事确认会议时间。",
+     "family": "u02.request.phrase",
+     "variantGroup": "u02.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K08.37.01",
+      "K08.37.02",
+      "K08.37.03",
+      "K08.37.04"
+     ],
+     "hints": [
+      "先写请求开头。",
+      "再写动作 confirm。",
+      "最后写对象 the meeting time。"
+     ],
+     "teacherNote": "写完先自查意图、动作、对象和礼貌程度，再决定自评。参考表达不要求照抄。",
+     "gate": {
+      "requiresLatin": true,
+      "patterns": []
+     },
+     "checklist": [
+      "有明确请求（Could you / Can you / Would you mind）",
+      "有确认动作 confirm",
+      "写明会议时间",
+      "语气礼貌"
+     ]
+    },
+    {
+     "stepKey": "u02.s09",
+     "questionID": "q.eos2.u02.s09",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "intentRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "回应同事的改期请求",
+     "abilityLabel": "实战",
+     "prompt": "同事提出改期，请确认具体时间。",
+     "family": "u02.time.dialogue",
+     "variantGroup": "u02.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K09.42.01",
+      "K09.42.02",
+      "K09.42.03",
+      "K09.42.04",
+      "K09.42.05"
+     ],
+     "hints": [
+      "对方提了时间，你需要确认哪一天。",
+      "Just to confirm 用来核对具体信息。",
+      "选包含 do you mean two today 的那句。"
+     ],
+     "teacherNote": "改期后最容易漏的是日期。用 Just to confirm 把时间说完整，再让对方确认。",
+     "audioLine": 20,
+     "audioZh": "我们两点见可以吗？",
+     "audioID": "a.eos2.line20",
+     "audioText": "Can we meet at two?"
+    }
+   ],
+   "silentSubstitute": {
+    "stepKey": "u02.r01",
+    "questionID": "q.eos2.u02.r01",
+    "objectiveID": "eos2.confirm.meeting",
+    "ability": "writing",
+    "evidenceAbility": "writing",
+    "interaction": "writing",
+    "minutes": 6,
+    "title": "改写请求",
+    "abilityLabel": "写作",
+    "prompt": "请把 “Confirm the time.” 改为礼貌的英文请求。",
+    "family": "u02.request.phrase",
+    "variantGroup": "u02.teaching",
+    "evidencePolicy": "selfCheck",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K08.36.01",
+     "K08.36.02",
+     "K08.36.03",
+     "K08.36.04"
+    ],
+    "hints": [
+     "把命令改成请求：加上 Could you。",
+     "Would you mind 后接动名词。",
+     "示范：Could you confirm the time?"
+    ],
+    "teacherNote": "静默改写替代开口练习，意思不变、语气变礼貌。原口语任务保留为待补。",
+    "substitutesFor": "u02.s06",
+    "gate": {
+     "requiresLatin": true,
+     "patterns": [
+      "(could|can|would)\\s+you",
+      "would you mind"
+     ]
+    },
+    "checklist": [
+     "以请求形式开头",
+     "保留 confirm",
+     "保留 the time"
+    ]
+   },
+   "supplementary": [
+    {
+     "stepKey": "u02.x01",
+     "questionID": "q.eos2.u02.x01",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "听懂截止时间",
+     "abilityLabel": "听辨",
+     "prompt": "这段话要求你完成什么？",
+     "family": "u02.deadline.request",
+     "variantGroup": "u02.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.24.01",
+      "K05.24.02",
+      "K05.24.03",
+      "K05.24.04"
+     ],
+     "hints": [
+      "先抓动作词。",
+      "by five 表示最晚时间。",
+      "动作是 send the report。"
+     ],
+     "teacherNote": "听指令先抓动作和对象，再抓最晚时间。by 和 at 的区别会改变要求。",
+     "audioLine": 6,
+     "audioZh": "请在五点前把报告发给我。",
+     "audioID": "a.eos2.line06",
+     "audioText": "Please send me the report by five."
+    },
+    {
+     "stepKey": "u02.x02",
+     "questionID": "q.eos2.u02.x02",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "数字听辨",
+     "abilityLabel": "听辨",
+     "prompt": "听到的是哪两个数字？",
+     "family": "u02.number.pair",
+     "variantGroup": "u02.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意尾音是 /n/ 还是元音。",
+      "thirteen 结尾有 /n/。",
+      "是 13 和 30。"
+     ],
+     "teacherNote": "数字听辨靠尾音：thirteen 有 /n/，thirty 以元音结尾。",
+     "audioLine": 14,
+     "audioZh": "你说的是十三还是三十？",
+     "audioID": "a.eos2.line14",
+     "audioText": "Did you say thirteen or thirty?"
+    },
+    {
+     "stepKey": "u02.x03",
+     "questionID": "q.eos2.u02.x03",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "阅读短消息",
+     "abilityLabel": "认读",
+     "prompt": "The build failed, so we need more time. 最恰当的进度说明是？",
+     "family": "u02.status.message",
+     "variantGroup": "u02.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.15.01",
+      "K03.15.02",
+      "K03.15.03",
+      "K03.15.04",
+      "K03.15.05"
+     ],
+     "hints": [
+      "先看发生了什么。",
+      "再说影响是什么。",
+      "选先说 build failed 的那句。"
+     ],
+     "teacherNote": "进度消息的顺序是：先问题，再影响，最后下一步。"
+    },
+    {
+     "stepKey": "u02.x04",
+     "questionID": "q.eos2.u02.x04",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "确认新的会议时间",
+     "abilityLabel": "听辨",
+     "prompt": "同事想把会议改到几点？",
+     "family": "u02.time.dialogue",
+     "variantGroup": "u02.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意听数字。",
+      "four 是四点。",
+      "改到四点。"
+     ],
+     "teacherNote": "这是同族换题：结构相同、数字不同。已接触过同族材料时只作练习。",
+     "audioLine": 18,
+     "audioZh": "我们能把会议改到四点吗？",
+     "variantOf": "u02.s01",
+     "audioID": "a.eos2.line18",
+     "audioText": "Can we move the meeting to four?"
+    },
+    {
+     "stepKey": "u02.x05",
+     "questionID": "q.eos2.u02.x05",
+     "objectiveID": "eos2.confirm.meeting",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "确认发布日期",
+     "abilityLabel": "认读",
+     "prompt": "Could you ___ the release date?",
+     "family": "u02.request.phrase",
+     "variantGroup": "u02.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "看 could 后面跟什么。",
+      "情态动词后接原形。",
+      "填 confirm。"
+     ],
+     "teacherNote": "这是同族换题：换了宾语，结构不变。",
+     "variantOf": "u02.s04"
+    }
+   ],
+   "budgets": {
+    "5": [
+     "u02.s02"
+    ],
+    "15": [
+     "u02.s01",
+     "u02.s03"
+    ],
+    "30": [
+     "u02.s01",
+     "u02.s04",
+     "u02.s06",
+     "u02.s08"
+    ],
+    "60": [
+     "u02.s01",
+     "u02.s02",
+     "u02.s03",
+     "u02.s04",
+     "u02.s05",
+     "u02.s06",
+     "u02.s07",
+     "u02.s08",
+     "u02.s09"
+    ]
+   },
+   "variants": {
+    "u02.s01": "u02.x04",
+    "u02.s04": "u02.x05"
+   },
+   "silentSubstitutes": {
+    "u02.s06": "u02.r01"
+   }
+  },
+  {
+   "lessonID": "eos2.work.u01.l01",
+   "courseID": "EOS2",
+   "unitID": "U01",
+   "title": "没听清时请求重复",
+   "objective": "没听清时礼貌地请对方再说一遍",
+   "level": "A1",
+   "intent": "clarify.repeat",
+   "prerequisites": [
+    "听懂基本问候",
+    "能说简单问句"
+   ],
+   "budgetMinutes": 60,
+   "wordLinks": [
+    {
+     "candidateId": "V0002",
+     "wordId": "repeat",
+     "meaningId": "m.repeat.1"
+    },
+    {
+     "candidateId": "V0001",
+     "wordId": "sorry",
+     "meaningId": "m.sorry.1"
+    },
+    {
+     "candidateId": "V0008",
+     "wordId": "spell",
+     "meaningId": "m.spell.1"
+    }
+   ],
+   "expression": {
+    "en": "Could you repeat that, please?",
+    "zh": "你能再说一遍吗？",
+    "focusWord": "repeat"
+   },
+   "steps": [
+    {
+     "stepKey": "u01.s01",
+     "questionID": "q.eos2.u01.s01",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "听清请求重复",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出说话人的请求。",
+     "family": "u01.dialogue",
+     "variantGroup": "u01.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意句首的 Could you。",
+      "抓住动词 repeat。",
+      "请求是重复最后一部分。"
+     ],
+     "teacherNote": "听请求先找动词 repeat，再听宾语 the last part，确保知道要重复哪一段。",
+     "audioZh": "你能把最后一部分再说一遍吗？",
+     "audioID": "a.eos2.u01.s01",
+     "audioText": "Could you repeat the last part, please?"
+    },
+    {
+     "stepKey": "u01.s02",
+     "questionID": "q.eos2.u01.s02",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "soundRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "词重音：repeat",
+     "abilityLabel": "发音",
+     "prompt": "听单词，选出重音位置。",
+     "family": "u01.sound",
+     "variantGroup": "u01.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K01.03.01",
+      "K01.03.02",
+      "K01.03.03",
+      "K01.03.04"
+     ],
+     "hints": [
+      "听哪个音节更长更重。",
+      "第一个音节轻而短。",
+      "重音在第二音节：re·PEAT。"
+     ],
+     "teacherNote": "repeat 作动词时重音在后，前半拍轻读，后半拍把 peat 读清楚。",
+     "audioZh": "repeat",
+     "audioID": "a.eos2.u01.s02",
+     "audioText": "repeat"
+    },
+    {
+     "stepKey": "u01.s03",
+     "questionID": "q.eos2.u01.s03",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "wordRecognition",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "理解 repeat 词义",
+     "abilityLabel": "词汇",
+     "prompt": "读句子，选出 repeat 在句中的意思。",
+     "family": "u01.phrase",
+     "variantGroup": "u01.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K02.06.01",
+      "K02.06.02",
+      "K02.06.03",
+      "K02.06.04"
+     ],
+     "hints": [
+      "看整句是在请求对方做什么。",
+      "Sorry 表示没听清。",
+      "repeat = 重复。"
+     ],
+     "teacherNote": "repeat 常与 that、the last part 搭配，用来请对方再说一遍。",
+     "wordLinks": [
+      {
+       "candidateId": "V0002",
+       "wordId": "repeat",
+       "meaningId": "m.repeat.1"
+      },
+      {
+       "candidateId": "V0001",
+       "wordId": "sorry",
+       "meaningId": "m.sorry.1"
+      }
+     ]
+    },
+    {
+     "stepKey": "u01.s04",
+     "questionID": "q.eos2.u01.s04",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "情态动词后接原形",
+     "abilityLabel": "语法",
+     "prompt": "选出空缺处正确的动词形式。",
+     "family": "u01.phrase",
+     "variantGroup": "u01.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "看空格前面是 Could you。",
+      "could 后接动词原形。",
+      "填 repeat。"
+     ],
+     "teacherNote": "Could you + 动词原形是礼貌请求的基本结构，不要加 to 或 -ing。"
+    },
+    {
+     "stepKey": "u01.s05",
+     "questionID": "q.eos2.u01.s05",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "sentenceAssembly",
+     "evidenceAbility": "writing",
+     "interaction": "assembly",
+     "minutes": 6,
+     "title": "组出请求重复问句",
+     "abilityLabel": "句型",
+     "prompt": "按顺序点选词块，组成完整的礼貌问句。可以撤回。",
+     "family": "u01.phrase",
+     "variantGroup": "u01.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K04.18.01",
+      "K04.18.02",
+      "K04.18.03",
+      "K04.18.04",
+      "K04.18.05"
+     ],
+     "hints": [
+      "先放请求开头 Could you。",
+      "接着放动词 repeat。",
+      "最后放 that 和 please?"
+     ],
+     "teacherNote": "组句先定 Could you 开头，再放动词 repeat 和宾语 that。",
+     "chunks": [
+      "that,",
+      "Could",
+      "please?",
+      "repeat",
+      "you"
+     ],
+     "correctOrder": [
+      1,
+      4,
+      3,
+      0,
+      2
+     ]
+    },
+    {
+     "stepKey": "u01.s06",
+     "questionID": "q.eos2.u01.s06",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "speaking",
+     "evidenceAbility": "speaking",
+     "interaction": "speaking",
+     "minutes": 8,
+     "title": "开口请求重复",
+     "abilityLabel": "口语",
+     "prompt": "先听示范，再开口说一遍。可以回听自己的录音，然后自评。",
+     "family": "u01.phrase",
+     "variantGroup": "u01.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K06.27.01",
+      "K06.27.02",
+      "K06.27.03",
+      "K06.27.04"
+     ],
+     "hints": [
+      "按 Could you / repeat / that, please? 分三段读。",
+      "重读 peat。",
+      "示范：Could you repeat that, please?"
+     ],
+     "teacherNote": "这一步只记录开口练习与自评，不产生发音分数。",
+     "audioZh": "你能再说一遍吗？",
+     "checklist": [
+      "我已完整开口说出一句",
+      "说出了请求开头 Could you",
+      "说出了动词 repeat",
+      "说出了对象 that"
+     ],
+     "audioID": "a.eos2.u01.s06",
+     "audioText": "Could you repeat that, please?"
+    },
+    {
+     "stepKey": "u01.s07",
+     "questionID": "q.eos2.u01.s07",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "读懂没听清的对话",
+     "abilityLabel": "阅读",
+     "prompt": "读对话，选出 Sam 的请求。",
+     "family": "u01.dialogue",
+     "variantGroup": "u01.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K07.32.01",
+      "K07.32.02",
+      "K07.32.03",
+      "K07.32.04"
+     ],
+     "hints": [
+      "注意 Sorry, I missed that。",
+      "Sam 问 Could you say it again?",
+      "Sam 想再听一遍时间。"
+     ],
+     "teacherNote": "say it again 和 repeat that 都能用来请求重复，前者更口语。"
+    },
+    {
+     "stepKey": "u01.s08",
+     "questionID": "q.eos2.u01.s08",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "writing",
+     "evidenceAbility": "writing",
+     "interaction": "writing",
+     "minutes": 6,
+     "title": "写一句请求重复",
+     "abilityLabel": "写作",
+     "prompt": "先自己写，再对照意图清单自评。未提交前不显示示范。",
+     "family": "u01.phrase",
+     "variantGroup": "u01.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K08.37.01",
+      "K08.37.02",
+      "K08.37.03",
+      "K08.37.04"
+     ],
+     "hints": [
+      "先写请求开头。",
+      "再写 repeat 或 say it again。",
+      "最后加上 please。"
+     ],
+     "teacherNote": "写完先自查请求、动作、对象和礼貌程度，再决定自评。",
+     "gate": {
+      "requiresLatin": true,
+      "patterns": [
+       "(could|can|would)\\s+you",
+       "repeat|say\\s+it\\s+again"
+      ]
+     },
+     "checklist": [
+      "有明确请求（Could you / Can you）",
+      "有请求重复的动作",
+      "指明要重复的内容",
+      "语气礼貌"
+     ]
+    },
+    {
+     "stepKey": "u01.s09",
+     "questionID": "q.eos2.u01.s09",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "intentRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "回应听不清的情况",
+     "abilityLabel": "实战",
+     "prompt": "听对方的说明，选出礼貌请求重复的回应。",
+     "family": "u01.dialogue",
+     "variantGroup": "u01.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K09.42.01",
+      "K09.42.02",
+      "K09.42.03",
+      "K09.42.04",
+      "K09.42.05"
+     ],
+     "hints": [
+      "先确认自己没听清。",
+      "用 Could you repeat that? 请求重复。",
+      "选包含 Sorry, could you repeat that? 的句子。"
+     ],
+     "teacherNote": "没听清时及时请求重复，比猜测时间更可靠。",
+     "audioZh": "会议是三点，不是四点。",
+     "audioID": "a.eos2.u01.s09",
+     "audioText": "The meeting is at three, not four."
+    }
+   ],
+   "silentSubstitute": {
+    "stepKey": "u01.r01",
+    "questionID": "q.eos2.u01.r01",
+    "objectiveID": "eos2.repeat.request",
+    "ability": "writing",
+    "evidenceAbility": "writing",
+    "interaction": "writing",
+    "minutes": 6,
+    "title": "改写请求",
+    "abilityLabel": "写作",
+    "prompt": "现在不方便开口。写一句同样意思的礼貌请求。",
+    "family": "u01.phrase",
+    "variantGroup": "u01.teaching",
+    "evidencePolicy": "selfCheck",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K08.36.01",
+     "K08.36.02",
+     "K08.36.03",
+     "K08.36.04"
+    ],
+    "hints": [
+     "把命令改成请求：加上 Could you。",
+     "保留 repeat that。",
+     "示范：Could you repeat that?"
+    ],
+    "teacherNote": "静默改写替代开口练习，意思不变、语气变礼貌。原口语任务保留为待补。",
+    "substitutesFor": "u01.s06",
+    "gate": {
+     "requiresLatin": true,
+     "patterns": [
+      "(could|can|would)\\s+you"
+     ]
+    },
+    "checklist": [
+     "以请求形式开头",
+     "保留 repeat",
+     "保留 that"
+    ]
+   },
+   "supplementary": [
+    {
+     "stepKey": "u01.x01",
+     "questionID": "q.eos2.u01.x01",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "电话核对拼写",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出要完成的动作。",
+     "family": "u01.deadline",
+     "variantGroup": "u01.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.24.01",
+      "K05.24.02",
+      "K05.24.03",
+      "K05.24.04"
+     ],
+     "hints": [
+      "先抓动词 spell。",
+      "last name 是姓。",
+      "动作是拼写姓氏。"
+     ],
+     "teacherNote": "电话里核对名字常用 spell，逐字母确认更可靠。",
+     "audioZh": "请帮我拼一下你的姓。",
+     "audioID": "a.eos2.u01.x01",
+     "audioText": "Please spell your last name for me."
+    },
+    {
+     "stepKey": "u01.x02",
+     "questionID": "q.eos2.u01.x02",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "数字听辨",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出听到的两个数字。",
+     "family": "u01.number",
+     "variantGroup": "u01.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 -teen 和 -ty 的尾音区别。",
+      "fifteen 结尾有 /n/。",
+      "听到的是 15 和 50。"
+     ],
+     "teacherNote": "teen 结尾有 /n/，ty 结尾是元音，听数字时抓住尾音。",
+     "audioZh": "你说的是十五还是五十？",
+     "audioID": "a.eos2.u01.x02",
+     "audioText": "Did you say fifteen or fifty?"
+    },
+    {
+     "stepKey": "u01.x03",
+     "questionID": "q.eos2.u01.x03",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "阅读短消息",
+     "abilityLabel": "阅读",
+     "prompt": "读短消息，选出说话人的请求。",
+     "family": "u01.status",
+     "variantGroup": "u01.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.15.01",
+      "K03.15.02",
+      "K03.15.03",
+      "K03.15.04",
+      "K03.15.05"
+     ],
+     "hints": [
+      "看 missed the first part。",
+      "start again 表示从头再来。",
+      "选请对方从头再说一遍。"
+     ],
+     "teacherNote": "start again 也是请求重复，强调从开头重新说。"
+    },
+    {
+     "stepKey": "u01.x04",
+     "questionID": "q.eos2.u01.x04",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "请求重复最后数字",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出说话人的请求。",
+     "family": "u01.dialogue",
+     "variantGroup": "u01.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 the last number。",
+      "again 表示再来一次。",
+      "请求是重复最后一个数字。"
+     ],
+     "teacherNote": "这是同族换题：结构相同、数字不同。已接触过同族材料时只作练习。",
+     "audioZh": "抱歉，你能把最后一个数字再说一遍吗？",
+     "variantOf": "u01.s01",
+     "audioID": "a.eos2.u01.x04",
+     "audioText": "Sorry, could you say the last number again?"
+    },
+    {
+     "stepKey": "u01.x05",
+     "questionID": "q.eos2.u01.x05",
+     "objectiveID": "eos2.repeat.request",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "请求拼写姓氏",
+     "abilityLabel": "阅读",
+     "prompt": "选出空缺处正确的动词形式。",
+     "family": "u01.phrase",
+     "variantGroup": "u01.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "看 could you 后面。",
+      "情态动词后接原形。",
+      "填 spell。"
+     ],
+     "teacherNote": "这是同族换题：换了宾语，情态动词后仍用原形。",
+     "variantOf": "u01.s04"
+    }
+   ],
+   "budgets": {
+    "5": [
+     "u01.s02"
+    ],
+    "15": [
+     "u01.s01",
+     "u01.s03"
+    ],
+    "30": [
+     "u01.s01",
+     "u01.s04",
+     "u01.s06",
+     "u01.s08"
+    ],
+    "60": [
+     "u01.s01",
+     "u01.s02",
+     "u01.s03",
+     "u01.s04",
+     "u01.s05",
+     "u01.s06",
+     "u01.s07",
+     "u01.s08",
+     "u01.s09"
+    ]
+   },
+   "variants": {
+    "u01.s01": "u01.x04",
+    "u01.s04": "u01.x05"
+   },
+   "silentSubstitutes": {
+    "u01.s06": "u01.r01"
+   }
+  },
+  {
+   "lessonID": "eos2.work.u03.l01",
+   "courseID": "EOS2",
+   "unitID": "U03",
+   "title": "确认范围",
+   "objective": "用 Do you mean 核对对方所指和任务边界",
+   "level": "A1",
+   "intent": "scope.confirm",
+   "prerequisites": [
+    "能说简单问句",
+    "认识常见办公词"
+   ],
+   "budgetMinutes": 60,
+   "wordLinks": [
+    {
+     "candidateId": "V0012",
+     "wordId": "scope",
+     "meaningId": "m.scope.1"
+    },
+    {
+     "candidateId": "V0157",
+     "wordId": "page",
+     "meaningId": "m.page.1"
+    },
+    {
+     "candidateId": "V0009",
+     "wordId": "check",
+     "meaningId": "m.check.1"
+    }
+   ],
+   "expression": {
+    "en": "Is this change in scope?",
+    "zh": "这个改动在范围内吗？",
+    "focusWord": "scope"
+   },
+   "steps": [
+    {
+     "stepKey": "u03.s01",
+     "questionID": "q.eos2.u03.s01",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "确认对方所指",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出说话人想确认的内容。",
+     "family": "u03.dialogue",
+     "variantGroup": "u03.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 Do you mean。",
+      "听到 mobile app or web page。",
+      "是在确认哪个端。"
+     ],
+     "teacherNote": "当对方提到一个对象但有多个可能时，用 Do you mean 给出选项核对。",
+     "audioZh": "你是指手机应用还是网页？",
+     "audioID": "a.eos2.u03.s01",
+     "audioText": "Do you mean the mobile app or the web page?"
+    },
+    {
+     "stepKey": "u03.s02",
+     "questionID": "q.eos2.u03.s02",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "soundRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "词重音：include",
+     "abilityLabel": "发音",
+     "prompt": "听单词，选出重音位置。",
+     "family": "u03.sound",
+     "variantGroup": "u03.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K01.03.01",
+      "K01.03.02",
+      "K01.03.03",
+      "K01.03.04"
+     ],
+     "hints": [
+      "听第二个音节是否更长。",
+      "前缀 in 轻读。",
+      "重音在第二音节：in·CLUDE。"
+     ],
+     "teacherNote": "include 的重音在 -clude，前缀 in 轻而短。",
+     "audioZh": "include",
+     "audioID": "a.eos2.u03.s02",
+     "audioText": "include"
+    },
+    {
+     "stepKey": "u03.s03",
+     "questionID": "q.eos2.u03.s03",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "wordRecognition",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "理解 scope 词义",
+     "abilityLabel": "词汇",
+     "prompt": "读句子，选出 scope 在句中的意思。",
+     "family": "u03.phrase",
+     "variantGroup": "u03.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K02.06.01",
+      "K02.06.02",
+      "K02.06.03",
+      "K02.06.04"
+     ],
+     "hints": [
+      "看 in scope 这个搭配。",
+      "它常与任务边界有关。",
+      "scope = 范围。"
+     ],
+     "teacherNote": "确认范围时常用 in scope、out of scope 和 include。",
+     "wordLinks": [
+      {
+       "candidateId": "V0012",
+       "wordId": "scope",
+       "meaningId": "m.scope.1"
+      }
+     ]
+    },
+    {
+     "stepKey": "u03.s04",
+     "questionID": "q.eos2.u03.s04",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "用 the first one 指代",
+     "abilityLabel": "语法",
+     "prompt": "选出空缺处正确的指代表达。",
+     "family": "u03.phrase",
+     "variantGroup": "u03.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "one 可以代替前面提到的可数名词。",
+      "序数词前要加 the。",
+      "填 the first one。"
+     ],
+     "teacherNote": "the first one / the second one 用来在多个对象中确认具体所指。"
+    },
+    {
+     "stepKey": "u03.s05",
+     "questionID": "q.eos2.u03.s05",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "sentenceAssembly",
+     "evidenceAbility": "writing",
+     "interaction": "assembly",
+     "minutes": 6,
+     "title": "组出确认范围问句",
+     "abilityLabel": "句型",
+     "prompt": "按顺序点选词块，组成完整的确认问句。可以撤回。",
+     "family": "u03.phrase",
+     "variantGroup": "u03.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K04.18.01",
+      "K04.18.02",
+      "K04.18.03",
+      "K04.18.04",
+      "K04.18.05"
+     ],
+     "hints": [
+      "先放 Do you。",
+      "接着放动词 mean。",
+      "最后是 the web page?"
+     ],
+     "teacherNote": "组句骨架是 Do you mean + 对象？语序固定。",
+     "chunks": [
+      "page?",
+      "Do",
+      "the web",
+      "mean",
+      "you"
+     ],
+     "correctOrder": [
+      1,
+      4,
+      3,
+      2,
+      0
+     ]
+    },
+    {
+     "stepKey": "u03.s06",
+     "questionID": "q.eos2.u03.s06",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "speaking",
+     "evidenceAbility": "speaking",
+     "interaction": "speaking",
+     "minutes": 8,
+     "title": "开口确认所指",
+     "abilityLabel": "口语",
+     "prompt": "先听示范，再开口说一遍。可以回听自己的录音，然后自评。",
+     "family": "u03.phrase",
+     "variantGroup": "u03.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K06.27.01",
+      "K06.27.02",
+      "K06.27.03",
+      "K06.27.04"
+     ],
+     "hints": [
+      "按 Do you / mean / the mobile app? 分三段读。",
+      "重读 mean 和 app。",
+      "示范：Do you mean the mobile app?"
+     ],
+     "teacherNote": "这一步只记录开口练习与自评，不产生发音分数。",
+     "audioZh": "你是指手机应用吗？",
+     "checklist": [
+      "我已完整开口说出一句",
+      "说出了 Do you mean",
+      "说出了对象 the mobile app",
+      "句尾用升调"
+     ],
+     "audioID": "a.eos2.u03.s06",
+     "audioText": "Do you mean the mobile app?"
+    },
+    {
+     "stepKey": "u03.s07",
+     "questionID": "q.eos2.u03.s07",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "读懂范围确认对话",
+     "abilityLabel": "阅读",
+     "prompt": "读对话，选出 Ben 想确认的内容。",
+     "family": "u03.dialogue",
+     "variantGroup": "u03.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K07.32.01",
+      "K07.32.02",
+      "K07.32.03",
+      "K07.32.04"
+     ],
+     "hints": [
+      "注意 Ben 的问题 Do you mean … too?",
+      "Mia 回答 No, just the login page。",
+      "Ben 在确认范围。"
+     ],
+     "teacherNote": "too 表示“也”，在确认范围时能帮助发现可能被多算的需求。"
+    },
+    {
+     "stepKey": "u03.s08",
+     "questionID": "q.eos2.u03.s08",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "writing",
+     "evidenceAbility": "writing",
+     "interaction": "writing",
+     "minutes": 6,
+     "title": "写一句确认范围",
+     "abilityLabel": "写作",
+     "prompt": "先自己写，再对照意图清单自评。未提交前不显示示范。",
+     "family": "u03.phrase",
+     "variantGroup": "u03.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K08.37.01",
+      "K08.37.02",
+      "K08.37.03",
+      "K08.37.04"
+     ],
+     "hints": [
+      "先写 Do you mean。",
+      "写出 mobile app 和 web page。",
+      "用 or 连接两个选项。"
+     ],
+     "teacherNote": "确认范围时，把两个可能选项都写出来，对方回答 Yes/No 就够了。",
+     "gate": {
+      "requiresLatin": true,
+      "patterns": [
+       "do\\s+you\\s+mean",
+       "\\bor\\b"
+      ]
+     },
+     "checklist": [
+      "以 Do you mean 开头",
+      "包含手机端和网页端两个选项",
+      "用 or 连接",
+      "句末用问号"
+     ]
+    },
+    {
+     "stepKey": "u03.s09",
+     "questionID": "q.eos2.u03.s09",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "intentRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "回应任务边界",
+     "abilityLabel": "实战",
+     "prompt": "听请求，选出确认所指的回应。",
+     "family": "u03.dialogue",
+     "variantGroup": "u03.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K09.42.01",
+      "K09.42.02",
+      "K09.42.03",
+      "K09.42.04",
+      "K09.42.05"
+     ],
+     "hints": [
+      "先回应请求。",
+      "再确认具体是哪一个仪表盘。",
+      "选包含 Do you mean 的句子。"
+     ],
+     "teacherNote": "先答应请求，再用 Do you mean 锁定范围，能避免做错对象。",
+     "audioZh": "请检查新仪表盘。",
+     "audioID": "a.eos2.u03.s09",
+     "audioText": "Please check the new dashboard."
+    }
+   ],
+   "silentSubstitute": {
+    "stepKey": "u03.r01",
+    "questionID": "q.eos2.u03.r01",
+    "objectiveID": "eos2.scope.confirm",
+    "ability": "writing",
+    "evidenceAbility": "writing",
+    "interaction": "writing",
+    "minutes": 6,
+    "title": "改写为确认问句",
+    "abilityLabel": "写作",
+    "prompt": "现在不方便开口。写一句确认范围的英文问句。",
+    "family": "u03.phrase",
+    "variantGroup": "u03.teaching",
+    "evidencePolicy": "selfCheck",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K08.36.01",
+     "K08.36.02",
+     "K08.36.03",
+     "K08.36.04"
+    ],
+    "hints": [
+     "把命令改成确认问句。",
+     "用 Do you mean。",
+     "示范：Do you mean the web page?"
+    ],
+    "teacherNote": "静默改写替代开口练习，原口语任务保留为待补。",
+    "substitutesFor": "u03.s06",
+    "gate": {
+     "requiresLatin": true,
+     "patterns": [
+      "do\\s+you\\s+mean"
+     ]
+    },
+    "checklist": [
+     "以 Do you mean 开头",
+     "保留 the web page",
+     "句末用问号"
+    ]
+   },
+   "supplementary": [
+    {
+     "stepKey": "u03.x01",
+     "questionID": "q.eos2.u03.x01",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "听清排除项",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出需要排除的对象。",
+     "family": "u03.deadline",
+     "variantGroup": "u03.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.24.01",
+      "K05.24.02",
+      "K05.24.03",
+      "K05.24.04"
+     ],
+     "hints": [
+      "抓动词 exclude。",
+      "the test account 是测试账号。",
+      "要排除的是测试账号。"
+     ],
+     "teacherNote": "exclude 和 out of scope 都能表达不在范围内，注意听否定或排除词。",
+     "audioZh": "这次更新请不要包含测试账号。",
+     "audioID": "a.eos2.u03.x01",
+     "audioText": "Please exclude the test account from this update."
+    },
+    {
+     "stepKey": "u03.x02",
+     "questionID": "q.eos2.u03.x02",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "数字听辨",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出需要的数量。",
+     "family": "u03.number",
+     "variantGroup": "u03.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 twenty 和 twelve 的区别。",
+      "not twelve 表示不是 12。",
+      "需要 20 个许可。"
+     ],
+     "teacherNote": "数字确认要听清肯定项和否定项，避免把被排除的数字记下来。",
+     "audioZh": "我们需要二十个许可，不是十二个。",
+     "audioID": "a.eos2.u03.x02",
+     "audioText": "We need twenty licenses, not twelve."
+    },
+    {
+     "stepKey": "u03.x03",
+     "questionID": "q.eos2.u03.x03",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "阅读短消息",
+     "abilityLabel": "阅读",
+     "prompt": "读说明，选出在范围内的对象。",
+     "family": "u03.status",
+     "variantGroup": "u03.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.15.01",
+      "K03.15.02",
+      "K03.15.03",
+      "K03.15.04",
+      "K03.15.05"
+     ],
+     "hints": [
+      "注意 Only 和 in scope。",
+      "第二句说明重置页不在。",
+      "登录页在范围内。"
+     ],
+     "teacherNote": "Only 和 not 共同划出边界，读到这类词时要把范围逐项核对。"
+    },
+    {
+     "stepKey": "u03.x04",
+     "questionID": "q.eos2.u03.x04",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "确认报告版本",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出说话人想确认的内容。",
+     "family": "u03.dialogue",
+     "variantGroup": "u03.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 first draft 和 final report。",
+      "or 给出两个版本。",
+      "是在确认报告版本。"
+     ],
+     "teacherNote": "这是同族换题：结构相同、确认对象不同。已接触过同族材料时只作练习。",
+     "audioZh": "你指的是初稿还是最终报告？",
+     "variantOf": "u03.s01",
+     "audioID": "a.eos2.u03.x04",
+     "audioText": "Do you mean the first draft or the final report?"
+    },
+    {
+     "stepKey": "u03.x05",
+     "questionID": "q.eos2.u03.x05",
+     "objectiveID": "eos2.scope.confirm",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "指代第二份文件",
+     "abilityLabel": "阅读",
+     "prompt": "选出空缺处正确的指代表达。",
+     "family": "u03.phrase",
+     "variantGroup": "u03.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "one 代替 file。",
+      "序数词前加 the。",
+      "填 the second one。"
+     ],
+     "teacherNote": "这是同族换题：换了序数词，the + 序数词 + one 的结构不变。",
+     "variantOf": "u03.s04"
+    }
+   ],
+   "budgets": {
+    "5": [
+     "u03.s02"
+    ],
+    "15": [
+     "u03.s01",
+     "u03.s03"
+    ],
+    "30": [
+     "u03.s01",
+     "u03.s04",
+     "u03.s06",
+     "u03.s08"
+    ],
+    "60": [
+     "u03.s01",
+     "u03.s02",
+     "u03.s03",
+     "u03.s04",
+     "u03.s05",
+     "u03.s06",
+     "u03.s07",
+     "u03.s08",
+     "u03.s09"
+    ]
+   },
+   "variants": {
+    "u03.s01": "u03.x04",
+    "u03.s04": "u03.x05"
+   },
+   "silentSubstitutes": {
+    "u03.s06": "u03.r01"
+   }
+  },
+  {
+   "lessonID": "eos2.work.u04.l01",
+   "courseID": "EOS2",
+   "unitID": "U04",
+   "title": "报告进度",
+   "objective": "用进行时说明正在处理的任务和更新时间",
+   "level": "A1",
+   "intent": "progress.report",
+   "prerequisites": [
+    "认识常见工作动词",
+    "能说简单陈述句"
+   ],
+   "budgetMinutes": 60,
+   "wordLinks": [
+    {
+     "candidateId": "V0026",
+     "wordId": "progress",
+     "meaningId": "m.progress.1"
+    },
+    {
+     "candidateId": "V0030",
+     "wordId": "update",
+     "meaningId": "m.update.1"
+    },
+    {
+     "candidateId": "V0047",
+     "wordId": "work",
+     "meaningId": "m.work.1"
+    }
+   ],
+   "expression": {
+    "en": "Here is a short progress update.",
+    "zh": "这里有一份简短的进度更新。",
+    "focusWord": "progress"
+   },
+   "steps": [
+    {
+     "stepKey": "u04.s01",
+     "questionID": "q.eos2.u04.s01",
+     "objectiveID": "eos2.progress.report",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "听清当前进度",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出团队正在处理的任务。",
+     "family": "u04.dialogue",
+     "variantGroup": "u04.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 working on 后面的内容。",
+      "the login fix 是登录问题的修复。",
+      "团队在修复登录问题。"
+     ],
+     "teacherNote": "听进度先抓 be working on 后面的任务，再听更新时间 by four。",
+     "audioZh": "我们正在修复登录问题，四点前会更新进展。",
+     "audioID": "a.eos2.u04.s01",
+     "audioText": "We are working on the login fix and will update you by four."
+    },
+    {
+     "stepKey": "u04.s02",
+     "questionID": "q.eos2.u04.s02",
+     "objectiveID": "eos2.progress.report",
+     "ability": "soundRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "词重音：progress",
+     "abilityLabel": "发音",
+     "prompt": "听单词，选出重音位置。",
+     "family": "u04.sound",
+     "variantGroup": "u04.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K01.03.01",
+      "K01.03.02",
+      "K01.03.03",
+      "K01.03.04"
+     ],
+     "hints": [
+      "注意第一个音节是否更重。",
+      "名词重音靠前。",
+      "重音在第一音节：PRO·gress。"
+     ],
+     "teacherNote": "progress 作名词重音在前；作动词时重音可后移，先记常见名词读法。",
+     "audioZh": "progress",
+     "audioID": "a.eos2.u04.s02",
+     "audioText": "progress"
+    },
+    {
+     "stepKey": "u04.s03",
+     "questionID": "q.eos2.u04.s03",
+     "objectiveID": "eos2.progress.report",
+     "ability": "wordRecognition",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "理解 progress 词义",
+     "abilityLabel": "词汇",
+     "prompt": "读句子，选出 progress 在句中的意思。",
+     "family": "u04.phrase",
+     "variantGroup": "u04.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K02.06.01",
+      "K02.06.02",
+      "K02.06.03",
+      "K02.06.04"
+     ],
+     "hints": [
+      "看 progress update 这个搭配。",
+      "update 是更新。",
+      "progress = 进展。"
+     ],
+     "teacherNote": "progress update 是同步工作进展的常用表达。",
+     "wordLinks": [
+      {
+       "candidateId": "V0026",
+       "wordId": "progress",
+       "meaningId": "m.progress.1"
+      },
+      {
+       "candidateId": "V0030",
+       "wordId": "update",
+       "meaningId": "m.update.1"
+      }
+     ]
+    },
+    {
+     "stepKey": "u04.s04",
+     "questionID": "q.eos2.u04.s04",
+     "objectiveID": "eos2.progress.report",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "现在进行时",
+     "abilityLabel": "语法",
+     "prompt": "选出空缺处正确的动词形式。",
+     "family": "u04.phrase",
+     "variantGroup": "u04.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "注意 right now。",
+      "此刻正在进行用 be + doing。",
+      "填 are working。"
+     ],
+     "teacherNote": "现在进行时结构是 be + 动词 -ing，主语 we 用 are。"
+    },
+    {
+     "stepKey": "u04.s05",
+     "questionID": "q.eos2.u04.s05",
+     "objectiveID": "eos2.progress.report",
+     "ability": "sentenceAssembly",
+     "evidenceAbility": "writing",
+     "interaction": "assembly",
+     "minutes": 6,
+     "title": "组出进度说明",
+     "abilityLabel": "句型",
+     "prompt": "按顺序点选词块，组成完整的进度说明。可以撤回。",
+     "family": "u04.phrase",
+     "variantGroup": "u04.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K04.18.01",
+      "K04.18.02",
+      "K04.18.03",
+      "K04.18.04",
+      "K04.18.05"
+     ],
+     "hints": [
+      "先放主语 We。",
+      "接着是 are working on the。",
+      "最后放 login fix。"
+     ],
+     "teacherNote": "组句骨架是 We are working on + 名词短语。",
+     "chunks": [
+      "login fix.",
+      "We",
+      "on the",
+      "working",
+      "are"
+     ],
+     "correctOrder": [
+      1,
+      4,
+      3,
+      2,
+      0
+     ]
+    },
+    {
+     "stepKey": "u04.s06",
+     "questionID": "q.eos2.u04.s06",
+     "objectiveID": "eos2.progress.report",
+     "ability": "speaking",
+     "evidenceAbility": "speaking",
+     "interaction": "speaking",
+     "minutes": 8,
+     "title": "开口报告进度",
+     "abilityLabel": "口语",
+     "prompt": "先听示范，再开口说一遍。可以回听自己的录音，然后自评。",
+     "family": "u04.phrase",
+     "variantGroup": "u04.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K06.27.01",
+      "K06.27.02",
+      "K06.27.03",
+      "K06.27.04"
+     ],
+     "hints": [
+      "按 We are / working on / the login fix 分三段读。",
+      "重读 working 和 login。",
+      "示范：We are working on the login fix."
+     ],
+     "teacherNote": "这一步只记录开口练习与自评，不产生发音分数。",
+     "audioZh": "我们正在修复登录问题。",
+     "checklist": [
+      "我已完整开口说出一句",
+      "说出了 We are working",
+      "说出了 on 连接任务",
+      "说出了 the login fix"
+     ],
+     "audioID": "a.eos2.u04.s06",
+     "audioText": "We are working on the login fix."
+    },
+    {
+     "stepKey": "u04.s07",
+     "questionID": "q.eos2.u04.s07",
+     "objectiveID": "eos2.progress.report",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "读懂进度更新",
+     "abilityLabel": "阅读",
+     "prompt": "读进度说明，选出正确状态。",
+     "family": "u04.dialogue",
+     "variantGroup": "u04.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K07.32.01",
+      "K07.32.02",
+      "K07.32.03",
+      "K07.32.04"
+     ],
+     "hints": [
+      "注意 is done 和 working on 的对比。",
+      "搜索页 done，结算页 working on。",
+      "搜索页完成，结算页进行中。"
+     ],
+     "teacherNote": "读进度更新时，把 done、working on、will update 分别对应完成、进行中和下一步。"
+    },
+    {
+     "stepKey": "u04.s08",
+     "questionID": "q.eos2.u04.s08",
+     "objectiveID": "eos2.progress.report",
+     "ability": "writing",
+     "evidenceAbility": "writing",
+     "interaction": "writing",
+     "minutes": 6,
+     "title": "写一句进度说明",
+     "abilityLabel": "写作",
+     "prompt": "先自己写，再对照意图清单自评。未提交前不显示示范。",
+     "family": "u04.phrase",
+     "variantGroup": "u04.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K08.37.01",
+      "K08.37.02",
+      "K08.37.03",
+      "K08.37.04"
+     ],
+     "hints": [
+      "先写 We are working on。",
+      "写出 the payment issue。",
+      "再用 will update you 说明更新时间。"
+     ],
+     "teacherNote": "进度说明常由两部分组成：正在做什么 + 什么时候再更新。",
+     "gate": {
+      "requiresLatin": true,
+      "patterns": [
+       "(are|'re)\\s+working",
+       "\\bupdate\\b"
+      ]
+     },
+     "checklist": [
+      "用现在进行时说明正在处理",
+      "写明 payment 问题",
+      "写出更新时间",
+      "句子完整"
+     ]
+    },
+    {
+     "stepKey": "u04.s09",
+     "questionID": "q.eos2.u04.s09",
+     "objectiveID": "eos2.progress.report",
+     "ability": "intentRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "回应进度询问",
+     "abilityLabel": "实战",
+     "prompt": "听问题，选出说明进度和更新时间的回应。",
+     "family": "u04.dialogue",
+     "variantGroup": "u04.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K09.42.01",
+      "K09.42.02",
+      "K09.42.03",
+      "K09.42.04",
+      "K09.42.05"
+     ],
+     "hints": [
+      "问题问的是进度。",
+      "回答要说明正在处理。",
+      "选包含 working on it 和 update 的句子。"
+     ],
+     "teacherNote": "How is … going? 问进展，回答用现在进行时加更新时间最清楚。",
+     "audioZh": "报告进展得怎么样？",
+     "audioID": "a.eos2.u04.s09",
+     "audioText": "How is the report going?"
+    }
+   ],
+   "silentSubstitute": {
+    "stepKey": "u04.r01",
+    "questionID": "q.eos2.u04.r01",
+    "objectiveID": "eos2.progress.report",
+    "ability": "writing",
+    "evidenceAbility": "writing",
+    "interaction": "writing",
+    "minutes": 6,
+    "title": "改写为进行时",
+    "abilityLabel": "写作",
+    "prompt": "现在不方便开口。写一句表示正在进行的英文句子。",
+    "family": "u04.phrase",
+    "variantGroup": "u04.teaching",
+    "evidencePolicy": "selfCheck",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K08.36.01",
+     "K08.36.02",
+     "K08.36.03",
+     "K08.36.04"
+    ],
+    "hints": [
+     "把 work 改为 are working。",
+     "保留 on the fix。",
+     "示范：We are working on the fix."
+    ],
+    "teacherNote": "静默改写替代开口练习，原口语任务保留为待补。",
+    "substitutesFor": "u04.s06",
+    "gate": {
+     "requiresLatin": true,
+     "patterns": [
+      "(are|'re)\\s+working"
+     ]
+    },
+    "checklist": [
+     "使用 be + working",
+     "保留 on the fix",
+     "句末有句号"
+    ]
+   },
+   "supplementary": [
+    {
+     "stepKey": "u04.x01",
+     "questionID": "q.eos2.u04.x01",
+     "objectiveID": "eos2.progress.report",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "听清剩余工作",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出仍在进行的任务。",
+     "family": "u04.deadline",
+     "variantGroup": "u04.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.24.01",
+      "K05.24.02",
+      "K05.24.03",
+      "K05.24.04"
+     ],
+     "hints": [
+      "注意 but 后面的信息。",
+      "still working on the API。",
+      "还在处理接口。"
+     ],
+     "teacherNote": "but 引出尚未完成的部分，听进度时要特别留意转折词。",
+     "audioZh": "设计已完成，但我们还在处理接口。",
+     "audioID": "a.eos2.u04.x01",
+     "audioText": "The design is done, but we are still working on the API."
+    },
+    {
+     "stepKey": "u04.x02",
+     "questionID": "q.eos2.u04.x02",
+     "objectiveID": "eos2.progress.report",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "数字听辨",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出听到的百分比。",
+     "family": "u04.number",
+     "variantGroup": "u04.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 sixty 和 sixteen 的区别。",
+      "percent 是百分比。",
+      "听到 sixty percent，即 60%。"
+     ],
+     "teacherNote": "teen 和 ty 的数字容易混淆，sixty 重音在前。",
+     "audioZh": "报告完成了百分之六十。",
+     "audioID": "a.eos2.u04.x02",
+     "audioText": "The report is sixty percent done."
+    },
+    {
+     "stepKey": "u04.x03",
+     "questionID": "q.eos2.u04.x03",
+     "objectiveID": "eos2.progress.report",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "阅读阻塞说明",
+     "abilityLabel": "阅读",
+     "prompt": "读说明，选出阻塞原因。",
+     "family": "u04.status",
+     "variantGroup": "u04.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.15.01",
+      "K03.15.02",
+      "K03.15.03",
+      "K03.15.04",
+      "K03.15.05"
+     ],
+     "hints": [
+      "找 because 后面的原因。",
+      "the test account is missing。",
+      "原因是缺少测试账号。"
+     ],
+     "teacherNote": "说明阻塞项时说清原因，方便同事提供缺失资源。"
+    },
+    {
+     "stepKey": "u04.x04",
+     "questionID": "q.eos2.u04.x04",
+     "objectiveID": "eos2.progress.report",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "处理搜索筛选",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出团队正在处理的任务。",
+     "family": "u04.dialogue",
+     "variantGroup": "u04.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 working on 后面的内容。",
+      "search filter 是搜索筛选。",
+      "团队在处理搜索筛选。"
+     ],
+     "teacherNote": "这是同族换题：结构相同、任务不同。已接触过同族材料时只作练习。",
+     "audioZh": "我们正在处理搜索筛选，中午前会更新进展。",
+     "variantOf": "u04.s01",
+     "audioID": "a.eos2.u04.x04",
+     "audioText": "We are working on the search filter and will update you by noon."
+    },
+    {
+     "stepKey": "u04.x05",
+     "questionID": "q.eos2.u04.x05",
+     "objectiveID": "eos2.progress.report",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "完成报告进度",
+     "abilityLabel": "阅读",
+     "prompt": "选出空缺处正确的动词形式。",
+     "family": "u04.phrase",
+     "variantGroup": "u04.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "主语是 we。",
+      "进行时用 be + doing，we 用 are。",
+      "填 are working。"
+     ],
+     "teacherNote": "这是同族换题：换了宾语，现在进行时结构不变。",
+     "variantOf": "u04.s04"
+    }
+   ],
+   "budgets": {
+    "5": [
+     "u04.s02"
+    ],
+    "15": [
+     "u04.s01",
+     "u04.s03"
+    ],
+    "30": [
+     "u04.s01",
+     "u04.s04",
+     "u04.s06",
+     "u04.s08"
+    ],
+    "60": [
+     "u04.s01",
+     "u04.s02",
+     "u04.s03",
+     "u04.s04",
+     "u04.s05",
+     "u04.s06",
+     "u04.s07",
+     "u04.s08",
+     "u04.s09"
+    ]
+   },
+   "variants": {
+    "u04.s01": "u04.x04",
+    "u04.s04": "u04.x05"
+   },
+   "silentSubstitutes": {
+    "u04.s06": "u04.r01"
+   }
+  },
+  {
+   "lessonID": "eos2.work.u05.l01",
+   "courseID": "EOS2",
+   "unitID": "U05",
+   "title": "说明故障",
+   "objective": "说清失败原因、影响和正在采取的应急措施",
+   "level": "A1",
+   "intent": "incident.explain",
+   "prerequisites": [
+    "认识常见技术词",
+    "能说简单因果句"
+   ],
+   "budgetMinutes": 60,
+   "wordLinks": [
+    {
+     "candidateId": "V0117",
+     "wordId": "build",
+     "meaningId": "m.build.1"
+    },
+    {
+     "candidateId": "V0040",
+     "wordId": "fail",
+     "meaningId": "m.fail.1"
+    },
+    {
+     "candidateId": "V0032",
+     "wordId": "error",
+     "meaningId": "m.error.1"
+    }
+   ],
+   "expression": {
+    "en": "The test failed with an error message.",
+    "zh": "测试失败并报了一条错误信息。",
+    "focusWord": "error"
+   },
+   "steps": [
+    {
+     "stepKey": "u05.s01",
+     "questionID": "q.eos2.u05.s01",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "听清失败原因",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出构建失败的原因。",
+     "family": "u05.dialogue",
+     "variantGroup": "u05.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 because 后面的内容。",
+      "one test did not pass。",
+      "一个测试没有通过。"
+     ],
+     "teacherNote": "听故障说明先抓结果 failed，再抓 because 后面的原因。",
+     "audioZh": "构建失败，因为有一个测试没有通过。",
+     "audioID": "a.eos2.u05.s01",
+     "audioText": "The build failed because one test did not pass."
+    },
+    {
+     "stepKey": "u05.s02",
+     "questionID": "q.eos2.u05.s02",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "soundRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "词重音：error",
+     "abilityLabel": "发音",
+     "prompt": "听单词，选出重音位置。",
+     "family": "u05.sound",
+     "variantGroup": "u05.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K01.03.01",
+      "K01.03.02",
+      "K01.03.03",
+      "K01.03.04"
+     ],
+     "hints": [
+      "注意第一个音节。",
+      "重音靠前。",
+      "重音在第一音节：ER·ror。"
+     ],
+     "teacherNote": "error 重音在第一音节，两个音节都要读清楚。",
+     "audioZh": "error",
+     "audioID": "a.eos2.u05.s02",
+     "audioText": "error"
+    },
+    {
+     "stepKey": "u05.s03",
+     "questionID": "q.eos2.u05.s03",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "wordRecognition",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "理解 failed 词义",
+     "abilityLabel": "词汇",
+     "prompt": "读句子，选出 failed 在句中的意思。",
+     "family": "u05.phrase",
+     "variantGroup": "u05.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K02.06.01",
+      "K02.06.02",
+      "K02.06.03",
+      "K02.06.04"
+     ],
+     "hints": [
+      "看 error message 的提示。",
+      "测试没有通过。",
+      "failed = 失败。"
+     ],
+     "teacherNote": "fail 常与 test、build、deploy 搭配，表示未通过或失败。",
+     "wordLinks": [
+      {
+       "candidateId": "V0040",
+       "wordId": "fail",
+       "meaningId": "m.fail.1"
+      },
+      {
+       "candidateId": "V0032",
+       "wordId": "error",
+       "meaningId": "m.error.1"
+      }
+     ]
+    },
+    {
+     "stepKey": "u05.s04",
+     "questionID": "q.eos2.u05.s04",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "用 because 说明原因",
+     "abilityLabel": "语法",
+     "prompt": "选出空缺处正确的连接词。",
+     "family": "u05.phrase",
+     "variantGroup": "u05.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "读前后两部分的关系。",
+      "后半句是原因。",
+      "填 because。"
+     ],
+     "teacherNote": "because 引原因，so 引结果；本句后半是原因，所以用 because。"
+    },
+    {
+     "stepKey": "u05.s05",
+     "questionID": "q.eos2.u05.s05",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "sentenceAssembly",
+     "evidenceAbility": "writing",
+     "interaction": "assembly",
+     "minutes": 6,
+     "title": "组出故障说明",
+     "abilityLabel": "句型",
+     "prompt": "按顺序点选词块，组成完整的故障说明。可以撤回。",
+     "family": "u05.phrase",
+     "variantGroup": "u05.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K04.18.01",
+      "K04.18.02",
+      "K04.18.03",
+      "K04.18.04",
+      "K04.18.05"
+     ],
+     "hints": [
+      "先放主语 The build。",
+      "接着是 failed because a test。",
+      "最后放 did not pass。"
+     ],
+     "teacherNote": "组句骨架是 结果 + because + 原因。",
+     "chunks": [
+      "failed",
+      "The build",
+      "a test",
+      "because",
+      "did not pass."
+     ],
+     "correctOrder": [
+      1,
+      0,
+      3,
+      2,
+      4
+     ]
+    },
+    {
+     "stepKey": "u05.s06",
+     "questionID": "q.eos2.u05.s06",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "speaking",
+     "evidenceAbility": "speaking",
+     "interaction": "speaking",
+     "minutes": 8,
+     "title": "开口说明故障",
+     "abilityLabel": "口语",
+     "prompt": "先听示范，再开口说一遍。可以回听自己的录音，然后自评。",
+     "family": "u05.phrase",
+     "variantGroup": "u05.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K06.27.01",
+      "K06.27.02",
+      "K06.27.03",
+      "K06.27.04"
+     ],
+     "hints": [
+      "按 The build failed / because / a test did not pass 分三段读。",
+      "重读 failed 和 pass。",
+      "示范：The build failed because a test did not pass."
+     ],
+     "teacherNote": "这一步只记录开口练习与自评，不产生发音分数。",
+     "audioZh": "构建失败，因为有一个测试没有通过。",
+     "checklist": [
+      "我已完整开口说出一句",
+      "说出了 The build failed",
+      "用 because 引出原因",
+      "说出了 a test did not pass"
+     ],
+     "audioID": "a.eos2.u05.s06",
+     "audioText": "The build failed because a test did not pass."
+    },
+    {
+     "stepKey": "u05.s07",
+     "questionID": "q.eos2.u05.s07",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "读懂故障更新",
+     "abilityLabel": "阅读",
+     "prompt": "读故障说明，选出团队正在采取的措施。",
+     "family": "u05.dialogue",
+     "variantGroup": "u05.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K07.32.01",
+      "K07.32.02",
+      "K07.32.03",
+      "K07.32.04"
+     ],
+     "hints": [
+      "注意最后一句 We are rolling back now。",
+      "roll back 是回滚。",
+      "团队正在回滚部署。"
+     ],
+     "teacherNote": "故障更新通常包含发生了什么、为什么和正在采取什么措施。"
+    },
+    {
+     "stepKey": "u05.s08",
+     "questionID": "q.eos2.u05.s08",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "writing",
+     "evidenceAbility": "writing",
+     "interaction": "writing",
+     "minutes": 6,
+     "title": "写一句故障说明",
+     "abilityLabel": "写作",
+     "prompt": "先自己写，再对照意图清单自评。未提交前不显示示范。",
+     "family": "u05.phrase",
+     "variantGroup": "u05.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K08.37.01",
+      "K08.37.02",
+      "K08.37.03",
+      "K08.37.04"
+     ],
+     "hints": [
+      "先写 The build failed because…",
+      "补上 the test account was missing。",
+      "再写 We are fixing it now。"
+     ],
+     "teacherNote": "故障说明按结果、原因、行动的顺序写，同事能迅速了解状况。",
+     "gate": {
+      "requiresLatin": true,
+      "patterns": [
+       "\\bfailed\\b",
+       "\\bbecause\\b"
+      ]
+     },
+     "checklist": [
+      "说明构建失败",
+      "用 because 引出原因",
+      "写出测试账号缺失",
+      "说明正在修复"
+     ]
+    },
+    {
+     "stepKey": "u05.s09",
+     "questionID": "q.eos2.u05.s09",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "intentRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "回应故障询问",
+     "abilityLabel": "实战",
+     "prompt": "听问题，选出说明失败原因的回应。",
+     "family": "u05.dialogue",
+     "variantGroup": "u05.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K09.42.01",
+      "K09.42.02",
+      "K09.42.03",
+      "K09.42.04",
+      "K09.42.05"
+     ],
+     "hints": [
+      "问题问发生了什么。",
+      "需要说明失败原因。",
+      "选包含 build failed because 的句子。"
+     ],
+     "teacherNote": "What happened? 问事件经过，回答先说结果，再说原因。",
+     "audioZh": "应用加载不出来，发生了什么？",
+     "audioID": "a.eos2.u05.s09",
+     "audioText": "The app is not loading. What happened?"
+    }
+   ],
+   "silentSubstitute": {
+    "stepKey": "u05.r01",
+    "questionID": "q.eos2.u05.r01",
+    "objectiveID": "eos2.failure.explain",
+    "ability": "writing",
+    "evidenceAbility": "writing",
+    "interaction": "writing",
+    "minutes": 6,
+    "title": "改写为原因说明",
+    "abilityLabel": "写作",
+    "prompt": "现在不方便开口。写一句说明测试失败原因的英文句子。",
+    "family": "u05.phrase",
+    "variantGroup": "u05.teaching",
+    "evidencePolicy": "selfCheck",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K08.36.01",
+     "K08.36.02",
+     "K08.36.03",
+     "K08.36.04"
+    ],
+    "hints": [
+     "说明已经发生的失败用 failed。",
+     "用 because 引出原因。",
+     "示范：The test failed because the account was missing."
+    ],
+    "teacherNote": "静默改写替代开口练习，原口语任务保留为待补。",
+    "substitutesFor": "u05.s06",
+    "gate": {
+     "requiresLatin": true,
+     "patterns": [
+      "\\bfailed\\b",
+      "\\bbecause\\b"
+     ]
+    },
+    "checklist": [
+     "用过去时 failed",
+     "用 because 引出原因",
+     "写出缺失的账号"
+    ]
+   },
+   "supplementary": [
+    {
+     "stepKey": "u05.x01",
+     "questionID": "q.eos2.u05.x01",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "听清令牌过期",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出失败原因。",
+     "family": "u05.deadline",
+     "variantGroup": "u05.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.24.01",
+      "K05.24.02",
+      "K05.24.03",
+      "K05.24.04"
+     ],
+     "hints": [
+      "注意 because 后面。",
+      "token expired 是令牌过期。",
+      "原因是令牌过期。"
+     ],
+     "teacherNote": "expire 表示到期、过期，故障说明里常用来解释认证失败。",
+     "audioZh": "支付服务失败，因为令牌过期了。",
+     "audioID": "a.eos2.u05.x01",
+     "audioText": "The payment service failed because the token expired."
+    },
+    {
+     "stepKey": "u05.x02",
+     "questionID": "q.eos2.u05.x02",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "数字听辨",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出需要检查的行号。",
+     "family": "u05.number",
+     "variantGroup": "u05.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 fourteen 和 forty 的区别。",
+      "not line forty 排除 40。",
+      "需要检查第 14 行。"
+     ],
+     "teacherNote": "fourteen 结尾有 /n/，forty 重音在前，听清尾音可避免行号错误。",
+     "audioZh": "请检查第十四行，不是第四十行。",
+     "audioID": "a.eos2.u05.x02",
+     "audioText": "Please check line fourteen, not line forty."
+    },
+    {
+     "stepKey": "u05.x03",
+     "questionID": "q.eos2.u05.x03",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "阅读修复顺序",
+     "abilityLabel": "阅读",
+     "prompt": "读说明，选出下一步行动。",
+     "family": "u05.status",
+     "variantGroup": "u05.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.15.01",
+      "K03.15.02",
+      "K03.15.03",
+      "K03.15.04",
+      "K03.15.05"
+     ],
+     "hints": [
+      "注意 before 前后的顺序。",
+      "先 fix the error。",
+      "再 deploy。"
+     ],
+     "teacherNote": "before 用来明确行动顺序，故障时通常先修复再继续发布。"
+    },
+    {
+     "stepKey": "u05.x04",
+     "questionID": "q.eos2.u05.x04",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "配置缺失导致失败",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出启动失败的原因。",
+     "family": "u05.dialogue",
+     "variantGroup": "u05.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 because 后面。",
+      "config file was missing。",
+      "原因是配置文件缺失。"
+     ],
+     "teacherNote": "这是同族换题：结构相同、故障对象不同。已接触过同族材料时只作练习。",
+     "audioZh": "应用启动失败，因为配置文件缺失。",
+     "variantOf": "u05.s01",
+     "audioID": "a.eos2.u05.x04",
+     "audioText": "The app failed to start because the config file was missing."
+    },
+    {
+     "stepKey": "u05.x05",
+     "questionID": "q.eos2.u05.x05",
+     "objectiveID": "eos2.failure.explain",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "部署失败原因",
+     "abilityLabel": "阅读",
+     "prompt": "选出空缺处正确的连接词。",
+     "family": "u05.phrase",
+     "variantGroup": "u05.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "后半句说明原因。",
+      "原因用 because。",
+      "填 because。"
+     ],
+     "teacherNote": "这是同族换题：换了主语，because 引原因的结构不变。",
+     "variantOf": "u05.s04"
+    }
+   ],
+   "budgets": {
+    "5": [
+     "u05.s02"
+    ],
+    "15": [
+     "u05.s01",
+     "u05.s03"
+    ],
+    "30": [
+     "u05.s01",
+     "u05.s04",
+     "u05.s06",
+     "u05.s08"
+    ],
+    "60": [
+     "u05.s01",
+     "u05.s02",
+     "u05.s03",
+     "u05.s04",
+     "u05.s05",
+     "u05.s06",
+     "u05.s07",
+     "u05.s08",
+     "u05.s09"
+    ]
+   },
+   "variants": {
+    "u05.s01": "u05.x04",
+    "u05.s04": "u05.x05"
+   },
+   "silentSubstitutes": {
+    "u05.s06": "u05.r01"
+   }
+  },
+  {
+   "lessonID": "eos2.work.u06.l01",
+   "courseID": "EOS2",
+   "unitID": "U06",
+   "title": "商量延期",
+   "objective": "礼貌提出改期并写清新的时间安排",
+   "level": "A1",
+   "intent": "schedule.defer",
+   "prerequisites": [
+    "能说简单请求",
+    "听懂日期与时间"
+   ],
+   "budgetMinutes": 60,
+   "wordLinks": [
+    {
+     "candidateId": "V0062",
+     "wordId": "move",
+     "meaningId": "m.move.1"
+    },
+    {
+     "candidateId": "V0256",
+     "wordId": "delay",
+     "meaningId": "m.delay.1"
+    },
+    {
+     "candidateId": "V0018",
+     "wordId": "deadline",
+     "meaningId": "m.deadline.1"
+    }
+   ],
+   "expression": {
+    "en": "Can we move the deadline to Friday?",
+    "zh": "我们能把报告截止时间改到周五吗？",
+    "focusWord": "move"
+   },
+   "steps": [
+    {
+     "stepKey": "u06.s01",
+     "questionID": "q.eos2.u06.s01",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "听清改期目标",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出新的时间。",
+     "family": "u06.dialogue",
+     "variantGroup": "u06.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 to 后面的时间。",
+      "Friday 是周五。",
+      "改到周五。"
+     ],
+     "teacherNote": "改期请求先抓 move … to 后面的新时间。",
+     "audioZh": "我们能把报告截止时间改到周五吗？",
+     "audioID": "a.eos2.u06.s01",
+     "audioText": "Can we move the report deadline to Friday?"
+    },
+    {
+     "stepKey": "u06.s02",
+     "questionID": "q.eos2.u06.s02",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "soundRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "词重音：deadline",
+     "abilityLabel": "发音",
+     "prompt": "听单词，选出重音位置。",
+     "family": "u06.sound",
+     "variantGroup": "u06.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K01.03.01",
+      "K01.03.02",
+      "K01.03.03",
+      "K01.03.04"
+     ],
+     "hints": [
+      "复合词重音常在前。",
+      "DEAD 更重。",
+      "重音在第一音节：DEAD·line。"
+     ],
+     "teacherNote": "deadline 由 dead + line 构成，重音靠前。",
+     "audioZh": "deadline",
+     "audioID": "a.eos2.u06.s02",
+     "audioText": "deadline"
+    },
+    {
+     "stepKey": "u06.s03",
+     "questionID": "q.eos2.u06.s03",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "wordRecognition",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "理解 delay 词义",
+     "abilityLabel": "词汇",
+     "prompt": "读句子，选出 delay 在句中的意思。",
+     "family": "u06.phrase",
+     "variantGroup": "u06.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K02.06.01",
+      "K02.06.02",
+      "K02.06.03",
+      "K02.06.04"
+     ],
+     "hints": [
+      "看 short delay in the release。",
+      "发布被往后推了。",
+      "delay = 延迟。"
+     ],
+     "teacherNote": "delay 可作名词也可作动词，常与 release、meeting 搭配。",
+     "wordLinks": [
+      {
+       "candidateId": "V0256",
+       "wordId": "delay",
+       "meaningId": "m.delay.1"
+      }
+     ]
+    },
+    {
+     "stepKey": "u06.s04",
+     "questionID": "q.eos2.u06.s04",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "move … to 搭配",
+     "abilityLabel": "语法",
+     "prompt": "选出空缺处正确的介词。",
+     "family": "u06.phrase",
+     "variantGroup": "u06.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "固定搭配 move … to。",
+      "to 表示改到。",
+      "填 to。"
+     ],
+     "teacherNote": "move A to B 表示把 A 改到 B；时间点前的 at 用来说明钟点，不用于 move 的目标。"
+    },
+    {
+     "stepKey": "u06.s05",
+     "questionID": "q.eos2.u06.s05",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "sentenceAssembly",
+     "evidenceAbility": "writing",
+     "interaction": "assembly",
+     "minutes": 6,
+     "title": "组出改期提议",
+     "abilityLabel": "句型",
+     "prompt": "按顺序点选词块，组成完整的改期提议。可以撤回。",
+     "family": "u06.phrase",
+     "variantGroup": "u06.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K04.18.01",
+      "K04.18.02",
+      "K04.18.03",
+      "K04.18.04",
+      "K04.18.05"
+     ],
+     "hints": [
+      "先放 Can we。",
+      "接着是 move the deadline。",
+      "最后放 to Friday?"
+     ],
+     "teacherNote": "组句骨架是 Can we move + 对象 + to + 新时间？",
+     "chunks": [
+      "to Friday?",
+      "Can",
+      "the deadline",
+      "move",
+      "we"
+     ],
+     "correctOrder": [
+      1,
+      4,
+      3,
+      2,
+      0
+     ]
+    },
+    {
+     "stepKey": "u06.s06",
+     "questionID": "q.eos2.u06.s06",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "speaking",
+     "evidenceAbility": "speaking",
+     "interaction": "speaking",
+     "minutes": 8,
+     "title": "开口提出改期",
+     "abilityLabel": "口语",
+     "prompt": "先听示范，再开口说一遍。可以回听自己的录音，然后自评。",
+     "family": "u06.phrase",
+     "variantGroup": "u06.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K06.27.01",
+      "K06.27.02",
+      "K06.27.03",
+      "K06.27.04"
+     ],
+     "hints": [
+      "按 Can we / move the deadline / to Friday? 分三段读。",
+      "重读 move 和 Friday。",
+      "示范：Can we move the deadline to Friday?"
+     ],
+     "teacherNote": "这一步只记录开口练习与自评，不产生发音分数。",
+     "audioZh": "我们能把截止时间改到周五吗？",
+     "checklist": [
+      "我已完整开口说出一句",
+      "说出了 Can we move",
+      "说出了对象 the deadline",
+      "说出了新时间 to Friday"
+     ],
+     "audioID": "a.eos2.u06.s06",
+     "audioText": "Can we move the deadline to Friday?"
+    },
+    {
+     "stepKey": "u06.s07",
+     "questionID": "q.eos2.u06.s07",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "读懂改期原因",
+     "abilityLabel": "阅读",
+     "prompt": "读说明，选出改期原因。",
+     "family": "u06.dialogue",
+     "variantGroup": "u06.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K07.32.01",
+      "K07.32.02",
+      "K07.32.03",
+      "K07.32.04"
+     ],
+     "hints": [
+      "注意 because 后面。",
+      "testing is not finished。",
+      "原因是测试还没完成。"
+     ],
+     "teacherNote": "读改期说明时先找原时间、新时间和 because 原因。"
+    },
+    {
+     "stepKey": "u06.s08",
+     "questionID": "q.eos2.u06.s08",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "writing",
+     "evidenceAbility": "writing",
+     "interaction": "writing",
+     "minutes": 6,
+     "title": "写一句改期提议",
+     "abilityLabel": "写作",
+     "prompt": "先自己写，再对照意图清单自评。未提交前不显示示范。",
+     "family": "u06.phrase",
+     "variantGroup": "u06.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K08.37.01",
+      "K08.37.02",
+      "K08.37.03",
+      "K08.37.04"
+     ],
+     "hints": [
+      "先写 Can we move。",
+      "写出 the review。",
+      "最后写 to Thursday。"
+     ],
+     "teacherNote": "提议改期时给出新时间，对方更容易直接答复。",
+     "gate": {
+      "requiresLatin": true,
+      "patterns": [
+       "(can|could)\\s+we",
+       "move|postpone"
+      ]
+     },
+     "checklist": [
+      "用 Can we / Could we 开头",
+      "有改期动作",
+      "对象是 the review",
+      "新时间是 Thursday"
+     ]
+    },
+    {
+     "stepKey": "u06.s09",
+     "questionID": "q.eos2.u06.s09",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "intentRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "回应改期请求",
+     "abilityLabel": "实战",
+     "prompt": "听请求，选出接受改期的回应。",
+     "family": "u06.dialogue",
+     "variantGroup": "u06.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K09.42.01",
+      "K09.42.02",
+      "K09.42.03",
+      "K09.42.04",
+      "K09.42.05"
+     ],
+     "hints": [
+      "先回应请求。",
+      "确认 Thursday morning 可以。",
+      "选包含 works for me 的句子。"
+     ],
+     "teacherNote": "works for me 是接受时间安排的常用说法。",
+     "audioZh": "我们能把通话改到周四上午吗？",
+     "audioID": "a.eos2.u06.s09",
+     "audioText": "Can we move our call to Thursday morning?"
+    }
+   ],
+   "silentSubstitute": {
+    "stepKey": "u06.r01",
+    "questionID": "q.eos2.u06.r01",
+    "objectiveID": "eos2.schedule.defer",
+    "ability": "writing",
+    "evidenceAbility": "writing",
+    "interaction": "writing",
+    "minutes": 6,
+    "title": "改写为礼貌提议",
+    "abilityLabel": "写作",
+    "prompt": "现在不方便开口。写一句礼貌提出改期的英文提议。",
+    "family": "u06.phrase",
+    "variantGroup": "u06.teaching",
+    "evidencePolicy": "selfCheck",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K08.36.01",
+     "K08.36.02",
+     "K08.36.03",
+     "K08.36.04"
+    ],
+    "hints": [
+     "把命令改为 Can we …?",
+     "保留 move the meeting to Friday。",
+     "示范：Can we move the meeting to Friday?"
+    ],
+    "teacherNote": "静默改写替代开口练习，原口语任务保留为待补。",
+    "substitutesFor": "u06.s06",
+    "gate": {
+     "requiresLatin": true,
+     "patterns": [
+      "(can|could)\\s+we"
+     ]
+    },
+    "checklist": [
+     "以 Can we / Could we 开头",
+     "保留 move",
+     "保留 to Friday",
+     "句末用问号"
+    ]
+   },
+   "supplementary": [
+    {
+     "stepKey": "u06.x01",
+     "questionID": "q.eos2.u06.x01",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "听清延迟原因",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出延迟的原因。",
+     "family": "u06.deadline",
+     "variantGroup": "u06.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.24.01",
+      "K05.24.02",
+      "K05.24.03",
+      "K05.24.04"
+     ],
+     "hints": [
+      "注意 because 后面。",
+      "tests are still running。",
+      "原因是测试还在运行。"
+     ],
+     "teacherNote": "still running 表示还在进行，说明延迟来自尚未完成的测试。",
+     "audioZh": "因为测试还在运行，会有一点延迟。",
+     "audioID": "a.eos2.u06.x01",
+     "audioText": "There will be a short delay because the tests are still running."
+    },
+    {
+     "stepKey": "u06.x02",
+     "questionID": "q.eos2.u06.x02",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "时间听辨",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出正确时间。",
+     "family": "u06.number",
+     "variantGroup": "u06.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "quarter 是 15 分钟。",
+      "past 表示过了几点。",
+      "九点过一刻是 9:15。"
+     ],
+     "teacherNote": "quarter past + 小时表示过一刻；quarter to 表示差一刻到下一小时。",
+     "audioZh": "我们九点一刻见吧。",
+     "audioID": "a.eos2.u06.x02",
+     "audioText": "Let's meet at quarter past nine."
+    },
+    {
+     "stepKey": "u06.x03",
+     "questionID": "q.eos2.u06.x03",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "阅读推迟说明",
+     "abilityLabel": "阅读",
+     "prompt": "读说明，选出推迟原因。",
+     "family": "u06.status",
+     "variantGroup": "u06.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.15.01",
+      "K03.15.02",
+      "K03.15.03",
+      "K03.15.04",
+      "K03.15.05"
+     ],
+     "hints": [
+      "注意 because 后面。",
+      "the build failed。",
+      "原因是构建失败。"
+     ],
+     "teacherNote": "postpone 和 move 都可表示推迟、改期，后接原因时用 because。"
+    },
+    {
+     "stepKey": "u06.x04",
+     "questionID": "q.eos2.u06.x04",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "改到周一评审",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出新的时间。",
+     "family": "u06.dialogue",
+     "variantGroup": "u06.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 to 后面的时间。",
+      "Monday 是周一。",
+      "改到周一。"
+     ],
+     "teacherNote": "这是同族换题：结构相同、时间不同。已接触过同族材料时只作练习。",
+     "audioZh": "我们能把设计评审改到周一吗？",
+     "variantOf": "u06.s01",
+     "audioID": "a.eos2.u06.x04",
+     "audioText": "Can we move the design review to Monday?"
+    },
+    {
+     "stepKey": "u06.x05",
+     "questionID": "q.eos2.u06.x05",
+     "objectiveID": "eos2.schedule.defer",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "截止时间改到周五",
+     "abilityLabel": "阅读",
+     "prompt": "选出空缺处正确的介词。",
+     "family": "u06.phrase",
+     "variantGroup": "u06.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "固定搭配 move … to。",
+      "by 表示最晚到某时。",
+      "填 to。"
+     ],
+     "teacherNote": "这是同族换题：换了对象，move … to 的搭配不变。",
+     "variantOf": "u06.s04"
+    }
+   ],
+   "budgets": {
+    "5": [
+     "u06.s02"
+    ],
+    "15": [
+     "u06.s01",
+     "u06.s03"
+    ],
+    "30": [
+     "u06.s01",
+     "u06.s04",
+     "u06.s06",
+     "u06.s08"
+    ],
+    "60": [
+     "u06.s01",
+     "u06.s02",
+     "u06.s03",
+     "u06.s04",
+     "u06.s05",
+     "u06.s06",
+     "u06.s07",
+     "u06.s08",
+     "u06.s09"
+    ]
+   },
+   "variants": {
+    "u06.s01": "u06.x04",
+    "u06.s04": "u06.x05"
+   },
+   "silentSubstitutes": {
+    "u06.s06": "u06.r01"
+   }
+  },
+  {
+   "lessonID": "eos2.work.u07.l01",
+   "courseID": "EOS2",
+   "unitID": "U07",
+   "title": "确认数据",
+   "objective": "核对总数是否包含指定范围并写清口径",
+   "level": "A1",
+   "intent": "data.confirm",
+   "prerequisites": [
+    "认识数字和数量表达",
+    "能说一般现在时问句"
+   ],
+   "budgetMinutes": 60,
+   "wordLinks": [
+    {
+     "candidateId": "V0104",
+     "wordId": "number",
+     "meaningId": "m.number.1"
+    },
+    {
+     "candidateId": "V0130",
+     "wordId": "order",
+     "meaningId": "m.order.1"
+    },
+    {
+     "candidateId": "V0009",
+     "wordId": "check",
+     "meaningId": "m.check.1"
+    }
+   ],
+   "expression": {
+    "en": "Please check the total number of items.",
+    "zh": "请核对商品的总数。",
+    "focusWord": "check"
+   },
+   "steps": [
+    {
+     "stepKey": "u07.s01",
+     "questionID": "q.eos2.u07.s01",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "确认总数口径",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出说话人想确认的内容。",
+     "family": "u07.dialogue",
+     "variantGroup": "u07.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 include 后面的内容。",
+      "returned items 是退回的商品。",
+      "是在确认总数是否包含退货。"
+     ],
+     "teacherNote": "核对数据先确认统计口径，尤其是 include 后面的项目。",
+     "audioZh": "这个总数包括退回的商品吗？",
+     "audioID": "a.eos2.u07.s01",
+     "audioText": "Does this total include the returned items?"
+    },
+    {
+     "stepKey": "u07.s02",
+     "questionID": "q.eos2.u07.s02",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "soundRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "词重音：number",
+     "abilityLabel": "发音",
+     "prompt": "听单词，选出重音位置。",
+     "family": "u07.sound",
+     "variantGroup": "u07.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K01.03.01",
+      "K01.03.02",
+      "K01.03.03",
+      "K01.03.04"
+     ],
+     "hints": [
+      "听第一个音节。",
+      "重音靠前。",
+      "重音在第一音节：NUM·ber。"
+     ],
+     "teacherNote": "number 重音在第一音节，第二音节轻读。",
+     "audioZh": "number",
+     "audioID": "a.eos2.u07.s02",
+     "audioText": "number"
+    },
+    {
+     "stepKey": "u07.s03",
+     "questionID": "q.eos2.u07.s03",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "wordRecognition",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "理解 number 词义",
+     "abilityLabel": "词汇",
+     "prompt": "读句子，选出 number 在句中的意思。",
+     "family": "u07.phrase",
+     "variantGroup": "u07.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K02.06.01",
+      "K02.06.02",
+      "K02.06.03",
+      "K02.06.04"
+     ],
+     "hints": [
+      "看 total number of items。",
+      "total 是总数。",
+      "number 这里指数量。"
+     ],
+     "teacherNote": "number 既可指号码也可指数量，看搭配判断具体含义。",
+     "wordLinks": [
+      {
+       "candidateId": "V0104",
+       "wordId": "number",
+       "meaningId": "m.number.1"
+      },
+      {
+       "candidateId": "V0009",
+       "wordId": "check",
+       "meaningId": "m.check.1"
+      }
+     ]
+    },
+    {
+     "stepKey": "u07.s04",
+     "questionID": "q.eos2.u07.s04",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "Does … include 问句",
+     "abilityLabel": "语法",
+     "prompt": "选出空缺处正确的动词形式。",
+     "family": "u07.phrase",
+     "variantGroup": "u07.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "看空格前的 Does。",
+      "Does 后接动词原形。",
+      "填 include。"
+     ],
+     "teacherNote": "一般现在时问句用 Does + 主语 + 动词原形，动词不再加 -s。"
+    },
+    {
+     "stepKey": "u07.s05",
+     "questionID": "q.eos2.u07.s05",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "sentenceAssembly",
+     "evidenceAbility": "writing",
+     "interaction": "assembly",
+     "minutes": 6,
+     "title": "组出数据确认问句",
+     "abilityLabel": "句型",
+     "prompt": "按顺序点选词块，组成完整的数据确认问句。可以撤回。",
+     "family": "u07.phrase",
+     "variantGroup": "u07.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K04.18.01",
+      "K04.18.02",
+      "K04.18.03",
+      "K04.18.04",
+      "K04.18.05"
+     ],
+     "hints": [
+      "先放 Does this total。",
+      "接着放动词 include。",
+      "最后放 the returned items?"
+     ],
+     "teacherNote": "组句骨架是 Does + 主语 + include + 对象？",
+     "chunks": [
+      "include",
+      "Does",
+      "the returned items?",
+      "this total"
+     ],
+     "correctOrder": [
+      1,
+      3,
+      0,
+      2
+     ]
+    },
+    {
+     "stepKey": "u07.s06",
+     "questionID": "q.eos2.u07.s06",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "speaking",
+     "evidenceAbility": "speaking",
+     "interaction": "speaking",
+     "minutes": 8,
+     "title": "开口确认数据",
+     "abilityLabel": "口语",
+     "prompt": "先听示范，再开口说一遍。可以回听自己的录音，然后自评。",
+     "family": "u07.phrase",
+     "variantGroup": "u07.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K06.27.01",
+      "K06.27.02",
+      "K06.27.03",
+      "K06.27.04"
+     ],
+     "hints": [
+      "按 Does this total / include / the returned items? 分三段读。",
+      "重读 include 和 returned。",
+      "示范：Does this total include the returned items?"
+     ],
+     "teacherNote": "这一步只记录开口练习与自评，不产生发音分数。",
+     "audioZh": "这个总数包括退回的商品吗？",
+     "checklist": [
+      "我已完整开口说出一句",
+      "说出了 Does this total include",
+      "说出了 the returned items",
+      "句尾用升调"
+     ],
+     "audioID": "a.eos2.u07.s06",
+     "audioText": "Does this total include the returned items?"
+    },
+    {
+     "stepKey": "u07.s07",
+     "questionID": "q.eos2.u07.s07",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "读懂统计范围",
+     "abilityLabel": "阅读",
+     "prompt": "读说明，选出报告覆盖的范围。",
+     "family": "u07.dialogue",
+     "variantGroup": "u07.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K07.32.01",
+      "K07.32.02",
+      "K07.32.03",
+      "K07.32.04"
+     ],
+     "hints": [
+      "注意 covers 后面的范围。",
+      "第二句排除 Saturday。",
+      "报告只覆盖周一到周五。"
+     ],
+     "teacherNote": "读统计说明要同时看 covers 和 does not include，确认包含与排除项。"
+    },
+    {
+     "stepKey": "u07.s08",
+     "questionID": "q.eos2.u07.s08",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "writing",
+     "evidenceAbility": "writing",
+     "interaction": "writing",
+     "minutes": 6,
+     "title": "写一句数据确认",
+     "abilityLabel": "写作",
+     "prompt": "先自己写，再对照意图清单自评。未提交前不显示示范。",
+     "family": "u07.phrase",
+     "variantGroup": "u07.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K08.37.01",
+      "K08.37.02",
+      "K08.37.03",
+      "K08.37.04"
+     ],
+     "hints": [
+      "先写 Does the stock total include…",
+      "补上 the items in transit。",
+      "句末用问号。"
+     ],
+     "teacherNote": "核对数据时把总数和范围同时写清，对方只需回答 Yes 或 No。",
+     "gate": {
+      "requiresLatin": true,
+      "patterns": [
+       "does\\b",
+       "\\binclude\\b"
+      ]
+     },
+     "checklist": [
+      "以 Does 开头",
+      "有 include",
+      "写明总数对象",
+      "写明在途商品范围"
+     ]
+    },
+    {
+     "stepKey": "u07.s09",
+     "questionID": "q.eos2.u07.s09",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "intentRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "回应总数说明",
+     "abilityLabel": "实战",
+     "prompt": "听说明，选出确认统计口径的回应。",
+     "family": "u07.dialogue",
+     "variantGroup": "u07.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K09.42.01",
+      "K09.42.02",
+      "K09.42.03",
+      "K09.42.04",
+      "K09.42.05"
+     ],
+     "hints": [
+      "先回应 Thanks。",
+      "再用 Does that include 问范围。",
+      "选包含 include returns 的句子。"
+     ],
+     "teacherNote": "收到总数后追问 include 范围，可以避免口径误解。",
+     "audioZh": "总数是一百二十单。",
+     "audioID": "a.eos2.u07.s09",
+     "audioText": "The total is one hundred and twenty orders."
+    }
+   ],
+   "silentSubstitute": {
+    "stepKey": "u07.r01",
+    "questionID": "q.eos2.u07.r01",
+    "objectiveID": "eos2.data.confirm",
+    "ability": "writing",
+    "evidenceAbility": "writing",
+    "interaction": "writing",
+    "minutes": 6,
+    "title": "改写为确认问句",
+    "abilityLabel": "写作",
+    "prompt": "现在不方便开口。写一句确认总数是否包含退货的英文问句。",
+    "family": "u07.phrase",
+    "variantGroup": "u07.teaching",
+    "evidencePolicy": "selfCheck",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K08.36.01",
+     "K08.36.02",
+     "K08.36.03",
+     "K08.36.04"
+    ],
+    "hints": [
+     "一般现在时问句用 Does 开头。",
+     "includes 改为原形 include。",
+     "示范：Does the total include returns?"
+    ],
+    "teacherNote": "静默改写替代开口练习，原口语任务保留为待补。",
+    "substitutesFor": "u07.s06",
+    "gate": {
+     "requiresLatin": true,
+     "patterns": [
+      "does\\s+",
+      "\\binclude\\b"
+     ]
+    },
+    "checklist": [
+     "以 Does 开头",
+     "动词用原形 include",
+     "保留 returns",
+     "句末用问号"
+    ]
+   },
+   "supplementary": [
+    {
+     "stepKey": "u07.x01",
+     "questionID": "q.eos2.u07.x01",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "听清统计范围",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出统计覆盖的日期。",
+     "family": "u07.deadline",
+     "variantGroup": "u07.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.24.01",
+      "K05.24.02",
+      "K05.24.03",
+      "K05.24.04"
+     ],
+     "hints": [
+      "注意 covers 后面的时间。",
+      "not today 排除今天。",
+      "覆盖的是昨天。"
+     ],
+     "teacherNote": "count covers 常用来说明统计时间范围，注意排除项。",
+     "audioZh": "这个统计覆盖昨天，不含今天。",
+     "audioID": "a.eos2.u07.x01",
+     "audioText": "The count covers yesterday, not today."
+    },
+    {
+     "stepKey": "u07.x02",
+     "questionID": "q.eos2.u07.x02",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "数字听辨",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出听到的两个数字。",
+     "family": "u07.number",
+     "variantGroup": "u07.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 eighteen 的尾音 /n/。",
+      "thirty 是 30。",
+      "听到 18 和 30。"
+     ],
+     "teacherNote": "eighteen 重音在后且有 /n/，thirty 重音在前。",
+     "audioZh": "库存有十八件，另有三十件在途。",
+     "audioID": "a.eos2.u07.x02",
+     "audioText": "We have eighteen in stock and thirty on the way."
+    },
+    {
+     "stepKey": "u07.x03",
+     "questionID": "q.eos2.u07.x03",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "阅读库存口径",
+     "abilityLabel": "阅读",
+     "prompt": "读说明，选出不包含的项目。",
+     "family": "u07.status",
+     "variantGroup": "u07.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.15.01",
+      "K03.15.02",
+      "K03.15.03",
+      "K03.15.04",
+      "K03.15.05"
+     ],
+     "hints": [
+      "注意 but not 后面的内容。",
+      "damaged items 是损坏商品。",
+      "排除了损坏商品。"
+     ],
+     "teacherNote": "读到 includes … but not … 时要明确包含与排除的边界。"
+    },
+    {
+     "stepKey": "u07.x04",
+     "questionID": "q.eos2.u07.x04",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "确认上周退货",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出说话人想确认的内容。",
+     "family": "u07.dialogue",
+     "variantGroup": "u07.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 include 后面。",
+      "returns from last week。",
+      "确认的是上周退货。"
+     ],
+     "teacherNote": "这是同族换题：结构相同、核对范围不同。已接触过同族材料时只作练习。",
+     "audioZh": "报告包括上周的退货吗？",
+     "variantOf": "u07.s01",
+     "audioID": "a.eos2.u07.x04",
+     "audioText": "Does the report include the returns from last week?"
+    },
+    {
+     "stepKey": "u07.x05",
+     "questionID": "q.eos2.u07.x05",
+     "objectiveID": "eos2.data.confirm",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "报告是否包含退货",
+     "abilityLabel": "阅读",
+     "prompt": "选出空缺处正确的动词形式。",
+     "family": "u07.phrase",
+     "variantGroup": "u07.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "看空格前的 Does。",
+      "Does 后接动词原形。",
+      "填 include。"
+     ],
+     "teacherNote": "这是同族换题：换了主语，Does + 原形的结构不变。",
+     "variantOf": "u07.s04"
+    }
+   ],
+   "budgets": {
+    "5": [
+     "u07.s02"
+    ],
+    "15": [
+     "u07.s01",
+     "u07.s03"
+    ],
+    "30": [
+     "u07.s01",
+     "u07.s04",
+     "u07.s06",
+     "u07.s08"
+    ],
+    "60": [
+     "u07.s01",
+     "u07.s02",
+     "u07.s03",
+     "u07.s04",
+     "u07.s05",
+     "u07.s06",
+     "u07.s07",
+     "u07.s08",
+     "u07.s09"
+    ]
+   },
+   "variants": {
+    "u07.s01": "u07.x04",
+    "u07.s04": "u07.x05"
+   },
+   "silentSubstitutes": {
+    "u07.s06": "u07.r01"
+   }
+  },
+  {
+   "lessonID": "eos2.work.u08.l01",
+   "courseID": "EOS2",
+   "unitID": "U08",
+   "title": "协调发布",
+   "objective": "用条件句说明发布前提和下一次更新时间",
+   "level": "A1",
+   "intent": "release.coordinate",
+   "prerequisites": [
+    "认识发布相关词",
+    "能说简单条件句"
+   ],
+   "budgetMinutes": 60,
+   "wordLinks": [
+    {
+     "candidateId": "V0149",
+     "wordId": "release",
+     "meaningId": "m.release.1"
+    },
+    {
+     "candidateId": "V0129",
+     "wordId": "deploy",
+     "meaningId": "m.deploy.1"
+    },
+    {
+     "candidateId": "V0063",
+     "wordId": "test",
+     "meaningId": "m.test.1"
+    }
+   ],
+   "expression": {
+    "en": "We will release the new version after the tests.",
+    "zh": "测试之后我们会发布新版本。",
+    "focusWord": "release"
+   },
+   "steps": [
+    {
+     "stepKey": "u08.s01",
+     "questionID": "q.eos2.u08.s01",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "听清发布条件",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出发布的前提条件。",
+     "family": "u08.dialogue",
+     "variantGroup": "u08.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 if 后面的条件。",
+      "the tests pass 是测试通过。",
+      "条件是测试通过。"
+     ],
+     "teacherNote": "听条件句先抓 if 从句，再抓主句的计划。",
+     "audioZh": "如果测试通过，我们周五部署。",
+     "audioID": "a.eos2.u08.s01",
+     "audioText": "If the tests pass, we will deploy on Friday."
+    },
+    {
+     "stepKey": "u08.s02",
+     "questionID": "q.eos2.u08.s02",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "soundRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "词重音：release",
+     "abilityLabel": "发音",
+     "prompt": "听单词，选出重音位置。",
+     "family": "u08.sound",
+     "variantGroup": "u08.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K01.03.01",
+      "K01.03.02",
+      "K01.03.03",
+      "K01.03.04"
+     ],
+     "hints": [
+      "听第二个音节是否更长。",
+      "re 轻读。",
+      "重音在第二音节：re·LEASE。"
+     ],
+     "teacherNote": "release 重音在后，前半拍轻而短。",
+     "audioZh": "release",
+     "audioID": "a.eos2.u08.s02",
+     "audioText": "release"
+    },
+    {
+     "stepKey": "u08.s03",
+     "questionID": "q.eos2.u08.s03",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "wordRecognition",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "理解 release 词义",
+     "abilityLabel": "词汇",
+     "prompt": "读句子，选出 release 在句中的意思。",
+     "family": "u08.phrase",
+     "variantGroup": "u08.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K02.06.01",
+      "K02.06.02",
+      "K02.06.03",
+      "K02.06.04"
+     ],
+     "hints": [
+      "看 release the new version。",
+      "new version 是新版本。",
+      "release = 发布。"
+     ],
+     "teacherNote": "release 可作动词也可作名词，常与 version、date 搭配。",
+     "wordLinks": [
+      {
+       "candidateId": "V0149",
+       "wordId": "release",
+       "meaningId": "m.release.1"
+      },
+      {
+       "candidateId": "V0063",
+       "wordId": "test",
+       "meaningId": "m.test.1"
+      }
+     ]
+    },
+    {
+     "stepKey": "u08.s04",
+     "questionID": "q.eos2.u08.s04",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 8,
+     "title": "If 条件句时态",
+     "abilityLabel": "语法",
+     "prompt": "选出空缺处正确的动词形式。",
+     "family": "u08.phrase",
+     "variantGroup": "u08.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "注意 if 条件从句。",
+      "从句用一般现在时表将来。",
+      "主语 tests 是复数，填 pass。"
+     ],
+     "teacherNote": "条件句遵循“主将从现”：if 从句一般现在时，主句 will + 原形。"
+    },
+    {
+     "stepKey": "u08.s05",
+     "questionID": "q.eos2.u08.s05",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "sentenceAssembly",
+     "evidenceAbility": "writing",
+     "interaction": "assembly",
+     "minutes": 6,
+     "title": "组出发布条件句",
+     "abilityLabel": "句型",
+     "prompt": "按顺序点选词块，组成完整的条件句。可以撤回。",
+     "family": "u08.phrase",
+     "variantGroup": "u08.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K04.18.01",
+      "K04.18.02",
+      "K04.18.03",
+      "K04.18.04",
+      "K04.18.05"
+     ],
+     "hints": [
+      "先放 If the tests。",
+      "接着是 pass 和逗号。",
+      "最后放 we will deploy on Friday。"
+     ],
+     "teacherNote": "组句骨架是 If + 条件, 主句计划；注意逗号分开两部分。",
+     "chunks": [
+      "pass,",
+      "If",
+      "we will",
+      "the tests",
+      "deploy on Friday."
+     ],
+     "correctOrder": [
+      1,
+      3,
+      0,
+      2,
+      4
+     ]
+    },
+    {
+     "stepKey": "u08.s06",
+     "questionID": "q.eos2.u08.s06",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "speaking",
+     "evidenceAbility": "speaking",
+     "interaction": "speaking",
+     "minutes": 8,
+     "title": "开口说明发布条件",
+     "abilityLabel": "口语",
+     "prompt": "先听示范，再开口说一遍。可以回听自己的录音，然后自评。",
+     "family": "u08.phrase",
+     "variantGroup": "u08.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K06.27.01",
+      "K06.27.02",
+      "K06.27.03",
+      "K06.27.04"
+     ],
+     "hints": [
+      "按 If the tests pass / we will deploy on Friday 分两段读。",
+      "重读 pass 和 Friday。",
+      "示范：If the tests pass, we will deploy on Friday."
+     ],
+     "teacherNote": "这一步只记录开口练习与自评，不产生发音分数。",
+     "audioZh": "如果测试通过，我们周五部署。",
+     "checklist": [
+      "我已完整开口说出一句",
+      "说出了 If the tests pass",
+      "说出了 will deploy",
+      "说出了 on Friday"
+     ],
+     "audioID": "a.eos2.u08.s06",
+     "audioText": "If the tests pass, we will deploy on Friday."
+    },
+    {
+     "stepKey": "u08.s07",
+     "questionID": "q.eos2.u08.s07",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "读懂条件方案",
+     "abilityLabel": "阅读",
+     "prompt": "读说明，选出测试失败时的安排。",
+     "family": "u08.dialogue",
+     "variantGroup": "u08.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K07.32.01",
+      "K07.32.02",
+      "K07.32.03",
+      "K07.32.04"
+     ],
+     "hints": [
+      "找 If they fail 后面的安排。",
+      "move the release to Monday。",
+      "失败时改到周一。"
+     ],
+     "teacherNote": "条件方案要分别听清 pass 和 fail 两种路径对应的安排。"
+    },
+    {
+     "stepKey": "u08.s08",
+     "questionID": "q.eos2.u08.s08",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "writing",
+     "evidenceAbility": "writing",
+     "interaction": "writing",
+     "minutes": 6,
+     "title": "写一句发布协调",
+     "abilityLabel": "写作",
+     "prompt": "先自己写，再对照意图清单自评。未提交前不显示示范。",
+     "family": "u08.phrase",
+     "variantGroup": "u08.teaching",
+     "evidencePolicy": "selfCheck",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K08.37.01",
+      "K08.37.02",
+      "K08.37.03",
+      "K08.37.04"
+     ],
+     "hints": [
+      "先写 If the tests pass。",
+      "主句写 we will release on Friday。",
+      "再写 I will update you by noon。"
+     ],
+     "teacherNote": "协调发布时同时给出条件、计划和更新时间，减少反复确认。",
+     "gate": {
+      "requiresLatin": true,
+      "patterns": [
+       "\\bif\\b",
+       "release|deploy"
+      ]
+     },
+     "checklist": [
+      "用 If 说明条件",
+      "主句用 will 说明发布计划",
+      "写出测试通过的条件",
+      "承诺更新时间"
+     ]
+    },
+    {
+     "stepKey": "u08.s09",
+     "questionID": "q.eos2.u08.s09",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "intentRecognition",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 7,
+     "title": "回应发布时间询问",
+     "abilityLabel": "实战",
+     "prompt": "听问题，选出承诺更新时间的回应。",
+     "family": "u08.dialogue",
+     "variantGroup": "u08.teaching",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K09.42.01",
+      "K09.42.02",
+      "K09.42.03",
+      "K09.42.04",
+      "K09.42.05"
+     ],
+     "hints": [
+      "问题问什么时候知道。",
+      "需要给出更新时间。",
+      "选包含 by noon 的句子。"
+     ],
+     "teacherNote": "被问何时有结果时，用 I will update you by + 时间给出明确承诺。",
+     "audioZh": "我们什么时候能知道发布能否进行？",
+     "audioID": "a.eos2.u08.s09",
+     "audioText": "When will we know if the release can go ahead?"
+    }
+   ],
+   "silentSubstitute": {
+    "stepKey": "u08.r01",
+    "questionID": "q.eos2.u08.r01",
+    "objectiveID": "eos2.release.coordinate",
+    "ability": "writing",
+    "evidenceAbility": "writing",
+    "interaction": "writing",
+    "minutes": 6,
+    "title": "改写为条件句",
+    "abilityLabel": "写作",
+    "prompt": "现在不方便开口。写一句把条件放在前面的英文条件句。",
+    "family": "u08.phrase",
+    "variantGroup": "u08.teaching",
+    "evidencePolicy": "selfCheck",
+    "reviewStatus": "needs-review",
+    "topicsInModule": [
+     "K08.36.01",
+     "K08.36.02",
+     "K08.36.03",
+     "K08.36.04"
+    ],
+    "hints": [
+     "把 if 从句放到前面。",
+     "主句用 will + 动词原形。",
+     "示范：If the tests pass, we will deploy."
+    ],
+    "teacherNote": "静默改写替代开口练习，原口语任务保留为待补。",
+    "substitutesFor": "u08.s06",
+    "gate": {
+     "requiresLatin": true,
+     "patterns": [
+      "\\bif\\b",
+      "pass"
+     ]
+    },
+    "checklist": [
+     "If 从句在前",
+     "主句用 will + deploy",
+     "从句与主句用逗号分开"
+    ]
+   },
+   "supplementary": [
+    {
+     "stepKey": "u08.x01",
+     "questionID": "q.eos2.u08.x01",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "听清后续动作",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出部署后的动作。",
+     "family": "u08.deadline",
+     "variantGroup": "u08.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.24.01",
+      "K05.24.02",
+      "K05.24.03",
+      "K05.24.04"
+     ],
+     "hints": [
+      "注意 after the deploy 前面。",
+      "update the release note。",
+      "部署后更新发布说明。"
+     ],
+     "teacherNote": "after 引出时间顺序，先部署再更新发布说明。",
+     "audioZh": "部署后我们会更新发布说明。",
+     "audioID": "a.eos2.u08.x01",
+     "audioText": "We will update the release note after the deploy."
+    },
+    {
+     "stepKey": "u08.x02",
+     "questionID": "q.eos2.u08.x02",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "时间听辨",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出正确的时间段。",
+     "family": "u08.number",
+     "variantGroup": "u08.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 from … to … 的两个数字。",
+      "three 是 3，four 是 4。",
+      "时间段是 3 点到 4 点。"
+     ],
+     "teacherNote": "from A to B 用来表达时间窗口，先听起点再听终点。",
+     "audioZh": "发布时间窗口是三点到四点。",
+     "audioID": "a.eos2.u08.x02",
+     "audioText": "The release window is from three to four."
+    },
+    {
+     "stepKey": "u08.x03",
+     "questionID": "q.eos2.u08.x03",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "reading",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 5,
+     "title": "阅读发布变更",
+     "abilityLabel": "阅读",
+     "prompt": "读说明，选出更新时间。",
+     "family": "u08.status",
+     "variantGroup": "u08.supplement",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.15.01",
+      "K03.15.02",
+      "K03.15.03",
+      "K03.15.04",
+      "K03.15.05"
+     ],
+     "hints": [
+      "注意最后一句 by five。",
+      "by five 表示最晚到五点。",
+      "五点前更新。"
+     ],
+     "teacherNote": "by + 时间表示最晚期限，不是恰好那个时刻。"
+    },
+    {
+     "stepKey": "u08.x04",
+     "questionID": "q.eos2.u08.x04",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "listening",
+     "evidenceAbility": "listening",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "改到周一上午部署",
+     "abilityLabel": "听力",
+     "prompt": "听一句话，选出部署时间。",
+     "family": "u08.dialogue",
+     "variantGroup": "u08.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K05.22.01",
+      "K05.22.02",
+      "K05.22.03",
+      "K05.22.04",
+      "K05.22.05"
+     ],
+     "hints": [
+      "注意 if 后面的主句。",
+      "Monday morning 是周一上午。",
+      "计划周一上午部署。"
+     ],
+     "teacherNote": "这是同族换题：结构相同、时间不同。已接触过同族材料时只作练习。",
+     "audioZh": "如果测试通过，我们周一上午部署。",
+     "variantOf": "u08.s01",
+     "audioID": "a.eos2.u08.x04",
+     "audioText": "If the tests pass, we will deploy on Monday morning."
+    },
+    {
+     "stepKey": "u08.x05",
+     "questionID": "q.eos2.u08.x05",
+     "objectiveID": "eos2.release.coordinate",
+     "ability": "grammar",
+     "evidenceAbility": "reading",
+     "interaction": "choice",
+     "minutes": 4,
+     "title": "周一发布条件",
+     "abilityLabel": "阅读",
+     "prompt": "选出空缺处正确的动词形式。",
+     "family": "u08.phrase",
+     "variantGroup": "u08.transfer",
+     "evidencePolicy": "demo",
+     "reviewStatus": "needs-review",
+     "topicsInModule": [
+      "K03.13.01",
+      "K03.13.02",
+      "K03.13.03",
+      "K03.13.04",
+      "K03.13.05"
+     ],
+     "hints": [
+      "条件从句用一般现在时。",
+      "主语 the tests 是复数。",
+      "填 pass。"
+     ],
+     "teacherNote": "这是同族换题：换了发布时间，主将从现的规则不变。",
+     "variantOf": "u08.s04"
+    }
+   ],
+   "budgets": {
+    "5": [
+     "u08.s02"
+    ],
+    "15": [
+     "u08.s01",
+     "u08.s03"
+    ],
+    "30": [
+     "u08.s01",
+     "u08.s04",
+     "u08.s06",
+     "u08.s08"
+    ],
+    "60": [
+     "u08.s01",
+     "u08.s02",
+     "u08.s03",
+     "u08.s04",
+     "u08.s05",
+     "u08.s06",
+     "u08.s07",
+     "u08.s08",
+     "u08.s09"
+    ]
+   },
+   "variants": {
+    "u08.s01": "u08.x04",
+    "u08.s04": "u08.x05"
+   },
+   "silentSubstitutes": {
+    "u08.s06": "u08.r01"
+   }
+  }
+ ],
  "variants": {
   "u02.s01": "u02.x04",
   "u02.s04": "u02.x05"
@@ -618,7 +5330,8 @@
    "key": "Could you repeat that?",
    "grammar": "情态动词",
    "transfer": "电话里核对名字",
-   "status": "planned"
+   "status": "editorial-preview",
+   "lessonID": "eos2.work.u01.l01"
   },
   {
    "id": "U02",
@@ -635,7 +5348,8 @@
    "key": "Do you mean …?",
    "grammar": "指代",
    "transfer": "排除一个不在范围内的需求",
-   "status": "planned"
+   "status": "editorial-preview",
+   "lessonID": "eos2.work.u03.l01"
   },
   {
    "id": "U04",
@@ -643,7 +5357,8 @@
    "key": "We are working on …",
    "grammar": "进行时",
    "transfer": "说明当前阻塞项",
-   "status": "planned"
+   "status": "editorial-preview",
+   "lessonID": "eos2.work.u04.l01"
   },
   {
    "id": "U05",
@@ -651,7 +5366,8 @@
    "key": "The build failed because …",
    "grammar": "过去时与原因",
    "transfer": "解释影响和应急措施",
-   "status": "planned"
+   "status": "editorial-preview",
+   "lessonID": "eos2.work.u05.l01"
   },
   {
    "id": "U06",
@@ -659,7 +5375,8 @@
    "key": "Can we move … to …?",
    "grammar": "时间介词",
    "transfer": "改期后写跟进消息",
-   "status": "planned"
+   "status": "editorial-preview",
+   "lessonID": "eos2.work.u06.l01"
   },
   {
    "id": "U07",
@@ -667,7 +5384,8 @@
    "key": "Does this include …?",
    "grammar": "数量和限定",
    "transfer": "核对库存口径和时间范围",
-   "status": "planned"
+   "status": "editorial-preview",
+   "lessonID": "eos2.work.u07.l01"
   },
   {
    "id": "U08",
@@ -675,7 +5393,8 @@
    "key": "If the tests pass …",
    "grammar": "条件",
    "transfer": "带条件地承诺下一次更新时间",
-   "status": "planned"
+   "status": "editorial-preview",
+   "lessonID": "eos2.work.u08.l01"
   }
  ],
  "scenes": [

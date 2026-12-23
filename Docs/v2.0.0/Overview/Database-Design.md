@@ -57,6 +57,10 @@
 
 `session_id` 为主键，保存 `route`、`step_id`、`source_version`、`anchor_json`、`updated_at`。2.0 的路由锚点仍以计划或单项练习为粒度；草稿在同一张表按 `eos2.draft.<attempt_id>` 单独保存选项、词块顺序、文本、播放完成状态与已用提示层级。同一写事务中提交回执、完成继承该作答的步骤、记录曝光并清理匹配的锚和草稿；事务失败时保留可续接状态。原经典断点仍由原服务持有；可读取早期 2.0 断点。录音不进入草稿或备份。无需新增表或迁移。
 
+### note　学习笔记（复用既有表）
+
+统一学习笔记复用 v1 创建的 `note(id, ref_kind, ref_id, body, created_at, updated_at)`，不新增表、列或迁移，`UserDatabase.currentSchemaVersion` 保持 5。逻辑唯一键为 `(ref_kind, ref_id)`；历史重复行与空白行不做一次性删除，由 `NoteService` 读取时按 `updated_at DESC, id DESC` 去重并跳过空白，写入时更新最新行并清理同目标其余行。`ref_kind` 使用 `word`、`word_meaning`、`v2_lesson`、`v2_step`、`v2_expression`；未知旧类型原样保留并在学习中心只读展示。笔记不写入 `learning_record`、`knowledge_mastery`、`eos2_*` 或 `review_task`。备份、恢复与清空沿用 `BackupService` 既有 `note` 表清单。
+
 ## 3　一致性规则
 
 1. 计划重排在一个写事务内归档旧 revision 并插入新 revision；已完成步骤按稳定 ID 继承。

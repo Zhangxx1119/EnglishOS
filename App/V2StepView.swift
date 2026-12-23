@@ -18,6 +18,9 @@ struct V2StepView: View {
                     ProgressView(value: progress(session)).tint(Theme.accent)
                     VStack(alignment: .leading, spacing: 22) {
                         heading(session)
+                        if let content = session.content, store.hasSavedNote(kind: .step, refID: content.stepKey) {
+                            V2NoteInlineSummary(target: store.noteTarget(kind: .step, refID: content.stepKey), buttonTitle: "记步骤笔记")
+                        }
                         Text(session.content?.prompt ?? session.start.question.stem)
                             .font(.system(size: store.v2LargeText ? 30 : 24, weight: .medium)).foregroundStyle(Theme.textPrimary).textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
@@ -86,6 +89,12 @@ struct V2StepView: View {
             Spacer()
             StatusBadge(text: store.v2PlacementIndex.map { "起点自测 · \($0 + 1) / 3" } ?? (store.v2PracticeKey != nil ? "专项练习" : "任务 \(session.step.position + 1) / \(store.v2Plan?.queue.count ?? 0)"))
             Spacer()
+            if let content = session.content {
+                let saved = store.hasSavedNote(kind: .step, refID: content.stepKey)
+                Button(saved ? "编辑笔记" : "记笔记", systemImage: "square.and.pencil") {
+                    store.v2NoteEditor = store.noteTarget(kind: .step, refID: content.stepKey)
+                }.buttonStyle(LinkButtonStyle()).accessibilityIdentifier("v2.step.note")
+            }
             Button(store.v2Focus ? "退出专注" : "专注", systemImage: "viewfinder") { store.v2Focus.toggle() }.buttonStyle(LinkButtonStyle())
         }
     }

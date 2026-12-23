@@ -21,6 +21,7 @@ struct V2CenterView: View {
     @EnvironmentObject var store: AppStore
     @State private var selectedRow: V2HistoryRow?
     @State private var sampleAbility: Ability?
+    @State private var pendingNoteDelete: V2NoteItem?
     private var tab: V2CenterTab { store.v2CenterTab }
 
     var body: some View {
@@ -34,7 +35,7 @@ struct V2CenterView: View {
                     }
                 }
                 content
-                HStack { Button("回到今日") { store.selectV2Section(.today) }; Button("换场景自测") { store.startV2Practice("u02.x01") }; Button("起点自测") { store.navigate(to: .v2Placement) } }.buttonStyle(SecondaryButtonStyle())
+                HStack { Button("回到今日") { store.selectV2Section(.today) }; Button("换场景自测") { store.startV2Practice(store.v2CurrentLesson?.stepKey("x01") ?? "u02.x01") }; Button("起点自测") { store.navigate(to: .v2Placement) } }.buttonStyle(SecondaryButtonStyle())
             }.cardStyle(padding: 24)
             DisclosureGroup("分项证据与智能复习") {
                 V2Wrap {
@@ -45,6 +46,32 @@ struct V2CenterView: View {
         }
         .sheet(item: $selectedRow) { row in
             V2EvidenceDetail(row: row).environmentObject(store)
+        }
+        .overlay {
+            if let pending = pendingNoteDelete, let target = pending.target {
+                ZStack {
+                    Color.black.opacity(0.28).ignoresSafeArea()
+                        .onTapGesture { pendingNoteDelete = nil }
+                    V2NoteDeleteConfirmCard(
+                        title: "删除这条笔记？",
+                        subtitle: "\(pending.kindLabel) · \(pending.title)",
+                        errorMessage: nil,
+                        onCancel: { pendingNoteDelete = nil },
+                        onDelete: {
+                            if let error = store.deleteNote(kind: target.kind, refID: target.refID) {
+                                store.alertMessage = error
+                            }
+                            pendingNoteDelete = nil
+                        }
+                    )
+                    .padding(24)
+                    .frame(width: 420)
+                    .background(Theme.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.border, lineWidth: 1))
+                    .shadow(color: Color.black.opacity(0.18), radius: 24, y: 10)
+                }
+            }
         }
     }
 
@@ -140,10 +167,10 @@ struct V2CenterView: View {
 
     private var favoritesList: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("收藏 \(store.favorites.count) 条 · 笔记 \(store.vocabularyNotes.count) 条")
+            Text("收藏 \(store.favorites.count) 条 · 笔记 \(store.v2Notes.count) 条")
                 .font(Theme.sectionFont)
                 .foregroundStyle(Theme.textPrimary)
-            if store.favorites.isEmpty && store.vocabularyNotes.isEmpty {
+            if store.favorites.isEmpty && store.v2Notes.isEmpty {
                 empty("还没有收藏或笔记。")
             }
             ForEach(store.favorites) { fav in
@@ -176,18 +203,94 @@ struct V2CenterView: View {
         }
     }
 
+    private var filteredNotes: [V2NoteItem] {
+        let query = store.v2NoteSearch.trimmingCharacters(in: .whitespacesAndNewlines)
+        return store.v2Notes.filter { item in
+            guard store.v2NoteFilter.matches(item.kind) else { return false }
+            guard !query.isEmpty else { return true }
+            return [item.title, item.subtitle, item.body, item.kindLabel].contains {
+                $0.localizedCaseInsensitiveContains(query)
+            }
+        }
+    }
+
     private var notesList: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            if store.vocabularyNotes.isEmpty { empty("还没有笔记。可以在词条页面写下自己的提示。") }
-            ForEach(store.vocabularyNotes) { note in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(note.body)
+        let rows = filteredNotes
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                Text("共 \(store.v2Notes.count) 条笔记" + (rows.count == store.v2Notes.count ? "" : " · 显示 \(rows.count) 条"))
+                    .font(Theme.sectionFont)
+                    .foregroundStyle(Theme.textPrimary)
+                Spacer(minLength: 8)
+                TextField("搜索标题、词义或正文", text: $store.v2NoteSearch)
+                    .textFieldStyle(.plain)
+                    .font(Theme.smallFont)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .frame(width: 230)
+                    .background(Theme.cardMuted)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .accessibilityIdentifier("v2.notes.search")
+            }
+            V2Wrap {
+                ForEach(V2NoteFilter.allCases) { filter in
+                    Button(filter.title) { store.v2NoteFilter = filter }
+                        .buttonStyle(V2FilterStyle(selected: store.v2NoteFilter == filter))
+                }
+            }
+            if store.v2Notes.isEmpty {
+                empty("还没有笔记。可以在词条、今日表达、课程详情或学习步骤里记下自己的提示。")
+            } else if rows.isEmpty {
+                empty("没有匹配的笔记。换个关键字或类型筛选试试。")
+            }
+            ForEach(rows) { item in
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .top, spacing: 12) {
+                        IconTile(symbol: item.symbol, size: 34, tint: Theme.accent, fill: Theme.mintSoft)
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text(item.title)
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(Theme.textPrimary)
+                                    .lineLimit(2)
+                                StatusBadge(text: item.kindLabel, foreground: Theme.accent, background: Theme.mintSoft)
+                                Spacer(minLength: 8)
+                                Text(formatDate(item.updatedAt))
+                                    .font(Theme.captionFont)
+                                    .foregroundStyle(Theme.textTertiary)
+                            }
+                            if !item.subtitle.isEmpty {
+                                Text(item.subtitle)
+                                    .font(Theme.captionFont)
+                                    .foregroundStyle(Theme.textSecondary)
+                                    .lineLimit(2)
+                            }
+                        }
+                    }
+                    Text(item.body)
                         .font(Theme.smallFont)
                         .foregroundStyle(Theme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("词义 \(note.meaningId) · \(formatDate(note.updatedAt))")
-                        .font(Theme.captionFont)
-                        .foregroundStyle(Theme.textTertiary)
+                        .textSelection(.enabled)
+                    HStack(spacing: 12) {
+                        if let target = item.target {
+                            Button("编辑", systemImage: "square.and.pencil") {
+                                store.v2NoteEditor = target
+                            }
+                            .buttonStyle(LinkButtonStyle())
+                            .accessibilityIdentifier("v2.notes.edit")
+                            Spacer(minLength: 0)
+                            Button("删除", systemImage: "trash") {
+                                pendingNoteDelete = item
+                            }
+                            .buttonStyle(LinkButtonStyle(color: Theme.danger))
+                            .accessibilityIdentifier("v2.notes.delete")
+                        } else {
+                            Text("旧版其他类型笔记 · 只读保留")
+                                .font(Theme.captionFont)
+                                .foregroundStyle(Theme.textTertiary)
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)

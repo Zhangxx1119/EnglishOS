@@ -1,0 +1,1221 @@
+{
+  "routeId": "englishos.foundation",
+  "revision": 1,
+  "status": "editorial-preview",
+  "formalEvidence": false,
+  "stages": [
+    {
+      "id": "S01",
+      "name": "音标与自然拼读",
+      "objective": "借助音标查读生词，识别重音与常见拼写规律",
+      "suggestedWeeks": "3–4",
+      "gates": [
+        {
+          "id": "G01",
+          "title": "英文字母",
+          "previous": null,
+          "relatedSkillIds": [
+            "K01.02.01"
+          ],
+          "topics": [
+            "大小写",
+            "字母名称",
+            "字母与音素"
+          ],
+          "rule": "大写和小写可以是同一个字母。I 单独作“我”时永远大写。",
+          "example": {
+            "en": "I work.",
+            "zh": "我工作。"
+          },
+          "demo": {
+            "id": "G01.demo.01",
+            "type": "choice",
+            "prompt": "把小写字母 b 换成大写。",
+            "options": {
+              "A": "B",
+              "B": "D"
+            },
+            "correct": "A",
+            "explanation": "B 和 b 是同一个字母，D 对应 d。"
+          },
+          "application": "把 I、T、M 与各自的小写形式配对。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G02",
+          "title": "美式音标",
+          "previous": "G01",
+          "relatedSkillIds": [
+            "K01.01.03",
+            "K01.02.04",
+            "K01.03.01"
+          ],
+          "topics": [
+            "元音",
+            "辅音",
+            "易混音",
+            "重音符号"
+          ],
+          "rule": "先找 / / 内的音标。ˈ 放在重读音节前，和字母大小写无关。",
+          "example": {
+            "en": "confirm /kənˈfɝm/",
+            "zh": "确认，第二音节重读。"
+          },
+          "demo": {
+            "id": "G02.demo.01",
+            "type": "choice",
+            "prompt": "看 repeat /rɪˈpit/，哪个音节重读？",
+            "options": {
+              "A": "第一个",
+              "B": "第二个"
+            },
+            "correct": "B",
+            "explanation": "ˈ 紧挨第二音节的 /p/，所以后半部分重读。"
+          },
+          "application": "圈出三组音标中的重读音节，再按元音归类。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G03",
+          "title": "自然拼读",
+          "previous": "G02",
+          "relatedSkillIds": [
+            "K01.02.02",
+            "K01.02.03",
+            "K01.01.04"
+          ],
+          "topics": [
+            "字母组合",
+            "闭音节",
+            "尾 e",
+            "音节划分",
+            "例外"
+          ],
+          "rule": "比较 kit 和 kite。末尾不发音的 e 常改变前面元音的读法，也有例外。",
+          "example": {
+            "en": "cap → cape",
+            "zh": "帽子 → 披风。"
+          },
+          "demo": {
+            "id": "G03.demo.01",
+            "type": "choice",
+            "prompt": "哪个词的元音和 kite 相同？",
+            "options": {
+              "A": "sit",
+              "B": "time"
+            },
+            "correct": "B",
+            "explanation": "time 的 i 通常读 /aɪ/，sit 里的 i 读 /ɪ/。"
+          },
+          "application": "用 bit/bite、hop/hope 找规律，再查 give 这个例外。",
+          "focus": "foundation"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "name": "基础词与词性",
+      "objective": "识别基础词义并根据句中作用辨别词性",
+      "suggestedWeeks": "4–6",
+      "gates": [
+        {
+          "id": "G04",
+          "title": "基础 300 词",
+          "previous": "G03",
+          "relatedSkillIds": [
+            "K02.06.01",
+            "K02.06.02",
+            "K02.09.01"
+          ],
+          "topics": [
+            "人称",
+            "动作",
+            "时间",
+            "场所",
+            "描述",
+            "沟通"
+          ],
+          "rule": "先把常用词放进短句，分批引入。记住 need 后面可以放需要的东西。",
+          "example": {
+            "en": "I need help.",
+            "zh": "我需要帮助。"
+          },
+          "demo": {
+            "id": "G04.demo.01",
+            "type": "choice",
+            "prompt": "I need time. 中的 need 表示什么？",
+            "options": {
+              "A": "需要",
+              "B": "提供"
+            },
+            "correct": "A",
+            "explanation": "time 是需要的东西。替换成 help，句子结构不变。"
+          },
+          "application": "用 I need… 替换三个对象，并复习第一批易错词。",
+          "focus": "foundation",
+          "wordSet": "Starter-300.csv"
+        },
+        {
+          "id": "G05",
+          "title": "常见词性",
+          "previous": "G04",
+          "relatedSkillIds": [
+            "K02.06.03",
+            "K02.06.04"
+          ],
+          "topics": [
+            "名词",
+            "动词",
+            "形容词",
+            "副词",
+            "代词",
+            "介词",
+            "连词",
+            "冠词",
+            "数词",
+            "感叹词"
+          ],
+          "rule": "先看词在句中做什么。同一个拼写可以担任不同角色。",
+          "example": {
+            "en": "I work. / My work is done.",
+            "zh": "我工作。／我的工作完成了。"
+          },
+          "demo": {
+            "id": "G05.demo.01",
+            "type": "choice",
+            "prompt": "They work here. 中 work 的词性是什么？",
+            "options": {
+              "A": "动词",
+              "B": "名词"
+            },
+            "correct": "A",
+            "explanation": "这里 work 表示动作。my work 中它表示一件事。"
+          },
+          "application": "给两句话中的 update 标注词性并说明依据。",
+          "focus": "foundation"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "name": "句子成分与基本句型",
+      "objective": "找出谁做了什么，用简单句表达",
+      "suggestedWeeks": "3–4",
+      "gates": [
+        {
+          "id": "G06",
+          "title": "句子成分",
+          "previous": "G05",
+          "relatedSkillIds": [
+            "K03.11.05",
+            "K04.21.01"
+          ],
+          "topics": [
+            "主语",
+            "谓语",
+            "宾语",
+            "表语",
+            "定语",
+            "状语",
+            "补语"
+          ],
+          "rule": "先找动作，再问谁做、对什么做。描述时间的部分可以最后加。",
+          "example": {
+            "en": "I fixed the bug yesterday.",
+            "zh": "我昨天修复了这个缺陷。"
+          },
+          "demo": {
+            "id": "G06.demo.01",
+            "type": "choice",
+            "prompt": "We checked the logs today. 的宾语是什么？",
+            "options": {
+              "A": "today",
+              "B": "the logs"
+            },
+            "correct": "B",
+            "explanation": "检查的对象是日志，today 表示时间。"
+          },
+          "application": "标记 We need more time. 的主语、动词和宾语。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G07",
+          "title": "五大基本句型",
+          "previous": "G06",
+          "relatedSkillIds": [
+            "K04.18.01",
+            "K04.18.02",
+            "K04.18.03",
+            "K04.18.04",
+            "K04.18.05"
+          ],
+          "topics": [
+            "主谓",
+            "主谓宾",
+            "主系表",
+            "双宾",
+            "宾补"
+          ],
+          "rule": "She sent me a link. 中 me 是接收人，a link 是发送的东西。",
+          "example": {
+            "en": "The news made me happy.",
+            "zh": "这个消息让我很开心。"
+          },
+          "demo": {
+            "id": "G07.demo.01",
+            "type": "choice",
+            "prompt": "哪句有双宾语？",
+            "options": {
+              "A": "He gave me a file.",
+              "B": "He is busy."
+            },
+            "correct": "A",
+            "explanation": "me 和 a file 分别是间接与直接宾语，busy 是表语。"
+          },
+          "application": "将三个词组分别拼成主谓宾、主系表和双宾句。",
+          "focus": "foundation"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "name": "基础语法",
+      "objective": "会在陈述、否定、疑问之间转换",
+      "suggestedWeeks": "4–6",
+      "gates": [
+        {
+          "id": "G08",
+          "title": "be 动词",
+          "previous": "G07",
+          "relatedSkillIds": [
+            "K03.11.04",
+            "K04.18.03"
+          ],
+          "topics": [
+            "am",
+            "is",
+            "are",
+            "was",
+            "were",
+            "缩写"
+          ],
+          "rule": "说现在的状态时，I 配 am，单数 he/she/it 配 is，you/we/they 配 are。",
+          "example": {
+            "en": "The service is ready.",
+            "zh": "服务已经就绪。"
+          },
+          "demo": {
+            "id": "G08.demo.01",
+            "type": "choice",
+            "prompt": "The files ___ ready.",
+            "options": {
+              "A": "is",
+              "B": "are"
+            },
+            "correct": "B",
+            "explanation": "files 为复数，搭配 are。中文可省略“是”，英语这里要保留 be。"
+          },
+          "application": "把 I am busy. 换成 we、she、they 作主语。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G09",
+          "title": "实义动词与助动词",
+          "previous": "G08",
+          "relatedSkillIds": [
+            "K02.07.02",
+            "K03.13.01",
+            "K03.13.02"
+          ],
+          "topics": [
+            "及物和不及物",
+            "do/does/did",
+            "have",
+            "be 的辅助作用"
+          ],
+          "rule": "一般现在时里，普通动词常借助 do 或 does 提问，后面用原形。",
+          "example": {
+            "en": "Does it work?",
+            "zh": "它能正常运行吗？"
+          },
+          "demo": {
+            "id": "G09.demo.01",
+            "type": "choice",
+            "prompt": "Does she ___ help?",
+            "options": {
+              "A": "needs",
+              "B": "need"
+            },
+            "correct": "B",
+            "explanation": "does 已带人称变化，need 不再加 s。"
+          },
+          "application": "把 He checks the logs. 改成一般疑问句。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G10",
+          "title": "肯定、否定与疑问",
+          "previous": "G09",
+          "relatedSkillIds": [
+            "K03.13.01",
+            "K03.13.02",
+            "K03.13.03",
+            "K03.13.04"
+          ],
+          "topics": [
+            "陈述",
+            "否定",
+            "一般问句",
+            "特殊问句",
+            "祈使",
+            "感叹",
+            "there be"
+          ],
+          "rule": "有 be 时可把它提到主语前。一般现在时的普通动词用 do/does 提问。",
+          "example": {
+            "en": "The team is ready. → Is the team ready?",
+            "zh": "团队准备好了。→ 团队准备好了吗？"
+          },
+          "demo": {
+            "id": "G10.demo.01",
+            "type": "choice",
+            "prompt": "哪句是正确的一般疑问句？",
+            "options": {
+              "A": "Are you free?",
+              "B": "Do you are free?"
+            },
+            "correct": "A",
+            "explanation": "这里 are 可以直接提前，不需要再加 do。"
+          },
+          "application": "把 We have time. 改成否定句和疑问句。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G11",
+          "title": "名词、代词与冠词",
+          "previous": "G10",
+          "relatedSkillIds": [
+            "K03.11.01",
+            "K03.11.02",
+            "K03.14.02",
+            "K03.14.03"
+          ],
+          "topics": [
+            "单复数",
+            "可数性",
+            "所有格",
+            "主宾格",
+            "物主与反身代词",
+            "冠词",
+            "数量词"
+          ],
+          "rule": "可数名词单数通常需要限定词。a/an 看后一个词开始的音。",
+          "example": {
+            "en": "I found an error.",
+            "zh": "我发现了一个错误。"
+          },
+          "demo": {
+            "id": "G11.demo.01",
+            "type": "choice",
+            "prompt": "It takes ___ hour.",
+            "options": {
+              "A": "a",
+              "B": "an"
+            },
+            "correct": "B",
+            "explanation": "hour 的 h 不发音，开头是元音。"
+          },
+          "application": "补全 a user、an app、the issue，再用 it 替换已提过的对象。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G12",
+          "title": "形容词、副词和介词",
+          "previous": "G11",
+          "relatedSkillIds": [
+            "K03.11.03",
+            "K03.14.01",
+            "K03.14.04",
+            "K04.19.02"
+          ],
+          "topics": [
+            "比较级",
+            "最高级",
+            "频率",
+            "方式",
+            "时间",
+            "位置",
+            "日期和时区"
+          ],
+          "rule": "描述名词用形容词，说明动作方式常用副词。时间点常用 at，具体某天常用 on。",
+          "example": {
+            "en": "The new app runs quickly.",
+            "zh": "新应用运行得很快。"
+          },
+          "demo": {
+            "id": "G12.demo.01",
+            "type": "choice",
+            "prompt": "We meet ___ Monday.",
+            "options": {
+              "A": "on",
+              "B": "at"
+            },
+            "correct": "A",
+            "explanation": "具体星期前通常用 on。at three 表示三点。"
+          },
+          "application": "填入时间介词，并用 slow 与 slowly 描述一次查询。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G13",
+          "title": "主谓一致",
+          "previous": "G12",
+          "relatedSkillIds": [
+            "K03.11.04",
+            "K02.07.02"
+          ],
+          "topics": [
+            "第三人称单数",
+            "复数",
+            "就近干扰词"
+          ],
+          "rule": "找到真正的主语，忽略夹在主语与谓语之间的修饰。",
+          "example": {
+            "en": "The list of tasks is long.",
+            "zh": "任务清单很长。"
+          },
+          "demo": {
+            "id": "G13.demo.01",
+            "type": "choice",
+            "prompt": "The price of these items ___ high.",
+            "options": {
+              "A": "are",
+              "B": "is"
+            },
+            "correct": "B",
+            "explanation": "主语中心词是 price，items 在介词短语里。"
+          },
+          "application": "分别用 the service 和 the services 作主语改写 run。",
+          "focus": "foundation"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "name": "时态与动词变化",
+      "objective": "区分习惯、进行、过去、将来和完成",
+      "suggestedWeeks": "4–6",
+      "gates": [
+        {
+          "id": "G14",
+          "title": "动词五种形式",
+          "previous": "G13",
+          "relatedSkillIds": [
+            "K02.07.02",
+            "K03.16.04"
+          ],
+          "topics": [
+            "原形",
+            "三单",
+            "过去式",
+            "过去分词",
+            "现在分词",
+            "不规则变化",
+            "-ed 与 -s"
+          ],
+          "rule": "同一个动词有不同形式。先对照 write、writes、wrote、written、writing。",
+          "example": {
+            "en": "I wrote it. / I have written it.",
+            "zh": "我写了。／我已经写好了。"
+          },
+          "demo": {
+            "id": "G14.demo.01",
+            "type": "choice",
+            "prompt": "go 的过去式是哪一个？",
+            "options": {
+              "A": "went",
+              "B": "gone"
+            },
+            "correct": "A",
+            "explanation": "went 独立表示过去，gone 是过去分词，常与 have 连用。"
+          },
+          "application": "写出 do、go、take、write、check 五种形式中的缺项。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G15",
+          "title": "一般现在时",
+          "previous": "G14",
+          "relatedSkillIds": [
+            "K03.12.01",
+            "K03.11.04"
+          ],
+          "topics": [
+            "习惯",
+            "事实",
+            "三单",
+            "频率",
+            "否定与疑问"
+          ],
+          "rule": "说习惯或常态时用一般现在时。he、she、it 作主语时注意动词变化。",
+          "example": {
+            "en": "I check the logs every day.",
+            "zh": "我每天检查日志。"
+          },
+          "demo": {
+            "id": "G15.demo.01",
+            "type": "choice",
+            "prompt": "She ___ the logs daily.",
+            "options": {
+              "A": "check",
+              "B": "checks"
+            },
+            "correct": "B",
+            "explanation": "主语是第三人称单数，肯定句动词用 checks。"
+          },
+          "application": "改成否定句和一般疑问句，检查动词是否还多了 s。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G16",
+          "title": "现在进行时",
+          "previous": "G15",
+          "relatedSkillIds": [
+            "K03.12.04",
+            "K02.07.02"
+          ],
+          "topics": [
+            "am/is/are + doing",
+            "正在发生",
+            "与一般现在时对比"
+          ],
+          "rule": "表达正在做的动作时，be 和动词的 -ing 形式一起使用。",
+          "example": {
+            "en": "I am checking the logs now.",
+            "zh": "我正在检查日志。"
+          },
+          "demo": {
+            "id": "G16.demo.01",
+            "type": "choice",
+            "prompt": "强调此刻正在处理，We ___ the issue right now.",
+            "options": {
+              "A": "are fixing",
+              "B": "fix"
+            },
+            "correct": "A",
+            "explanation": "此处强调进行中的动作，主语 we 配 are fixing。"
+          },
+          "application": "用 every day 和 right now 分别造句。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G17",
+          "title": "一般过去时",
+          "previous": "G16",
+          "relatedSkillIds": [
+            "K03.12.02",
+            "K02.07.02",
+            "K03.13.01"
+          ],
+          "topics": [
+            "规则与不规则过去式",
+            "was/were",
+            "did",
+            "过去时间"
+          ],
+          "rule": "事情在过去发生并结束，用过去式。提问和否定用 did 时，后面的普通动词还原。",
+          "example": {
+            "en": "I fixed the bug yesterday.",
+            "zh": "我昨天修复了这个缺陷。"
+          },
+          "demo": {
+            "id": "G17.demo.01",
+            "type": "choice",
+            "prompt": "Did you ___ the logs yesterday?",
+            "options": {
+              "A": "checked",
+              "B": "check"
+            },
+            "correct": "B",
+            "explanation": "did 已经携带过去信息，后面用 check。肯定句可以写成 I checked the logs."
+          },
+          "application": "把 We sent the file. 改成否定句、疑问句，再换一个动词。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G18",
+          "title": "将来表达",
+          "previous": "G17",
+          "relatedSkillIds": [
+            "K03.12.03",
+            "K04.19.02"
+          ],
+          "topics": [
+            "will",
+            "be going to",
+            "已安排的将来事项"
+          ],
+          "rule": "说接下来会做的事可以用 will 加动词原形。",
+          "example": {
+            "en": "I will send the report tomorrow.",
+            "zh": "我明天会发报告。"
+          },
+          "demo": {
+            "id": "G18.demo.01",
+            "type": "choice",
+            "prompt": "I will ___ you by noon.",
+            "options": {
+              "A": "update",
+              "B": "updated"
+            },
+            "correct": "A",
+            "explanation": "will 后用动词原形。by noon 表示最晚到中午。"
+          },
+          "application": "写一句明天的安排和一句承诺回复的时间。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G19",
+          "title": "现在完成时",
+          "previous": "G18",
+          "relatedSkillIds": [
+            "K03.12.05",
+            "K03.12.02"
+          ],
+          "topics": [
+            "have/has + 过去分词",
+            "already",
+            "yet",
+            "since",
+            "for"
+          ],
+          "rule": "强调结果与现在的联系可用现在完成时。说 yesterday 等已结束时间一般用过去时。",
+          "example": {
+            "en": "I have already checked the logs.",
+            "zh": "我已经检查过日志了。"
+          },
+          "demo": {
+            "id": "G19.demo.01",
+            "type": "choice",
+            "prompt": "I ___ the report yesterday.",
+            "options": {
+              "A": "sent",
+              "B": "have sent"
+            },
+            "correct": "A",
+            "explanation": "yesterday 把发送动作放在明确结束的过去时间里。"
+          },
+          "application": "用 I have sent… 和 I sent… 分别写一条消息，说明语境。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G20",
+          "title": "其他时态与对比",
+          "previous": "G19",
+          "relatedSkillIds": [
+            "K03.12.04",
+            "K03.12.05",
+            "K03.12.06"
+          ],
+          "topics": [
+            "先学过去进行，再学过去完成",
+            "完成进行",
+            "将来进行与完成等扩展"
+          ],
+          "rule": "说过去某一刻正在进行的动作，用 was/were 加 -ing。复杂组合先看时间顺序。",
+          "example": {
+            "en": "I was working when you called.",
+            "zh": "你打来电话时我正在工作。"
+          },
+          "demo": {
+            "id": "G20.demo.01",
+            "type": "choice",
+            "prompt": "We ___ the app when the server went down. 表示当时正在测试。",
+            "options": {
+              "A": "will test",
+              "B": "were testing"
+            },
+            "correct": "B",
+            "explanation": "went down 指过去发生的事，were testing 描述当时的背景动作。"
+          },
+          "application": "在过去时间线上标出背景动作和打断它的事件。",
+          "focus": "foundation"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "name": "进阶语法",
+      "objective": "拆解复句并说明条件、因果和动作关系",
+      "suggestedWeeks": "6–8",
+      "gates": [
+        {
+          "id": "G21",
+          "title": "情态动词",
+          "previous": "G20",
+          "relatedSkillIds": [
+            "K03.13.05",
+            "K04.19.04"
+          ],
+          "topics": [
+            "can",
+            "could",
+            "may",
+            "might",
+            "must",
+            "should",
+            "would",
+            "shall"
+          ],
+          "rule": "could 可以礼貌地提出请求。情态动词后接动词原形。",
+          "example": {
+            "en": "Could you confirm the date?",
+            "zh": "能请你确认日期吗？"
+          },
+          "demo": {
+            "id": "G21.demo.01",
+            "type": "choice",
+            "prompt": "You should ___ the result.",
+            "options": {
+              "A": "check",
+              "B": "to check"
+            },
+            "correct": "A",
+            "explanation": "should 是情态动词，后接 check。"
+          },
+          "application": "把 Check the price. 改写成礼貌请求。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G22",
+          "title": "被动语态",
+          "previous": "G21",
+          "relatedSkillIds": [
+            "K03.16.01",
+            "K03.12.05"
+          ],
+          "topics": [
+            "一般现在",
+            "过去",
+            "完成时被动",
+            "by 短语"
+          ],
+          "rule": "关注动作涉及的对象时，可以让它作主语。被动结构的核心是 be 加过去分词。",
+          "example": {
+            "en": "The issue has been fixed.",
+            "zh": "问题已经修好了。"
+          },
+          "demo": {
+            "id": "G22.demo.01",
+            "type": "choice",
+            "prompt": "The email was ___ yesterday.",
+            "options": {
+              "A": "send",
+              "B": "sent"
+            },
+            "correct": "B",
+            "explanation": "was 后面要用过去分词 sent 表示被发送。"
+          },
+          "application": "把 We updated the app. 改成以 The app 开头的句子。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G23",
+          "title": "非谓语动词",
+          "previous": "G22",
+          "relatedSkillIds": [
+            "K03.16.02",
+            "K03.16.03",
+            "K03.16.04"
+          ],
+          "topics": [
+            "不定式",
+            "动名词",
+            "现在分词",
+            "过去分词"
+          ],
+          "rule": "前面的动词影响后面的形式。plan to do 和 finish doing 分开记。",
+          "example": {
+            "en": "We plan to test it.",
+            "zh": "我们打算测试它。"
+          },
+          "demo": {
+            "id": "G23.demo.01",
+            "type": "choice",
+            "prompt": "I finished ___ the report.",
+            "options": {
+              "A": "writing",
+              "B": "to write"
+            },
+            "correct": "A",
+            "explanation": "finish 后接动名词，写作 writing。"
+          },
+          "application": "分别用 plan 和 finish 描述同一个任务。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G24",
+          "title": "从句与复合句",
+          "previous": "G23",
+          "relatedSkillIds": [
+            "K03.15.01",
+            "K03.15.02",
+            "K03.15.03",
+            "K03.15.04"
+          ],
+          "topics": [
+            "并列",
+            "宾语",
+            "定语",
+            "状语",
+            "主语",
+            "表语从句"
+          ],
+          "rule": "先找主句。从句可以说明原因、修饰名词或充当宾语。",
+          "example": {
+            "en": "The bug that you reported is fixed.",
+            "zh": "你反馈的缺陷已修复。"
+          },
+          "demo": {
+            "id": "G24.demo.01",
+            "type": "choice",
+            "prompt": "I know where ___.",
+            "options": {
+              "A": "the file is",
+              "B": "is the file"
+            },
+            "correct": "A",
+            "explanation": "where 引导宾语从句，里面用陈述语序 the file is。"
+          },
+          "application": "标出句子主干，并用 because 补一个原因。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G25",
+          "title": "进阶语法与长句",
+          "previous": "G24",
+          "relatedSkillIds": [
+            "K03.17.01",
+            "K03.17.02",
+            "K04.21.01",
+            "K04.21.02"
+          ],
+          "topics": [
+            "条件句",
+            "虚拟语气",
+            "强调",
+            "倒装",
+            "省略",
+            "主干提取"
+          ],
+          "rule": "真实将来条件常在 if 从句用一般现在时，主句可用 will。先区分条件和结果。",
+          "example": {
+            "en": "If the tests pass, we will deploy.",
+            "zh": "如果测试通过，我们就部署。"
+          },
+          "demo": {
+            "id": "G25.demo.01",
+            "type": "choice",
+            "prompt": "If it ___ tomorrow, we will stay home.",
+            "options": {
+              "A": "will rain",
+              "B": "rains"
+            },
+            "correct": "B",
+            "explanation": "在这里 if 从句表达将来的条件，用 rains。"
+          },
+          "application": "写一句带前提的发布承诺，划出前提和结果。",
+          "focus": "foundation"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "name": "短语与常用表达",
+      "objective": "按意图选用常见短语与句型",
+      "suggestedWeeks": "4–6",
+      "gates": [
+        {
+          "id": "G26",
+          "title": "高频短语",
+          "previous": "G25",
+          "relatedSkillIds": [
+            "K02.08.01",
+            "K02.08.02",
+            "K02.08.04"
+          ],
+          "topics": [
+            "动词短语",
+            "介词搭配",
+            "固定搭配",
+            "常见语块"
+          ],
+          "rule": "look into 表示调查，可以把整个短语当作一个动作来记。",
+          "example": {
+            "en": "I will look into the issue.",
+            "zh": "我会调查这个问题。"
+          },
+          "demo": {
+            "id": "G26.demo.01",
+            "type": "choice",
+            "prompt": "follow up on a request 通常表示什么？",
+            "options": {
+              "A": "跟进请求",
+              "B": "取消请求"
+            },
+            "correct": "A",
+            "explanation": "follow up on 是继续跟进，取消通常说 cancel。"
+          },
+          "application": "分别用 look into 和 follow up on 写两条工作消息。",
+          "focus": "foundation"
+        },
+        {
+          "id": "G27",
+          "title": "常用句型",
+          "previous": "G26",
+          "relatedSkillIds": [
+            "K02.08.03",
+            "K04.19.04"
+          ],
+          "topics": [
+            "请求",
+            "确认",
+            "建议",
+            "说明原因",
+            "礼貌催办"
+          ],
+          "rule": "先确定沟通目的，再选句型。Just to confirm 可以引出需要核实的信息。",
+          "example": {
+            "en": "Just to confirm, are we meeting at three?",
+            "zh": "我确认一下，我们三点开会吗？"
+          },
+          "demo": {
+            "id": "G27.demo.01",
+            "type": "choice",
+            "prompt": "哪句最适合礼貌地请同事同步进展？",
+            "options": {
+              "A": "The report is ready.",
+              "B": "Could you keep me updated?"
+            },
+            "correct": "B",
+            "explanation": "keep me updated 表示让我及时了解进展。第一句只是在陈述状态。"
+          },
+          "application": "用同一句型分别确认时间和范围。",
+          "focus": "foundation"
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "name": "翻译与自主造句",
+      "objective": "独立写清状态、影响和下一步",
+      "suggestedWeeks": "6–8",
+      "gates": [
+        {
+          "id": "G28",
+          "title": "翻译与自主造句",
+          "previous": "G27",
+          "relatedSkillIds": [
+            "K04.20.01",
+            "K04.20.02",
+            "K04.20.04",
+            "K08.37.01"
+          ],
+          "topics": [
+            "词",
+            "短语",
+            "短句",
+            "时态",
+            "句型",
+            "复句",
+            "段落",
+            "自由表达"
+          ],
+          "rule": "先想谁做什么，再补时间、原因、条件。检查有没有遗漏否定和截止时间。",
+          "example": {
+            "en": "I fixed the bug you reported yesterday.",
+            "zh": "我修复了你昨天反馈的缺陷。"
+          },
+          "demo": {
+            "id": "G28.demo.01",
+            "type": "choice",
+            "prompt": "“我明天会发报告”应选哪句？",
+            "options": {
+              "A": "I will send the report tomorrow.",
+              "B": "I sent the report yesterday."
+            },
+            "correct": "A",
+            "explanation": "will 与 tomorrow 表达将来，另一个选项描述昨天。"
+          },
+          "application": "不看示例，写一条包含问题、影响、下次更新时间的英文消息。",
+          "focus": "foundation"
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "name": "阅读与听力专项",
+      "objective": "提取书面与语音消息中的关键事实",
+      "suggestedWeeks": "8–12",
+      "gates": [
+        {
+          "id": "G29",
+          "title": "阅读专项",
+          "previous": "G28",
+          "relatedSkillIds": [
+            "K07.32.01",
+            "K07.33.01",
+            "K07.34.01"
+          ],
+          "topics": [
+            "短句",
+            "对话",
+            "分级短文",
+            "邮件",
+            "需求",
+            "技术文档"
+          ],
+          "rule": "先找行动要求、时间和否定词，再看解释。",
+          "example": {
+            "en": "The meeting has moved from two to four.",
+            "zh": "会议从两点改到了四点。"
+          },
+          "demo": {
+            "id": "G29.demo.01",
+            "type": "choice",
+            "prompt": "Please send the file by noon. The meeting starts at two. 最晚何时发文件？",
+            "options": {
+              "A": "下午两点",
+              "B": "中午"
+            },
+            "correct": "B",
+            "explanation": "by noon 限定发文件的最后时间，两点是会议开始时间。"
+          },
+          "application": "从一封新邮件中圈出负责人、行动和期限。",
+          "focus": "reading"
+        },
+        {
+          "id": "G30",
+          "title": "听力专项",
+          "previous": "G29",
+          "relatedSkillIds": [
+            "K05.22.01",
+            "K05.23.01",
+            "K05.24.01"
+          ],
+          "topics": [
+            "单词",
+            "数字",
+            "短语",
+            "精听",
+            "对话",
+            "多口音",
+            "会议"
+          ],
+          "rule": "第一遍抓意图，第二遍核对时间。看过原文后换一条未见录音再测。",
+          "example": {
+            "en": "Can we move the call to Friday?",
+            "zh": "我们能把电话会议改到周五吗？"
+          },
+          "demo": {
+            "id": "G30.demo.01",
+            "type": "audioChoice",
+            "prompt": "听示范录音，电话会议要改到哪天？",
+            "options": {
+              "A": "周五",
+              "B": "周四"
+            },
+            "correct": "A",
+            "explanation": "to Friday 指调整后的时间。举例的音频须由教材制作流程另行提供。",
+            "audioScript": "Can we move the call to Friday?",
+            "audioId": null,
+            "requiresAudio": true
+          },
+          "application": "听另一条真实录音，写出动作和时间，不提前显示文字。",
+          "focus": "listening"
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "name": "口语与工作实战",
+      "objective": "开口澄清并完成工作跟进",
+      "suggestedWeeks": "持续练习",
+      "gates": [
+        {
+          "id": "G31",
+          "title": "口语专项",
+          "previous": "G30",
+          "relatedSkillIds": [
+            "K06.27.02",
+            "K06.28.03",
+            "K06.29.04"
+          ],
+          "topics": [
+            "分段模仿",
+            "影子跟读",
+            "改述",
+            "复述",
+            "自由回答"
+          ],
+          "rule": "先按意群练习，再去掉示例。选择正确回答只反映理解，独立开口另行评估。",
+          "example": {
+            "en": "Could you say that again, please?",
+            "zh": "能请你再说一遍吗？"
+          },
+          "demo": {
+            "id": "G31.demo.01",
+            "type": "choice",
+            "prompt": "没听清时，选出合适的回应。",
+            "options": {
+              "A": "I have finished the report.",
+              "B": "Could you repeat that, please?"
+            },
+            "correct": "B",
+            "explanation": "第二句是在请求重复。选对不代表已经能独立说出。"
+          },
+          "application": "听到含糊时间后开口追问，录音回听或自评。",
+          "focus": "speaking"
+        },
+        {
+          "id": "G32",
+          "title": "工作场景实战",
+          "previous": "G31",
+          "relatedSkillIds": [
+            "K09.42.02",
+            "K09.43.02",
+            "K09.44.01"
+          ],
+          "topics": [
+            "日常",
+            "工作",
+            "排期",
+            "开发",
+            "故障",
+            "电商",
+            "会议",
+            "跨团队"
+          ],
+          "rule": "先说进度，再交代风险，最后给出下一次同步时间。",
+          "example": {
+            "en": "The test failed. I will update you by noon.",
+            "zh": "测试失败了。我最晚中午给你进展。"
+          },
+          "demo": {
+            "id": "G32.demo.01",
+            "type": "choice",
+            "prompt": "测试仍在进行，哪句避免了无条件承诺？",
+            "options": {
+              "A": "We can deploy if the tests pass.",
+              "B": "We will deploy no matter what."
+            },
+            "correct": "A",
+            "explanation": "if 明确表示必须先满足条件。"
+          },
+          "application": "模拟站会两轮追问，再写一条带负责人和更新时间的消息。",
+          "focus": "workplace"
+        }
+      ]
+    }
+  ]
+}

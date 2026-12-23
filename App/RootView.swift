@@ -8,16 +8,20 @@ struct RootView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             GeometryReader { geometry in
+                let sidebarW: CGFloat = store.v2Focus ? 0 : (store.navMode == .v2 && geometry.size.width < 1160 ? 175 : 215)
+                let contentW = max(320, geometry.size.width - sidebarW)
                 HStack(spacing: 0) {
-                    if !store.v2Focus { SidebarView(width: store.navMode == .v2 && geometry.size.width < 1160 ? 175 : 215) }
+                    if !store.v2Focus { SidebarView(width: sidebarW) }
                     VStack(spacing: 0) {
                         TopBarView(quickFocused: $quickFocused)
                         if store.navMode == .classic { Rectangle().fill(Theme.border).frame(height: 1) }
                         pageContent
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                             .background(Theme.contentBackground)
                     }
+                    .frame(width: contentW, alignment: .topLeading)
                 }
+                .frame(width: geometry.size.width, alignment: .leading)
             }
             .ignoresSafeArea(.container, edges: .top)
 
@@ -28,7 +32,8 @@ struct RootView: View {
             }
         }
         .background(Theme.pageBackground)
-        .preferredColorScheme(preferredScheme)
+        .onAppear { applyAppAppearance(store.appearance) }
+        .onChange(of: store.appearance) { _, newValue in applyAppAppearance(newValue) }
         .animation(.easeInOut(duration: 0.2), value: store.toastMessage)
         .animation(.easeInOut(duration: 0.18), value: store.currentPage)
         .onChange(of: store.quickFocusTick) { _, _ in
@@ -43,6 +48,12 @@ struct RootView: View {
         .sheet(isPresented: $store.showCustomMinutesSheet) {
             CustomMinutesSheet().environmentObject(store)
         }
+        .sheet(isPresented: $store.showStageSwitchPreview) {
+            StageSwitchPreviewSheet().environmentObject(store)
+        }
+        .sheet(isPresented: $store.showStageSwitchBackConfirm) {
+            StageSwitchBackConfirmSheet().environmentObject(store)
+        }
         .alert("提示", isPresented: Binding(get: { store.alertMessage != nil }, set: { if !$0 { store.alertMessage = nil } })) {
             Button("知道了", role: .cancel) { store.alertMessage = nil }
         } message: {
@@ -50,11 +61,20 @@ struct RootView: View {
         }
     }
 
-    private var preferredScheme: ColorScheme? {
-        switch store.appearance {
-        case "light": return .light
-        case "dark": return .dark
-        default: return nil
+    // 统一由 AppKit 外观驱动：preferredColorScheme(nil) 不会清掉此前写入的环境与窗口覆盖，
+    // 移除该修饰符后 SwiftUI colorScheme 随窗口 effectiveAppearance 走，system 置 nil 即跟随系统
+    private func applyAppAppearance(_ value: String) {
+        let appearance: NSAppearance?
+        switch value {
+        case "dark": appearance = NSAppearance(named: .darkAqua)
+        case "light": appearance = NSAppearance(named: .aqua)
+        default: appearance = nil
+        }
+        NSApp.appearance = appearance
+        for window in NSApp.windows { window.appearance = appearance }
+        DispatchQueue.main.async {
+            NSApp.appearance = appearance
+            for window in NSApp.windows { window.appearance = appearance }
         }
     }
 
@@ -117,6 +137,16 @@ struct RootView: View {
             V2StepView(stepID: "placement")
         case .v2Summary:
             V2SummaryView()
+        case .stageLearning:
+            StageOverviewView()
+        case .stageGate(let id):
+            StageGateDetailView(gateID: id)
+        case .stageSection(let id):
+            StageSectionView(sectionID: id)
+        case .stageCheck(let id):
+            StageCheckView(sessionID: id)
+        case .stageQuick:
+            StageQuickView()
         }
     }
 }
@@ -371,8 +401,10 @@ struct TopBarView: View {
             if store.navMode == .v2 {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(store.breadcrumb().last ?? "今日学习").font(Theme.titleFont).foregroundStyle(Theme.textPrimary)
+                        .lineLimit(1)
                     Text(store.currentPage == .v2Today ? Date().formatted(.dateTime.month(.wide).day().weekday(.wide)) + " · 本地学习" : "EnglishOS / " + store.v2SectionSelection.title)
                         .font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+                        .lineLimit(1)
                 }
                 .padding(.leading, 8)
             } else { breadcrumb.padding(.leading, 8) }

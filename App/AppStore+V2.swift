@@ -135,6 +135,17 @@ extension AppStore {
 
     func setNavMode(_ mode: NavMode) {
         guard navMode != mode else { return }
+        if mode == .classic, stagePlanAdapter?.isFoundationMainline == true {
+            do {
+                try stagePlanAdapter?.switchBackToTextbook()
+            } catch {
+                alertMessage = "切换到经典模式前需先恢复教材主线，恢复失败已保持现状：\(error.localizedDescription)"
+                return
+            }
+            loadV2Preferences()
+            refreshStageState()
+            refreshHome()
+        }
         navMode = mode
         engine.userDB.setPreference("nav_mode", mode.rawValue)
         if mode == .v2 {
@@ -175,6 +186,26 @@ extension AppStore {
     }
 
     func refreshV2Today() {
+        if let adapter = stagePlanAdapter, stageProgress?.profile().isFoundationMainline == true {
+            if let existing = adapter.activeStagePlan() {
+                v2Plan = existing
+                v2Budget = existing.minutes
+                v2PlanMessage = nil
+            } else {
+                let minutes = V2Planner.budgets.contains(v2Budget) ? v2Budget : 30
+                do {
+                    let created = try adapter.activateFoundationMainline(minutes: minutes)
+                    v2Plan = created
+                    v2Budget = created.minutes
+                    v2PlanMessage = nil
+                } catch {
+                    v2Plan = nil
+                    v2PlanMessage = "阶段计划生成失败（未触碰教材计划）：\(error.localizedDescription)"
+                }
+            }
+            refreshStageState()
+            return
+        }
         guard let v2 else { return }
         if !V2Planner.budgets.contains(v2Budget) { v2Budget = 30 }
         let fallback = v2.curriculum.lesson
@@ -212,12 +243,29 @@ extension AppStore {
     func setV2Budget(_ minutes: Int) {
         v2Budget = minutes
         engine.userDB.setPreference("v2_budget", String(minutes))
+        if stagePlanAdapter?.isFoundationMainline == true {
+            do {
+                v2Plan = try stagePlanAdapter?.activateFoundationMainline(minutes: minutes)
+                v2PlanMessage = nil
+            } catch {
+                v2PlanMessage = error.localizedDescription
+            }
+            refreshStageState()
+            refreshHome()
+            return
+        }
         refreshV2Today()
     }
 
     func toggleV2Quiet() {
         v2Quiet.toggle()
         engine.userDB.setPreference("v2_quiet", v2Quiet ? "1" : "0")
+        if stagePlanAdapter?.isFoundationMainline == true {
+            _ = try? stagePlanAdapter?.activateFoundationMainline(minutes: v2Budget)
+            v2Plan = stagePlanAdapter?.activeStagePlan()
+            refreshStageState()
+            return
+        }
         refreshV2Today()
     }
 
@@ -288,6 +336,10 @@ extension AppStore {
     // MARK: - 步骤作答
 
     func openV2Step(stepID: String) {
+        if let stageStep = stagePlanAdapter?.step(stepID: stepID), stageStep.sourceKind.hasPrefix("stage_") {
+            openStagePlanStep(stageStep)
+            return
+        }
         guard let v2 else { return }
         if v2Step?.step.stepID == stepID { return }
         guard let step = v2.planner.step(stepID: stepID) else {

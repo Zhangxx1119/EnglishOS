@@ -11,6 +11,8 @@ let package = Package(
     targets: [
         .target(name: "EnglishOSCore", dependencies: [
             .product(name: "GRDB", package: "GRDB.swift")
+        ], resources: [
+            .copy("Resources/StageLearning/stage_learning_content.json")
         ]),
         .testTarget(name: "EnglishOSCoreTests", dependencies: ["EnglishOSCore"])
     ],

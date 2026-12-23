@@ -149,7 +149,10 @@ struct V2TodayView: View {
     }
 
     var body: some View {
-        V2Page(title: "今日学习") {
+        if store.stagePlanAdapter?.isFoundationMainline == true {
+            V2StageTodayContent()
+        } else {
+            V2Page(title: "今日学习") {
             V2Columns {
                 hero
                 progress
@@ -165,6 +168,7 @@ struct V2TodayView: View {
                 }
             }
             V2ContentStatusBar()
+            }
         }
     }
 
@@ -312,6 +316,15 @@ struct V2PlanStepRow: View {
     var isNext = false
 
     var body: some View {
+        if step.sourceKind.hasPrefix("stage_") {
+            StagePlanStepRow(step: step, isNext: isNext)
+        } else {
+            textbookRow
+        }
+    }
+
+    @ViewBuilder
+    private var textbookRow: some View {
         let content = step.stepKey.flatMap { store.v2?.curriculum.step($0) }
         Button {
             if step.status == "done", let key = step.stepKey { store.startV2Practice(key) }
@@ -337,27 +350,78 @@ struct V2PlanStepRow: View {
 struct V2BudgetSheet: View {
     @EnvironmentObject var store: AppStore
     @Environment(\.dismiss) private var dismiss
+    private var isStage: Bool { store.stagePlanAdapter?.isFoundationMainline == true }
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack { Text("今天能学多久？").font(Theme.sectionFont); Spacer(); Button("关闭", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly).buttonStyle(.plain) }
-            Text("选择适合当前时间的组合。切换计划会保留已有的练习记录。").foregroundStyle(Theme.textSecondary)
+            Text(isStage ? "阶段主线四档预算：只重排今日阶段计划，不改原教材课次与预算快照；今天已完成的小节直接继承完成状态。" : "选择适合当前时间的组合。切换计划会保留已有的练习记录。").foregroundStyle(Theme.textSecondary)
             ForEach(V2Planner.budgets, id: \.self) { minutes in
                 Button { store.setV2Budget(minutes); dismiss() } label: {
-                    HStack { Text("\(minutes) 分钟").fontWeight(.semibold); Text(label(minutes)).foregroundStyle(Theme.textSecondary); Spacer(); if store.v2Budget == minutes { Image(systemName: "checkmark").foregroundStyle(Theme.accent) } }.frame(maxWidth: .infinity).padding(14)
-                        .background(store.v2Budget == minutes ? Theme.mintSoft : Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 10))
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("\(minutes) 分钟").fontWeight(.semibold).foregroundStyle(Theme.textPrimary)
+                            Text(label(minutes)).font(Theme.captionFont).foregroundStyle(Theme.textSecondary)
+                        }
+                        Spacer()
+                        if store.v2Budget == minutes { Image(systemName: "checkmark").foregroundStyle(Theme.accent) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                    .background(store.v2Budget == minutes ? Theme.mintSoft : Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 10))
                 }.buttonStyle(.plain)
+                .accessibilityIdentifier("stage.budget.\(minutes)")
             }
             Toggle("现在不能出声", isOn: Binding(get: { store.cannotSpeak }, set: { _ in store.toggleCannotSpeak(); store.refreshV2Today() }))
             Toggle("暂时不能听音频", isOn: Binding(get: { store.cannotListen }, set: { _ in store.toggleCannotListen(); store.refreshV2Today() }))
-        }.padding(26).frame(width: 490).background(Theme.card)
+        }.padding(26).frame(width: isStage ? 560 : 490).background(Theme.card)
     }
-    private func label(_ minutes: Int) -> String { switch minutes { case 5: return "单词重音"; case 15: return "听辨与词义"; case 30: return "听辨、语法、表达与写作"; default: return "完整学习清单" } }
+    private func label(_ minutes: Int) -> String {
+        if isStage, let b = store.stageCatalog?.budget(minutes: minutes) {
+            return "阶段配比：复习 \(b.review) · 词汇 \(b.vocab) · 讲解 \(b.teaching) · 练习 \(b.practice) · 小结 \(b.wrapUp) 分钟"
+        }
+        switch minutes { case 5: return "单词重音"; case 15: return "听辨与词义"; case 30: return "听辨、语法、表达与写作"; default: return "完整学习清单" }
+    }
 }
 
 struct V2QuickSheet: View {
     @EnvironmentObject var store: AppStore
     @Environment(\.dismiss) private var dismiss
+    private var isStage: Bool { store.stagePlanAdapter?.isFoundationMainline == true }
     var body: some View {
+        if isStage {
+            stageBody
+        } else {
+            textbookBody
+        }
+    }
+
+    private var stageBody: some View {
+        let gateID = store.stageProfile?.currentGateID ?? store.stageProgress?.profile().currentGateID ?? "G01"
+        return VStack(alignment: .leading, spacing: 18) {
+            HStack { Text("5 分钟快练").font(Theme.sectionFont); Spacer(); Button("关闭", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly).buttonStyle(.plain) }
+            Text("阶段快练为当前关抽取最多 4 道边界内练习题：每题使用新尝试号，批次做完即停，不标记今日计划步骤完成，也不改复习到期日。")
+                .font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+            Button {
+                dismiss()
+                store.startStageQuickPractice(gateID: gateID)
+            } label: {
+                HStack(spacing: 14) {
+                    IconTile(symbol: "timer", tint: Theme.accent, fill: Theme.accent.opacity(0.1))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(store.stageCatalog?.gate(id: gateID)?.title ?? "当前关") · 5 分钟快练").fontWeight(.semibold).foregroundStyle(Theme.textPrimary)
+                        Text("最多 4 题 · 缺音频题与自由表达自动避开").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                }
+                .padding(14).background(Theme.mintSoft.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 12))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("stage.quickSheet.start")
+        }
+        .padding(26).frame(width: 540).background(Theme.card)
+    }
+
+    private var textbookBody: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack { Text("5 分钟快练").font(Theme.sectionFont); Spacer(); Button("关闭", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly).buttonStyle(.plain) }
             Text("只练一项，完成后即可结束，不会改动今天的计划。").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
@@ -375,6 +439,14 @@ struct V2QuickSheet: View {
 struct V2SummaryView: View {
     @EnvironmentObject var store: AppStore
     var body: some View {
+        if store.stagePlanAdapter?.isFoundationMainline == true {
+            StageV2SummaryView()
+        } else {
+            textbookSummary
+        }
+    }
+
+    private var textbookSummary: some View {
         V2Page(title: "学习小结") {
             let queue = store.v2Plan?.queue ?? []
             let done = queue.filter { $0.status == "done" }

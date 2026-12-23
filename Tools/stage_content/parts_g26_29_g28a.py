@@ -1,0 +1,190 @@
+"""G28 翻译与自主造句：第 1–4 小目标（词、短语、短句、时态）。每文件不超过 5 个小节。"""
+from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order
+
+
+G28_A = [
+    make_section(
+        "G28", "词", "step-word", "第一步·词：从中文意思找到准确的英文单词", order=1,
+        objective="学完能根据中文意思和工作场景选出准确的英文单词并正确拼写，同时判断它在句中充当动词还是名词等词性。",
+        explanation="这一步只练什么？这一步只练“单个词的准确度”：给你一个中文意思和一个具体小情境，你能选对词、拼对词，并知道它是表示动作的动词（如 fix 修复、send 发送）还是表示事物的名词（如 report 报告、ticket 工单）。暂时不要求你把几个词连成短语，也不要求考虑时态。为什么前一步稳了才走到这里？词是造句的最小零件。如果你的词表阶段还停留在“看着眼熟但拼不出、分不清 fix 和 ticket”，后面拼短语和造句时就会卡在单词拼写上，句子的骨架再对也搭不稳。所以这一步我们先用“中文提示+首字母或模板支架”帮你把词找准，后面的题目再慢慢撤掉首字母提示，让你独立拼出单词。先把“意思→词性→拼写”这条链路练扎实，下一步我们再把这些准确的词组装成有意义的短语块。",
+        why="单词选错（比如把 address 地址 和 message 消息 搞混）或拼写少字母，会让后面写出的整句失去准确含义。",
+        scenarios=["在工单系统里准确写出英文关键词（如 issue 问题、deadline 截止日期），方便同事搜索。", "写英文便签时知道该用动词 confirm（确认）还是名词 confirmation（确认函），不混用词性。"],
+        rules=[
+            "先判断中文意思需要的是动作（动词）还是事物（名词），再到对应词类里选英文单词。",
+            "拼写时注意双写字母和不发音字母：address 有两个 d 和两个 s，deadline 末尾是 line 不是 lin。",
+            "同一个词在不同位置词性可能不同（如 update 可作名词“更新”也可作动词“更新”），要看它在句中充当什么角色。",
+        ],
+        examples=[
+            ("Please check the deadline.", "请看一下截止日期。", "deadline 是名词“截止日期”，放在 check 后作宾语。"),
+            ("We need to confirm the time.", "我们需要确认一下时间。", "confirm 是动词“确认”，前面有 to，用原形。"),
+            ("Could you send me the invoice?", "你能把发票发给我吗？", "invoice 拼写为 i-n-v-o-i-c-e，是名词“发票”。"),
+        ],
+        contrasts=[
+            ("We received your update yesterday, and we will update it.（误把名词 update 写成 updat）", "We received your update yesterday.", "名词 update 末尾有字母 e，不能漏掉 e 写成 updat。"),
+            ("Please confirme the date.", "Please confirm the date.", "动词 confirm 结尾只有 m 不加 e，不要和名词 confirmation 混淆。"),
+        ],
+        mistakes=[
+            ("看到中文“确认”就乱选词性", "句中缺动作时要用动词 confirm，前面有 the 或 a 时通常要用名词 confirmation。", "先看横线前有没有 the/a 或 to，再决定词性"),
+            ("常见词少字母：adress、reportt", "凭读音拼写容易漏掉不发音或双写的字母，address 是双 d 双 s。", "按音节切块记拼写：ad-dress，re-port"),
+        ],
+        summary="口诀：先定意思再找词性，动作名词分清楚；双写拼写看仔细，单词稳了再组块。",
+        review_tip="用十张“中文意思+场景”卡片遮住英文，三秒内写出单词并说出词性，错的词抄三遍。",
+        prerequisite="建议完成 G05 常见词性和 G04 基础 300 词的第一批学习。",
+        avoid_default="先判断要动词还是名词，再逐字母核对双写与词尾 e。",
+        practice=[
+            q_choice("在工单里看到中文“截止日期”，对应的英文单词是哪一个？", ["address", "deadline", "message", "meeting"], 1, "deadline 是截止日期；address 是地址，message 是消息，meeting 是会议，意思完全不同。", key_point="根据中文选准确名词"),
+            q_text("spelling", "根据中文和首字母拼写出完整英文单词：意思是“修复（漏洞/问题）”的动作，首字母 f，共四个字母。", ["fix"], "fix 拼写 f-i-x，是表示“修复”的常用动词；不要写成 six（六）或 mix（混合）。", key_point="高频动词 fix 拼写"),
+            q_text("posTagging", "指出句子 We need more time 中单词 need 的词性（填中文：动词/名词/形容词/副词/介词）。", ["动词"], "need 前面有情态语境的主语 We，后面接宾语 more time，在这里表示“需要”这一动作，是实义动词。", key_point="词性判断：动词"),
+            q_text("fillBlank", '根据中文提示填入正确英文单词：句意是“请确认会议时间”，用动词原形。 英文句子：Please ____ the meeting time.', "confirm", "confirm 表示确认，前面有情态动词结构的助动词位置可省略（本句为祈使句 Please 后直接接动词原形 confirm）；名词 confirmation 不能在这里作谓语。", template="Please ____ the meeting time.", key_point="confirm 动词填空"),
+            q_choice("“发票”的英文单词正确拼写是哪一项？", ["invoise", "invouce", "invoice", "envoice"], 2, "invoice 标准拼写为 i-n-v-o-i-c-e，结尾是 -oice；invoise、invouce 元音字母顺序错，envoice 开头元音错。", key_point="名词 invoice 拼写"),
+            q_text("posTagging", "指出句子 The update is ready 中单词 update 的词性（填中文：名词/动词/形容词/副词）。", ["名词"], "update 前面有定冠词 The 限定，后面紧跟系动词 is，在句中作主语，因此是名词“更新（内容/通知）”；作动词时不会直接放在 The 后接 is。", key_point="词性判断：名词 update"),
+            q_text("spelling", "拼写练习：请写出中文“报告；汇报”对应的英文名词（以 r 开头，双音节 re-port，共六个字母）。", ["report"], "report 拼写为 r-e-p-o-r-t；注意是单个 p，不要双写 p，词尾是 -ort。", key_point="名词 report 拼写"),
+            q_multi("（多选）下面哪些单词属于表示具体事物的名词（而非表示动作的动词）？", ["ticket（工单）", "fix（修复）", "schedule（日程表）", "send（发送）"], [0, 2], "ticket（工单）和 schedule（日程表）在常用指物含义下是名词；fix（修复）和 send（发送）在这里是动作动词。", key_point="名词与动词词类区分"),
+        ],
+        transfer=[
+            q_choice("新情境：同事在聊天里说 I'll check the schedule. 其中 schedule 在这里是什么意思？", ["日程安排", "发票金额", "会议室地址", "故障原因"], 0, "schedule 常见意思是日程、时间表；check the schedule 就是查看日程安排，其余选项意思不符。", key_point="新情境词义理解"),
+            q_text("spelling", "根据中文拼写完整英文动词原形：“延迟、推迟”（常用于 be delayed 句型），以字母 d 开头，共五个字母。", "delay", "delay 原形拼写为 d-e-l-a-y，共五个字母；变过去分词 delayed 是六个字母（d-e-l-a-y-e-d），本题明确要原形。", key_point="动词 delay 原形拼写"),
+            q_text("fillBlank", "在新句子中填入准确的动词原形：我们需要“解决”这个问题。We need to ____ this issue today.（填单词 solve）", "solve", "solve 表示解决（问题），前面有动词不定式符号 to，后面接原形 solve；solution 是名词“解决方案”不能接在 to 后直接作谓语。", template="We need to ____ this issue today.", key_point="solve 与 to 后原形"),
+            q_text("posTagging", "在新句子中指出括号内单词的词性（填中文：名词/动词/形容词）：I need a short [break].", "名词", "break 前面有不定冠词 a 和形容词 short 修饰，指一次“短暂的休息”，是名词；作动词“打破”时前面不会直接接 a short。", key_point="由限定词判断名词词性"),
+        ],
+    ),
+
+    make_section(
+        "G28", "短语", "step-phrase", "第二步·短语：把准确的词组装成有意义的词块", order=2,
+        objective="学完能把动词和宾语、介词和宾语、形容词和名词组装成稳定短语块（如 check the logs、send the report on time），并正确排序和拼写。",
+        explanation="这一步只练什么？只练把上一节选准的“词”两两或三三组装成小块：动宾短语（check the logs 查日志、fix the bug 修缺陷、send the report 发报告）、介词短语（on time 按时、in the office 在办公室、for the customer 为客户）以及名词短语（the latest report 最新报告、an urgent ticket 紧急工单），还可以给动宾短语加上 on time 这样的时间小块（send the report on time 按时发报告）。这一步还不搭完整句子，不要求写主语、不变化时态。为什么前一步稳了才走到这里？如果单词本身拼写还会错、词性分不清，拼短语时就会出现 do a report（动宾搭配错）或 check log（漏限定词）的问题；先把词的准确度稳住，再把“动词+宾语”当成一块整体搬运，后面造句时直接整块放进句架里就很快。这一步前半段给你中文块和首词支架，后半段撤掉首词提示让你独立拼出整个词块。",
+        why="母语者听英语是“一块一块”听和记的。把 check the logs 当成一个整块写，比一个词一个词硬凑更不容易漏冠词或错搭配。",
+        scenarios=["写待办清单时直接用短语块列出要做的事：check the logs、update the status、reply to the customer。", "读项目计划时快速扫出关键任务块：send the report on time（按时交报告）。"],
+        rules=[
+            "动宾短语按“动词+限定词+名词”组装，可数名词单数前别忘 a/the，复数 logs 前用 the 指特定日志。",
+            "介词短语按“介词+名词（短语）”组装：on time（按时，中间无冠词）不要写成 in time 或 on the time。",
+            "把短语整块搬运，不要随意拆开固定小块，例如 on time 不能拆开写成 time on。",
+        ],
+        examples=[
+            ("check the logs", "检查日志（动词 check + 宾语 the logs）", "the logs 指特定日志，check 是动词原形。"),
+            ("send the report on time", "按时发送报告（动宾 send the report + 介词块 on time）", "on time 是固定时间短语，放在动宾块后面。"),
+            ("the latest report from our team", "我们团队最新的报告（名词短语带修饰语）", "latest 放 report 前，from our team 放 report 后作后置修饰。"),
+        ],
+        contrasts=[
+            ("make homework / do a report on the time", "do homework / send the report on time", "做作业用 do homework；按时是 on time，不加 the。"),
+            ("check logs every morning 中把特指日志写成 a logs", "check the logs", "logs 是复数名词，前面不能用单数冠词 a，可用 the 或 my。"),
+        ],
+        mistakes=[
+            ("短语里名词裸奔：send report", "英语可数名词单数作宾语通常要带冠词或限定词（a/the/my），不能只写 send report。", "组装动宾块时默念“动词后名词，前面带个小帽子（限定词）”"),
+            ("介词块词序颠倒：time on", "英语是介词在前宾语在后，on time 是固定顺序不能颠倒。", "把 on time、in time、for you 整块抄写"),
+        ],
+        summary="口诀：动词带宾成一块，名词前面加限定；on time 不拆开，整块组装最痛快。",
+        review_tip="用十个动词配五个不同宾语（the file/the bug/the logs/the email/the ticket）随机拼短语并拼写。",
+        prerequisite="已完成 G28 第 1 步（step-word），能准确拼写常见动作和事物单词。",
+        avoid_default="按“动词+限定词+名词”组装动宾块，on time 整块用不要加 the。",
+        practice=[
+            q_order("按中文意思排列英文词块：检查这些日志。（用 check，日志写 the logs）", "Check the logs", "check 是动词放最前，the 是指定限定词，logs 是复数宾语；三块顺序为 check → the → logs。", key_point="动宾短语组装"),
+            q_text("spelling", "拼写练习：补全短语“按时发送报告”中的介词小块。请写出完整的两个词（o 和 t 开头，中间空格）：send the report ____", ["on time"], "on time 表示按时，o-n 空格 t-i-m-e；不要写成 on the time（多了一个 the）或 in time（in time 常表示“及时，来得及”，on time 强调“按约定时间点准时不迟到/不延误”）。", key_point="on time 拼写与搭配"),
+            q_choice("中文“更新订单状态”最地道的动宾短语是哪一组？", ["update the order status", "make the order status to update", "update a order status on", "refresh an order statusing"], 0, "update 作动词“更新”，宾语 the order status（订单状态）结构紧凑；B、C、D 动词形式或冠词语序混乱。", key_point="动宾短语地道搭配"),
+            q_text("fillBlank", "填空：把短语“回复客户”组装完整。回复某人用 reply ____ sb.，这里横线上填介词。", "to", "reply 是不及物动词，后接回复对象要加介词 to，构成 reply to the customer；不用 reply for 或 reply with（除非接内容）。", template="Please reply ____ the customer politely.", key_point="介词搭配块 reply to", wrong={"for": "reply to 才是回复某人，reply for 不符合习惯搭配。"}),
+            q_multi("（多选）下面哪些是正确的英文短语块？", ["an urgent ticket", "on the time", "check the server status", "send a report on time"], [0, 2, 3], "an urgent ticket（一个紧急工单，urgent 元音开头用 an）、check the server status、send a report on time 都正确；B 错在 on the time，应为 on time。", key_point="短语块正误辨析"),
+            q_text("fillBlank", '组装名词短语：“一份最新的报告”。横线上填形容词 latest 或最高级对应词——请按中文“最新的”填形容词。 英文句子：We received the ____ report this morning.', "latest", "latest 表示“最新的”，放在冠词 a/the 后修饰 report：the latest report 或 a latest report（a latest report 较少用，模板已固定用 the，填 latest 正好）。", template="We received the ____ report this morning.", key_point="latest 位置与拼写"),
+            q_order("按中文意思排列英文词块：按时把报告发给客户（用 send 开头，写出含 on time 的动宾短语块）", "Send the report to the customer on time", "动宾 Send the report 后接接收对象 to the customer，最后加时间小块 on time。", extra=["Send the customer the report on time"], key_point="带接收对象的短语组装"),
+            q_text("errorCorrection", "改错：下面短语中冠词用错了，请写出改正后的完整短语（不用加句号）。Please give me an update about a order status.（改为特指“这个订单的状态”）", ["Please give me an update about the order status.", "an update about the order status", "Please give me an update about the order status"], "特指某个订单的状态应用定冠词 the：the order status；an 用于元音音素开头且非特指，a 不能直接加在 order 前（order 元音开头需 an 或改为 the 特指，本题指定特指用 the）。", key_point="限定词与特指名词短语"),
+        ],
+        transfer=[
+            q_order("按中文意思排列英文词块：复查这位新客户的账户。（用 review 开头，账户写 the account，新客户写 of the new client——为清晰起见用 this account 指代“这个账户”）", "Review this account in detail", "Review 是动词原形，this account 是限定词+宾语，in detail 是介词块“详细地”放后面作补充。", extra=["Review the account in detail"], key_point="动词短语加介词补充块"),
+            q_text("fillBlank", '在新语境中补全短语：把关键信息记下来（记下 write down），宾语是 the key points，代词不用，直接填空。 英文句子：Please write ____ the key points in your notebook.', "down", "write down 表示写下、记下，小品词 down 紧跟在 write 后，后面接名词 the key points；down 是副词小品词拼写 d-o-w-n。", template="Please write ____ the key points in your notebook.", key_point="短语动词块 write down"),
+            q_text("spelling", "独立拼出整个英文短语块（不加句号）：意思是“查看用户的反馈”，用 check 开头，用户写 users'，反馈写 feedback。", ["check users' feedback", "check the users' feedback"], "check 后接名词短语 users' feedback（users 复数以 s 结尾，所有格只加撇号 ' 在右上角，users' 后接不可数名词 feedback）；去掉 users' 前的 the 或保留 the 都接受，但别写成 feedbacks。", key_point="名词所有格+不可数名词短语块"),
+            q_text("errorCorrection", "改错：写出改正后的正确英文短语（保持中文意思“为了我们的团队准备一个方案”）。prepare a plan to our team", ["prepare a plan for our team", "Prepare a plan for our team"], "表示“为某人/某团队准备”介词用 for（for our team），不用 to（to 常指向接收方向，prepare sth. for sb. 才是固定短语）。", key_point="prepare...for 短语块迁移"),
+        ],
+    ),
+
+    make_section(
+        "G28", "短句", "step-sentence", "第三步·短句：搭出主谓、主谓宾、主系表的骨架", order=3,
+        objective="学完能区分主谓（SV）、主谓宾（SVO）、主系表（SVC）三种简单句骨架，正确使用 be 动词和实义动词并做到主谓一致。",
+        explanation="这一步只练什么？只练“一句话的主干骨架”，每句只包含谁（主语）+ 做什么/是什么（谓语核心）+ 必要的宾语或表语，暂时不加复杂时间从句、不加一堆修饰语。三种最常用骨架：1）主谓 SV：主语+不及物动词，动作到此为止，如 The service stopped（服务停了）；2）主谓宾 SVO：主语+及物动词+宾语，动作有对象，如 We checked the logs；3）主系表 SVC（主系表）：主语+be 动词（am/is/are）+形容词或名词说明“怎么样/是什么”，如 The server is down。这一步最容易混的两点：第一，be 动词和实义动词不要叠在一起说“他是工作”，要写 He is a developer（主系表）或 He works here（主谓），不能写 He is work here。第二，主谓一致：一般现在时里主语是单数第三人称（he/she/it/the system）时，实义动词加 -s（works、stops），be 动词用 is；主语是复数或 I/you 时动词用原形，be 用 are/am。前一步你已经能拼准短语块了，这一步给短语块装上“谁在做”的主语和正确的谓语形式，就能立起第一句完整的话。",
+        why="句子少了谓语动词（写成 The system running）或者把 be 和实义动词叠错（is running 与 works 混成 is works），整句话在语法上就不成立。",
+        scenarios=["在站会里用一句话说清状态：The build is green.（构建通过了）或 The build failed.（构建失败了）。", "写简短记录说明谁做了什么：Mia fixed the login bug."],
+        rules=[
+            "先找主语（谁/什么），再选谓语类型：说明状态用 be+形容词/名词（主系表），说明动作看动词是否及物。",
+            "一般现在时主语是 he/she/it/单数名词时，实义动词加 -s/-es（works, fixes），be 动词用 is；复数主语和 I/you 动词用原形（be 用 are）。",
+            "be 动词后面接形容词或名词作表语，不直接接另一个实义动词原形（is work 错）；实义动词句提问或否定时用 do/does，不用 is/are。",
+        ],
+        examples=[
+            ("The meeting starts at ten.", "会议十点开始。", "The meeting 是主语，starts 是谓语动词（三单加 s），at ten 补充时间。"),
+            ("We updated the software yesterday.", "我们昨天更新了软件。", "主语 We + 及物动词过去式 updated + 宾语 the software，主谓宾结构。"),
+            ("The new dashboard is very clear.", "新的仪表盘很清晰。", "is 是系动词，very clear 是形容词表语，中间不能再加动词原形。"),
+        ],
+        contrasts=[
+            ("The system is work well.", "The system works well.", "work 是实义动词，前面不能再加 is；要么用 works，要么用 is working（进行时，本步先掌握 works）。"),
+            ("She fix the bug every week.", "She fixes the bug every week.", "主语 She 是第三人称单数，一般现在时的实义动词 fix 要变成 fixes。"),
+        ],
+        mistakes=[
+            ("把形容词直接当谓语：The room small", "英文形容词本身不能作谓语，必须加系动词 be：The room is small。", "形容词前检查有没有 is/am/are"),
+            ("三单主语漏掉动词 s：The app crash often", "单数第三人称主语配一般现在时实义动词要加 s/es，Crash 是复数或原形。", "看主语是不是“它/他/她/单个事物”，是就提醒动词加 s"),
+        ],
+        summary="口诀：先定主语找谓语；状态用 be 接表语，动作用实义；三单动词加 s，is 后不接原形动词。",
+        review_tip="拿五个主语（I, She, The server, They, This app）分别配 work 和 be ready 写十个小短句核对一致。",
+        prerequisite="已完成 G28 第 2 步（step-phrase），能准确拼出动宾和介词短语块。",
+        avoid_default="先圈主语看单复数，再判断谓语是 be 系动词还是实义动词，二者不叠用原形。",
+        practice=[
+            q_choice("句子 The new feature works well. 属于哪一种基本句型骨架？", ["主谓（主语+不及物动词）", "主谓宾（主语+动词+宾语）", "主系表（主语+系动词+表语）", "双宾句"], 0, "The new feature 是主语，works 是实义动词“起作用、运转”，well 是副词修饰 works 说明干得怎么样，后面没有宾语名词，也不是 be 动词，所以是主谓结构（带状语修饰）。", key_point="主谓结构识别"),
+            q_choice("句子 The update is ready. 的谓语部分中，为什么用 is 而不是 works？", ["因为 ready 是形容词表语，要说明主语“状态如何”，应用系动词 is 构成主系表", "因为 update 是复数名词", "因为英语里所有句子都必须加 is", "因为 ready 是动词过去式"], 0, "ready 是形容词“准备好的”，描述主语状态要用系动词 is（is ready 主系表）；works 是实义动词“工作”，后不接形容词 ready 这样表状态的结构。", key_point="be 系动词与实义动词区分"),
+            q_text("fillBlank", '主谓一致填空：主语是 The mobile app（第三人称单数），谓语动词用 run 的正确形式。 英文句子：The mobile app ____ smoothly on most phones.', "runs", "一般现在时陈述习惯或事实，主语 The mobile app 是单数第三人称，动词 run 要加 -s 变 runs；不用 are run 或 running（单独 running 不能作谓语）。", template="The mobile app ____ smoothly on most phones.", key_point="三单主谓一致"),
+            q_text("errorCorrection", "改错：下面句子把 be 和实义动词叠错了，请写出改正后的完整英文句子（用一般现在时 works）。The printer is work fine today.", ["The printer works fine today.", "The printer is working fine today."], "work 是实义动词，is work 结构错误：用一般现在时就是 works fine today；若强调今天运转良好这一暂时状态用 is working 也可（两种均合理，题干指定 works 为首选）。", key_point="is work 错句改正", wrong={"The printer is work fine today": "is 后面不能直接接动词原形 work，应改成 works 或 is working。"}),
+            q_text("verbForm", "动词形式填空：用括号内动词的正确形式补全句子。主语是 They。（给出单词 work）", ["work"], "They 是复数主语，一般现在时谓语用动词原形 work，不加 s；are work 错，because work 本身可以独立作谓语。", template="They ____ from different cities.", key_point="复数主语接动词原形"),
+            q_order("按中文意思排列英文短句：这个测试今天下午失败了。（用 failed，主语 The test，今天下午 this afternoon）", "The test failed this afternoon.", "主谓句结构：主语 The test 在前，谓语动词过去式 failed 紧跟其后，时间短语 this afternoon 放句尾。", key_point="主谓短句语序"),
+            q_tf("句子 She is an engineer 和 She is coding 里，第二个 is 后面接 coding 构成的是进行时动作，而第一个 is 是系动词接名词表语；两句的主语都是 She 所以 be 都用 is。", True, "She 是第三人称单数用 is；an engineer 是名词表语（主系表），coding 与 is 构成 is coding（现在进行时谓语）表示正在做的事，判断基本正确。", key_point="be 后接名词与接 doing 的区别"),
+            q_text("sentenceTransform", "句式转换：把主谓宾短句 We need help. 的主语换成 She，其他意思不变，写出完整英文句子（需要 help 时 need 用三单形式）。", ["She needs help."], "主语 She 是第三人称单数，need 要加 -s 变 needs；help 是不可数名词不加 s，句末加句号。", key_point="换主语保持主谓一致"),
+        ],
+        transfer=[
+            q_choice("新情境：句子 Our new intern arrived on Monday. 的核心骨架是什么？", ["主谓结构（Our new intern + arrived，on Monday 是时间状语）", "主谓宾结构（on Monday 是宾语）", "主系表结构（arrived 是系动词）", "无主句"], 0, "arrived（到达）是不及物动词，后面没有直接宾语，on Monday 回答何时到达属于时间状语，所以主干是主谓结构。", key_point="带时间状语的主谓识别"),
+            q_text("fillBlank", '用括号内动词正确形式填空：主语是 The new routers（复数）。 英文句子：The new routers ____ ready for installation.', "are", "routers 是复数名词，且后面 ready 是形容词表语，系动词用 are（are ready）；不用 is 也不用 be 原形。", template="The new routers ____ ready for installation.", key_point="复数主语系动词 are"),
+            q_text("errorCorrection", "改错：写出改正后的完整英文句子。Does the server is online right now?", ["Is the server online right now?"], "online 是形容词作表语，系动词句变一般疑问句要把 be 动词 Is 提前，不能加助动词 Does（Is the server... 而不是 Does the server is...）。", key_point="be 动词句疑问句改写改错"),
+            q_text("translation", "翻译：这台旧电脑运行得很慢。（用一般现在时，主语 This old computer，运行写 works，慢写 slowly）", ["This old computer works slowly."], "This old computer 是第三人称单数主语，work 加 s 成 works；修饰动词 work 要用副词 slowly，不能用形容词 slow。", key_point="主谓结构+副词修饰翻译"),
+        ],
+    ),
+
+    make_section(
+        "G28", "时态", "step-tense", "第四步·时态：同一副骨架跟着时间词换装", order=4,
+        objective="学完能根据时间词（every day / right now / yesterday / tomorrow）把同一个句子骨架在一般现在、现在进行、一般过去和 will 一般将来之间准确转换。",
+        explanation="这一步只练什么？练“同一副句子骨架，换时间词就换动词形式”。骨架和上一节一模一样（谁+动作/状态+对象），只变一个东西：动作发生的时间。四种最常用的对应关系：1）every day / usually / often → 一般现在时：动词原形或三单 -s，如 I check the logs every day.；2）right now / now / Look! → 现在进行时：am/is/are + 动词 -ing，如 I am checking the logs right now.；3）yesterday / last night / two days ago → 一般过去时：动词过去式（规则加 -ed，不规则要单记，如 send→sent、run→ran），如 I checked the logs yesterday.；4）tomorrow / next week / soon → will 一般将来时：will + 动词原形（will check），所有人称都用 will。为什么前一步稳了才走到这里？只有短句骨架已经稳了（知道哪里是主语、谓语放哪儿、主谓怎么一致），你才能只把注意力集中在“时间变了、动词怎么变”这一件事上，而不至于把语序弄乱。这一步先给你完整骨架和时间词做定位，练熟后再撤掉一半提示，让你自己根据新时间词独立变出整句。注意两个陷阱：did/didn't 后面动词必须回原形（did check 不是 did checked），以及 be doing 中的 is/are 不能省（不能写 I checking now）。",
+        why="在故障通报或计划同步里，把“昨天修好了”（fixed）和“明天会修好”（will fix）写混，会直接误导团队和客户的判断。",
+        scenarios=["汇报昨天进展与今天动作：I checked the logs yesterday, and I am checking the backup right now.", "给客户承诺未来时间点动作：We will send you the updated file tomorrow."],
+        rules=[
+            "先看时间词定频道：every day 用一般现在；now/right now 用 am/is/are + doing；yesterday/ago 用过去式；tomorrow/next week 用 will + 动词原形。",
+            "一般过去时否定和疑问借助 did / didn't，后面的实义动词必须还原成原形（didn't check，不写 didn't checked）。",
+            "现在进行时 am/is/are 不能漏掉；一般将来时 will 后面所有人称都接动词原形，不加 s 不加 to。",
+        ],
+        examples=[
+            ("She checks the email every morning.", "她每天早上查看邮件。", "every morning 对应一般现在时，She 三单所以 check 加 s。"),
+            ("They are testing the app right now.", "他们现在正在测试这个应用。", "right now 触发 is/are doing 结构，They 配 are testing。"),
+            ("I sent the contract yesterday afternoon.", "我昨天下午寄出了合同。", "yesterday 用一般过去时，send 的过去式是不规则 sent。"),
+            ("We will review the design next week.", "我们下周会审阅这个设计。", "next week 用 will review，will 后接动词原形 review。"),
+        ],
+        contrasts=[
+            ("I didn't checked the attachment yesterday.", "I didn't check the attachment yesterday.", "didn't 已经承担了过去时间，后面 check 必须用原形，不能再用过去式 checked。"),
+            ("She checking the ticket right now.", "She is checking the ticket right now.", "现在进行时不能只写动词 -ing 而漏掉前面的系动词 is。"),
+        ],
+        mistakes=[
+            ("见到 yesterday 在句首就忘改句中动词", "句首时间词和句中动词形式是一个整体，动词也要跟着变过去式。", "圈出时间词的同时立刻在动词下划线标形式"),
+            ("把 tomorrow 和一般现在时三单混用表示承诺", "tomorrow 用 will do 更直接清楚，写 will 后又加 will checks 就重复变形了。", "记住 will 后只接原形 do"),
+        ],
+        summary="口诀：每天原形三单变，正在 is doing 添；昨天过去式、did 后原，明天 will 加原形不添乱。",
+        review_tip="拿同一句 I send the file 换 four 个时间词（every Friday / right now / yesterday / next Monday）各写一遍并自查。",
+        prerequisite="已完成 G28 第 3 步（step-sentence），能写出正确的主谓宾和主系表短句。",
+        avoid_default="先圈出句中的时间词，再决定动词用原形/三单、is doing、过去式还是 will do。",
+        practice=[
+            q_choice("句子 We review the logs every Friday. 如果换成“此刻正在”的句意，正确改写是哪句？", ["We reviewed the logs every Friday.", "We are reviewing the logs right now.", "We will review the logs right now yesterday.", "We are review the logs right now."], 1, "“此刻正在”对应 right now 和现在进行时 am/is/are + doing，We 配 are reviewing；A 是过去式，C 时间词自相矛盾，D 漏了 -ing。", key_point="一般现在转现在进行时"),
+            q_text("tenseTransform", "时态转换：把句子 I send the weekly report on Friday. 按括号里的新时间词改写成一般过去时句子。时间词：last Friday", ["I sent the weekly report last Friday."], "last Friday 是过去时间，谓语 send 要变成过去式 sent（不规则变化）；不能用 sended，其余成分不变。", key_point="send 过去式时态转换", wrong={"I sended the weekly report last Friday": "send 是不规则动词，过去式为 sent，不是 sended。"}),
+            q_text("fillBlank", '时态填空：根据时间词 tomorrow morning，补全 will 后面的动词形式（给出单词 write）。 英文句子：I will ____ the meeting notes tomorrow morning.', "write", "will 后面接动词原形 write，不能写 will writes 或 will to write；tomorrow morning 对应一般将来时。", template="I will ____ the meeting notes tomorrow morning.", key_point="will 后接动词原形"),
+            q_choice("看时间词选正确谓语：The service ____ properly since 8 a.m. today.（本题选强调当前状态的表达，选项考虑现在状态）", ["is working", "yesterday worked", "will works", "does working"], 0, "service 是单数主语，指系统当前运转正常用 is working（is + working 构成现在进行时表当前状态）；B 的 yesterday worked 语序错，C 的 will works 多加了 s，D 的 does working 结构错误。", key_point="现在进行时谓语构成"),
+            q_text("tenseTransform", "时态转换：把肯定句 They fixed the login bug yesterday. 改为否定句，保持昨天这个时间不变。", ["They didn't fix the login bug yesterday.", "They did not fix the login bug yesterday."], "一般过去时否定用 didn't（= did not），后面的动词 fixed 要还原成原形 fix；不能写 didn't fixed。", key_point="过去时否定 did 后原形", wrong={"They didn't fixed the login bug yesterday": "didn't 后动词要还原为 fix，不能用过去式 fixed。"}, rules=[(r"\bdid(n't| not)\s+\w+ed\b", "did/didn't 后面用动词原形，把过去式去掉 -ed。")]),
+            q_text("fillBlank", '一般过去时填空：时间词 two days ago（两天前），把动词原形 open 变成正确形式填入。 英文句子：They ____ a new ticket two days ago.', "opened", "two days ago 指向过去，open 是规则动词直接加 -ed 变 opened；主语 they 复数不影响过去式形式。", template="They ____ a new ticket two days ago.", key_point="规则动词过去式加 ed"),
+            q_order("按中文意思排列英文句子：明天上午我们会检查备份服务器。（用 will check 和 tomorrow morning）", "We will check the backup server tomorrow morning.", "主语 We + will check（will 后原形 check）+ 宾语 the backup server + 时间 tomorrow morning。", extra=["Tomorrow morning we will check the backup server"], key_point="will 将来时句子排序"),
+            q_multi("（多选）下面哪些句子的时态和时间词搭配一致？", ["She calls her mom every Sunday.", "He is writing an email at this moment.", "We will visited the client yesterday.", "I was in a meeting two hours ago."], [0, 1, 3], "A 的 every Sunday 配三单 calls 正确，B 的 at this moment 配 is writing 正确，D 的 two hours ago 配过去式 was 正确；C 的 yesterday 不能配 will visited，应改 will visit 或 visited。", key_point="时间词与时态匹配辨析"),
+        ],
+        transfer=[
+            q_choice("把句子 Mia uploads the file every morning. 改成“昨天下午上传了文件”（at four yesterday afternoon），哪句正确？", ["Mia uploaded the file at four yesterday afternoon.", "Mia is uploading the file at four yesterday afternoon.", "Mia will upload the file at four yesterday afternoon.", "Mia uploads the file yesterday afternoon."], 0, "at four yesterday afternoon 是明确的过去时间点，upload 加 -ed 变 uploaded；B 用进行时和昨天冲突，C 用 will 和昨天冲突，D 动词没变成过去式。", key_point="过去时间点触发过去时"),
+            q_text("tenseTransform", "时态转换：把句子 The team works on the feature every week. 改写成“这个星期正在做”（this week 表本周持续进行），写出完整英文句子（用 are working）。", ["The team is working on the feature this week.", "The team are working on the feature this week."], "team 强调整体团队时常作单数用 is working（英式也可见 are working 强调整体成员，两种均接受），this week 此处表示本周正在进行阶段，谓语用 be working。", key_point="一般现在转现阶段进行时"),
+            q_text("fillBlank", '填空：请根据 tomorrow afternoon 填写将来时助动词（只填一个词）。句意：我明天下午会给你回电话。 英文句子：I ____ call you back tomorrow afternoon.', "will", "tomorrow afternoon 是将来时间，用 will call 表示将会做某事；will 后已经给出 call 原形，横线上只填 will。", template="I ____ call you back tomorrow afternoon.", key_point="将来时 will 填空"),
+            q_text("errorCorrection", "改错：写出改正后的完整英文句子。Did you checked the notification yesterday evening?", ["Did you check the notification yesterday evening?"], "句首已有过去时助动词 Did，动词必须还原成原形 check；checked 改成 check 后句末问号保留。", key_point="Did 后动词原形改错", wrong={"Did you checked the notification yesterday evening": "Did 后不能用过去式 checked，要改成 check。"}, rules=[(r"^\s*did\b.*\b\w+ed\b", "句首 Did 已经表示过去，后面的实义动词用原形。")]),
+        ],
+    ),
+]

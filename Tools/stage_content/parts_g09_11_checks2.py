@@ -1,0 +1,211 @@
+"""Check items for G11 (名词、代词与冠词)."""
+from .schema import (
+    q_choice, q_multi, q_text, q_order,
+)
+
+G11_CHECK = [
+    # 1. 单复数 (plural): 3 items
+    q_choice(
+        "选出 class（班级）和 family（家庭/家人）的复数形式，完全正确的一项：",
+        ["classs; familys", "classes; families", "classes; familys", "classies; families"],
+        1,
+        "class 以 s 结尾，复数要加 -es 变成 classes；family 是“辅音字母 l + y”结尾，复数要把 y 改成 i 再加 -es，变成 families。其余选项要么少加 es，要么只加了 s 没改 y。",
+        sec="plural",
+        key_point="s 结尾加 es 与辅音 y 变 ies",
+        difficulty=2,
+    ),
+    q_text(
+        "fillBlank",
+        "填空（用 is 或 are 填空）：This data ____ from last year.（这组数据来自去年；data 按不可数名词整体处理，last year 去年）",
+        "is",
+        "data 在本阶段按不可数名词整体看待，谓语动词用单数 is，不能因为它表示“多条数据”就用 are：This data is from last year.。",
+        template="This data ____ from last year.",
+        sec="plural",
+        key_point="data 不可数配单数 is",
+        difficulty=2,
+    ),
+    q_text(
+        "errorCorrection",
+        "改错：Two womans and three mans are waiting outside.（两位女士和三位男士正在外面等，outside 在外面）写出改正后的完整句子。",
+        ["Two women and three men are waiting outside."],
+        "woman（女人）和 man（男人）都是不规则复数名词，不能在后面直接加 s：woman 变 women，man 变 men。正确句子是 Two women and three men are waiting outside.。",
+        sec="plural",
+        key=True,
+        key_point="woman/women 与 man/men 不规则复数",
+        wrong={
+            "Two womens and three mens are waiting outside.": "women 和 men 本身就已经是复数了，后面绝不能再加 s。",
+        },
+        difficulty=2,
+    ),
+
+    # 2. 可数性 (countability): 2 items
+    q_choice(
+        "选出正确的词填入空格：We bought some new ____ for our home.（我们给家里买了些新家具，bought 是 buy“买”的过去式）",
+        ["furnitures", "furniture", "a furniture", "two furniture"],
+        1,
+        "furniture（家具）是不可数名词，前面有 some 时直接写 some new furniture，不能加 s 变成 furnitures，也不能直接跟 a 或 two 搭配（若说一件家具要用 a piece of furniture）。",
+        sec="countability",
+        key_point="furniture 不可数无复数",
+        difficulty=1,
+    ),
+    q_text(
+        "translation",
+        "翻译：这条信息很重要。（本题指定用 This piece of information 作主语表示“这条信息”；important 表示“重要的”，谓语用 is，写出完整英文句子）",
+        ["This piece of information is important."],
+        "“一条信息”用 a piece of information，这里指定用 This piece of information（这一条信息）作主语，piece 是单数所以谓语用 is：This piece of information is important.。",
+        sec="countability",
+        key_point="piece of information 主谓一致",
+        difficulty=2,
+    ),
+
+    # 3. 所有格 (possessive): 2 items
+    q_text(
+        "fillBlank",
+        "填空（用复数名词所有格填空，teacher 要用复数）：The ____ office is next to the library.（老师们的办公室在图书馆隔壁；next to 紧挨着，library 图书馆）",
+        "teachers'",
+        "多位老师用复数 teachers，以 s 结尾的复数名词构成所有格时只在 s 后面加撇号（不再加 s），写成 teachers'。The teachers' office 就是“老师们的办公室”。",
+        template="The ____ office is next to the library.",
+        sec="possessive",
+        key=True,
+        key_point="复数名词所有格 s' 撇号位置",
+        difficulty=3,
+    ),
+    q_text(
+        "errorCorrection",
+        "改错：This is the car of my sister.（想表达“这是我姐姐/妹妹的车”，本题要求用 my sister's 的 's 所有格结构改写）写出改写后的完整句子。",
+        ["This is my sister's car."],
+        "人（my sister）作定语修饰 car 时，最自然的结构是 's 所有格 my sister's car，把 of my sister 换成 my sister's 放到名词 car 前面：This is my sister's car.。",
+        sec="possessive",
+        key_point="'s 所有格语序改写",
+        difficulty=2,
+    ),
+
+    # 4. 主宾格 (case): 3 items
+    q_text(
+        "fillBlank",
+        "填空（用 we 的正确形式填空）：Our teacher helps ____ every day.（我们的老师每天帮助我们；空格在动词 helps 后面作宾语，用宾格，every day 每天）",
+        "us",
+        "空格在动词 helps（帮助）后面作宾语，要用 we 的宾格形式 us：Our teacher helps us every day.。主格 we 只能作主语放在动词前。",
+        template="Our teacher helps ____ every day.",
+        sec="case",
+        key_point="动词后宾语用宾格 us",
+        difficulty=1,
+    ),
+    q_text(
+        "sentenceTransform",
+        "句型转换：把句子 This gift is for my parents.（这份礼物是给我父母的，gift 礼物）中的 my parents 换成代词“他们”（用 they 的正确格形式放在介词 for 后面），其余不变，写出完整英文句子。",
+        ["This gift is for them."],
+        "代词放在介词 for（给）后面作介词宾语要用宾格，they 的宾格是 them：This gift is for them.。不能写成主格 they。",
+        sec="case",
+        key=True,
+        key_point="介词后用宾格 them",
+        wrong={
+            "This gift is for they.": "介词 for 后面要用宾格 them，不能用主格 they。",
+        },
+        difficulty=2,
+    ),
+    q_order(
+        "按中文意思排列英文词块：我们的英语老师对我们很好。（用 be kind to 表示“对……好”，kind 友好的；注意介词 to 后面的“我们”要用宾格 us）",
+        "Our English teacher is kind to us.",
+        "主语 Our English teacher（我们的英语老师），be kind to 中 be 用 is，介词 to 后面接宾格 us（我们）：Our English teacher is kind to us.。",
+        sec="case",
+        key_point="be kind to us 介词后宾格排序",
+        difficulty=2,
+    ),
+
+    # 5. 物主与反身代词 (possessive-reflexive-pronouns): 3 items
+    q_choice(
+        "选出空格处正确的词：I forgot my umbrella, so she lent me ____.（我忘带伞了，所以她把她的伞借给了我；lend 借出，lent 是其过去式）",
+        ["her", "hers", "she", "herself"],
+        1,
+        "句意是她借给我“她的伞”，空格在句末、后面没有名词，要用名词性物主代词 hers（= her umbrella）。her 若表示“她的”后面必须接名词（lent me her umbrella 也可以），单独放句末不行。",
+        sec="possessive-reflexive-pronouns",
+        key_point="hers 独立表“她的东西”",
+        difficulty=2,
+    ),
+    q_text(
+        "errorCorrection",
+        "改错：We should believe in ourself.（我们应该相信我们自己，should 应该，believe in 相信）写出改正后的完整句子。",
+        ["We should believe in ourselves."],
+        "句意是相信“我们自己”（复数我们），反身代词要用复数形式 ourselves，词尾是 -selves 而不是单数的 -self（也没有 ourself 这个词形）：We should believe in ourselves.。",
+        sec="possessive-reflexive-pronouns",
+        key_point="反身代词复数 ourselves",
+        difficulty=2,
+    ),
+    q_multi(
+        "下面哪些句子里的物主代词或反身代词用得正确？（多选。注：coat 外套，hurt 弄伤（过去式同形），game 比赛，dress oneself 自己穿衣服）",
+        [
+            "This red coat is hers.",
+            "They hurt theirselves in the game.",
+            "She can dress herself.",
+            "Is this hers coat?",
+        ],
+        [0, 2],
+        "A 中 hers 是名词性物主代词独立放在句末（= her coat），正确；C 中 herself 是主语 She 对应的反身代词（给自己穿衣服），正确。B 错在没有 theirselves 这个词，they 的反身代词是 themselves；D 错在名词性物主代词 hers 后面直接接了名词 coat（应改成 her coat 或 Is this coat hers?）。",
+        sec="possessive-reflexive-pronouns",
+        key_point="名物代不接名词与反身拼写多选",
+        difficulty=2,
+    ),
+
+    # 6. 冠词 (articles): 3 items
+    q_choice(
+        "选出空格处最合适的词：I found ____ error in the report.（我在报告里发现了一个错误——第一次提到、泛指某一个错误，error 以元音音开头）",
+        ["a", "an", "the", "零冠词"],
+        1,
+        "error（错误）读音以元音音素 /e/ 开头，第一次提到、泛指“一个错误”用不定冠词 an：an error。用 the 会变成特指双方早就知道的那个特定错误，与“发现了一个（之前没提到的）错误”语境不符；error 是可数单数也不能用零冠词。",
+        sec="articles",
+        key_point="an error 泛指首次提及",
+        difficulty=1,
+    ),
+    q_text(
+        "fillBlank",
+        "填空（只填 a、an 或 the）：I bought a new bag yesterday. ____ bag is red.（我昨天买了一个新包。那个包是红色的）",
+        "The",
+        "第一句已经用 a new bag 提过这个包，第二句再说 bag 就是特指“刚买的那个包”，要用定冠词 the。因为空格在句首，首字母大写写成 The（系统不区分大小写）。",
+        template="____ bag is red.",
+        sec="articles",
+        key_point="第二次提到特指用 the",
+        difficulty=2,
+    ),
+    q_text(
+        "translation",
+        "翻译：猫喜欢牛奶。（用复数名词 cats 泛指“猫这一类动物”，milk 是不可数名词表示泛指，两者前面都不加冠词；like 表示“喜欢”，主语复数用动词原形，写出完整英文句子）",
+        ["Cats like milk."],
+        "cats 是复数名词泛指猫这一类动物，milk 是不可数名词泛指牛奶，两者都用零冠词（前面什么都不加）；主语 cats 是复数，动词 like 用原形：Cats like milk.。不能画蛇添足写成 The cats like the milk。",
+        sec="articles",
+        key=True,
+        key_point="复数与不可数泛指零冠词翻译",
+        difficulty=3,
+    ),
+
+    # 7. 数量词 (quantifiers): 3 items
+    q_choice(
+        "选出最符合句意的词：The train leaves in five minutes, so we have ____ time!（火车五分钟后就开，leaves 是 leave“离开”的三单；言下之意时间所剩无几、非常紧迫！）",
+        ["a little", "little", "a few", "many"],
+        1,
+        "time（时间）是不可数名词，排除只能接可数复数的 a few / many。句意强调火车马上开、时间几乎不够了（否定语气），用不带 a 的 little（几乎没有时间）；若用 a little 则是“还有一点时间”，语气宽松，与感叹紧迫的语境不符。",
+        sec="quantifiers",
+        key_point="little 表几乎没有时间",
+        difficulty=2,
+    ),
+    q_text(
+        "fillBlank",
+        "填空（填 some 或 any）：There isn't ____ milk in the fridge.（冰箱里一点牛奶也没有了，isn't 提示这是一句否定句；milk 牛奶不可数，fridge 冰箱）",
+        "any",
+        "isn't（is not）说明是否定句，普通否定句里表示“一些/一点”用 any：There isn't any milk in the fridge.。按本关规则否定句不用 some。",
+        template="There isn't ____ milk in the fridge.",
+        sec="quantifiers",
+        key_point="否定句 some 换 any",
+        difficulty=2,
+    ),
+    q_text(
+        "errorCorrection",
+        "改错：I don't have some questions about this lesson.（想表达“关于这节课我没有任何问题”，lesson 课；请保持“没有”的否定意思不变，写出改正后的完整句子）",
+        ["I don't have any questions about this lesson."],
+        "句中已经有否定助动词 don't，表示“没有任何问题”不能在否定句里继续用 some，要把 some 改成 any：I don't have any questions about this lesson.。注意保持否定句不要变成肯定句。",
+        sec="quantifiers",
+        key=True,
+        key_point="don't... any 否定搭配改错",
+        difficulty=2,
+    ),
+]

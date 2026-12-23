@@ -42,6 +42,13 @@ EnglishOS 2.0 新增统一学习笔记能力，设计文档位于 `Docs/v2.0.0/O
 - 本机正式版由 2.0.0（2）升至 2.0.0（3）并替换启动：`App/Info.plist` 的 `CFBundleShortVersionString=2.0.0`、`CFBundleVersion=3`；`PackManager.clientVersion` 保持 `2.0.0` 兼容课包/备份比较；schema 保持 5。arm64 Release 默认 ad-hoc + hardened runtime 构建成功，`codesign --verify --deep --strict` 通过，entitlements 含沙盒、联网、用户选择文件读写与麦克风，无 `get-task-allow`。`build/EnglishOS-2.0.0.zip` 与 `~/Downloads/EnglishOS-2.0.0.zip` 均 47,583,106 字节，SHA-256 `0547229949ae3d79c2963c6ea837f794439c43e1bb24e77823af5e3d4171c6de`，`unzip -tq` 无错误；均为忽略文件。
 - 替换前备份旧应用、整份学习档案与旧安装包至 `~/Library/Application Support/EnglishOS-2.0.0-b2-rollback.L5UJsi/`（含 `before.sqlite` 快照）。启动正式版后真实库 `integrity_check=ok`，schema 迁移记录保持 5 条；`learning_record=3`、`user_word=74` 与备份逐行 diff 一致，`vocabulary_plan_item=60`、`note=0`、`favorite=0`、`review_task=0`、`eos2_resume=0` 保持；内置 `EOS2-PREVIEW` 由 0.1.0 第 1 代升为 0.2.0 第 2 代 active，`eos2_plan` 旧 `eos2.2026-12-23.r1` 归档并生成 `r2`（rules 升为 `eos2.plan/2`），属正常升级；新首页显示“记笔记”入口，设置页可达。该验证只读真实库，未在其中写笔记或执行破坏性操作。
 
+## v2.1.0 阶段学习笔记接入（schema 6 / stageSection）
+
+- `NoteKind` 由 5 类扩为 6 类：新增 `stageSection = "v2_stage_section"`，显示名「阶段学习」，`ref_id` 为阶段小节 `section.id`。复用既有 `note` 表，`UserDatabase.currentSchemaVersion` 升至 6 仅因阶段学习 5 张 `stage_*` 表迁移，笔记本身不新增表/列或迁移，备份恢复仍走 `BackupService` 的 `note` 表。
+- 核心规范化规则不变：`(ref_kind, ref_id)` 逻辑唯一、换行规范化与 trim、2,000 字符上限、空白等同删除、保留 `created_at` 并清理重复行、未知旧 `ref_kind` 只读显示「其他」；笔记仍只写 `note` 表，不联网、不调 AI、不写 `learning_record` / `knowledge_mastery` / `eos2_*` / `review_task`。
+- App 层：`V2NoteFilter.stage` 支持按「阶段学习」筛选；`StageSectionView`（小节讲义页）与 `StageGateDetailView`（关卡详情页）提供记笔记入口；学习中心 `V2CenterView` 支持搜索/筛选并提供「回到原小节」按钮（`v2.notes.backToStageSection`，调用 `store.openStageSection(sectionID:)`）跳回对应小节讲义页。删除仍使用应用内确认卡片而非系统 `confirmationDialog`。
+- 验证与发布（2026-12-24）：`NoteTests` 与全量 `swift test` 171 项 0 失败 0 跳过通过；随本机正式版 `2.1.0 (4)` 发布，真实库 v5→v6 升级后只读核对 `note=0`，未在真实库写入笔记。
+
 ## 来源
 
-EnglishOS 统一学习笔记设计与实现（2026-12-23）。
+EnglishOS 统一学习笔记设计与实现（2026-12-23）；v2.1.0 阶段学习笔记接入与 2.1.0 (4) 发布核对（2026-12-24）。

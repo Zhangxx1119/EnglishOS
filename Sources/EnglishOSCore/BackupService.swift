@@ -61,7 +61,8 @@ public enum BackupService {
         "user_word", "word_study_attempt",
         "vocabulary_source", "vocabulary_plan_item", "vocabulary_attempt", "vocabulary_diagnosis",
         "week1_progress", "week1_transfer_session", "week1_transfer_attempt",
-        "eos2_plan", "eos2_step", "eos2_attempt_link", "eos2_exposure", "eos2_resume"
+        "eos2_plan", "eos2_step", "eos2_attempt_link", "eos2_exposure", "eos2_resume",
+        "stage_profile", "stage_gate_state", "stage_section_progress", "stage_attempt", "stage_check_session"
     ]
 
     // MARK: - Export

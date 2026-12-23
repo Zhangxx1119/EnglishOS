@@ -1,0 +1,686 @@
+"""G21 情态动词（第 5–8 节 must、should、would、shall）与本关检查题。"""
+from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
+
+G21_SECTIONS_B = [
+    make_section(
+        "G21", "must", "must", "must：主观必须、强烈推测与 mustn't 禁止",
+        order=5,
+        objective="学完能用 must 表达主观必须和 must be 强烈推测，并严格区分 mustn't（禁止）与 don't have to / needn't（不必）。",
+        explanation=(
+            "老口诀牢记：“情态动词后一律接动词原形（无人称三单 -s、不加 to、否定直接加 not、疑问直接提前）”。must 后也永远接原形：must do、must be（不能写 must to do 或 must goes）。"
+            "must 有两个正面用法：一是“主观必须”（说话人自己觉得非做不可，比如 I must lose weight. 我必须减肥了——自己下的决心；对比 have to 常指外界客观不得不）；"
+            "二是“强烈推测”（十拿九稳的判断），常用 must be：The light is on. He must be at home.（灯亮着，他一定在家）。"
+            "现在划重点，这一节最容易考混的一组词：mustn't（= must not）意思是“禁止、绝对不许”（You mustn't smoke here. 这里禁止吸烟），而不是“不必”！"
+            "“不必”要说 don't have to（doesn't have to 用于三单）或 needn't（needn't do 后也是原形）。"
+            "所以 You mustn't do it. 是“你绝对不准做”；You don't have to do it. / You needn't do it. 是“你不必做（做不做随你）”。意思天差地别，千万别互换！"
+            "疑问句 Must I...?（我必须……吗？）肯定回答 Yes, you must.；否定回答“不必”用 No, you needn't. 或 No, you don't have to.，不要回 No, you mustn't.（那是不许做）。另外 must 没有过去式 *musted*，表过去必须常用 had to。"
+        ),
+        why="把 mustn't（禁止）和 don't have to（不必）搞反，轻则闹误会，重则让别人误以为可以违反安全规定！",
+        scenarios=[
+            "给自己下死命令或表达强烈决心（我今天必须交作业）。",
+            "根据明显证据做有把握的推测（地上湿的，一定下雨了 → must be）。",
+            "张贴安全警示或规定禁止事项（禁止拍照、禁止吸烟 → mustn't）。",
+            "安慰别人某件事不必要做（你不必明天来 → don't have to / needn't）。",
+        ],
+        rules=[
+            "must 后接动词原形（不加 to、不加 -s）；否定加 not 为 mustn't（= must not）。",
+            "mustn't 是“禁止、不许”；“不必”用 don't have to（三单 doesn't have to）或 needn't（后接原形）。",
+            "must be 表强烈肯定推测“一定是”（be 用原形）；否定推测“不可能”用 can't be（不是 mustn't be）。",
+            "Must I...? 的否定回答用 No, you needn't. / No, you don't have to.（不必），而非 mustn't。",
+        ],
+        examples=[
+            ("I must finish this report tonight.", "我今晚必须写完这份报告（主观必须）。", "must + finish 原形，表达强烈主观决心。"),
+            ("You must be tired after the long trip.", "长途旅行后你一定累了。", "must be 表强烈推测，be 用原形后接形容词 tired。"),
+            ("Visitors mustn't touch the exhibits.", "参观者禁止触摸展品。", "mustn't = 禁止，touch 用原形。"),
+            ("You don't have to come early. You needn't hurry.", "你不必早来，不用赶。", "don't have to 与 needn't 都表“不必”，后接 come / hurry 原形。"),
+        ],
+        contrasts=[
+            ("We must to leave before six.", "We must leave before six.", "must 后不加 to，直接接动词原形 leave。"),
+            ("You mustn't bring food into the library.", "You don't have to bring food into the library.", "mustn't 是不准带（禁止）；如果想表达“不必带食物”，要用 don't have to。"),
+            ("He musts go now.", "He must go now.", "情态动词 must 没有三单 -s 变化，永远写 must。"),
+        ],
+        mistakes=[
+            ("must to do", "误以为 must 像 have to 一样带 to（have to 带 to，must 不带）", "记公式：must + do 裸原形，have to + do 带 to"),
+            ("把 mustn't 翻译成“不必”", "把 not 的“否定”一律理解成“不需要”", "见 mustn't 就想红色禁止标志：不许！"),
+            ("推测“一定不/不可能”误用 mustn't be", "把禁止标志搬到了推测句", "肯定强推测用 must be；否定推测用 can't be"),
+        ],
+        summary="must 表主观必须（must do）和强烈推测（must be）；mustn't = 禁止（不许做）≠ 不必（don't have to / needn't），三兄弟后面都接动词原形。",
+        review_tip="画两个交通标志：红色圆叉“禁止”写 mustn't，灰色圆牌“不必”写 don't have to / needn't，每天看一遍。",
+        prerequisite="前置知识：本关情态动词总口诀、动词原形与 do 否定（don't）基础。",
+        avoid_default="先问自己说的是“禁止”（mustn't）还是“不必”（don't have to / needn't）。",
+        practice=[
+            q_choice(
+                "我看到地上全是积水，断定“昨晚一定下过雨”不太对——换成：“灯亮着，他一定在家”。He must ___ at home.",
+                ["to be", "is", "be", "been"],
+                2,
+                "must 表强烈推测时用 must be + 形容词/名词/介词短语，must 后接 be 动词原形 be。不能写 must is 或 must to be。",
+                key_point="must be 强烈推测",
+            ),
+            q_choice(
+                "安全警示牌上写“此处严禁烟火 / 禁止吸烟”，正确的英文是？",
+                ["You don't have to smoke here.", "You needn't smoke here.", "You mustn't smoke here.", "You may not to smoke here."],
+                2,
+                "mustn't（must not）表示严格的禁止。A 和 B 都是“不必吸烟”（言外之意想吸也可以），意思完全错误。",
+                key_point="mustn't 表禁止",
+            ),
+            q_choice(
+                "“明天是周日，所以你不必早起”（表达“不必”而不是“禁止”），正确的句子是？",
+                ["You mustn't get up early tomorrow.", "You don't have to get up early tomorrow.", "You must to get up early tomorrow.", "You mustn't to get up early tomorrow."],
+                1,
+                "表达“不必”用 don't have to（或 needn't）。A 的 mustn't 是“不准早起”，把好事说成了禁令；C、D 在 must 或 mustn't 后多加了 to。",
+                key_point="mustn't vs don't have to 对比",
+            ),
+            q_choice(
+                "别人问你 Must I hand in the form today?（我今天必须交这张表吗？），你想回答“不，不必今天交”，正确的是？",
+                ["No, you mustn't.", "No, you needn't.", "Yes, you don't have to.", "No, you can't to."],
+                1,
+                "回答 Must I...? 表“不必”用 No, you needn't.（或 No, you don't have to.）。A 的 No, you mustn't. 意思是“不，你不准交”，答非所问。",
+                key_point="Must I...? 的否定回答",
+            ),
+            q_multi(
+                "（多选）下面哪两个表达都可以表示“不必”？",
+                ["don't have to", "mustn't", "needn't", "can't to"],
+                [0, 2],
+                "don't have to（三单 doesn't have to）和情态动词 needn't（后接原形）都能表示“不必”。mustn't 是禁止，can't to 本身结构错误。",
+                key_point="“不必”的两种表达",
+            ),
+            q_text(
+                "fillBlank",
+                "填空（用 do 的正确形式）：我必须在下午三点前交作业。I must ____ my homework before 3 p.m.",
+                "do",
+                "must 后接动词原形 do（do my homework 做作业）。不能写 does、to do 或 did。",
+                template="I must ____ my homework before 3 p.m.",
+            ),
+            q_text(
+                "sentenceTransform",
+                "把句子改成否定句（表示“禁止”不许停车，写出完整句子）：You must park here.",
+                "You must not park here.",
+                "must 的否定直接在 must 后加 not（must not / mustn't），park 保持原形。注意句意随之变为“禁止停车”。",
+            ),
+            q_text(
+                "errorCorrection",
+                "改错（写出改正后的完整句子）：He must to wear a helmet on the construction site.",
+                "He must wear a helmet on the construction site.",
+                "must 是情态动词，后面不加 to，直接跟动词原形 wear（戴）。别和 have to wear 混淆。",
+                key=True,
+                key_point="must to do 改错",
+            ),
+        ],
+        transfer=[
+            q_text(
+                "errorCorrection",
+                "改错（句意是“你不必帮我洗这些碗”，原句把“不必”误写成了“禁止”，写出正确的英文句子）：You mustn't wash the dishes for me.（不必）",
+                ["You don't have to wash the dishes for me.", "You needn't wash the dishes for me."],
+                "表达“不必”要用 don't have to 或 needn't，后接 wash 原形。原句 mustn't 是禁止别人帮忙洗碗，意思反了。",
+                key=True,
+                key_point="把误用的 mustn't 改成不必",
+            ),
+            q_text(
+                "translation",
+                "用 must be 把这句话翻译成英文：灯亮着，他一定在办公室。（提示：light, be on, office）",
+                ["The light is on. He must be in the office.", "The lights are on. He must be in the office."],
+                "“他一定在办公室”是强烈推测，用 He must be in the office.（must 后接 be 原形，不能写 must is）。前一句 The light is on. 给证据。",
+                key=True,
+                key_point="must be 推测句翻译",
+            ),
+            q_text(
+                "fillBlank",
+                "填空（用 start 的正确形式）：发动机没启动，你必须现在重新试一下。You must ____ the engine again right now.",
+                "start",
+                "情态动词 must 后接动词原形 start（启动），不加 -s 也不加 to。",
+                template="You must ____ the engine again right now.",
+            ),
+            q_free(
+                "写三句对比英文：一句用 must 说你这周必须完成的一项任务；一句用 mustn't 写一条宿舍或办公室禁止事项；一句用 don't have to 或 needn't 说一件你朋友不必做的事。",
+                "I must prepare my slides this week. You mustn't eat in the lab. You don't have to bring your laptop tomorrow.",
+                [
+                    "三句都正确使用 must / mustn't / don't have to（或 needn't）+ 动词原形",
+                    "mustn't 句表达禁止而非“不必”",
+                    "don't have to / needn't 句表达“不必”而非“禁止”",
+                ],
+                "对照自评：逐句核对是不是把“禁止”和“不必”弄混了。",
+            ),
+        ],
+    ),
+    make_section(
+        "G21", "should", "should", "should：建议、应该与按道理（附 ought to）",
+        order=6,
+        objective="学完能用 should / shouldn't 提出建议与表达按道理的预期，并简单识别 ought to 的同义关系。",
+        explanation=(
+            "总口诀别丢：“情态动词后一律接动词原形（无人称三单 -s、不加 to、否定直接加 not、疑问直接提前）”。所以 should 后是 should go、should check，不是 should to go（但 ought to 带 to，下面讲）。"
+            "should 最常用的是“建议/应该”（提建议、讲道理）：You should see a doctor.（你应该去看医生），否定 shouldn't = should not：You shouldn't stay up so late.（你不该熬夜到这么晚）。给别人提建议时，句首加 You should... 非常实用。"
+            "第二个意思是“按道理、照预计应该会……”（合理的预期，不是铁律）：The package should arrive today.（包裹按理今天该到了）。"
+            "疑问句把 should 提前：Should I call him?（我该给他打电话吗？），常用来征求建议，回答用 Yes, you should. 或 No, you shouldn't.（或用 I think you should...）。"
+            "顺带认识一位同义兄弟 ought to（应该）：意思和 should 几乎一样，但 ought to 后面带 to——You ought to check the result. = You should check the result.（注意 to 属于 ought to，后面的 check 还是动词原形）。否定是 ought not to（口语少用，直接用 shouldn't 最方便）。"
+        ),
+        why="无论是关心朋友身体、给同事提改进建议，还是估算快递和班车什么时候该到，should 都是英语里出现频率最高的词之一。",
+        scenarios=[
+            "朋友生病或疲惫时给出关心建议（You should rest.）。",
+            "委婉指出某种行为不太妥当（You shouldn't do that.）。",
+            "表达按常理估计的结果（公交按道理快来了）。",
+            "用 Should I...? 向别人讨主意（我该不该发这条消息？）。",
+        ],
+        rules=[
+            "should / shouldn't 后接动词原形：不加 to、不加 -s（should go，不是 should to go）。",
+            "should 表建议与“应该”，shouldn't = should not 表“不应该”。",
+            "should 表按道理预期时常与 arrive、be、work 等搭配（It should work. 按理能用）。",
+            "ought to = should（应该），但 ought to 带 to：ought to do；疑问句提 ought 或直接用 Should 更简单。",
+        ],
+        examples=[
+            ("You should drink more warm water.", "你应该多喝点温水。", "建议：should + drink 原形。"),
+            ("We shouldn't be late for class.", "我们上课不该迟到。", "否定 shouldn't + be 原形。"),
+            ("The train should arrive on time.", "火车按理应该准点到。", "合理预期：should arrive，arrive 用原形。"),
+            ("You ought to apologize to her. = You should apologize to her.", "你应该向她道歉。", "ought to 带 to，后面的 apologize 仍是原形。"),
+        ],
+        contrasts=[
+            ("You should to apologize.", "You should apologize.", "should 后不加 to；带 to 的是 ought to。"),
+            ("He shouldn't goes alone.", "He shouldn't go alone.", "shouldn't 后接动词原形 go，不用 goes。"),
+            ("Does she should see a doctor?", "Should she see a doctor?", "should 的疑问直接把 should 提前，不用 do/does 开头。"),
+        ],
+        mistakes=[
+            ("should to do", "把 ought to 的 to 搬到了 should 上", "should 光秃秃接动词；ought to 才带小尾巴 to"),
+            ("should goes / shouldn't goes", "三单主语又让动词背了三单 -s", "情态动词后的动词永远不长尾巴"),
+            ("把 Should I...? 当成命令别人", "混淆了主语 I（问我自己该怎么办）和 you", "Should I...? 是“我该……吗？”，主语是我"),
+        ],
+        summary="should 表建议（应该）和按道理预期，否定 shouldn't；疑问把 should 提前问主意；ought to 同义但多一个 to，两者后面都跟动词原形。",
+        review_tip="用 should 写三条健康建议，再用 ought to 把其中两句改写一遍，对比有没有多写 to。",
+        prerequisite="前置知识：本关总口诀与动词原形。",
+        avoid_default="检查 should 后有没有多写 to，以及动词有没有加 -s。",
+        practice=[
+            q_choice(
+                "同事咳嗽得厉害，你想建议他去看医生。You ___ see a doctor.",
+                ["should to", "should", "shoulds", "ought"],
+                1,
+                "should 后直接接动词原形 see（空格后已有 see），填 should 即可。ought 后还需要 to（ought to see），单独 ought 不完整。",
+                key_point="should + 动词原形",
+            ),
+            q_choice(
+                "用 ought to 表达“你应该检查一遍结果”，正确的是？",
+                ["You ought to check the result.", "You ought check the result.", "You ought to checks the result.", "You oughting to check the result."],
+                0,
+                "ought to 固定带 to，后面接动词原形 check，所以是 ought to check。B 漏了 to，C 给 check 加了 -s，D 结构错误。",
+                key_point="ought to + 动词原形",
+            ),
+            q_choice(
+                "“火车按道理十分钟后到”（表达合理预期而不是命令），正确的英文是？",
+                ["The train must to arrive in ten minutes.", "The train should arrive in ten minutes.", "The train shoulds arrive in ten minutes.", "The train should arriving in ten minutes."],
+                1,
+                "should 表按道理的预期：The train should arrive...，should 后接 arrive 原形。A、C、D 的形式均错误。",
+                key_point="should 表按道理预期",
+            ),
+            q_choice(
+                "你想问朋友：“我该给他回电话吗？”，用 Should 开头怎么问？",
+                ["Do I should call him back?", "Should I call him back?", "Should I to call him back?", "Should I called him back?"],
+                1,
+                "Should I + 动词原形（call）构成征求建议的疑问句。A 多用 Do，C 多 to，D 误用过去式 called。",
+                key_point="Should I...? 征求建议",
+            ),
+            q_text(
+                "fillBlank",
+                "填空（用 wear 的正确形式）：今天外面很冷，你应该穿件外套。You should ____ a coat today.",
+                "wear",
+                "should 后接动词原形 wear（穿）。不能写 wears 或 to wear。",
+                template="You should ____ a coat today.",
+            ),
+            q_text(
+                "sentenceTransform",
+                "把句子改成否定句（写出完整句子，用 should not 或缩写均可）：You should eat so much sugar.",
+                "You should not eat so much sugar.",
+                "should 后加 not（should not / shouldn't），eat 保持原形。句意变为“你不该吃这么多糖”。",
+            ),
+            q_text(
+                "errorCorrection",
+                "改错（写出改正后的完整句子）：She shoulds practise more before the test.",
+                "She should practise more before the test.",
+                "情态动词 should 没有三单形式 shoulds，主语是 She 也只写 should，后面 practise 用原形。",
+            ),
+            q_text(
+                "sentenceTransform",
+                "用 ought to 改写句子（保持原意，写出完整句子）：You should back up your files regularly.",
+                "You ought to back up your files regularly.",
+                "ought to = should，在 ought 和 to 后面接动词原形 back up，语序其余部分不变。",
+                key=True,
+                key_point="should 与 ought to 互换",
+            ),
+        ],
+        transfer=[
+            q_text(
+                "translation",
+                "用 should 把这句建议翻译成英文：你不应该在床上玩手机。（提示：play on your phone / use your phone）",
+                ["You shouldn't use your phone in bed", "You should not use your phone in bed", "You shouldn't play on your phone in bed"],
+                "“不应该”用 shouldn't（should not），后接动词原形 use 或 play，in bed（在床上）放句尾。",
+                key=True,
+                key_point="shouldn't 建议翻译",
+            ),
+            q_text(
+                "errorCorrection",
+                "改错（写出改正后的完整句子）：You should to take an umbrella with you.",
+                "You should take an umbrella with you.",
+                "should 后不能加 to，删掉 to，动词 take 保持原形。若用 ought 才写 ought to take。",
+            ),
+            q_text(
+                "fillBlank",
+                "填空（用 start 的正确形式）：好戏马上就该开始了。The show should ____ soon.",
+                ["start", "begin"],
+                "should 后统一接动词原形 start（开始），同义词 begin 也正确。不能写 starts 或 starting。",
+                template="The show should ____ soon.",
+            ),
+            q_free(
+                "写两句英文建议：一句用 should 给一个在学习英语的朋友提一条建议，一句用 shouldn't 提醒他避开一个坏习惯。",
+                "You should review new words every day. You shouldn't memorize long lists without context.",
+                [
+                    "should 和 shouldn't 后面都接了动词原形（无 to、无 -s）",
+                    "两句的建议内容具体且逻辑合理",
+                    "句子首字母大写、标点正确",
+                ],
+                "对照自评：检查 should 后面有没有多写 to。",
+            ),
+        ],
+    ),
+    make_section(
+        "G21", "would", "would", "would：委婉请求、过去习惯与意愿",
+        order=7,
+        objective="学完能用 Would you...? 礼貌请求、用 would 描述过去常常的习惯和用 would like 表达意愿，并与 will 做简单对比。",
+        explanation=(
+            "总口诀照旧：“情态动词后一律接动词原形（无人称三单 -s、不加 to、否定直接加 not、疑问直接提前）”。would 后接 would like、would go，不写 would to like 或 would goes。"
+            "would 最常见的三个面孔：第一，非常礼貌的请求 Would you...?（请您……好吗？）。客气程度大致排个队：Can you...? 日常直接，Could you...? 更礼貌，Would you...? 也很有礼貌（如 Would you please close the window? 您能把窗关一下吗？）。注意 would 后接的是 please 加动词原形 close。"
+            "第二，“过去习惯”（过去常常做）：When I was a child, I would visit my grandparents every summer.（我小时候每年夏天都会去看爷爷奶奶）——讲的是过去反复发生的习惯，不带现在的意思。"
+            "第三，“意愿/想要”，超高频句型是 would like（想要）：I would like a cup of coffee.（我想要一杯咖啡），比直接说 I want... 委婉礼貌得多；缩写 I'd like... 也很常用。"
+            "和 will 对比记：will 常表现在或将来的意愿、承诺（I will help you. 我会帮你）；would 在客套请求（Would you...?）、过去习惯（过去常常）和委婉想要（would like）里更温和。would 的否定是 wouldn't（= would not）。"
+        ),
+        why="在餐厅点菜说 I want... 容易显得生硬，换成 I would like... 得体许多；给客户写邮件用 Would you...? 也能让请求听起来更尊重对方。",
+        scenarios=[
+            "在餐厅或咖啡店礼貌点单（I would like...）。",
+            "向客户或不太熟的人礼貌提出请求（Would you please...?）。",
+            "回忆童年或过去某个阶段常做的事（过去常常）。",
+            "礼貌表达想做某事的意愿。",
+        ],
+        rules=[
+            "would 后接动词原形（不加 to、不加 -s）；would like 里的 like 是动词原形（想要），不是“像”的介词。",
+            "Would you (please)...? 是委婉请求，后接动词原形（如 Would you please check...?）。",
+            "would 表过去习惯时常配 when I was... / every summer 等过去时间背景。",
+            "否定用 wouldn't（= would not）；肯定句表当下承诺用 will 更直接。",
+        ],
+        examples=[
+            ("Would you please check these numbers?", "能请您核对一下这些数字吗？", "委婉请求：Would you please + check 原形。"),
+            ("I would like some orange juice, please.", "请给我来一杯橙汁（我想要些橙汁）。", "would like = 想要，比 I want 礼貌。"),
+            ("We would play football in the park after school when we were kids.", "我们小时候放学后常在公园踢足球。", "过去习惯：would + play 原形。"),
+            ("He wouldn't answer my question.", "他不愿意回答我的问题（或他就不答）。", "否定 wouldn't + answer 原形。"),
+        ],
+        contrasts=[
+            ("Would you to help me with this?", "Would you help me with this?", "Would you...? 后接动词原形，不加 to。"),
+            ("I would likes a cup of tea.", "I would like a cup of tea.", "would 后接原形 like，不能加三单 -s。"),
+            ("When I am ten, I would ride bikes every day.", "When I was ten, I would ride bikes every day.", "表过去习惯时 when 从句用过去时 was（十岁时），与 would 呼应。"),
+        ],
+        mistakes=[
+            ("would to do", "把 would like to do 里的 to 提前到了 would 后面", "分清 would do 和 would like to do 两种句型"),
+            ("把 would like 理解成“会喜欢”（将来）或“像”", "没掌握 would like 作为固定礼貌表达的“想要”含义", "见到 I would like... 直接翻成“我想要……”"),
+            ("回答 Would you...? 时用 Yes, I would. 生硬收尾", "忽略口语自然回应", "自然答应说 Sure. / Certainly. / I'd be happy to."),
+        ],
+        summary="would 三脸：Would you...? 委婉请求、过去习惯“过去常常”、would like“想要”（超实用）；后接动词原形，否定 wouldn't。",
+        review_tip="去餐厅场景练四句：I would like... 点菜，Would you please...? 请服务员加水，各读三遍。",
+        prerequisite="前置知识：本关 can/could 请求句对比与动词原形规则。",
+        avoid_default="检查 would 后是不是动词原形，以及有没有把 would like 写成 would to like。",
+        practice=[
+            q_choice(
+                "在餐厅礼貌地点一杯热茶，最好说？",
+                ["I would like a cup of hot tea, please.", "I would to like a cup of hot tea.", "I want hot tea now.", "I would likes a tea."],
+                0,
+                "I would like...（我想要……）是礼貌点单的黄金句型，would 后接动词原形 like。B 在 would 后乱加 to，C 语气生硬，D 给 like 加了 -s。",
+                key_point="would like 礼貌点单",
+            ),
+            q_choice(
+                "“请您发给我一份报价单好吗？”用 Would you please...? 表达，正确的是？",
+                ["Would you please send me a quotation?", "Would you please to send me a quotation?", "Would you please sends me a quotation?", "Do you would send me a quotation?"],
+                0,
+                "Would you please + 动词原形 send 构成礼貌请求。B 多 to，C 的 send 加了三单，D 错用 Do 开头。",
+                key_point="Would you please...? 请求",
+            ),
+            q_choice(
+                "“我小时候常常在河里游泳”用 would 表过去习惯，正确的英文是？",
+                ["I would swim in the river when I was a child.", "I would swam in the river when I am a child.", "I will swim in the river when I was a child.", "I would to swim in the river when I was a child."],
+                0,
+                "when I was a child 是过去时间，would + 动词原形 swim 表示过去经常反复的动作。B 的 swam 和 am 错，C 时态矛盾，D 多了 to。",
+                key_point="would 表过去习惯",
+            ),
+            q_choice(
+                "“他不愿意道歉”（would 表意愿的否定）正确说法是？",
+                ["He wouldn't to apologize.", "He didn't would apologize.", "He wouldn't apologize.", "He won'ts apologize."],
+                2,
+                "would 的否定是 wouldn't（= would not），后面接动词原形 apologize。A 多 to，B 错借 didn't，D 拼写结构混乱。",
+                key_point="wouldn't 否定",
+            ),
+            q_text(
+                "fillBlank",
+                "填空（用 open 的正确形式）：你能帮我开一下这扇重门吗？用委婉句：Would you ____ this heavy door for me?",
+                "open",
+                "Would you 后面接动词原形 open，不加 to 也不加 -s。",
+                template="Would you ____ this heavy door for me?",
+            ),
+            q_text(
+                "sentenceTransform",
+                "把句子改成一般疑问句（写出完整句子）：You would like a glass of milk.",
+                "Would you like a glass of milk?",
+                "把 would 提到主语 you 前，like 保持原形，句末加问号。意思是“您想来一杯牛奶吗？”。",
+            ),
+            q_text(
+                "sentenceTransform",
+                "把句子改成否定句（写出完整句子）：She would lend me her notes.",
+                "She would not lend me her notes.",
+                "在 would 后直接加 not（would not / wouldn't），lend 保持动词原形。",
+            ),
+            q_text(
+                "errorCorrection",
+                "改错（写出改正后的完整句子）：I would to like to join your club.",
+                "I would like to join your club.",
+                "would like（想要）后面接 to join 是可以的（would like to do 句型），但 would 和 like 之间绝不能加 to。正确结构是 would like to join。",
+                key_point="区分 would like to do",
+            ),
+        ],
+        transfer=[
+            q_text(
+                "translation",
+                "用 would like 翻译这句客气的请求：我想要一份鸡肉三明治和一杯果汁。（提示：chicken sandwich, orange juice）",
+                ["I would like a chicken sandwich and a glass of orange juice", "I would like a chicken sandwich and an orange juice", "I'd like a chicken sandwich and a glass of orange juice"],
+                "I would like（可缩写 I'd like）后接名词短语表示“我想要……”，a chicken sandwich 一份鸡肉三明治。",
+                key=True,
+                key_point="would like 翻译",
+            ),
+            q_choice(
+                "把祈使句 Close the door. 改写成委婉礼貌的请求（用 Would you please...?），最合适的是？",
+                ["Would you please close the door?", "Would you please to close the door?", "You would close the door now.", "Would you closes the door?"],
+                0,
+                "祈使句改成礼貌请求用 Would you please + 动词原形 close。B 多 to，D 多 -s，C 不是礼貌请求语气。",
+                key_point="祈使句改 would 礼貌请求",
+            ),
+            q_text(
+                "fillBlank",
+                "填空（用 help 的正确形式）：过去我奶奶身体不好时，我常常帮她做家务。When my grandma was ill, I would ____ her with housework.",
+                "help",
+                "would 表过去习惯“过去常常”，后接动词原形 help，不能写 helped。",
+                template="When my grandma was ill, I would ____ her with housework.",
+            ),
+            q_free(
+                "写两句英文：一句用 I would like... 说出你周五晚上想吃的晚餐或想喝的东西；一句用 Would you please...? 向同事提一个礼貌的小请求。",
+                "I would like some noodles for dinner on Friday. Would you please share your slides with me?",
+                [
+                    "第一句使用 I would like + 名词（没有在 would 和 like 之间加 to）",
+                    "第二句以 Would you please 开头且后接动词原形",
+                    "两句语气礼貌自然，标点与大小写规范",
+                ],
+                "对照自评：核对 would 后面的动词 like、share 有没有误加 -s。",
+            ),
+        ],
+    ),
+    make_section(
+        "G21", "shall", "shall", "shall：第一人称提议与正式规定",
+        order=8,
+        objective="学完能用 Shall we...? 提出建议、用 Shall I...? 主动提出帮助，并认识正式规章中 shall not 表规定的用法。",
+        explanation=(
+            "最后一位主角登场，总口诀依然管用：“情态动词后一律接动词原形（无人称三单 -s、不加 to、否定直接加 not、疑问直接提前）”。shall 后面同样只接动词原形，如 shall go、shall we start（不是 shall to start 或 shall starts）。"
+            "shall 最常见的日常用法是“提议”，而且特别喜欢跟第一人称 I、we 搭伴："
+            "1）Shall we...? 意思是“我们……好吗？/ 咱们……吧？”，用来发起一个共同行动的提议。比如 Shall we go?（我们走吧？/ 要走吗？）、Shall we start the meeting?（我们开始开会好吗？）。别人问 Shall we...? 时，同意的地道回答是 Yes, let's.（好呀，咱们走/开始吧）或 Good idea.。"
+            "2）Shall I...? 意思是“要我……吗？/ 我帮你……好吗？”，用来主动提出帮忙：Shall I carry that bag for you?（要我帮你提那个包吗？）。"
+            "第三个用法是“正式规定”（在合同、法规、规章制度里非常常见）：shall 表示正式义务，shall not 表示条文禁止。比如 Passengers shall not smoke here.（乘客在此处严禁吸烟）——比 must not 更带有“写在规章里的正式条文”味道。"
+            "在日常口语的未来表达里，现代英语多用 will（I'll... / We'll...），但 Shall we...? 提议句一直非常活跃，值得重点掌握。"
+        ),
+        why="和朋友商量去哪儿吃、和同事提议开始讨论时，Shall we...? 一出口就是地道英语；读英文通知或规则时遇到 shall not 也要知道这是正式禁令。",
+        scenarios=[
+            "提议和朋友一起出门、吃饭或开始某项活动（Shall we...?）。",
+            "看到同事拎着很重的东西，主动提出帮忙（Shall I...?）。",
+            "阅读学校、公司或公共场所的正式规章条文（shall / shall not）。",
+            "对别人的 Shall we...? 提议做出“好呀（Yes, let's.）”的回应。",
+        ],
+        rules=[
+            "shall 后接动词原形（不加 to、不加 -s），否定直接在 shall 后加 not。",
+            "Shall we...? 用于提议一起做某事；肯定回答常用 Yes, let's. 或 Good idea.。",
+            "Shall I...? 用于主动提出帮忙（“要我……吗？”）。",
+            "正式规章中 shall 表正式义务、shall not 表规章禁止（语气正式，常见于条文）。",
+        ],
+        examples=[
+            ("Shall we go for lunch now?", "我们现在去吃午饭好吗？", "提议：Shall we + go 原形。"),
+            ("Shall I open the door for you?", "要我帮你开门吗？", "主动帮忙：Shall I + open 原形。"),
+            ("— Shall we take a taxi? — Yes, let's.", "——咱们打车好吗？——好呀，打车吧。", "Shall we...? 的经典回应 Yes, let's.。"),
+            ("All passengers shall wear seat belts.", "所有乘客均须系好安全带。（正式规定）", "正式条文中 shall 后接 wear 原形。"),
+        ],
+        contrasts=[
+            ("Shall we to start the game?", "Shall we start the game?", "shall 后接动词原形 start，不加 to。"),
+            ("Shall we going out tonight?", "Shall we go out tonight?", "Shall we 后接 go 原形，不是 going。"),
+            ("Shall you help me carry this?", "Shall I help you carry this?", "主动提出“我来帮你拿”时用 Shall I...?，主语是提议者 I，不是 you。"),
+        ],
+        mistakes=[
+            ("shall to go / shall goes", "忘记情态动词后接动词原形", "牢记 shall 后直接接裸动词"),
+            ("把 Shall we...? 听成或写成 Should we 还搞混回答", "两者都能提建议，但回答方式不同", "Shall we...? 常用 Yes, let's. 回应；Should we...? 常答 Yes, we should"),
+            ("在正式条文中把 shall not 当成“不必”", "把条文的强制禁止弱化成了可做可不做", "看到规章里的 shall not，一律理解为“严禁/不得”"),
+        ],
+        summary="shall 记两点就够出彩：日常用 Shall we...?（咱们……好吗？）提议、Shall I...? 主动帮忙；正式规章里 shall / shall not 表义务与禁止。后面永远跟动词原形。",
+        review_tip="模拟约朋友出门写三句对话：Shall we go at 10? 提议、Good idea. 答应，再加一句 Shall I bring...? 主动帮忙。",
+        prerequisite="前置知识：本关情态动词总口诀与动词原形。",
+        avoid_default="检查 Shall we / Shall I 后面是不是动词原形，以及主语人称选对没有。",
+        practice=[
+            q_choice(
+                "你想提议和朋友现在一起回家（“咱们现在回去好吗？”），地道英文是？",
+                ["Shall we to go home now?", "Shall we go home now?", "Shall we going home now?", "Do we shall go home now?"],
+                1,
+                "Shall we + 动词原形 go 是提议一起行动的常用句型。A 多了 to，C 用了 -ing 形式，D 错用 do 开头。",
+                key_point="Shall we...? 提议句型",
+            ),
+            q_choice(
+                "看到老奶奶提着沉重的袋子，你想主动提出帮忙拿，最体贴的说法是？",
+                ["Shall I carry your bag for you?", "Shall you carry my bag for me?", "Must you carry this bag?", "Shall I to carry your bag?"],
+                0,
+                "主动提出帮忙用 Shall I...?（要我……吗？），后接 carry 原形。B 主语人称颠倒了，C 语气生硬，D 多了 to。",
+                key_point="Shall I...? 主动提出帮忙",
+            ),
+            q_choice(
+                "别人热情提议 Shall we go to the concert on Friday?，你想高兴地说“好主意，一起去吧！”，回答最合适的是？",
+                ["Yes, we should to.", "Good idea! Let's go together.", "No, we shall.", "Yes, I do shall."],
+                1,
+                "回应 Shall we...? 的提议，Good idea! Let's go... 非常自然地道。A 混用了 should 和 to，D 的语序错误。",
+                key_point="Shall we...? 的回应",
+            ),
+            q_choice(
+                "公司规章制度写“员工不得在非吸烟区吸烟”，用正式条文 shall not 表达，正确的是？",
+                ["Staff shall not to smoke in non-smoking areas.", "Staff shall not smoke in non-smoking areas.", "Staff shalln't smoke in non-smoking areas.", "Staff not shall smoke in non-smoking areas."],
+                1,
+                "正式规章中 shall not + 动词原形 smoke 表示条文禁止（注意 shall not 不能缩写成 shalln't，要分开写）。A 多了 to，D 语序错。",
+                key_point="正式规定 shall not",
+            ),
+            q_text(
+                "fillBlank",
+                "填空（用 start 的正确形式）：我们三点半要开始会议，现在来提议：Shall we ____ the meeting now?",
+                "start",
+                "Shall we 后面接动词原形 start，不加 -s、不加 to、不加 -ing。",
+                template="Shall we ____ the meeting now?",
+            ),
+            q_text(
+                "sentenceTransform",
+                "把陈述句 You shall finish the form today. 改成以 Shall 开头、主语为 we 的提议疑问句（我们今天就填完这张表好吗？）。",
+                "Shall we finish the form today?",
+                "把 shall 提到主语前，主语按要求换成 we，finish 保持动词原形。",
+            ),
+            q_text(
+                "errorCorrection",
+                "改错（写出改正后的完整句子）：Shall I to buy some water for everyone?",
+                "Shall I buy some water for everyone?",
+                "Shall I...? 后面接动词原形 buy，不加 to。",
+            ),
+            q_tf(
+                "判断：在正式合同或规章条文里，shall 可以表示规定的义务（须做），shall not 表示条文禁止（不得做）。",
+                True,
+                "正确。这是 shall 在现代英语中除 Shall we...? 提议外最重要的保留领域，语气正式。",
+            ),
+        ],
+        transfer=[
+            q_text(
+                "translation",
+                "用 Shall we...? 翻译这句提议：我们下午两点开始讨论这个项目好吗？（提示：discuss the project）",
+                ["Shall we start discussing the project at 2 p.m.?", "Shall we discuss the project at 2 p.m.?"],
+                "Shall we 后接动词原形 discuss（直接讨论）或 start discussing（开始讨论）都可以，时间 at 2 p.m. 放句尾。",
+                key=True,
+                key_point="Shall we 提议翻译",
+            ),
+            q_text(
+                "fillBlank",
+                "填空（用 help 的正确形式）：你有什么行李要搬吗？——要我帮你拿这个箱子吗？Shall I ____ you with this suitcase?",
+                "help",
+                "Shall I 后接动词原形 help（help you with this suitcase 帮你拿这个箱子）。",
+                template="Shall I ____ you with this suitcase?",
+            ),
+            q_choice(
+                "在一份正式的图书馆使用规则里看到 Readers shall keep quiet in the reading room.，这句话的意思是？",
+                ["读者可以在阅览室里小声唱歌", "读者在阅览室内须保持安静（正式规定）", "读者在阅览室曾经很安静", "建议读者偶尔保持安静"],
+                1,
+                "规则条文中的 shall 表示必须遵守的正式义务（须、应），keep quiet 用原形。这里不是随便闲聊的建议。",
+                key_point="理解条文中的 shall",
+            ),
+            q_free(
+                "写三句英文：一句用 Shall we...? 向朋友提议这周末一起爬山，一句用 Shall I...? 向刚搬家的邻居主动提出帮忙，最后写一句邻居或朋友的简短肯定回应（英文）。",
+                "Shall we go hiking this weekend? Shall I help you carry these boxes? Sure, thank you!",
+                [
+                    "Shall we 和 Shall I 后都接了动词原形（go、help）",
+                    "两句分别对应“共同提议”和“主动帮忙”，主语人称用对",
+                    "第三句回应自然合理",
+                ],
+                "对照自评：检查提议句主语是 we，帮忙句主语是 I。",
+            ),
+        ],
+    ),
+]
+
+# 本关检查题：16 道，每个必修小节恰好 2 道；key=True 共 6 道。
+G21_CHECK = [
+    q_choice(
+        "在泳池边你想确认朋友会不会游泳，礼貌地问一句：“你会游泳吗？”（用 Can）",
+        ["Do you can swim?", "Can you swim?", "Can you to swim?", "Can you swims?"],
+        1,
+        "can 的疑问句直接把 Can 提到主语前，后接动词原形 swim。A 多用 do，C 多 to，D 给 swim 加了 s。",
+        sec="can",
+        key_point="Can 能力疑问",
+    ),
+    q_text(
+        "errorCorrection",
+        "改错（写出改正后的完整句子）：My grandfather can tells stories very well.",
+        "My grandfather can tell stories very well.",
+        "情态动词 can 后接动词原形 tell，不能加三单 -s。tell stories 是讲故事。",
+        sec="can",
+        key=True,
+        key_point="can 后动词不加 -s",
+    ),
+    q_choice(
+        "在安静的办公室里，你想礼貌地请邻座同事把声音调小一点（Could 委婉请求），正确的是？",
+        ["Could you turn down the volume, please?", "Could you to turn down the volume?", "Could you turned down the volume?", "You could turning it down."],
+        0,
+        "Could you + 动词原形 turn down 是礼貌请求。turn down 是调小（音量）。B 多 to，C 用过去式 turned，D 用 turning 均不对。",
+        sec="could",
+        key_point="could 委婉请求新情境",
+    ),
+    q_text(
+        "sentenceTransform",
+        "把句子改成否定句（写出完整句子）：They could solve the problem by themselves.",
+        "They could not solve the problem by themselves.",
+        "could 后加 not（could not / couldn't），solve 保持动词原形，by themselves（独自）不变。",
+        sec="could",
+        key_point="could 否定转换",
+    ),
+    q_choice(
+        "面试官问你能做什么时，你想正式礼貌地问一句“我可以看一下这张桌子上的资料吗？”，用 May 开头最合适的是？",
+        ["May I look at the papers on this desk?", "May I to look at the papers on this desk?", "Do I may look at the papers on this desk?", "May I looking at the papers on this desk?"],
+        0,
+        "May I + 动词原形 look 构成正式许可请求。B 多 to，C 错用 Do，D 用 -ing 形式。",
+        sec="may",
+        key_point="May I 正式许可应用",
+    ),
+    q_text(
+        "fillBlank",
+        "填空（用 be 动词的正确形式）：他这会儿说不定还在路上，可能晚点到。He may ____ a little late.",
+        "be",
+        "空后已有形容词 late，前面需要 be 动词，may 后接 be 动词原形 be（may be late 可能会迟到）。不能填 is 或 are。",
+        sec="may",
+        template="He may ____ a little late.",
+    ),
+    q_choice(
+        "朋友发消息说“我明天可能去不了你的生日聚会了，还不确定”（might 更不确定的可能），哪句最贴合语气？",
+        ["I might not be able to come to your birthday party tomorrow.", "I mustn't come to your birthday party tomorrow.", "I will certainly come...", "I might to come tomorrow..."],
+        0,
+        "might not be able to come 用 might not 表达“可能来不了”的不确定推测。B 的 mustn't 是“被禁止来”，语气完全不符；C 是确定来；D 的 might to 结构错。",
+        sec="might",
+        key_point="might not 情境理解",
+    ),
+    q_text(
+        "sentenceTransform",
+        "把句子改成否定句（写出完整句子）：The plan might work well.",
+        "The plan might not work well.",
+        "否定在 might 后直接加 not（might not），work 保持原形。意思为“这个计划可能不会奏效”。",
+        sec="might",
+        key_point="might not 否定转换",
+    ),
+    q_choice(
+        "重点辨析：句意是“你可以休息，不休息也没关系（不必做今天的大扫除）”，哪句完全准确？",
+        ["You mustn't do the big cleaning today.", "You don't have to do the big cleaning today.", "You must not to do the big cleaning today.", "You can't do the big cleaning today."],
+        1,
+        "don't have to 表示“不必做”。A 的 mustn't 是“不准做”；C 的 must not to 多了 to 且仍是禁止；D 是“不能做”。",
+        sec="must",
+        key=True,
+        key_point="mustn't 与 don't have to 关键区分",
+    ),
+    q_text(
+        "translation",
+        "用 mustn't 和提示主语 You 翻译这条规章：你们不准在这里拍照。（提示：take photos）",
+        ["You mustn't take photos here."],
+        "mustn't + 动词原形 take photos 表示严禁拍照。主语用 You，后面直接写 mustn't take photos here，注意 mustn't 本身已含否定，不要再加 don't。",
+        sec="must",
+        key=True,
+        key_point="mustn't 禁止句翻译",
+    ),
+    q_choice(
+        "你觉得室友总是熬夜太伤身体，劝他“按道理/应该早点睡”，正确的英文是？",
+        ["You should go to bed earlier.", "You should to go to bed earlier.", "You should going to bed earlier.", "You should goes to bed earlier."],
+        0,
+        "should 表建议后接动词原形 go to bed，比较级 earlier 放在 bed 后很自然。B 多 to，C 误用 -ing，D 误用三单 goes。",
+        sec="should",
+        key_point="should 建议句",
+    ),
+    q_text(
+        "errorCorrection",
+        "改错（写出改正后的完整句子）：We should to help each other.",
+        "We should help each other.",
+        "should 后不加 to，直接接动词原形 help。ought to 才带 to。",
+        sec="should",
+        key=True,
+        key_point="should 后去 to",
+    ),
+    q_text(
+        "sentenceTransform",
+        "把命令句 Open the window. 改写成用 Would you please...? 的委婉请求（写出完整英文句子）。",
+        "Would you please open the window?",
+        "Would you please 后面接动词原形 open，句末用问号。不要把 open 改成 opened 或 to open。",
+        sec="would",
+        key=True,
+        key_point="祈使句改 would 委婉请求",
+    ),
+    q_text(
+        "fillBlank",
+        "填空（用 play 的正确形式）：那时我们常在空地上玩捉迷藏。We would ____ hide-and-seek on the open ground.",
+        "play",
+        "would 表过去习惯后接动词原形 play（play hide-and-seek 玩捉迷藏），不能写 played 或 plays。",
+        sec="would",
+        template="We would ____ hide-and-seek on the open ground.",
+    ),
+    q_choice(
+        "到了下午四点，你提议大家一起去喝杯咖啡：“咱们去喝杯咖啡好吗？”（用 Shall we...?）",
+        ["Shall we have a cup of coffee?", "Shall we to have a cup of coffee?", "Shall we having a cup of coffee?", "Should we to have coffee?"],
+        0,
+        "Shall we + 动词原形 have 构成提议，have a cup of coffee 指喝杯咖啡。B、D 多了 to，C 用了 -ing。",
+        sec="shall",
+        key_point="Shall we 提议句",
+    ),
+    q_text(
+        "fillBlank",
+        "填空（用 carry 的正确形式）：主动帮同事提电脑包——要我帮你拿电脑包吗？Shall I ____ your laptop bag for you?",
+        "carry",
+        "Shall I 后接动词原形 carry，不加 -s、不加 to。",
+        sec="shall",
+        template="Shall I ____ your laptop bag for you?",
+    ),
+]

@@ -1,10 +1,10 @@
 # 阶段学习 · 原生实施计划
 
-2026-12-23 · [PRD](EnglishOS-StageLearning-PRD-v2.1.md) · [验收编号](Test-Report.md) · [2.0 数据结构](../../v2.0.0/Overview/Database-Design.md) · [2.0 交付进度](../../v2.0.0/Overview/Development-Progress.md)
+2026-12-23 制定，2026-12-24 更新 · [PRD](EnglishOS-StageLearning-PRD-v2.1.md) · [验收报告](Test-Report.md) · [开发进度](Development-Progress.md) · [数据库设计](Database-Design.md) · [遗留问题](Pending-Issues.md) · [变更记录](ChangeLog.md) · [2.0 数据结构](../../v2.0.0/Overview/Database-Design.md) · [2.0 交付进度](../../v2.0.0/Overview/Development-Progress.md)
 
 ## 1　工程起点
 
-基线 b2f1e8c 已有原生七入口、两种导航模式、八单元 120 步编辑预览教材、统一笔记和个人库 schema 5。历史记录中的 133 项核心测试来自 2.0 构建 3，2.1 需另行运行。遵循仓库根 AGENTS.md 的隔离档案规则。2.1.0 只表示规划迭代，本轮不修改安装、版本或发版配置。
+基线 b2f1e8c 已有原生七入口、两种导航模式、八单元 120 步编辑预览教材、统一笔记和个人库 schema 5。遵循仓库根 AGENTS.md 的隔离档案规则。阶段学习初版（SL-0 至 SL-4）在 2.0.0（3）工作区完成；2026-12-23 用户验收界面后下达「先讲后练 + 模块与排版重构 + 补齐离线词卡 + 自测后打包正式版并 push」指令，追加里程碑 **SL-6（体验重构与 2.1.0（4）发布）**，将客户端版本升至 `2.1.0 (4)`、内容版本升至 `2.1.0-stage.2`，按正式版替换与双远端推送流程交付。
 
 | 顺序 | 前置 | 交付 | 对应验收 |
 |---|---|---|---|
@@ -14,6 +14,7 @@
 | SL-3 | SL-2 | 接入今日主线切换、四档计划、300 词滚动小批次、断点和到期复习。验证回到原教材 | A02、A04–A06、A09、A14 |
 | SL-4 | SL-3 | 将教学模板扩展到 G04–G16、G18–G28，再到 G29–G32。补足必修知识点和新题练习，完善检查、跳级、补弱及学习中心 | A05、A07–A13、A15 |
 | SL-5 | SL-4 | 全量单测、隔离升级和恢复、SwiftUI 实测、断网与拒麦、Release 构建。维护 32 关可用性矩阵 | A01–A16 |
+| SL-6 | SL-5 | 先讲后练流程与计划无缝接续、SL01–SL06 信息架构与排版整改（1060 pt 限宽、去重复大标题、术语/审核信息折叠）、G04 300 词全量离线词卡（含 74 拓展词、不污染五档词书）、`contentVersion` 2.1.0-stage.2、全量自测与隔离 QA 走查、正式版 2.1.0（4）打包替换与双远端 push | A01–A16 复验 + 先讲后练与离线词卡新增回归 |
 
 先交付垂直样板，再覆盖剩余各关。样板验收通过后继续推进。素材审校或设备条件受阻时，保留对应模块的待验证标记，完成其他可做路径。不得把阶段目录、教学内容和正式验收三类完成率合并。
 
@@ -31,7 +32,7 @@
 [Roadmap.json](Roadmap.json) 的 routeId + revision 标识目录，stage.id、gate.id、demo.id 固定。previous 只表示推荐顺序。relatedSkillIds 是 [2.0 知识地图](../../v2.0.0/Overview/Knowledge-Map.csv) 的相关引用，没有充分对应时允许以后追加新技能，禁止把相关技能直接写为已掌握。topics 列出要拆为微课的内容；每个必修小节有稳定 ID、前置说明、中文讲解、正反例、动手题、提示、反馈和复练目的。示范单选只是每关的第一份教学素材。
 
 - 从文档生成经过验证的资源到工程或教材包，显式添加资源引用，验证 Release bundle 和断网启动，不依赖开发机的 Docs 路径。保持已有 EOS2-PREVIEW 可读取。新增资源使用独立命名空间、版本和校验，失败时保留已验证版本。保留用途、来源、许可及审校状态。
-- G04 对应 [Starter-300.csv](Starter-300.csv)。F01–F15 为学习批次，packId 是来源包。当前 B01、CORE、PLUS 组合覆盖 226，另 74 个来自八个扩展包。显示实际就绪数，不能把缺包当答错。优先补足缺失项或换同主题已装词，不自动重灌库。
+- G04 对应 [Starter-300.csv](Starter-300.csv)。F01–F15 为学习批次，packId 是来源包。B01、CORE、PLUS 课包覆盖 226 词，另 74 个原始来自扩展包；SL-6 起 300 词全部内置离线 `lexicon` 词卡（`hasOfflineEntry == true`、`canLearnOffline == true`），缺扩展包不再阻塞词卡学习与小批完成。`packReady` 仍如实反映课包安装状态，不伪造已装包，也不自动重灌库或写入五档词书。
 - G30 的 audioScript 只供编辑生产，audioId 为空表示尚未交付音频。正式播放须核对版本、引用、音频角色与实际可播放性。首次盲听隐藏例句、原文和脚本。已展示的材料只可作辅助练习。不能把脚本转成阅读选择后记为听力成功。
 - 本目录的 status 为 editorial-preview，formalEvidence 为 false。示范选项的 correct 仅供本地练习反馈。单独制作未见检查材料，禁止原样复用示范、用选项重排伪造新题，或让词典搜索、笔记索引、AI 教师泄露未见答案。正式评测必须有材料来源、审校状态、能力类型、评分规则、题族及曝光组。没有经审校的题库时保留自主选关和题库不足状态。
 
@@ -55,4 +56,4 @@
 
 从项目根运行 `python3 Docs/v2.1.0/StageLearning/validate.py`。按 [2.0 复验指引](../../v2.0.0/Overview/Development-Progress.md) 准备隔离夹具后执行新增测试、原有 V2Tests 与 NoteTests、全量 Swift 测试和未签名 Release 构建。不要用零命中或跳过充当通过。新建临时档案和独立 bundle ID，避免启动真实安装。
 
-首次实施后在本目录维护 Development-Progress.md、ChangeLog.md、Test-Report.md，涉及数据库变化时补 Database-Design.md；将遗留条件写入 Pending-Issues.md。同步 [Docs 索引](../../README.md)，报告中分开列出教师预览、审校状态、正式检查、真实设备和无模型运行结果。
+首次实施后在本目录维护 [开发进度](Development-Progress.md)、[变更记录](ChangeLog.md)、[验收报告](Test-Report.md)，涉及数据库变化时补 [数据库设计](Database-Design.md)；将遗留条件写入 [遗留问题](Pending-Issues.md)。同步 [Docs 索引](../../README.md)，报告中分开列出教师预览、审校状态、正式检查、真实设备和无模型运行结果。

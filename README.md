@@ -3,7 +3,7 @@
 EnglishOS 是一款 **本地优先的原生 macOS 英语学习应用**：课程负责方向，AI 负责因材施教，排课、评分入账、费用和数据权限由产品规则控制。
 本项目依据同目录下的 `EnglishOS-PRD-v1.0.md`、`EnglishOS-macOS-Technical-Design-v1.0.md` 与 `EnglishOS-macOS-Design-v1.0.pdf` 实现。
 
-> 当前版本：**2.0.0（3）**，SwiftUI + GRDB.swift 7.12（本地 Vendor），macOS 14+（arm64）。默认基础离线，无需账号、联网或模型即可完成内置 B01 课程。2.0 的新增教材仍是编辑预览，不计正式成绩。
+> 当前版本：**2.1.0（4）**，SwiftUI + GRDB.swift 7.12（本地 Vendor），macOS 14+（arm64）。默认基础离线，无需账号、联网或模型即可完成内置 B01 课程。2.0 的新增教材与 2.1 阶段学习讲义/题库仍是编辑预览（阶段学习 300 起步词词卡已全量离线内置，不写入用户五档词书），不计正式成绩。
 
 ## 快速开始
 
@@ -16,7 +16,7 @@ xcodebuild -project EnglishOS.xcodeproj -scheme EnglishOS -configuration Release
   -derivedDataPath DerivedData -destination 'platform=macOS,arch=arm64' ARCHS=arm64 \
   -disableAutomaticPackageResolution -skipPackageUpdates build
 
-# 3. 运行（或解压本地构建产物 build/EnglishOS-2.0.0.zip）
+# 3. 运行（或解压本地构建产物 build/EnglishOS-2.1.0.zip）
 open DerivedData/Build/Products/Release/EnglishOS.app
 
 # 4. 重新生成内置起步包（需要 macOS 的 say / afinfo / ditto）

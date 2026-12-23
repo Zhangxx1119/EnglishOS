@@ -163,6 +163,7 @@ public struct ReviewQueueItem: Identifiable, Equatable, Sendable {
     public var nextQuestion: QuestionInfo?
     public var isPracticeRefresher: Bool
     public var isVocabularyTask: Bool { task.targetKind == "word_meaning" }
+    public var isStageTask: Bool { task.targetKind == "stage_section" }
 }
 
 public final class LearningService {
@@ -1039,6 +1040,10 @@ public final class LearningService {
             if task.targetKind == "word_meaning" {
                 let title = task.questionHint ?? task.targetId
                 return ReviewQueueItem(id: task.id, task: task, title: "单词复习：\(title)", subtitle: task.reason.isEmpty ? "在「单词学习」里完成复习" : task.reason, abilityLabel: ability.masteryLabel, isDue: due, isWordTask: true, nextQuestion: nil, isPracticeRefresher: false)
+            }
+            if task.targetKind == "stage_section" {
+                let title = task.questionHint ?? "阶段学习复习"
+                return ReviewQueueItem(id: task.id, task: task, title: title, subtitle: task.reason.isEmpty ? "回到阶段学习换新材料复查" : task.reason, abilityLabel: "\(ability.masteryLabel) · \(task.dueDay == today ? "今天到期" : (due ? "已逾期" : DayClock.weekdayLabel(forDayKey: task.dueDay)))", isDue: due, isWordTask: false, nextQuestion: nil, isPracticeRefresher: false)
             }
             let kpTitle = task.knowledgePointId.flatMap { catalog.knowledgePoint(id: $0)?.title } ?? task.targetId
             let resolved = resolveReviewTask(task, today: today, catalog: catalog)

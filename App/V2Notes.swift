@@ -9,12 +9,13 @@ extension NoteKind {
         case .lesson: return "book.closed"
         case .step: return "checklist"
         case .expression: return "quote.bubble"
+        case .stageSection: return "list.number"
         }
     }
 }
 
 enum V2NoteFilter: String, CaseIterable, Identifiable {
-    case all, vocabulary, lesson, step, expression
+    case all, vocabulary, lesson, step, expression, stage
 
     var id: String { rawValue }
 
@@ -25,6 +26,7 @@ enum V2NoteFilter: String, CaseIterable, Identifiable {
         case .lesson: return "课程"
         case .step: return "步骤"
         case .expression: return "今日表达"
+        case .stage: return "阶段学习"
         }
     }
 
@@ -35,6 +37,7 @@ enum V2NoteFilter: String, CaseIterable, Identifiable {
         case .lesson: return kind == .lesson
         case .step: return kind == .step
         case .expression: return kind == .expression
+        case .stage: return kind == .stageSection
         }
     }
 }
@@ -112,6 +115,12 @@ extension AppStore {
                 return V2NoteTarget(kind: kind, refID: refID, title: "今日表达 · \(lesson.title)", subtitle: line)
             }
             return V2NoteTarget(kind: kind, refID: refID, title: "今日表达 \(refID)", subtitle: "今日表达")
+        case .stageSection:
+            if let section = stageCatalog?.section(id: refID) {
+                let gateTitle = stageCatalog?.gate(id: section.gateId)?.title ?? section.gateId
+                return V2NoteTarget(kind: kind, refID: section.id, title: section.title, subtitle: "\(section.gateId) · \(gateTitle) · 阶段小节")
+            }
+            return V2NoteTarget(kind: kind, refID: refID, title: "阶段小节 \(refID)", subtitle: "阶段学习")
         }
     }
 

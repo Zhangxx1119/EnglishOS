@@ -1280,7 +1280,7 @@ final class CoreTests: XCTestCase {
         _ = try engine.wordbook.submitAttempt(attemptId: start.attemptId, selfRating: "know", answer: start.options[correctIndex], catalog: engine.catalog, now: now)
         let summary = try engine.exportBackup(now: now)
         XCTAssertEqual(summary.manifest.schemaVersion, UserDatabase.currentSchemaVersion)
-        XCTAssertEqual(summary.manifest.schemaVersion, 5)
+        XCTAssertEqual(summary.manifest.schemaVersion, 6)
 
         try engine.wordbook.addUserWord(lemma: "pragmatic", meaning: "务实的", catalog: engine.catalog, now: now)
         XCTAssertEqual(engine.wordbook.userWords().count, 2)

@@ -33,6 +33,12 @@ enum AppPage: Hashable {
     case v2Practice(String)
     case v2Placement
     case v2Summary
+    // v2.1 阶段学习
+    case stageLearning
+    case stageGate(String)
+    case stageSection(String)
+    case stageCheck(String)
+    case stageQuick
 }
 
 /// 导航模式：2.0 七入口或原有经典视图。经典视图的入口与页面全部保留。
@@ -49,7 +55,7 @@ enum NavMode: String, CaseIterable {
 }
 
 enum V2Section: String, CaseIterable, Identifiable {
-    case today, courses, specialty, scenes, teacher, center, settings
+    case today, courses, specialty, scenes, teacher, stageLearning, center, settings
     var id: String { rawValue }
 
     var title: String {
@@ -59,6 +65,7 @@ enum V2Section: String, CaseIterable, Identifiable {
         case .specialty: return "专项训练"
         case .scenes: return "场景实战"
         case .teacher: return "AI 教师"
+        case .stageLearning: return "阶段学习"
         case .center: return "学习中心"
         case .settings: return "设置"
         }
@@ -71,6 +78,7 @@ enum V2Section: String, CaseIterable, Identifiable {
         case .specialty: return "square.grid.2x2"
         case .scenes: return "bubble.left.and.bubble.right"
         case .teacher: return "sparkles"
+        case .stageLearning: return "list.number"
         case .center: return "chart.bar.xaxis"
         case .settings: return "slider.horizontal.3"
         }
@@ -83,6 +91,7 @@ enum V2Section: String, CaseIterable, Identifiable {
         case .specialty: return .v2Specialty
         case .scenes: return .v2Scenes
         case .teacher: return .v2Teacher
+        case .stageLearning: return .stageLearning
         case .center: return .v2Center
         case .settings: return .v2Settings
         }
@@ -510,6 +519,25 @@ final class AppStore: ObservableObject {
     @Published var v2NoteFilter: V2NoteFilter = .all
     @Published var v2: V2Services?
 
+    // MARK: v2.1 阶段学习状态
+    let stageCatalog: StageCatalog?
+    let stageProgress: StageProgressService?
+    let stageChecks: StageCheckSessionService?
+    let stagePlanAdapter: StagePlanAdapter?
+    let stageLoadError: String?
+    @Published var stageProfile: StageProfileState?
+    @Published var stageSummary: StageOverviewSummary?
+    @Published var stageTick: Int = 0
+    @Published var stageSwitchPreview: StageSwitchPreview?
+    @Published var showStageSwitchPreview: Bool = false
+    @Published var showStageSwitchBackConfirm: Bool = false
+    @Published var stageQuickBatch: StageQuickPracticeBatch?
+    @Published var stagePlayer: StagePlayerController?
+    /// 从「今日学习」或计划行进入小节时指定的计划步骤（只消费一次）。
+    var stagePendingPlanStepID: String?
+    /// 阶段页正在使用的临时录音文件（用于切页/退后台安全停止与回听提示）。
+    var stageRecordingURL: URL?
+
     // MARK: Clock internals
     private var clockTimer: Timer?
     private var pendingSeconds: Int = 0
@@ -539,6 +567,25 @@ final class AppStore: ObservableObject {
         self.builtinWeek1URL = Bundle.main.url(forResource: "Week1", withExtension: "eospack")
         self.vocabularyCatalogURL = Bundle.main.url(forResource: "vocabulary_catalog", withExtension: "json")
         self.engine = engine
+        if let loadedStageCatalog = try? StageCatalog.loadBundled() {
+            let stageProgressService = StageProgressService(
+                userDB: engine.userDB, catalog: loadedStageCatalog,
+                notes: engine.notes, vocabularyCatalog: engine.vocabulary.catalog
+            )
+            self.stageCatalog = loadedStageCatalog
+            self.stageProgress = stageProgressService
+            self.stageChecks = StageCheckSessionService(userDB: engine.userDB, catalog: loadedStageCatalog, progress: stageProgressService)
+            self.stagePlanAdapter = StagePlanAdapter(userDB: engine.userDB, catalog: loadedStageCatalog, progress: stageProgressService)
+            self.stageLoadError = nil
+        } else {
+            self.stageCatalog = nil
+            self.stageProgress = nil
+            self.stageChecks = nil
+            self.stagePlanAdapter = nil
+            self.stageLoadError = "阶段学习课程内容未能载入（stage_learning_content.json 缺失或损坏）。其他学习模块不受影响。"
+        }
+        self.stageProfile = self.stageProgress?.profile()
+        self.stageSummary = self.stageProgress?.overviewSummary()
         if !engine.packs.startupWarnings.isEmpty {
             self.resourceMessage = engine.packs.startupWarnings.joined(separator: "；")
         }
@@ -558,7 +605,10 @@ final class AppStore: ObservableObject {
         }
         self.recorder.onRecordingFailure = { [weak self] url in
             guard let self else { return }
-            if self.v2RecordingURL == url {
+            if self.stageRecordingURL == url {
+                self.stageRecordingURL = nil
+                self.stagePlayer?.handleRecordingInterrupted()
+            } else if self.v2RecordingURL == url {
                 self.v2RecordingURL = nil
                 self.updateV2Step { $0.message = "录音中断，未保留片段。可以重录、自评或改写。" }
             } else if self.classroom?.recordingURL == url {
@@ -610,13 +660,15 @@ final class AppStore: ObservableObject {
         case .resources: return .resources
         case .models: return .models
         case .backup: return .backup
-        case .v2Today, .v2Courses, .v2Unit, .v2Specialty, .v2Scenes, .v2Scene, .v2Teacher, .v2Center, .v2Settings, .v2Step, .v2Practice, .v2Placement, .v2Summary:
+        case .v2Today, .v2Courses, .v2Unit, .v2Specialty, .v2Scenes, .v2Scene, .v2Teacher, .v2Center, .v2Settings, .v2Step, .v2Practice, .v2Placement, .v2Summary,
+             .stageLearning, .stageGate, .stageSection, .stageCheck, .stageQuick:
             return .today
         }
     }
 
     var v2SectionSelection: V2Section {
         switch currentPage {
+        case .stageLearning, .stageGate, .stageSection, .stageCheck, .stageQuick: return .stageLearning
         case .v2Courses, .v2Unit: return .courses
         case .v2Specialty: return .specialty
         case .v2Scenes, .v2Scene: return .scenes
@@ -635,7 +687,8 @@ final class AppStore: ObservableObject {
     /// 当前页面是否属于经典视图。2.0 页面与经典页面共用侧栏时用它避免双高亮。
     var isClassicPage: Bool {
         switch currentPage {
-        case .v2Today, .v2Courses, .v2Unit, .v2Specialty, .v2Scenes, .v2Scene, .v2Teacher, .v2Center, .v2Settings, .v2Step, .v2Practice, .v2Placement, .v2Summary:
+        case .v2Today, .v2Courses, .v2Unit, .v2Specialty, .v2Scenes, .v2Scene, .v2Teacher, .v2Center, .v2Settings, .v2Step, .v2Practice, .v2Placement, .v2Summary,
+             .stageLearning, .stageGate, .stageSection, .stageCheck, .stageQuick:
             return false
         default:
             return true
@@ -677,6 +730,13 @@ final class AppStore: ObservableObject {
         case .v2Practice: return ["专项练习"]
         case .v2Placement: return ["起点自测"]
         case .v2Summary: return ["学习小结"]
+        case .stageLearning: return ["阶段学习"]
+        case .stageGate: return ["阶段学习", "关卡详情"]
+        case .stageSection(let id):
+            guard let sec = stageCatalog?.section(id: id) else { return ["阶段学习", "小节学习"] }
+            return ["阶段学习", sec.title]
+        case .stageCheck: return ["阶段学习", "关卡与阶段检查"]
+        case .stageQuick: return ["阶段学习", "5 分钟快练"]
         }
     }
 
@@ -740,6 +800,7 @@ final class AppStore: ObservableObject {
 
     private func stopAudioForNavigation(to page: AppPage) {
         if page != currentPage {
+            stagePlayer?.prepareForLeave()
             v2Focus = false
             if v2Step != nil || v2RecordingURL != nil { v2DiscardRecording() }
             v2Step = nil
@@ -843,6 +904,19 @@ final class AppStore: ObservableObject {
         case .v2Summary:
             refreshV2Today()
             refreshV2Center()
+        case .stageLearning:
+            refreshStageState()
+            refreshV2Notes()
+        case .stageGate:
+            refreshStageState()
+            refreshV2Notes()
+        case .stageSection:
+            refreshStageState()
+            refreshV2Notes()
+        case .stageCheck:
+            refreshStageState()
+        case .stageQuick:
+            refreshStageState()
         }
     }
 
@@ -974,6 +1048,7 @@ final class AppStore: ObservableObject {
 
     func handleResignActive() {
         flushClock()
+        stagePlayer?.handleAppResign()
         if recorder.isRecording {
             if v2Step != nil, v2RecordingURL != nil {
                 _ = recorder.stop()
@@ -2775,6 +2850,10 @@ final class AppStore: ObservableObject {
             startWordStudy(wordId: item.task.targetId)
             return
         }
+        if item.isStageTask || item.task.targetKind == "stage_section" {
+            openStageReviewSection(sectionID: item.task.targetId)
+            return
+        }
         if let task = engine.learning.resolveReviewTask(item.task, today: DayClock.dayKey(), catalog: engine.catalog) {
             openTask(task)
         } else {
@@ -3066,6 +3145,17 @@ final class AppStore: ObservableObject {
         v2NoteSearch = ""
         v2NoteFilter = .all
         v2Notes = []
+        stagePlayer?.pause()
+        stagePlayer = nil
+        stageQuickBatch = nil
+        stageSwitchPreview = nil
+        showStageSwitchPreview = false
+        showStageSwitchBackConfirm = false
+        stagePendingPlanStepID = nil
+        stageRecordingURL = nil
+        stageProfile = stageProgress?.profile()
+        stageSummary = stageProgress?.overviewSummary()
+        stageTick &+= 1
         refreshV2Scenes()
         clearV2TeacherHistory()
         evidenceAbility = nil

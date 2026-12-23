@@ -21,31 +21,31 @@ final class VocabularyMigrationTests: XCTestCase {
         let root = tempRoot()
         let dbURL = root.appendingPathComponent("database/english_user.db")
         let db = try UserDatabase(url: dbURL)
-        XCTAssertEqual(UserDatabase.currentSchemaVersion, 5)
+        XCTAssertEqual(UserDatabase.currentSchemaVersion, 6)
         let versions = try db.queue.read { db in try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations ORDER BY rowid") }
-        XCTAssertEqual(versions, ["v1_initial", "v2_wordbook", "v3_vocabulary", "v4_week1_and_attempt_drafts", "v5_eos2_plan_and_evidence"])
+        XCTAssertEqual(versions, ["v1_initial", "v2_wordbook", "v3_vocabulary", "v4_week1_and_attempt_drafts", "v5_eos2_plan_and_evidence", "v6_stage_learning"])
         let tables = try db.queue.read { db in try String.fetchAll(db, sql: "SELECT name FROM sqlite_master WHERE type = 'table'") }
         for t in ["vocabulary_source", "vocabulary_plan_item", "vocabulary_attempt", "vocabulary_diagnosis", "user_word", "word_study_attempt"] {
             XCTAssertTrue(tables.contains(t), "missing \(t)")
         }
-        // 模拟从 v2 升级：保留偏好/权限，移除 v3/v4 表与迁移记录
+        // 模拟从 v2 升级：保留偏好/权限，移除 v3/v4/v5/v6 表与迁移记录
         db.setPreference("keep_me", "v2")
         _ = db.setPermission("ai.text", value: "1")
         try db.queue.write { db in
-            for t in ["eos2_resume", "eos2_exposure", "eos2_attempt_link", "eos2_step", "eos2_plan", "week1_transfer_attempt", "week1_transfer_session", "week1_progress", "vocabulary_diagnosis", "vocabulary_attempt", "vocabulary_plan_item", "vocabulary_source"] {
+            for t in ["stage_check_session", "stage_attempt", "stage_section_progress", "stage_gate_state", "stage_profile", "eos2_resume", "eos2_exposure", "eos2_attempt_link", "eos2_step", "eos2_plan", "week1_transfer_attempt", "week1_transfer_session", "week1_progress", "vocabulary_diagnosis", "vocabulary_attempt", "vocabulary_plan_item", "vocabulary_source"] {
                 try db.execute(sql: "DROP TABLE \(t)")
             }
-            try db.execute(sql: "DELETE FROM grdb_migrations WHERE identifier IN ('v3_vocabulary', 'v4_week1_and_attempt_drafts', 'v5_eos2_plan_and_evidence')")
+            try db.execute(sql: "DELETE FROM grdb_migrations WHERE identifier IN ('v3_vocabulary', 'v4_week1_and_attempt_drafts', 'v5_eos2_plan_and_evidence', 'v6_stage_learning')")
             try db.execute(sql: "UPDATE app_meta SET value = '2' WHERE key = 'schema_version'")
         }
         db.close()
         let reopened = try UserDatabase(url: dbURL)
-        XCTAssertEqual(UserDatabase.currentSchemaVersion, 5)
+        XCTAssertEqual(UserDatabase.currentSchemaVersion, 6)
         XCTAssertEqual(reopened.preference("keep_me"), "v2")
         XCTAssertEqual(reopened.permission("ai.text")?.value, "1")
         let versions2 = try reopened.queue.read { db in try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations ORDER BY rowid") }
-        XCTAssertEqual(Set(versions2), Set(["v1_initial", "v2_wordbook", "v3_vocabulary", "v4_week1_and_attempt_drafts", "v5_eos2_plan_and_evidence"]))
-        XCTAssertEqual(try reopened.queue.read { db in try String.fetchOne(db, sql: "SELECT value FROM app_meta WHERE key = 'schema_version'") }, "5")
+        XCTAssertEqual(Set(versions2), Set(["v1_initial", "v2_wordbook", "v3_vocabulary", "v4_week1_and_attempt_drafts", "v5_eos2_plan_and_evidence", "v6_stage_learning"]))
+        XCTAssertEqual(try reopened.queue.read { db in try String.fetchOne(db, sql: "SELECT value FROM app_meta WHERE key = 'schema_version'") }, "6")
         let tables2 = try reopened.queue.read { db in try String.fetchAll(db, sql: "SELECT name FROM sqlite_master WHERE type = 'table'") }
         for t in ["vocabulary_source", "vocabulary_plan_item", "vocabulary_attempt", "vocabulary_diagnosis"] {
             XCTAssertTrue(tables2.contains(t), "missing \(t)")
@@ -70,7 +70,7 @@ final class VocabularyMigrationTests: XCTestCase {
 
         let backup = try eng.exportBackup(now: d0)
         XCTAssertEqual(backup.manifest.formatVersion, 1)
-        XCTAssertEqual(backup.manifest.schemaVersion, 5)
+        XCTAssertEqual(backup.manifest.schemaVersion, UserDatabase.currentSchemaVersion)
         let preview = eng.previewBackup(url: backup.url)
         XCTAssertTrue(preview.valid, "\(preview.issues)")
         // 备份后切换计划并再产生一条记录

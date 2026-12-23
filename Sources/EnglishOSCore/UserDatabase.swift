@@ -19,7 +19,7 @@ public final class UserDatabase {
     public let url: URL
     public let queue: DatabaseQueue
 
-    public static let currentSchemaVersion = 5
+    public static let currentSchemaVersion = 6
 
     public init(url: URL) throws {
         self.url = url
@@ -450,6 +450,90 @@ public final class UserDatabase {
                 anchor_json TEXT NOT NULL,
                 updated_at REAL NOT NULL
             );
+            """)
+        }
+        m.registerMigration("v6_stage_learning") { db in
+            try db.execute(sql: """
+            CREATE TABLE stage_profile(
+                id TEXT PRIMARY KEY NOT NULL,
+                active_source TEXT NOT NULL DEFAULT 'textbook' CHECK(active_source IN ('textbook','foundation')),
+                current_stage_id TEXT NOT NULL DEFAULT 'S01',
+                current_gate_id TEXT NOT NULL DEFAULT 'G01',
+                current_section_id TEXT,
+                browse_gate_id TEXT,
+                started INTEGER NOT NULL DEFAULT 0 CHECK(started IN (0,1)),
+                textbook_snapshot_json TEXT NOT NULL DEFAULT '{}',
+                starter_progress_json TEXT NOT NULL DEFAULT '{}',
+                updated_at REAL NOT NULL
+            );
+            CREATE TABLE stage_gate_state(
+                gate_id TEXT PRIMARY KEY NOT NULL,
+                is_skipped INTEGER NOT NULL DEFAULT 0 CHECK(is_skipped IN (0,1)),
+                skip_reason TEXT NOT NULL DEFAULT '',
+                skipped_at REAL,
+                started_here INTEGER NOT NULL DEFAULT 0 CHECK(started_here IN (0,1)),
+                updated_at REAL NOT NULL
+            );
+            CREATE TABLE stage_section_progress(
+                section_id TEXT PRIMARY KEY NOT NULL,
+                gate_id TEXT NOT NULL,
+                teaching_completed INTEGER NOT NULL DEFAULT 0 CHECK(teaching_completed IN (0,1)),
+                teaching_completed_at REAL,
+                last_item_id TEXT,
+                last_position INTEGER NOT NULL DEFAULT 0,
+                updated_at REAL NOT NULL
+            );
+            CREATE INDEX stage_section_progress_gate ON stage_section_progress(gate_id);
+            CREATE TABLE stage_attempt(
+                attempt_id TEXT PRIMARY KEY NOT NULL,
+                item_id TEXT NOT NULL,
+                item_version TEXT NOT NULL,
+                content_version TEXT NOT NULL,
+                section_id TEXT NOT NULL,
+                gate_id TEXT NOT NULL,
+                context TEXT NOT NULL,
+                context_ref TEXT NOT NULL DEFAULT '',
+                answer_text TEXT NOT NULL DEFAULT '',
+                selected_json TEXT NOT NULL DEFAULT '[]',
+                order_json TEXT NOT NULL DEFAULT '[]',
+                is_correct INTEGER,
+                self_assess TEXT NOT NULL DEFAULT '',
+                hint_used INTEGER NOT NULL DEFAULT 0,
+                answer_revealed INTEGER NOT NULL DEFAULT 0,
+                transcript_revealed INTEGER NOT NULL DEFAULT 0,
+                audio_played INTEGER NOT NULL DEFAULT 0,
+                classification TEXT NOT NULL DEFAULT '',
+                error_point TEXT NOT NULL DEFAULT '',
+                feedback_json TEXT NOT NULL DEFAULT '{}',
+                effective_seconds INTEGER NOT NULL DEFAULT 0 CHECK(effective_seconds >= 0),
+                local_day TEXT NOT NULL,
+                started_at REAL NOT NULL,
+                submitted_at REAL
+            );
+            CREATE INDEX stage_attempt_item ON stage_attempt(item_id, submitted_at);
+            CREATE INDEX stage_attempt_section ON stage_attempt(section_id, submitted_at);
+            CREATE INDEX stage_attempt_gate ON stage_attempt(gate_id, submitted_at);
+            CREATE INDEX stage_attempt_context ON stage_attempt(context, context_ref);
+            CREATE TABLE stage_check_session(
+                session_id TEXT PRIMARY KEY NOT NULL,
+                scope TEXT NOT NULL CHECK(scope IN ('gate','stage')),
+                mode TEXT NOT NULL CHECK(mode IN ('formal','preview')),
+                scope_id TEXT NOT NULL,
+                is_skip_level INTEGER NOT NULL DEFAULT 0 CHECK(is_skip_level IN (0,1)),
+                gate_ids_json TEXT NOT NULL,
+                item_ids_json TEXT NOT NULL,
+                key_item_ids_json TEXT NOT NULL,
+                attempt_ids_json TEXT NOT NULL,
+                required_total INTEGER NOT NULL CHECK(required_total > 0),
+                required_correct INTEGER NOT NULL CHECK(required_correct >= 0),
+                status TEXT NOT NULL CHECK(status IN ('inProgress','completed','abandoned','notEvaluated')),
+                result_json TEXT NOT NULL DEFAULT '{}',
+                created_at REAL NOT NULL,
+                updated_at REAL NOT NULL,
+                completed_at REAL
+            );
+            CREATE INDEX stage_check_scope ON stage_check_session(scope, scope_id, created_at);
+            CREATE INDEX stage_check_status ON stage_check_session(status);
             """)
         }
         return m

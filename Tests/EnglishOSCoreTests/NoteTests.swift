@@ -175,18 +175,22 @@ final class NoteTests: XCTestCase {
         XCTAssertFalse(notes.all().contains { $0.refID == "uw.legacy" })
     }
 
-    func testSchemaStaysFiveAndNotesDoNotAffectLearningTables() throws {
+    func testNotesKeepSchemaVersionAndDoNotAffectLearningTables() throws {
         let engine = try makeEngine()
-        XCTAssertEqual(UserDatabase.currentSchemaVersion, 5)
+        XCTAssertEqual(UserDatabase.currentSchemaVersion, 6)
         let columns = try engine.userDB.queue.read { db in
             try String.fetchAll(db, sql: "SELECT name FROM pragma_table_info('note') ORDER BY cid")
         }
         XCTAssertEqual(columns, ["id", "ref_kind", "ref_id", "body", "created_at", "updated_at"])
+        let migrationsBefore = try engine.userDB.queue.read { db in
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM grdb_migrations") ?? 0
+        }
 
         _ = try engine.notes.save(kind: .lesson, refID: "eos2.work.u02.l01", body: "本课笔记")
         _ = try engine.notes.save(kind: .step, refID: "u02.s01", body: "步骤笔记")
         _ = try engine.notes.save(kind: .expression, refID: "eos2.work.u02.l01", body: "表达笔记")
         _ = try engine.notes.save(kind: .wordMeaning, refID: "m.1", body: "词义笔记")
+        _ = try engine.notes.save(kind: .stageSection, refID: "foundation.G17.negation", body: "did 后用原形")
 
         let counts = try engine.userDB.queue.read { db in
             [
@@ -194,11 +198,16 @@ final class NoteTests: XCTestCase {
                 try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM knowledge_mastery") ?? -1,
                 try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM eos2_plan") ?? -1,
                 try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM eos2_step") ?? -1,
-                try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM review_task") ?? -1
+                try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM review_task") ?? -1,
+                try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM stage_attempt") ?? -1
             ]
         }
-        XCTAssertEqual(counts, [0, 0, 0, 0, 0])
-        XCTAssertEqual(engine.notes.count(), 4)
+        XCTAssertEqual(counts, [0, 0, 0, 0, 0, 0])
+        XCTAssertEqual(engine.notes.count(), 5)
+        let migrationsAfter = try engine.userDB.queue.read { db in
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM grdb_migrations") ?? 0
+        }
+        XCTAssertEqual(migrationsAfter, migrationsBefore)
     }
 
     func testBackupRoundTripKeepsAllNoteKinds() throws {
@@ -234,6 +243,6 @@ final class NoteTests: XCTestCase {
         try BackupService.clearPersonalData(userDB: engine.userDB, packs: engine.packs, now: now, clearOnlineKey: {})
         XCTAssertEqual(engine.notes.count(), 0)
         XCTAssertEqual(engine.notes.all().count, 0)
-        XCTAssertEqual(UserDatabase.currentSchemaVersion, 5)
+        XCTAssertEqual(UserDatabase.currentSchemaVersion, 6)
     }
 }

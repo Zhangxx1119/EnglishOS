@@ -208,7 +208,7 @@ struct V2CenterView: View {
         return store.v2Notes.filter { item in
             guard store.v2NoteFilter.matches(item.kind) else { return false }
             guard !query.isEmpty else { return true }
-            return [item.title, item.subtitle, item.body, item.kindLabel].contains {
+            return [item.title, item.subtitle, item.body, item.kindLabel, item.refID].contains {
                 $0.localizedCaseInsensitiveContains(query)
             }
         }
@@ -279,6 +279,14 @@ struct V2CenterView: View {
                             }
                             .buttonStyle(LinkButtonStyle())
                             .accessibilityIdentifier("v2.notes.edit")
+                            if item.kind == .stageSection {
+                                Button("回到原小节", systemImage: "arrow.uturn.backward.circle") {
+                                    store.refreshV2Notes()
+                                    store.openStageSection(sectionID: item.refID)
+                                }
+                                .buttonStyle(LinkButtonStyle())
+                                .accessibilityIdentifier("v2.notes.backToStageSection")
+                            }
                             Spacer(minLength: 0)
                             Button("删除", systemImage: "trash") {
                                 pendingNoteDelete = item

@@ -7,6 +7,7 @@ public enum NoteKind: String, CaseIterable, Sendable {
     case lesson = "v2_lesson"
     case step = "v2_step"
     case expression = "v2_expression"
+    case stageSection = "v2_stage_section"
 
     public var title: String {
         switch self {
@@ -15,6 +16,7 @@ public enum NoteKind: String, CaseIterable, Sendable {
         case .lesson: return "课程"
         case .step: return "步骤"
         case .expression: return "今日表达"
+        case .stageSection: return "阶段学习"
         }
     }
 }

@@ -17,9 +17,10 @@ enum V2CenterTab: String, CaseIterable, Identifiable {
     }
 }
 
-/// 学习中心：只读投影，不产生新成绩。
 struct V2CenterView: View {
     @EnvironmentObject var store: AppStore
+    @State private var selectedRow: V2HistoryRow?
+    @State private var sampleAbility: Ability?
     private var tab: V2CenterTab { store.v2CenterTab }
 
     var body: some View {
@@ -42,16 +43,20 @@ struct V2CenterView: View {
                 exposures
             }.font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
         }
+        .sheet(item: $selectedRow) { row in
+            V2EvidenceDetail(row: row).environmentObject(store)
+        }
     }
 
     private var recentSkills: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        let recent = store.v2History()
+        return VStack(alignment: .leading, spacing: 18) {
             HStack { Text("分项练习").font(Theme.sectionFont); Spacer(); StatusBadge(text: "本地档案", foreground: Theme.textSecondary, background: Theme.cardMuted) }
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 16) {
                 ForEach(Ability.reportSkills, id: \.self) { ability in
-                    let row = store.v2History().first { $0.ability == ability }
+                    let row = recent.first { $0.ability == ability }
                     VStack(alignment: .leading, spacing: 8) {
-                        HStack { Text(ability.masteryLabel).fontWeight(.semibold); Spacer(); Text(row?.classification?.displayName ?? "暂无记录").font(Theme.captionFont).foregroundStyle(Theme.textSecondary) }
+                        HStack { Text(ability.masteryLabel).fontWeight(.semibold); Spacer(); Text(row?.statusText ?? "暂无记录").font(Theme.captionFont).foregroundStyle(Theme.textSecondary) }
                         Text(row?.stem ?? "完成对应练习后，这里会显示实际结果。").font(Theme.smallFont).foregroundStyle(Theme.textSecondary).lineLimit(2)
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(16).background(Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 12))
                 }
@@ -62,8 +67,8 @@ struct V2CenterView: View {
 
     private var overview: some View {
         HStack(spacing: 16) {
-            metric("累计提交", "\(store.v2History(limit: 200).count)")
-            metric("待复练", "\(store.v2Mistakes().count)")
+            metric("累计提交", "\(store.engine.learning.submittedCount())")
+            metric("待复练", "\(store.engine.learning.submittedCount(mistakesOnly: true))")
             metric("练过的场景", "\(store.v2?.curriculum.scenes.filter { store.v2SceneProgress(for: $0.id)?.finished == true }.count ?? 0)")
         }
     }
@@ -104,8 +109,11 @@ struct V2CenterView: View {
             if rows.isEmpty {
                 empty("还没有已提交的作答。")
             } else {
+                if store.engine.learning.submittedCount() > rows.count {
+                    Text("显示最近 \(rows.count) 条").font(Theme.captionFont).foregroundStyle(Theme.textSecondary)
+                }
                 ForEach(rows) { row in
-                    V2HistoryRowView(row: row)
+                    V2HistoryRowView(row: row) { selectedRow = row }
                 }
             }
         }
@@ -113,15 +121,17 @@ struct V2CenterView: View {
 
     private var mistakeList: some View {
         let rows = store.v2Mistakes()
+        let count = store.engine.learning.submittedCount(mistakesOnly: true)
         return VStack(alignment: .leading, spacing: 10) {
-            Text("待复练 \(rows.count) 条")
+            Text("待复练 \(count) 条")
                 .font(Theme.sectionFont)
                 .foregroundStyle(Theme.textPrimary)
             if rows.isEmpty {
                 empty("没有待复练的题目。")
             } else {
+                if count > rows.count { Text("显示最近 \(rows.count) 条").font(Theme.captionFont).foregroundStyle(Theme.textSecondary) }
                 ForEach(rows) { row in
-                    V2HistoryRowView(row: row, offersVariant: true)
+                    V2HistoryRowView(row: row, offersVariant: true) { selectedRow = row }
                 }
             }
             if !store.v2ReviewQueue().isEmpty { reviewList }
@@ -189,14 +199,15 @@ struct V2CenterView: View {
 
     private var weakList: some View {
         let rows = store.v2ObjectiveProgress
-            .sorted { ($0.retry * 2 + $0.assisted, $0.attempts) > ($1.retry * 2 + $1.assisted, $1.attempts) }
+            .filter { $0.retry + $0.assisted > 0 }
+            .sorted { ($0.retry * 2 + $0.assisted, $0.validSamples) > ($1.retry * 2 + $1.assisted, $1.validSamples) }
             .map { (id: "\($0.objectiveID)|\($0.family)", row: $0) }
         return VStack(alignment: .leading, spacing: 10) {
             Text("按待复练与辅助完成排序")
                 .font(Theme.sectionFont)
                 .foregroundStyle(Theme.textPrimary)
             if rows.isEmpty {
-                empty("2.0 步骤还没有已提交的作答。")
+                empty("还没有需要巩固的正式样本。预览练习可在「练习记录」和「复习与错题」查看，不用于判定薄弱项。")
             } else {
                 ForEach(rows, id: \.id) { item in
                     let row = item.row
@@ -226,7 +237,7 @@ struct V2CenterView: View {
     private var skillsList: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let report = store.report {
-                Text("\(report.filterLabel) · \(report.fromDay) 至 \(report.toDay)")
+                Text(report.fromDay == "0000-01-01" ? "\(report.filterLabel) · 截至 \(report.toDay)" : "\(report.filterLabel) · \(report.fromDay) 至 \(report.toDay)")
                     .font(Theme.sectionFont)
                     .foregroundStyle(Theme.textPrimary)
                 Text(report.headline)
@@ -258,6 +269,20 @@ struct V2CenterView: View {
                     .background(Theme.card)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.border, lineWidth: 1))
+                    Button(sampleAbility == skill.ability ? "收起\(skill.ability.reportLabel)样本" : "查看\(skill.ability.reportLabel)样本") {
+                        sampleAbility = sampleAbility == skill.ability ? nil : skill.ability
+                    }
+                    .buttonStyle(LinkButtonStyle())
+                    if sampleAbility == skill.ability {
+                        let samples = report.evidences.filter { $0.ability == skill.ability }
+                        if samples.isEmpty { empty("这个日期范围没有正式样本。") }
+                        ForEach(samples) { evidence in
+                            let row = V2HistoryRow(attemptID: evidence.attemptId, questionID: evidence.questionId,
+                                stem: evidence.title, ability: evidence.ability, classification: evidence.classification,
+                                formal: true, disputed: evidence.disputed, localDay: evidence.day, submittedAt: evidence.submittedAt)
+                            V2HistoryRowView(row: row) { selectedRow = row }
+                        }
+                    }
                 }
                 if let footnote = report.speakingFootnote {
                     Text(footnote)
@@ -351,59 +376,107 @@ struct V2HistoryRowView: View {
     @EnvironmentObject var store: AppStore
     let row: V2HistoryRow
     var offersVariant = false
+    let showDetail: () -> Void
 
     var body: some View {
-        if let service = store.v2, let step = service.curriculum.allSteps.first(where: { $0.questionID == row.questionID }) {
-            Button {
-                let variant = offersVariant ? service.curriculum.variant(of: step.stepKey) : nil
-                let unseen = variant.flatMap { service.planner.isExposed(family: $0.family, variantGroup: $0.variantGroup, eventKind: "answer") ? nil : $0 }
-                store.startV2Practice(unseen?.stepKey ?? step.stepKey)
-            } label: { rowContent }.buttonStyle(.plain)
-        } else { rowContent }
-    }
-
-    private var rowContent: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(row.stem.isEmpty ? row.questionID : row.stem)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("\(row.ability.masteryLabel) · 作答 \(row.attemptID) · \(formatDate(row.submittedAt))")
-                    .font(Theme.captionFont)
-                    .foregroundStyle(Theme.textTertiary)
+                Text("\(row.ability.masteryLabel) · \(row.localDay)")
+                    .font(Theme.captionFont).foregroundStyle(Theme.textSecondary)
             }
             Spacer(minLength: 8)
-            StatusBadge(
-                text: row.classification?.displayName ?? "未评估",
-                foreground: classificationColor,
-                background: classificationBackground
-            )
-            if !row.formal {
-                StatusBadge(text: "练习", foreground: Theme.textSecondary, background: Theme.neutralBadgeBg)
+            StatusBadge(text: row.statusText, foreground: Theme.textSecondary, background: Theme.cardMuted)
+            Button("查看详情", action: showDetail).buttonStyle(LinkButtonStyle())
+            if offersVariant, let service = store.v2, let step = service.curriculum.allSteps.first(where: { $0.questionID == row.questionID }) {
+                let variant = service.curriculum.variant(of: step.stepKey).flatMap {
+                    service.planner.isExposed(family: $0.family, variantGroup: $0.variantGroup, eventKind: "answer") ? nil : $0
+                }
+                Button(variant == nil ? "原题复练" : "换题复练") {
+                    store.startV2Practice(variant?.stepKey ?? step.stepKey)
+                }.buttonStyle(SecondaryButtonStyle())
             }
         }
-        .padding(14)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.border, lineWidth: 1))
+        .cardStyle(padding: 14)
+    }
+}
+
+private struct V2EvidenceDetail: View {
+    @EnvironmentObject var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var reason = ""
+    @State private var message: String?
+    let row: V2HistoryRow
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack {
+                Text("作答详情").font(Theme.sectionFont)
+                Spacer()
+                Button("关闭") { dismiss() }.buttonStyle(SecondaryButtonStyle())
+            }
+            if let record = store.engine.learning.attempt(attemptId: row.attemptID) {
+                detail(record)
+            } else {
+                Text("这条作答已不存在。").foregroundStyle(Theme.textSecondary)
+            }
+            if let message { Text(message).font(Theme.smallFont).foregroundStyle(Theme.textSecondary) }
+        }.padding(24).frame(width: 530).background(Theme.card)
     }
 
-    private var classificationColor: Color {
-        switch row.classification {
-        case .independent: return Theme.greenText
-        case .assisted: return Theme.accent
-        case .retry: return Theme.amberText
-        case .notEvaluated, .none: return Theme.textSecondary
+    private func detail(_ record: AttemptRecord) -> some View {
+        let evaluation = store.engine.learning.activeEvaluation(attemptId: record.attemptId)
+        let canDispute = record.formal && !record.disputed && record.effectiveClassification != .notEvaluated
+        return VStack(alignment: .leading, spacing: 16) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(row.stem).fontWeight(.semibold)
+                    Text("\(record.ability.masteryLabel) · \(formatDate(row.submittedAt)) · \(record.difficulty)")
+                    Text("首答：\(answerText(record))")
+                    Text("帮助：\(record.helpKinds.isEmpty ? "无" : record.helpKinds.map(\.displayName).joined(separator: "、"))")
+                    Text("原始结果：\((record.classification ?? .notEvaluated).displayName)")
+                    if record.disputed { Text("已提出异议。保留原作答与反馈，不计入掌握和复习证据。") }
+                    else if !record.formal { Text("仅练习，不计入正式样本。") }
+                    else { Text("统计结果：\(record.effectiveClassification.displayName)") }
+                    if let evaluation {
+                        Text(evaluation.headline).fontWeight(.semibold)
+                        Text(evaluation.body)
+                        ForEach(evaluation.points, id: \.id) { point in
+                            Text("\(point.status == "met" ? "符合" : "待巩固")：\(point.label)")
+                        }
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading).font(Theme.smallFont)
+            }.frame(maxHeight: 275)
+            if canDispute {
+                Divider()
+                Text("有异议？提交后在本机排除此样本，按剩余有效记录重算相关进度和复习日期。")
+                    .font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+                HStack {
+                    TextField("异议原因（选填）", text: $reason)
+                    Button("提出异议") {
+                        do {
+                            let note = reason.trimmingCharacters(in: .whitespacesAndNewlines)
+                            try store.excludeEvidence(attemptID: record.attemptId, reason: note.isEmpty ? "用户提出异议" : String(note.prefix(500)))
+                            store.refreshV2Center()
+                            message = "已重算相关进度与复习。"
+                        } catch { message = "未能记录异议：\(error.localizedDescription)" }
+                    }.buttonStyle(SecondaryButtonStyle())
+                }
+            }
         }
     }
 
-    private var classificationBackground: Color {
-        switch row.classification {
-        case .independent: return Theme.greenSoft
-        case .assisted: return Theme.mintSoft
-        case .retry: return Theme.amberBg
-        case .notEvaluated, .none: return Theme.neutralBadgeBg
+    private func answerText(_ record: AttemptRecord) -> String {
+        if record.skipped { return "已跳过" }
+        if record.deviceFailure { return "设备异常" }
+        if record.selfAssessed { return record.firstAnswer == "self:good" ? "自评：做到了" : "自评：还要练习" }
+        if record.answerKind == AnswerKind.choice.rawValue {
+            let positions = AttemptAnswer.selection(fromStored: record.firstAnswer)
+            return positions.isEmpty ? "未选择" : positions.map { "第 \($0 + 1) 项" }.joined(separator: "、")
         }
+        return record.firstAnswer.isEmpty ? "未作答" : record.firstAnswer
     }
 }

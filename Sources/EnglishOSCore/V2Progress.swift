@@ -8,7 +8,11 @@ public struct V2ObjectiveProgress: Equatable, Sendable {
     public var independent: Int
     public var assisted: Int
     public var retry: Int
+    public var practice: Int
+    public var notEvaluated: Int
     public var lastSubmittedAt: Double
+
+    public var validSamples: Int { independent + assisted + retry }
 }
 
 /// 2.0 学习中心投影：按作答号去重，只读 eos2_attempt_link 与原有成绩表。
@@ -25,10 +29,12 @@ public final class V2Progress {
             try Row.fetchAll(db, sql: """
                 SELECT l.objective_id, l.family,
                        COUNT(*) AS attempts,
-                       SUM(CASE WHEN r.classification = 'independent' THEN 1 ELSE 0 END) AS independent,
-                       SUM(CASE WHEN r.classification = 'assisted' THEN 1 ELSE 0 END) AS assisted,
-                       SUM(CASE WHEN r.classification = 'retry' THEN 1 ELSE 0 END) AS retry,
-                       MAX(l.submitted_at) AS last_at
+                       SUM(CASE WHEN r.formal = 1 AND r.disputed = 0 AND r.classification = 'independent' THEN 1 ELSE 0 END) AS independent,
+                       SUM(CASE WHEN r.formal = 1 AND r.disputed = 0 AND r.classification = 'assisted' THEN 1 ELSE 0 END) AS assisted,
+                       SUM(CASE WHEN r.formal = 1 AND r.disputed = 0 AND r.classification = 'retry' THEN 1 ELSE 0 END) AS retry,
+                       SUM(CASE WHEN r.formal = 0 THEN 1 ELSE 0 END) AS practice,
+                       SUM(CASE WHEN r.formal = 1 AND (r.disputed = 1 OR COALESCE(r.classification, 'not_evaluated') = 'not_evaluated') THEN 1 ELSE 0 END) AS not_evaluated,
+                       MAX(r.submitted_at) AS last_at
                 FROM eos2_attempt_link l
                 JOIN learning_record r ON r.attempt_id = l.attempt_id
                 WHERE l.namespace = ? AND r.submitted_at IS NOT NULL
@@ -39,16 +45,19 @@ public final class V2Progress {
                 V2ObjectiveProgress(
                     objectiveID: row["objective_id"], family: row["family"],
                     attempts: row["attempts"], independent: row["independent"],
-                    assisted: row["assisted"], retry: row["retry"], lastSubmittedAt: row["last_at"]
+                    assisted: row["assisted"], retry: row["retry"], practice: row["practice"],
+                    notEvaluated: row["not_evaluated"], lastSubmittedAt: row["last_at"]
                 )
             }
         }) ?? []
     }
 
-    /// 已索引的作答数量。索引缺失时由调用方按回执补齐投影。
     public func linkedAttemptCount() -> Int {
         (try? userDB.queue.read { db in
-            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM eos2_attempt_link WHERE namespace = ?", arguments: [V2Planner.namespace]) ?? 0
+            try Int.fetchOne(db, sql: """
+                SELECT COUNT(*) FROM eos2_attempt_link l JOIN learning_record r ON r.attempt_id = l.attempt_id
+                WHERE l.namespace = ? AND r.submitted_at IS NOT NULL
+                """, arguments: [V2Planner.namespace]) ?? 0
         }) ?? 0
     }
 

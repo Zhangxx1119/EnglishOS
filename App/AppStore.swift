@@ -469,7 +469,6 @@ final class AppStore: ObservableObject {
     // MARK: 2.0
     @Published var navMode: NavMode = .v2
     @Published var v2Phase: V2Phase = .idle
-    @Published var v2Issues: [String] = []
     @Published var v2Warnings: [String] = []
     @Published var v2Plan: V2Plan?
     @Published var v2Budget: Int = 60
@@ -478,6 +477,7 @@ final class AppStore: ObservableObject {
     @Published var v2Focus = false
     @Published var v2LargeText = false
     @Published var v2Rate: Float = 1
+    @Published var appearance: String = "system"
     @Published var v2PracticeKey: String?
     @Published var v2RecordingURL: URL?
     @Published var v2PlacementIndex: Int?
@@ -493,8 +493,8 @@ final class AppStore: ObservableObject {
     @Published var v2SceneOutcome: V2SceneRoundOutcome?
     @Published var v2SceneMessage: String?
     @Published var v2TeacherQuestion: String = ""
-    @Published var v2TeacherReply: V2TeacherReply?
-    @Published var v2TeacherBusy: Bool = false
+    @Published var v2TeacherGeneration = 0
+    @Published var v2MicrophoneRequest: UUID?
     @Published var v2TeacherAIEnabled: Bool = false
     @Published var v2TeacherSendsText: Bool = false
     @Published var v2ObjectiveProgress: [V2ObjectiveProgress] = []
@@ -503,7 +503,7 @@ final class AppStore: ObservableObject {
     @Published var v2BrowseLevel = "A1"
     @Published var v2MapModuleID = "K01"
     @Published var v2Exposures: [V2ExposureRow] = []
-    var v2: V2Services?
+    @Published var v2: V2Services?
 
     // MARK: Clock internals
     private var clockTimer: Timer?
@@ -540,6 +540,7 @@ final class AppStore: ObservableObject {
         self.sessionMinutes = engine.selectedSessionMinutes
         self.cannotSpeak = engine.cannotSpeak
         self.cannotListen = engine.cannotListen
+        self.appearance = engine.appearance
         self.audioPlayer.onState = { [weak self] state in
             self?.audio = state
         }
@@ -549,8 +550,18 @@ final class AppStore: ObservableObject {
             self.recordingIsActive = self.recorder.isRecording
             self.recordingIsPlayingBack = self.recorder.isPlayingBack
             self.recordingSignalDetected = self.recorder.detectedSignal
-            if self.v2RecordingURL != nil && self.recorder.isRecording && self.recorder.elapsed >= 30 { _ = self.recorder.stop() }
-            self.objectWillChange.send()
+        }
+        self.recorder.onRecordingFailure = { [weak self] url in
+            guard let self else { return }
+            if self.v2RecordingURL == url {
+                self.v2RecordingURL = nil
+                self.updateV2Step { $0.message = "录音中断，未保留片段。可以重录、自评或改写。" }
+            } else if self.classroom?.recordingURL == url {
+                self.updateClassroom { $0.recordingURL = nil; $0.recordingInterrupted = true }
+            } else if self.week1RecordingURL == url {
+                self.week1RecordingURL = nil
+                self.week1RecordingInterrupted = true
+            }
         }
         // 清理异常退出残留的临时录音
         let tempRecordingDir = engine.packs.stagingDirectory.appendingPathComponent("recording-tmp", isDirectory: true)
@@ -558,12 +569,7 @@ final class AppStore: ObservableObject {
         if let saved = engine.userDB.preference("nav_mode"), let mode = NavMode(rawValue: saved) {
             self.navMode = mode
         }
-        if let minutes = engine.userDB.preference("v2_budget").flatMap(Int.init), V2Planner.budgets.contains(minutes) { v2Budget = minutes }
-        v2SuggestedLevel = engine.userDB.preference("v2_suggested_level")
-        v2BrowseLevel = v2SuggestedLevel ?? "A1"
-        v2Quiet = engine.userDB.boolPreference("v2_quiet", default: false)
-        v2LargeText = engine.userDB.boolPreference("v2_large_text", default: false)
-        v2Rate = engine.userDB.preference("v2_rate").flatMap(Float.init) ?? 1
+        loadV2Preferences()
         self.pages = [navMode == .v2 ? .v2Today : .today]
         refreshHome()
         loadModelsState()
@@ -730,7 +736,7 @@ final class AppStore: ObservableObject {
     private func stopAudioForNavigation(to page: AppPage) {
         if page != currentPage {
             v2Focus = false
-            if v2RecordingURL != nil || (v2Step != nil && recorder.isRecording) { v2DiscardRecording() }
+            if v2Step != nil || v2RecordingURL != nil { v2DiscardRecording() }
             v2Step = nil
             stopAudio()
             flushClock()
@@ -862,12 +868,14 @@ final class AppStore: ObservableObject {
         cannotSpeak.toggle()
         engine.setSessionConditions(cannotSpeak: cannotSpeak, cannotListen: cannotListen)
         refreshHome()
+        if navMode == .v2 { refreshV2Today() }
     }
 
     func toggleCannotListen() {
         cannotListen.toggle()
         engine.setSessionConditions(cannotSpeak: cannotSpeak, cannotListen: cannotListen)
         refreshHome()
+        if navMode == .v2 { refreshV2Today() }
     }
 
     func openTask(_ task: NextTask) {
@@ -959,8 +967,14 @@ final class AppStore: ObservableObject {
     func handleResignActive() {
         flushClock()
         if recorder.isRecording {
-            stopRecordingInterrupted()
+            if v2Step != nil, v2RecordingURL != nil {
+                _ = recorder.stop()
+                updateV2Step { $0.message = "录音已因离开应用而停止，可以回听片段或重录。" }
+            } else {
+                stopRecordingInterrupted()
+            }
         }
+        recorder.stopPlayback()
         if audio.isPlaying || speech.isSpeaking {
             stopAudio()
         }
@@ -969,7 +983,7 @@ final class AppStore: ObservableObject {
     // MARK: Audio helpers
 
     @discardableResult
-    func playAudio(mediaId: String, rate: Float = 1.0, token: String, onFinish: (() -> Void)? = nil) -> Bool {
+    func playAudio(mediaId: String, rate: Float = 1.0, token: String, allowsSynthesis: Bool = true, onFinish: (() -> Void)? = nil) -> Bool {
         noteInteraction()
         if let url = engine.catalog.mediaFileURL(id: mediaId) {
             do {
@@ -986,7 +1000,7 @@ final class AppStore: ObservableObject {
             }
         }
         // 无预录音频时退回已安装的本机合成语音，并明确标记为合成
-        if let text = engine.catalog.media(id: mediaId)?.text, !text.isEmpty {
+        if allowsSynthesis, let text = engine.catalog.media(id: mediaId)?.text, !text.isEmpty {
             speech.onStart = { [weak self] in self?.noteInteraction() }
             speech.onFinish = { onFinish?() }
             speech.speak(text, rate: 0.42 * rate)
@@ -2485,20 +2499,38 @@ final class AppStore: ObservableObject {
     }
 
     func disputeEvidence(_ item: ReportEvidence) {
-        engine.learning.dispute(attemptId: item.attemptId, reason: "用户提出异议", catalog: engine.catalog)
+        do {
+            try excludeEvidence(attemptID: item.attemptId, reason: "用户提出异议")
+            showToast("已暂停这条证据的效力，并重新计算该项进度")
+        } catch {
+            showToast("未能记录异议：\(error.localizedDescription)")
+        }
+    }
+
+    func excludeEvidence(attemptID: String, reason: String) throws {
+        try engine.learning.dispute(attemptId: attemptID, reason: reason, catalog: engine.catalog)
         refreshReport()
+        refreshReviewQueue()
         refreshHome()
-        showToast("已暂停这条证据的效力，并重新计算该项进度")
+        refreshV2Today()
     }
 
     func deleteEvidence(_ item: ReportEvidence) {
-        engine.learning.deleteRecord(attemptId: item.attemptId, catalog: engine.catalog)
-        refreshReport()
-        refreshHome()
-        showToast("已删除该条记录，并重新计算相关进度")
+        do {
+            try engine.learning.deleteRecord(attemptId: item.attemptId, catalog: engine.catalog)
+            refreshReport()
+            refreshReviewQueue()
+            refreshHome()
+            refreshV2Today()
+            showToast("已删除该条记录，并重新计算相关进度")
+        } catch {
+            showToast("未能删除记录：\(error.localizedDescription)")
+        }
     }
 
     // MARK: - Resources
+
+    var canChangePacks: Bool { !isInstallingPack && v2Phase != .loading }
 
     func refreshResources() {
         offline = engine.offlineReadiness()
@@ -2511,7 +2543,8 @@ final class AppStore: ObservableObject {
             PackManager.builtinPackId: builtinPackURL,
             PackManager.builtinDictionaryPackId: builtinDictionaryURL,
             PackManager.builtinPlusPackId: builtinPlusURL,
-            PackManager.week1PackId: builtinWeek1URL
+            PackManager.week1PackId: builtinWeek1URL,
+            PackManager.v2PreviewPackId: V2Loader.bundledPackURL
         ].compactMapValues { $0 }
         packResourceInfos = rows.map { row in
             let dir = engine.packs.root.appendingPathComponent(row.installPath, isDirectory: true)
@@ -2564,10 +2597,11 @@ final class AppStore: ObservableObject {
             )
         }
         refreshCourses()
+        refreshV2Content()
     }
 
     func importPacks(from urls: [URL]) {
-        guard !urls.isEmpty, !isInstallingPack else { return }
+        guard !urls.isEmpty, canChangePacks else { return }
         isInstallingPack = true
         resourceMessage = nil
         let ordered = urls.sorted(by: { $0.lastPathComponent < $1.lastPathComponent })
@@ -2588,7 +2622,7 @@ final class AppStore: ObservableObject {
                 }
             }
             let elapsed = Date().timeIntervalSince(started)
-            await MainActor.run { [weak self] in
+            await MainActor.run { [weak self, installed, failures] in
                 guard let self else { return }
                 self.isInstallingPack = false
                 if !installed.isEmpty {
@@ -2602,11 +2636,15 @@ final class AppStore: ObservableObject {
                 if !failures.isEmpty {
                     self.alertMessage = "以下资源包未能安装，成功的课包已保留。\n" + failures.joined(separator: "\n")
                 }
+                if self.navMode == .v2, self.v2?.contentStatus.packInstalled != true {
+                    self.loadV2(force: true)
+                }
             }
         }
     }
 
     func rollbackPack(packId: String) {
+        guard canChangePacks else { return }
         if let result = engine.packs.rollbackLast(packId: packId) {
             resourceMessage = result.note
             showToast(result.note)
@@ -2622,12 +2660,14 @@ final class AppStore: ObservableObject {
     }
 
     func repairBundledPack(packId: String) {
+        guard canChangePacks else { return }
         let url: URL?
         switch packId {
         case PackManager.builtinPackId: url = builtinPackURL
         case PackManager.builtinDictionaryPackId: url = builtinDictionaryURL
         case PackManager.builtinPlusPackId: url = builtinPlusURL
         case PackManager.week1PackId: url = builtinWeek1URL
+        case PackManager.v2PreviewPackId: url = V2Loader.bundledPackURL
         default: url = nil
         }
         guard let url else {
@@ -2933,6 +2973,8 @@ final class AppStore: ObservableObject {
         isRestoring = true
         defer { isRestoring = false }
         do {
+            saveV2Draft()
+            stopClockTimer()
             let result = try engine.restoreBackup(url: copy, sourceName: backupPreviewSourceName)
             // 恢复成功后回到管理页，清除预览与暂存副本
             try? FileManager.default.removeItem(at: copy)
@@ -2941,6 +2983,12 @@ final class AppStore: ObservableObject {
             backupPreviewSourceName = nil
             backupPreviewExpanded = false
             resetTransientStateAfterDataChange()
+            loadV2Preferences()
+            do { try v2?.session.repairSubmittedProjections() } catch {
+                v2Warnings.append("恢复成功，但部分旧计划未能补齐作答索引。")
+            }
+            refreshV2Today()
+            refreshV2Center()
             restoreResult = result
             backupMessage = result.message
             refreshHome()
@@ -2960,6 +3008,9 @@ final class AppStore: ObservableObject {
             resetTransientStateAfterDataChange()
             try engine.clearPersonalData()
             resetTransientStateAfterDataChange()
+            loadV2Preferences()
+            refreshV2Today()
+            refreshV2Center()
             refreshHome()
             refreshReport()
             refreshResources()
@@ -2977,10 +3028,18 @@ final class AppStore: ObservableObject {
         classroom = nil
         writing = nil
         reading = nil
-        recorder.discard()
+        v2DiscardRecording()
         stopAudio()
         stopClockTimer()
-        engine.learning.clearBreakpoint()
+        v2Step = nil
+        v2Plan = nil
+        v2Focus = false
+        v2PracticeKey = nil
+        v2PlacementIndex = nil
+        v2PlacementResults = []
+        v2PlacementPreviouslySeen = false
+        refreshV2Scenes()
+        clearV2TeacherHistory()
         evidenceAbility = nil
         evidenceItems = []
         lastBackupSummary = nil

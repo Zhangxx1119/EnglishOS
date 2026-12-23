@@ -20,10 +20,19 @@ struct V2HistoryRow: Identifiable, Equatable {
     var questionID: String
     var stem: String
     var ability: Ability
-    var classification: Classification?
+    var classification: Classification
     var formal: Bool
+    var disputed: Bool
+    var localDay: String
     var submittedAt: Double
     var id: String { attemptID }
+    var statusText: String {
+        if disputed { return "异议 · 不计入" }
+        if !formal {
+            return classification == .notEvaluated ? "练习 · 未评估" : (classification == .retry ? "练习 · 待复练" : "练习 · 已完成")
+        }
+        return classification.displayName
+    }
 }
 
 /// 2.0 步骤作答现场。评分与帮助落库都由 V2Session 完成。
@@ -57,6 +66,12 @@ struct V2StepSession: Equatable {
     var requiresSelfAssessment: Bool { content?.requiresSelfAssessment ?? false }
 
     var audioID: String? { content?.audioID ?? start.question.payload.audioId }
+    var requiresAudio: Bool { content?.requiresAudio ?? (start.question.kind == .listeningChoice) }
+    var hasListeningEvidence: Bool { !requiresAudio || audioHeard || !V2Session.answerBearing.isDisjoint(with: helpKinds) }
+    var hasWritingDraft: Bool {
+        let draft = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !draft.isEmpty && (content?.gate?.requiresLatin != true || draft.contains { $0.isASCII && $0.isLetter })
+    }
 
     var canSubmit: Bool {
         guard submission == nil, !isSubmitting else { return false }
@@ -79,8 +94,7 @@ extension AppStore {
 
     /// 首次启动后台初始化 2.0 运行期。只在 2.0 导航下安装预览课包，避免改动经典视图的课包注册表。
     func loadV2(force: Bool = false) {
-        if case .loading = v2Phase { return }
-        if !force, v2 != nil { return }
+        guard canChangePacks, force || v2 == nil else { return }
         v2Phase = .loading
         let engine = self.engine
         let installPack = navMode == .v2
@@ -89,15 +103,19 @@ extension AppStore {
                 let services = try V2Loader.load(engine: engine, installPack: installPack)
                 await MainActor.run {
                     self.v2 = services
-                    self.v2Issues = services.issues
                     self.v2Warnings = services.warnings
                     self.v2Phase = .ready
+                    if !installPack, self.navMode == .v2, !services.contentStatus.packInstalled {
+                        self.loadV2(force: true)
+                        return
+                    }
                     if let existing = services.planner.activePlan(day: DayClock.dayKey()) {
                         if engine.userDB.preference("v2_budget") == nil { self.v2Budget = existing.minutes }
                         if engine.userDB.preference("v2_quiet") == nil { self.v2Quiet = existing.quiet }
                     }
                     self.refreshV2Today()
                     self.refreshV2Teacher()
+                    if self.currentPage == .resources { self.refreshResources() }
                 }
             } catch {
                 await MainActor.run { self.v2Phase = .failed(error.localizedDescription) }
@@ -105,12 +123,17 @@ extension AppStore {
         }
     }
 
+    func refreshV2Content() {
+        guard canChangePacks, let refreshed = v2?.refreshedContent(engine: engine) else { return }
+        v2 = refreshed
+    }
+
     func setNavMode(_ mode: NavMode) {
         guard navMode != mode else { return }
         navMode = mode
         engine.userDB.setPreference("nav_mode", mode.rawValue)
         if mode == .v2 {
-            if v2 == nil || v2?.packInstalled == false { loadV2(force: true) }
+            if v2?.contentStatus.packInstalled != true { loadV2(force: true) }
             goToRoot(.v2Today)
         } else {
             goToRoot(.today)
@@ -127,6 +150,23 @@ extension AppStore {
     }
 
     // MARK: - 今日计划
+
+    func loadV2Preferences() {
+        let db = engine.userDB
+        let minutes = db.preference("v2_budget").flatMap(Int.init) ?? 60
+        let rate = db.preference("v2_rate").flatMap(Float.init) ?? 1
+        v2Budget = V2Planner.budgets.contains(minutes) ? minutes : 60
+        v2SuggestedLevel = db.preference("v2_suggested_level")
+        v2BrowseLevel = v2SuggestedLevel ?? "A1"
+        v2Quiet = db.boolPreference("v2_quiet", default: false)
+        v2LargeText = db.boolPreference("v2_large_text", default: false)
+        v2Rate = [Float(0.6), 0.8, 1, 1.2].contains(rate) ? rate : 1
+        appearance = engine.appearance
+        sessionMinutes = engine.selectedSessionMinutes
+        cannotSpeak = engine.cannotSpeak
+        cannotListen = engine.cannotListen
+        refreshV2Teacher()
+    }
 
     func refreshV2Today() {
         guard let v2 else { return }
@@ -184,13 +224,16 @@ extension AppStore {
         openV2Practice(steps[index].stepKey)
     }
 
+    var v2PlacementRecommendation: String? {
+        v2?.curriculum.previewStartingLevel(results: v2PlacementResults, hasSeenAnswers: v2PlacementPreviouslySeen)
+    }
+
     func continueV2Placement() {
-        if let result = v2Step?.submission?.receipt.classification { v2PlacementResults.append(result) }
-        v2PlacementIndex = (v2PlacementIndex ?? 0) + 1
+        guard let index = v2PlacementIndex, let result = v2Step?.submission?.receipt.classification else { return }
+        v2PlacementResults.append(result)
+        v2PlacementIndex = index + 1
         v2Step = nil
-        if v2PlacementResults.count == v2?.curriculum.placementSteps.count, !v2PlacementPreviouslySeen {
-            let levels = ["L0", "A1", "A2", "B1"]
-            let level = levels[v2PlacementResults.firstIndex { $0 != .independent } ?? 3]
+        if let level = v2PlacementRecommendation {
             v2SuggestedLevel = level
             v2BrowseLevel = level
             engine.userDB.setPreference("v2_suggested_level", level)
@@ -250,25 +293,32 @@ extension AppStore {
     }
 
     func v2PlayAudio() {
-        guard var session = v2Step, let audioID = session.audioID, !recorder.isRecording else { return }
+        guard var session = v2Step, let v2, let audioID = session.audioID, !recorder.isRecording, !cannotListen else { return }
+        let token = "v2.\(session.step.stepID)"
+        if audio.isPlaying, audio.activeToken == token { return }
         recorder.stopPlayback()
         noteInteraction()
-        if session.playCount >= 1, let v2 {
-            // 重播记为帮助：重复听同一段不算独立完成。
-            _ = try? v2.session.help(step: session.step, attemptID: session.start.attemptID, kind: .replay, catalog: engine.catalog)
-            session.helpKinds = v2.session.learning.helpEvents(attemptId: session.start.attemptID)
-        }
-        if v2Rate != 1, let v2 {
-            _ = try? v2.session.help(step: session.step, attemptID: session.start.attemptID, kind: .slow, catalog: engine.catalog)
-            session.helpKinds = v2.session.learning.helpEvents(attemptId: session.start.attemptID)
+        if session.submission == nil {
+            do {
+                let kinds: [HelpKind] = (session.playCount > 0 ? [.replay] : []) + (v2Rate != 1 ? [.slow] : [])
+                for kind in kinds {
+                    _ = try v2.session.help(step: session.step, attemptID: session.start.attemptID, kind: kind, catalog: engine.catalog)
+                }
+                session.helpKinds = v2.session.learning.helpEvents(attemptId: session.start.attemptID)
+            } catch {
+                session.message = error.localizedDescription
+                v2Step = session
+                return
+            }
         }
         let attemptID = session.start.attemptID
-        if playAudio(mediaId: audioID, rate: v2Rate, token: "v2.\(session.step.stepID)", onFinish: { [weak self] in
-            guard let self, self.v2Step?.start.attemptID == attemptID else { return }
+        if playAudio(mediaId: audioID, rate: v2Rate, token: token, allowsSynthesis: false, onFinish: { [weak self] in
+            guard let self, self.v2Step?.start.attemptID == attemptID, self.v2Step?.submission == nil else { return }
             self.updateV2Step { $0.audioHeard = true }
             self.saveV2Draft()
         }) {
             session.playCount += 1
+            session.message = nil
             v2Step = session
             saveV2Draft()
         } else {
@@ -403,6 +453,7 @@ extension AppStore {
             session.submission = submission
             session.message = submission.conflict ? "这道题已提交过不同答案，下面显示已有结果。" : nil
             v2Step = session
+            if v2RecordingURL != nil || v2MicrophoneRequest != nil { v2DiscardRecording() }
             stopAudio()
             flushClock()
             refreshV2Today()
@@ -415,6 +466,15 @@ extension AppStore {
     }
 
     func v2SelfAssess(_ good: Bool) {
+        guard let session = v2Step, session.requiresSelfAssessment, !recorder.isRecording else { return }
+        if session.interaction == "writing", !session.hasWritingDraft {
+            updateV2Step { $0.message = "先写下你的英文回答，再进行自评。" }
+            return
+        }
+        if session.interaction == "speaking", cannotSpeak || v2Quiet {
+            updateV2Step { $0.message = "现在不便开口，可以改做书面练习。" }
+            return
+        }
         v2Submit(answer: .selfAssess(good))
     }
 
@@ -439,13 +499,23 @@ extension AppStore {
     }
 
     func v2SetRate(_ rate: Float) {
+        if rate != 1, let v2, let session = v2Step, session.submission == nil, audio.isPlaying, audio.activeToken == "v2.\(session.step.stepID)" {
+            do {
+                _ = try v2.session.help(step: session.step, attemptID: session.start.attemptID, kind: .slow, catalog: engine.catalog)
+                updateV2Step { $0.helpKinds = v2.session.learning.helpEvents(attemptId: session.start.attemptID) }
+            } catch {
+                updateV2Step { $0.message = error.localizedDescription }
+                return
+            }
+        }
         v2Rate = rate
         engine.userDB.setPreference("v2_rate", String(rate))
         audioPlayer.setRate(rate)
-        if rate != 1, let v2, let session = v2Step, session.submission == nil {
-            _ = try? v2.session.help(step: session.step, attemptID: session.start.attemptID, kind: .slow, catalog: engine.catalog)
-            updateV2Step { $0.helpKinds = v2.session.learning.helpEvents(attemptId: session.start.attemptID) }
-        }
+    }
+
+    func v2SetAppearance(_ value: String) {
+        appearance = value
+        engine.userDB.setPreference("appearance", value)
     }
 
     func v2ToggleLargeText() {
@@ -455,17 +525,23 @@ extension AppStore {
 
     func v2ToggleRecording() {
         if recorder.isRecording { _ = recorder.stop(); return }
-        guard let attemptID = v2Step?.start.attemptID else { return }
+        guard v2MicrophoneRequest == nil, !cannotSpeak, !v2Quiet, let session = v2Step, session.submission == nil else { return }
+        let request = UUID()
+        v2MicrophoneRequest = request
         Task { @MainActor in
             var granted = RecordingService.microphoneAuthorization == .authorized
             if RecordingService.microphoneAuthorization == .notDetermined { granted = await RecordingService.requestMicrophoneAccess() }
-            guard self.v2Step?.start.attemptID == attemptID else { return }
-            guard granted else { self.updateV2Step { $0.message = "未获得麦克风权限。可以自行跟读，也可以改写一句话。" }; return }
+            guard self.v2MicrophoneRequest == request else { return }
+            self.v2MicrophoneRequest = nil
+            guard self.v2Step?.start.attemptID == session.start.attemptID, self.v2Step?.submission == nil else { return }
+            guard granted else { self.updateV2Step { $0.message = "未获得麦克风权限。可以自行跟读、自评或改写。" }; return }
+            self.noteInteraction()
             self.stopAudio()
-            self.recorder.discard()
+            self.v2DiscardRecording()
             do {
-                self.v2RecordingURL = try self.recorder.start(in: self.engine.packs.stagingDirectory.appendingPathComponent("recording-tmp"))
-            } catch { self.updateV2Step { $0.message = error.localizedDescription } }
+                self.v2RecordingURL = try self.recorder.start(in: self.engine.packs.stagingDirectory.appendingPathComponent("recording-tmp"), maximumDuration: 30)
+                self.updateV2Step { $0.message = nil }
+            } catch { self.updateV2Step { $0.message = "\(error.localizedDescription)。可以自评或改写。" } }
         }
     }
 
@@ -477,6 +553,7 @@ extension AppStore {
     }
 
     func v2DiscardRecording() {
+        v2MicrophoneRequest = nil
         recorder.discard()
         v2RecordingURL = nil
     }
@@ -559,21 +636,10 @@ extension AppStore {
         refreshV2Teacher()
     }
 
-    func askV2Teacher(stepKey: String? = nil, questionID: String? = nil) {
-        guard let v2 else { return }
-        let question = v2TeacherQuestion.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !question.isEmpty else { return }
-        v2TeacherBusy = true
-        let learnerText = v2TeacherSendsText ? question : nil
-        let request = V2TeacherRequest(question: question, stepKey: stepKey, questionID: questionID, learnerText: learnerText)
-        Task { @MainActor in
-            let reply = await v2.teacher.explain(request)
-            self.v2TeacherReply = reply
-            self.v2TeacherMessages.append(V2TeacherMessage(question: question, reply: reply))
-            if self.v2TeacherMessages.count > 5 { self.v2TeacherMessages.removeFirst() }
-            self.v2TeacherQuestion = ""
-            self.v2TeacherBusy = false
-        }
+    func clearV2TeacherHistory() {
+        v2TeacherGeneration += 1
+        v2TeacherMessages = []
+        v2TeacherQuestion = ""
     }
 
     // MARK: - 学习中心
@@ -592,22 +658,22 @@ extension AppStore {
     }
 
     func v2History(limit: Int = 60) -> [V2HistoryRow] {
-        engine.learning.allRecords(limit: limit).compactMap { record in
-            guard let submittedAt = record.submittedAt else { return nil }
-            let stem = engine.catalog.question(id: record.questionId)?.stem ?? record.questionId
-            return V2HistoryRow(
-                attemptID: record.attemptId, questionID: record.questionId, stem: stem,
-                ability: record.ability, classification: record.classification,
-                formal: record.formal, submittedAt: submittedAt
-            )
-        }
+        engine.learning.allRecords(limit: limit).compactMap(v2HistoryRow)
+    }
+
+    func v2HistoryRow(_ record: AttemptRecord) -> V2HistoryRow? {
+        guard let submittedAt = record.submittedAt else { return nil }
+        return V2HistoryRow(
+            attemptID: record.attemptId, questionID: record.questionId,
+            stem: engine.catalog.question(id: record.questionId)?.stem ?? record.questionId,
+            ability: record.ability, classification: record.effectiveClassification,
+            formal: record.formal, disputed: record.disputed, localDay: record.localDay, submittedAt: submittedAt
+        )
     }
 
     func v2Mistakes(limit: Int = 60) -> [V2HistoryRow] {
-        v2History(limit: 200).filter { $0.classification == .retry }.prefix(limit).map { $0 }
+        engine.learning.allRecords(limit: limit, mistakesOnly: true).compactMap(v2HistoryRow)
     }
 
-    func v2ReviewQueue() -> [ReviewQueueItem] {
-        engine.learning.reviewQueue(catalog: engine.catalog)
-    }
+    func v2ReviewQueue() -> [ReviewQueueItem] { reviewItems }
 }

@@ -78,7 +78,7 @@ public final class V2Planner {
     public let learning: LearningService
     public let curriculum: V2Curriculum
 
-    public static let rulesVersion = "eos2.plan/1"
+    public static let rulesVersion = "eos2.plan/2"
     public static let namespace = "eos2"
     public static let budgets = [5, 15, 30, 60]
 
@@ -120,7 +120,7 @@ public final class V2Planner {
         }
     }
 
-    private func step(from row: Row) -> V2PlanStep {
+    func step(from row: Row) -> V2PlanStep {
         let sourceKind: String = row["source_kind"]
         let sourceID: String = row["source_id"]
         return V2PlanStep(
@@ -254,16 +254,21 @@ public final class V2Planner {
             usedSeconds += item.expectedSeconds
         }
 
-        // 1) 草稿优先：已开始的步骤不拆分，即使当前设置会过滤它（例如已开始的口语录音）。
-        for old in previous?.steps ?? [] where old.status == "started" {
-            guard catalog.question(id: old.questionID) != nil else { continue }
+        // 重排不抹掉同日已完成的步骤，也不拆分已有草稿。
+        for old in previous?.steps ?? [] where old.status == "started" || old.status == "done" {
+            if old.status == "started", catalog.question(id: old.questionID) == nil { continue }
             append(Candidate(
                 sourceKind: old.sourceKind, sourceID: old.sourceID,
                 sourceVersion: old.sourceKind == "review" ? catalogVersion : v2Version,
                 objectiveID: old.objectiveID, ability: old.ability, family: old.family, variantGroup: old.variantGroup,
                 expectedSeconds: old.expectedSeconds, substituteFor: old.substituteFor,
-                status: "started", attemptNamespace: old.attemptNamespace, attemptID: old.attemptID
+                status: old.status, attemptNamespace: old.attemptNamespace, attemptID: old.attemptID
             ))
+        }
+
+        func available(_ step: V2Step) -> Bool {
+            guard catalog.question(id: step.questionID) != nil else { return false }
+            return !cannotListen || (!step.requiresAudio && step.evidenceAbility != Ability.listening.rawValue)
         }
 
         // 2) 到期复习：按到期日升序、稳定 ID 排序，最多占预算三分之一。
@@ -274,8 +279,9 @@ public final class V2Planner {
             .sorted { ($0.dueDay, $0.id) < ($1.dueDay, $1.id) }
         for task in due {
             guard reviewSeconds < reviewBudget else { break }
-            guard let next = learning.resolveReviewTask(task, today: day, catalog: catalog, cannotSpeak: cannotSpeak, cannotListen: cannotListen),
-                  let questionID = next.questionId, let question = catalog.question(id: questionID) else { continue }
+            guard let next = learning.resolveReviewTask(task, today: day, catalog: catalog, cannotSpeak: quiet || cannotSpeak, cannotListen: cannotListen),
+                  let questionID = next.questionId, !usedSourceIDs.contains(questionID),
+                  let question = catalog.question(id: questionID), !cannotListen || question.payload.audioId == nil else { continue }
             let seconds = max(60, next.minutes * 60)
             guard reviewSeconds + seconds <= reviewBudget, usedSeconds + seconds <= budgetSeconds else { continue }
             reviewSeconds += seconds
@@ -289,10 +295,10 @@ public final class V2Planner {
         // 3) 课内步骤：按清单档位与课序，未安装、权限不可用与答案已暴露的步骤被过滤。
         var deferredOriginals: [Candidate] = []
         for step in curriculum.steps(forBudget: minutes) {
-            guard catalog.question(id: step.questionID) != nil else { continue }
-            if cannotListen && step.evidenceAbility == Ability.listening.rawValue { continue }
+            guard !usedSourceIDs.contains(step.stepKey), catalog.question(id: step.questionID) != nil else { continue }
             if quiet || cannotSpeak, step.interaction == "speaking" {
-                if let substitute = curriculum.silentSubstitute(for: step.stepKey), catalog.question(id: substitute.questionID) != nil {
+                if let substitute = curriculum.silentSubstitute(for: step.stepKey), available(substitute),
+                   usedSeconds + substitute.minutes * 60 <= budgetSeconds {
                     append(Candidate(
                         sourceKind: "silent", sourceID: substitute.stepKey, sourceVersion: v2Version,
                         objectiveID: substitute.objectiveID, ability: substitute.evidenceAbility,
@@ -308,10 +314,11 @@ public final class V2Planner {
                 }
                 continue
             }
-            if inherited["lesson|\(step.stepKey)"]?.status != "done", isExposed(family: step.family, variantGroup: step.variantGroup, eventKind: "answer") {
+            guard available(step) else { continue }
+            if isExposed(family: step.family, variantGroup: step.variantGroup, eventKind: "answer") {
                 // 答案已暴露：改用未见过的同族换题；没有可用换题则不再重复出题。
-                if let variant = curriculum.variant(of: step.stepKey),
-                   catalog.question(id: variant.questionID) != nil,
+                if let variant = curriculum.variant(of: step.stepKey), available(variant),
+                   usedSeconds + variant.minutes * 60 <= budgetSeconds,
                    !isExposed(family: variant.family, variantGroup: variant.variantGroup, eventKind: "answer") {
                     append(Candidate(
                         sourceKind: "variant", sourceID: variant.stepKey, sourceVersion: v2Version,
@@ -322,6 +329,7 @@ public final class V2Planner {
                 }
                 continue
             }
+            guard usedSeconds + step.minutes * 60 <= budgetSeconds else { continue }
             append(Candidate(
                 sourceKind: "lesson", sourceID: step.stepKey, sourceVersion: v2Version,
                 objectiveID: step.objectiveID, ability: step.evidenceAbility,
@@ -333,8 +341,7 @@ public final class V2Planner {
         let weak = weakAbilities()
         let supplements = curriculum.supplementarySteps
             .filter { step in
-                guard catalog.question(id: step.questionID) != nil else { return false }
-                if cannotListen && step.evidenceAbility == Ability.listening.rawValue { return false }
+                guard available(step) else { return false }
                 if (quiet || cannotSpeak) && step.interaction == "speaking" { return false }
                 return !isExposed(family: step.family, variantGroup: step.variantGroup, eventKind: "answer")
             }
@@ -370,8 +377,7 @@ public final class V2Planner {
     private func weakAbilities() -> [Ability] {
         var score: [Ability: Int] = [:]
         for record in learning.formalRecords() {
-            guard let classification = record.classification else { continue }
-            switch classification {
+            switch record.effectiveClassification {
             case .retry: score[record.ability, default: 0] += 2
             case .assisted: score[record.ability, default: 0] += 1
             case .independent, .notEvaluated: break

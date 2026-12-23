@@ -23,9 +23,10 @@ struct V2Page<Content: View>: View {
                         }.cardStyle()
                     case .ready:
                         content()
-                        if !store.v2Issues.isEmpty || !store.v2Warnings.isEmpty {
+                        let diagnostics = store.v2Warnings + (store.v2?.contentStatus.issues ?? [])
+                        if !diagnostics.isEmpty {
                             DisclosureGroup("教材状态与问题") {
-                                ForEach(store.v2Warnings + store.v2Issues, id: \.self) { Text($0).font(Theme.smallFont) }
+                                ForEach(diagnostics, id: \.self) { Text($0).font(Theme.smallFont) }
                             }.foregroundStyle(Theme.textSecondary).padding(16).background(Theme.card).clipShape(RoundedRectangle(cornerRadius: 12))
                         }
                     }
@@ -48,6 +49,11 @@ struct V2ContentStatusBar: View {
         if let v2 = store.v2 {
             HStack(spacing: 8) {
                 Image(systemName: "info.circle")
+                if !v2.contentStatus.packInstalled {
+                    Text("预览课包未就绪 · 未安装或无法读取")
+                } else if !v2.contentStatus.issues.isEmpty {
+                    Text("教材有缺失或异常的材料 · 请查看资源中心")
+                }
                 Text(v2.curriculum.isReviewed ? "已审校课程" : "编辑预览 · 本课尚未审校，仅记录练习，不计正式成绩")
                 Spacer(minLength: 0)
             }.font(Theme.captionFont).foregroundStyle(Theme.textSecondary)
@@ -221,7 +227,7 @@ struct V2TodayView: View {
     }
 
     private var review: some View {
-        let count = store.v2Mistakes().count
+        let count = store.engine.learning.submittedCount(mistakesOnly: true)
         return VStack(alignment: .leading, spacing: 14) {
             HStack { Text("复习与巩固").font(Theme.sectionFont); Spacer(); Image(systemName: "arrow.counterclockwise").foregroundStyle(Theme.textSecondary) }
             HStack {
@@ -329,13 +335,51 @@ struct V2SummaryView: View {
     @EnvironmentObject var store: AppStore
     var body: some View {
         V2Page(title: "学习小结") {
+            let queue = store.v2Plan?.queue ?? []
+            let done = queue.filter { $0.status == "done" }
+            let records = done.compactMap { step in step.attemptID.flatMap { store.engine.learning.attempt(attemptId: $0) } }
+            let completed = records.filter { !$0.skipped && !$0.deviceFailure }
+            let seconds = store.v2Plan.map { store.engine.userDB.effectiveSeconds(day: $0.dayKey) } ?? 0
             VStack(alignment: .leading, spacing: 20) {
-                StatusBadge(text: "本次学习 · 练习记录")
-                Text("完成了 \(store.v2Plan?.queue.filter { $0.status == "done" }.count ?? 0) / \(store.v2Plan?.queue.count ?? 0) 项任务").font(Theme.titleFont)
-                Text("完成任务不等于掌握。口语跟读和自由写作只记录自评，已用提示的题目保留辅助标记。").foregroundStyle(Theme.textSecondary)
-                ForEach(store.v2Plan?.queue.filter { $0.status == "done" } ?? []) { V2PlanStepRow(step: $0) }
-                HStack { Button("查看复习") { store.selectV2Section(.center) }.buttonStyle(PrimaryButtonStyle()); Button("回到今日") { store.selectV2Section(.today) }.buttonStyle(SecondaryButtonStyle()) }
+                StatusBadge(text: "本次学习 · 作答记录")
+                Text("完成了 \(completed.count) / \(queue.count) 项任务").font(Theme.titleFont)
+                Text("当日实际学习 \(seconds / 60) 分 \(seconds % 60) 秒 · 计划 \(store.v2Plan?.minutes ?? 0) 分钟")
+                    .font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+                if !records.isEmpty {
+                    V2Wrap {
+                        StatusBadge(text: "有辅助 \(records.filter { $0.effectiveClassification == .assisted }.count)")
+                        StatusBadge(text: "待复练 \(records.filter { $0.effectiveClassification == .retry }.count)")
+                        StatusBadge(text: "自评 \(records.filter(\.selfAssessed).count)")
+                        StatusBadge(text: "其他未评估 \(records.filter { !$0.selfAssessed && $0.effectiveClassification == .notEvaluated }.count)")
+                    }
+                }
+                Text("完成任务不等于掌握。预览题与自评不计正式成绩，跳过及设备异常都不算答错。")
+                    .foregroundStyle(Theme.textSecondary)
+                ForEach(done) { step in
+                    VStack(alignment: .leading, spacing: 4) {
+                        V2PlanStepRow(step: step)
+                        if let record = records.first(where: { $0.attemptId == step.attemptID }) {
+                            Text(outcome(record)).font(Theme.captionFont).foregroundStyle(Theme.textSecondary)
+                        }
+                    }
+                }
+                HStack {
+                    Button("查看复习") { store.v2CenterTab = .review; store.selectV2Section(.center) }.buttonStyle(PrimaryButtonStyle())
+                    Button("回到今日") { store.selectV2Section(.today) }.buttonStyle(SecondaryButtonStyle())
+                }
             }.frame(maxWidth: .infinity, alignment: .leading).cardStyle(padding: 30).frame(maxWidth: 830).frame(maxWidth: .infinity)
         }
+    }
+
+    private func outcome(_ record: AttemptRecord) -> String {
+        if record.disputed { return "已有异议 · 不计入成绩" }
+        if record.skipped { return "已跳过 · 未评估" }
+        if record.deviceFailure { return "设备异常 · 未评估" }
+        if record.selfAssessed { return "已自评 · 不计入成绩" }
+        if record.effectiveClassification == .assisted {
+            return "有辅助：" + record.helpKinds.map(\.displayName).joined(separator: "、")
+        }
+        if record.effectiveClassification == .retry { return "待复练 · 可到学习中心换题" }
+        return store.v2HistoryRow(record)?.statusText ?? "未评估"
     }
 }

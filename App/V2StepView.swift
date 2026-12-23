@@ -24,7 +24,12 @@ struct V2StepView: View {
                         if let passage = session.start.question.payload.passageEn, !passage.isEmpty {
                             Text(passage).font(.system(size: 18, design: .serif)).textSelection(.enabled).padding(16).background(Theme.cardMuted).clipShape(RoundedRectangle(cornerRadius: 12))
                         }
-                        if session.audioID != nil { audio(session) }
+                        if session.audioID != nil {
+                            audio(session)
+                        } else if session.requiresAudio && session.submission == nil {
+                            Text("没有可播放的音频，请查看原文作辅助练习，或记为设备异常。")
+                                .font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+                        }
                         if let message = session.message { Text(message).font(Theme.smallFont).foregroundStyle(Theme.amberText) }
                         if let submission = session.submission {
                             result(session, submission)
@@ -108,9 +113,9 @@ struct V2StepView: View {
                 Button {
                     if playing { store.stopAudio() } else { store.v2PlayAudio() }
                 } label: { Image(systemName: playing ? "stop.fill" : "play.fill").font(.system(size: 19)).frame(width: 48, height: 48).background(Theme.mintSoft).clipShape(Circle()) }
-                .buttonStyle(.plain).foregroundStyle(Theme.accent).disabled(store.recordingIsActive).accessibilityLabel(playing ? "停止音频" : "播放音频")
+                .buttonStyle(.plain).foregroundStyle(Theme.accent).disabled(store.recordingIsActive || store.cannotListen).accessibilityLabel(playing ? "停止音频" : "播放音频")
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(playing ? "播放中…" : session.audioHeard ? "已播放 · 可以重听" : "请点击播放，听完后作答").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+                    Text(store.cannotListen ? "现在不能听音频，可以看原文作辅助练习。" : playing ? "播放中…" : session.audioHeard ? "已播放 · 可以重听" : "请点击播放，听完后作答").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
                     ProgressView(value: store.audio.activeToken == token && store.audio.duration > 0 ? store.audio.currentTime / store.audio.duration : 0).tint(Theme.accent)
                 }
                 Menu("\(String(format: "%.1f", store.v2Rate))×") {
@@ -168,9 +173,12 @@ struct V2StepView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("先关掉示范音再录音。仅供本页回听，离开即丢弃，不做自动发音评分。").font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
             HStack {
-                Button(store.recordingIsActive ? "停止录音" : store.v2RecordingURL != nil ? "重新录音" : "开始录音", systemImage: "mic") { store.v2ToggleRecording() }.buttonStyle(SecondaryButtonStyle())
+                Button(store.recordingIsActive ? "停止录音" : store.v2MicrophoneRequest != nil ? "等待麦克风权限" : store.v2RecordingURL != nil ? "重新录音" : "开始录音", systemImage: "mic") { store.v2ToggleRecording() }
+                    .buttonStyle(SecondaryButtonStyle()).disabled(store.v2MicrophoneRequest != nil || store.cannotSpeak || store.v2Quiet)
                 if store.v2RecordingURL != nil && !store.recordingIsActive { Button(store.recordingIsPlayingBack ? "停止回听" : "回听", systemImage: "play") { store.v2PlayRecording() }.buttonStyle(SecondaryButtonStyle()) }
-                Button("现在不方便说") { store.startV2Practice("u02.r01") }.buttonStyle(LinkButtonStyle())
+                if let key = session.step.stepKey, let substitute = store.v2?.curriculum.silentSubstitute(for: key) {
+                    Button("改练书面 · 保留本题") { store.startV2Practice(substitute.stepKey) }.buttonStyle(LinkButtonStyle())
+                }
             }
             if store.recordingIsActive { Text("录音中 \(Int(store.recordingElapsed)) / 30 秒").font(Theme.smallFont).foregroundStyle(Theme.accent) }
             selfAssessment(session)
@@ -183,7 +191,16 @@ struct V2StepView: View {
                 Toggle(item, isOn: Binding(get: { session.checklistMarks.contains(index) }, set: { _ in store.v2ToggleChecklist(index) })).font(Theme.smallFont)
             }
             Text("仅记录自评，不当作独立掌握。").font(Theme.captionFont).foregroundStyle(Theme.textSecondary)
-            HStack { Button("都做到了") { store.v2SelfAssess(true) }.buttonStyle(PrimaryButtonStyle()); Button("还需要练") { store.v2SelfAssess(false) }.buttonStyle(SecondaryButtonStyle()) }.disabled(store.recordingIsActive)
+            if session.interaction == "writing", !session.hasWritingDraft {
+                Text("先写下英文回答，再自评。").font(Theme.captionFont).foregroundStyle(Theme.textSecondary)
+            }
+            HStack {
+                Button("都做到了") { store.v2SelfAssess(true) }.buttonStyle(PrimaryButtonStyle())
+                Button("还需要练") { store.v2SelfAssess(false) }.buttonStyle(SecondaryButtonStyle())
+            }
+            .disabled(store.recordingIsActive || !session.hasListeningEvidence ||
+                      (session.interaction == "speaking" && (store.cannotSpeak || store.v2Quiet)) ||
+                      (session.interaction == "writing" && !session.hasWritingDraft))
         }
     }
 
@@ -211,13 +228,13 @@ struct V2StepView: View {
     @ViewBuilder private func controls(_ session: V2StepSession) -> some View {
         if !session.requiresSelfAssessment {
             HStack {
-                Button(session.audioID != nil ? "查看原文" : "查看提示", systemImage: "sparkles") { store.v2RequestHelp(session.audioID != nil ? .originalText : .hint) }.buttonStyle(LinkButtonStyle())
+                Button(session.requiresAudio ? "查看原文" : "查看提示", systemImage: "sparkles") { store.v2RequestHelp(session.requiresAudio ? .originalText : .hint) }.buttonStyle(LinkButtonStyle())
                 Button("更多帮助") { showAllHelp.toggle() }.buttonStyle(LinkButtonStyle(color: Theme.textSecondary))
                 Spacer()
                 if store.v2PlacementIndex != nil { Button("暂不确定") { store.v2Skip() }.buttonStyle(LinkButtonStyle()) }
                 Button(session.isSubmitting ? "提交中…" : session.interaction == "writing" ? "对照示例" : "提交答案") { store.v2Submit() }
                     .buttonStyle(PrimaryButtonStyle())
-                    .disabled(!session.canSubmit || (session.audioID != nil && !session.audioHeard && V2Session.answerBearing.isDisjoint(with: session.helpKinds)))
+                    .disabled(!session.canSubmit || !session.hasListeningEvidence)
                     .keyboardShortcut(.return, modifiers: .command)
             }
         }
@@ -274,11 +291,23 @@ struct V2StepView: View {
     }
 
     private var placementResult: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        let steps = store.v2?.curriculum.placementSteps ?? []
+        return VStack(alignment: .leading, spacing: 18) {
             StatusBadge(text: "起点自测 · 练习建议")
-            Text(store.v2PlacementPreviouslySeen ? "练习结束，保留已有起点" : "建议从 \(store.v2SuggestedLevel ?? "A1") 开始").font(Theme.titleFont)
-            Text("无提示答对 \(store.v2PlacementResults.filter { $0 == .independent }.count) / \(store.v2PlacementResults.count)。仅用来选择练习，不评定 CEFR 等级。") .foregroundStyle(Theme.textSecondary)
-            Text("听辨、句义与书面表达分别练习。遇到不确定的内容可以先看提示，再用另一道题检验。").foregroundStyle(Theme.textSecondary)
+            if let level = store.v2PlacementRecommendation {
+                Text("建议从 \(level) 开始").font(Theme.titleFont)
+            } else if store.v2PlacementPreviouslySeen {
+                Text("练习结束，保留已有起点").font(Theme.titleFont)
+            } else {
+                Text("本次未测齐，不调整学习起点").font(Theme.titleFont)
+            }
+            ForEach(Array(zip(steps, store.v2PlacementResults).enumerated()), id: \.offset) { index, item in
+                let (step, result) = item
+                let skill = step.evidenceAbilityValue?.masteryLabel ?? step.displayTitle
+                Text("第 \(index + 1) 题 · \(skill)：\(result == .notEvaluated ? "未测" : result.displayName)")
+                    .font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
+            }
+            Text("口语、写作未测。结果只用于选择练习，不评定 CEFR 等级。").foregroundStyle(Theme.textSecondary)
             HStack { Button("开始学习") { store.selectV2Section(.today) }.buttonStyle(PrimaryButtonStyle()); Button("学习路线") { store.selectV2Section(.courses) }.buttonStyle(SecondaryButtonStyle()) }
         }.cardStyle(padding: 32).frame(maxWidth: 830).frame(maxWidth: .infinity)
     }

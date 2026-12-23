@@ -5,12 +5,14 @@ public enum LearningError: Error, LocalizedError {
     case attemptNotFound(String)
     case questionMissing(String)
     case alreadySubmitted(String)
+    case noFormalEvidence
 
     public var errorDescription: String? {
         switch self {
         case .attemptNotFound(let id): return "找不到作答 \(id)"
         case .questionMissing(let id): return "题目 \(id) 在已安装课包中不存在"
         case .alreadySubmitted(let id): return "作答 \(id) 已提交"
+        case .noFormalEvidence: return "此作答没有可提出异议的正式证据。"
         }
     }
 }
@@ -40,7 +42,7 @@ public struct AttemptRecord: Equatable, Sendable {
     public var difficulty: String
     public var sessionKind: String
     public var sourceFamily: String
-    /// 开题时钉住的内容代，用于作答索引与内容更新判定。
+    public var questionVersion: String
     public var contentVersion: String
     public var formal: Bool
     public var startedAt: Double
@@ -55,6 +57,10 @@ public struct AttemptRecord: Equatable, Sendable {
     public var skipped: Bool
     public var deviceFailure: Bool
     public var selfAssessed: Bool
+
+    public var effectiveClassification: Classification {
+        disputed ? .notEvaluated : (classification ?? .notEvaluated)
+    }
 }
 
 public struct Breakpoint: Codable, Equatable, Sendable {
@@ -201,7 +207,7 @@ public final class LearningService {
             attemptId: str(row, "attempt_id"), questionId: str(row, "question_id"), lessonId: str(row, "lesson_id"),
             knowledgePointId: str(row, "knowledge_point_id"), ability: Ability(rawValue: str(row, "ability")) ?? .listening,
             difficulty: str(row, "difficulty"), sessionKind: str(row, "session_kind"), sourceFamily: str(row, "source_family"),
-            contentVersion: str(row, "content_version"),
+            questionVersion: str(row, "question_version"), contentVersion: str(row, "content_version"),
             formal: int(row, "formal") != 0, startedAt: { let v: Double? = row["started_at"]; return v ?? 0 }(),
             submittedAt: { let v: Double? = row["submitted_at"]; return v }(), localDay: str(row, "local_day"),
             firstAnswer: str(row, "first_answer"), answerKind: str(row, "answer_kind"),
@@ -264,21 +270,26 @@ public final class LearningService {
     }
 
     public func submit(attemptId: String, answer: AttemptAnswer, explicitHelp: [HelpKind]? = nil, asRevision: Bool = false, catalog: ContentCatalog, now: Date = Date()) throws -> AttemptReceipt {
+        try submit(attemptId: attemptId, answer: answer, explicitHelp: explicitHelp, asRevision: asRevision, catalog: catalog, now: now, project: nil)
+    }
+
+    func submit(attemptId: String, answer: AttemptAnswer, explicitHelp: [HelpKind]? = nil, asRevision: Bool = false, catalog: ContentCatalog, now: Date, project: ((Database) throws -> Void)?) throws -> AttemptReceipt {
         guard let existing = attempt(attemptId: attemptId) else { throw LearningError.attemptNotFound(attemptId) }
         if existing.submittedAt != nil {
             // 只有首次结果仍为「待复练」时，才允许以同编号追加修订；重复点击返回原回执
             let canRevise = asRevision && existing.classification == .retry && existing.disputed == false
             if !canRevise {
+                if let project { try userDB.queue.write(project) }
                 return receipt(for: existing, catalog: catalog, alreadyExisted: true)
             }
         }
         guard let question = catalog.question(id: existing.questionId) else {
             throw LearningError.questionMissing(existing.questionId)
         }
-        let revisionCount = (try? userDB.queue.read { db in
+        let revisionCount = existing.submittedAt == nil ? 0 : (try? userDB.queue.read { db in
             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM record_revision WHERE attempt_id = ?", arguments: [attemptId]) ?? 0
         }) ?? 0
-        let firstAttempt = revisionCount == 0
+        let firstAttempt = existing.submittedAt == nil
         let helps = explicitHelp ?? helpEvents(attemptId: attemptId)
         // 正式判定时忽略非目标能力的外部事件？当前帮助事件都以本题目标能力记录
         let outcome = Evaluator.evaluate(question: question, answer: answer, helpKinds: helps, firstAttempt: firstAttempt)
@@ -295,12 +306,16 @@ public final class LearningService {
         let isSkipped = { if case .skipped = answer { return true } else { return false } }()
         let isDevice = { if case .deviceFailure = answer { return true } else { return false } }()
 
-        try userDB.queue.write { db in
+        let written = try userDB.queue.write { db in
             if firstAttempt {
                 try db.execute(sql: """
                     UPDATE learning_record SET submitted_at = ?, local_day = ?, first_answer = ?, answer_kind = ?, first_classification = ?, classification = ?, help_json = ?, self_assessed = ?, skipped = ?, device_failure = ?, disputed = 0
-                    WHERE attempt_id = ?
+                    WHERE attempt_id = ? AND submitted_at IS NULL
                     """, arguments: [now.timeIntervalSince1970, day, answer.storedText, answer.answerKind.rawValue, outcome.classification.rawValue, outcome.classification.rawValue, helpJSON, isSelf ? 1 : 0, isSkipped ? 1 : 0, isDevice ? 1 : 0, attemptId])
+                guard db.changesCount == 1 else {
+                    try project?(db)
+                    return false
+                }
             } else {
                 try db.execute(sql: "UPDATE learning_record SET submitted_at = COALESCE(submitted_at, ?), local_day = ?, classification = ?, help_json = ?, disputed = 0 WHERE attempt_id = ?", arguments: [now.timeIntervalSince1970, day, outcome.classification.rawValue, helpJSON, attemptId])
             }
@@ -308,14 +323,20 @@ public final class LearningService {
             try db.execute(sql: "INSERT INTO record_revision(attempt_id, revision_no, answer_text, classification, created_at, note) VALUES (?,?,?,?,?,?)", arguments: [attemptId, nextRevision, answer.storedText, outcome.classification.rawValue, now.timeIntervalSince1970, outcome.headline])
             try db.execute(sql: "UPDATE evaluation SET status = 'superseded' WHERE attempt_id = ? AND status = 'active'", arguments: [attemptId])
             try db.execute(sql: "INSERT INTO evaluation(attempt_id, rule_version, method, points_json, status, note, created_at) VALUES (?,?,?,?, 'active', ?, ?)", arguments: [attemptId, question.rubricVersion, method, JSONCoding.encodeString(stored), outcome.headline, now.timeIntervalSince1970])
+            if existing.formal, let kp = catalog.knowledgePoint(id: existing.knowledgePointId) {
+                try recomputeTarget(ReviewScheduler.targetKey(for: kp), knowledgePointId: kp.id, in: db, now: now)
+            }
+            try project?(db)
+            return true
+        }
+        guard written else {
+            guard let committed = attempt(attemptId: attemptId) else { throw LearningError.attemptNotFound(attemptId) }
+            return receipt(for: committed, catalog: catalog, alreadyExisted: true)
         }
         userDB.incrementAttempts(day: day)
 
         // 复练/练习不进入掌握度与复习
         if existing.formal {
-            if let kp = catalog.knowledgePoint(id: existing.knowledgePointId) {
-                recomputeTarget(knowledgePoint: kp, now: now)
-            }
             if existing.firstAnswer.isEmpty || firstAttempt {
                 // 首次有效提交后记一次完成任务数
                 userDB.incrementCompletedTasks(day: day)
@@ -345,7 +366,7 @@ public final class LearningService {
         }
         return AttemptReceipt(
             attemptId: record.attemptId, classification: finalClass, firstClassification: firstClass,
-            effectiveClassification: finalClass, isFormal: record.formal, practiceOnlyReason: practiceReason,
+            effectiveClassification: record.effectiveClassification, isFormal: record.formal, practiceOnlyReason: practiceReason,
             feedbackTitle: stored?.headline ?? "", feedbackBody: stored?.body ?? "", tag: stored?.tag,
             points: stored?.points ?? [], modelAnswer: payload?.modelAnswer,
             explanation: payload?.explanationZh,
@@ -365,80 +386,105 @@ public final class LearningService {
     // MARK: - Recompute mastery & review
 
     public func recomputeTarget(knowledgePoint kp: KnowledgePointInfo, now: Date = Date()) {
-        let key = ReviewScheduler.targetKey(for: kp)
-        let rows: [Row] = (try? userDB.queue.read { db in
-            try Row.fetchAll(db, sql: "SELECT * FROM learning_record WHERE knowledge_point_id = ? AND ability = ? AND difficulty = ? AND formal = 1 AND submitted_at IS NOT NULL ORDER BY submitted_at, id", arguments: [kp.id, kp.ability.rawValue, kp.difficulty])
-        }) ?? []
-        var evidence: [EvidencePoint] = []
-        var lastAttemptId: String?
-        var lastLessonId: String?
-        for row in rows {
-            if int(row, "disputed") != 0 { continue }
-            guard let cls = optStr(row, "classification").flatMap({ Classification(rawValue: $0) }) else { continue }
-            evidence.append(EvidencePoint(classification: cls, day: str(row, "local_day"), scenario: str(row, "source_family"), attemptId: str(row, "attempt_id")))
-            lastAttemptId = str(row, "attempt_id")
-            lastLessonId = str(row, "lesson_id")
+        try? userDB.queue.write { db in
+            try recomputeTarget(ReviewScheduler.targetKey(for: kp), knowledgePointId: kp.id, in: db, now: now)
+        }
+    }
+
+    private func recomputeTarget(_ key: TargetKey, knowledgePointId: String, in db: Database, now: Date) throws {
+        let rows = try Row.fetchAll(db, sql: """
+            SELECT * FROM learning_record
+            WHERE knowledge_point_id = ? AND ability = ? AND difficulty = ?
+              AND formal = 1 AND disputed = 0 AND submitted_at IS NOT NULL
+            ORDER BY local_day, submitted_at, id
+            """, arguments: [knowledgePointId, key.ability, key.difficulty])
+        let evidence = rows.compactMap { row -> EvidencePoint? in
+            guard let cls = optStr(row, "classification").flatMap(Classification.init(rawValue:)) else { return nil }
+            return EvidencePoint(classification: cls, day: str(row, "local_day"), scenario: str(row, "source_family"), attemptId: str(row, "attempt_id"))
         }
         let computed = ReviewScheduler.compute(evidence: evidence)
         let nowTS = now.timeIntervalSince1970
-        try? userDB.queue.write { db in
-            if computed.level == .unseen {
-                try db.execute(sql: "DELETE FROM knowledge_mastery WHERE target_kind = ? AND target_id = ? AND ability = ? AND difficulty = ?", arguments: [key.targetKind, key.targetId, key.ability, key.difficulty])
-                try db.execute(sql: "DELETE FROM review_task WHERE target_kind = ? AND target_id = ? AND ability = ? AND difficulty = ? AND origin = 'auto' AND state IN ('active','suspended')", arguments: [key.targetKind, key.targetId, key.ability, key.difficulty])
-                return
-            }
-            if let existing = try Row.fetchOne(db, sql: "SELECT id FROM knowledge_mastery WHERE target_kind = ? AND target_id = ? AND ability = ? AND difficulty = ?", arguments: [key.targetKind, key.targetId, key.ability, key.difficulty]) {
-                let id: Int64 = existing["id"]
-                try db.execute(sql: """
-                    UPDATE knowledge_mastery SET level = ?, interval_days = ?, independent_count = ?, assisted_count = ?, retry_count = ?, not_evaluated_count = ?,
-                    last_effective_day = ?, last_advanced_day = ?, independent_days_json = ?, independent_scenarios_json = ?, last_scenario = ?, updated_at = ?
-                    WHERE id = ?
-                    """, arguments: [computed.level.rawValue, computed.intervalDays, computed.independentCount, computed.assistedCount, computed.retryCount, computed.notEvaluatedCount, computed.lastEffectiveDay, computed.lastAdvancedDay, JSONCoding.encodeString(computed.independentDays), JSONCoding.encodeString(computed.independentScenarios), computed.lastScenario, nowTS, id])
-            } else {
-                try db.execute(sql: """
-                    INSERT INTO knowledge_mastery(target_kind, target_id, ability, difficulty, level, interval_days, independent_count, assisted_count, retry_count, not_evaluated_count, last_effective_day, last_advanced_day, independent_days_json, independent_scenarios_json, last_scenario, updated_at)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                    """, arguments: [key.targetKind, key.targetId, key.ability, key.difficulty, computed.level.rawValue, computed.intervalDays, computed.independentCount, computed.assistedCount, computed.retryCount, computed.notEvaluatedCount, computed.lastEffectiveDay, computed.lastAdvancedDay, JSONCoding.encodeString(computed.independentDays), JSONCoding.encodeString(computed.independentScenarios), computed.lastScenario, nowTS])
-            }
-            if let due = computed.dueDay {
-                if let existing = try Row.fetchOne(db, sql: "SELECT id, origin FROM review_task WHERE target_kind = ? AND target_id = ? AND ability = ? AND difficulty = ? AND state IN ('active','suspended')", arguments: [key.targetKind, key.targetId, key.ability, key.difficulty]) {
-                    let id: Int64 = existing["id"]
-                    try db.execute(sql: "UPDATE review_task SET due_day = ?, interval_days = ?, state = 'active', reason = ?, knowledge_point_id = ?, lesson_id = ?, source_attempt_id = ?, updated_at = ? WHERE id = ?", arguments: [due, computed.intervalDays, computed.reason, kp.id, lastLessonId ?? kp.lessonId, lastAttemptId, nowTS, id])
-                } else {
-                    try db.execute(sql: """
-                        INSERT INTO review_task(target_kind, target_id, ability, difficulty, due_day, interval_days, state, origin, reason, knowledge_point_id, lesson_id, source_attempt_id, created_at, updated_at)
-                        VALUES (?,?,?,?,?,?, 'active', 'auto', ?, ?, ?, ?, ?, ?)
-                        """, arguments: [key.targetKind, key.targetId, key.ability, key.difficulty, due, computed.intervalDays, computed.reason, kp.id, lastLessonId ?? kp.lessonId, lastAttemptId, nowTS, nowTS])
-                }
-            }
+        if computed.level == .unseen {
+            try db.execute(sql: "DELETE FROM knowledge_mastery WHERE target_kind = ? AND target_id = ? AND ability = ? AND difficulty = ?", arguments: [key.targetKind, key.targetId, key.ability, key.difficulty])
+            try db.execute(sql: "DELETE FROM review_task WHERE target_kind = ? AND target_id = ? AND ability = ? AND difficulty = ? AND origin = 'auto' AND state IN ('active','suspended')", arguments: [key.targetKind, key.targetId, key.ability, key.difficulty])
+            return
+        }
+        try db.execute(sql: """
+            INSERT INTO knowledge_mastery(target_kind, target_id, ability, difficulty, level, interval_days, independent_count, assisted_count, retry_count, not_evaluated_count, last_effective_day, last_advanced_day, independent_days_json, independent_scenarios_json, last_scenario, updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            ON CONFLICT(target_kind, target_id, ability, difficulty) DO UPDATE SET
+                level = excluded.level, interval_days = excluded.interval_days, independent_count = excluded.independent_count,
+                assisted_count = excluded.assisted_count, retry_count = excluded.retry_count, not_evaluated_count = excluded.not_evaluated_count,
+                last_effective_day = excluded.last_effective_day, last_advanced_day = excluded.last_advanced_day,
+                independent_days_json = excluded.independent_days_json, independent_scenarios_json = excluded.independent_scenarios_json,
+                last_scenario = excluded.last_scenario, updated_at = excluded.updated_at
+            """, arguments: [key.targetKind, key.targetId, key.ability, key.difficulty, computed.level.rawValue, computed.intervalDays, computed.independentCount, computed.assistedCount, computed.retryCount, computed.notEvaluatedCount, computed.lastEffectiveDay, computed.lastAdvancedDay, JSONCoding.encodeString(computed.independentDays), JSONCoding.encodeString(computed.independentScenarios), computed.lastScenario, nowTS])
+        guard let due = computed.dueDay, let effective = evidence.last(where: { $0.classification != .notEvaluated }) else { return }
+        let lessonID = rows.last { str($0, "attempt_id") == effective.attemptId }.map { str($0, "lesson_id") }
+        if let id = try Int64.fetchOne(db, sql: "SELECT id FROM review_task WHERE target_kind = ? AND target_id = ? AND ability = ? AND difficulty = ? AND state IN ('active','suspended')", arguments: [key.targetKind, key.targetId, key.ability, key.difficulty]) {
+            try db.execute(sql: "UPDATE review_task SET due_day = ?, interval_days = ?, state = 'active', reason = ?, knowledge_point_id = ?, lesson_id = ?, source_attempt_id = ?, updated_at = ? WHERE id = ?", arguments: [due, computed.intervalDays, computed.reason, knowledgePointId, lessonID, effective.attemptId, nowTS, id])
+        } else {
+            try db.execute(sql: """
+                INSERT INTO review_task(target_kind, target_id, ability, difficulty, due_day, interval_days, state, origin, reason, knowledge_point_id, lesson_id, source_attempt_id, created_at, updated_at)
+                VALUES (?,?,?,?,?,?, 'active', 'auto', ?, ?, ?, ?, ?, ?)
+                """, arguments: [key.targetKind, key.targetId, key.ability, key.difficulty, due, computed.intervalDays, computed.reason, knowledgePointId, lessonID, effective.attemptId, nowTS, nowTS])
         }
     }
 
     // MARK: - Dispute & delete
 
-    public func dispute(attemptId: String, reason: String, catalog: ContentCatalog, now: Date = Date()) {
-        guard let rec = attempt(attemptId: attemptId) else { return }
-        try? userDB.queue.write { db in
+    public func dispute(attemptId: String, reason: String, catalog: ContentCatalog, now: Date = Date()) throws {
+        try userDB.queue.write { db in
+            guard let row = try Row.fetchOne(db, sql: "SELECT * FROM learning_record WHERE attempt_id = ?", arguments: [attemptId]) else {
+                throw LearningError.attemptNotFound(attemptId)
+            }
+            let record = record(from: row)
+            guard !record.disputed else { return }
+            guard record.formal, record.submittedAt != nil, record.effectiveClassification != .notEvaluated else {
+                throw LearningError.noFormalEvidence
+            }
             try db.execute(sql: "UPDATE learning_record SET disputed = 1 WHERE attempt_id = ?", arguments: [attemptId])
             try db.execute(sql: "INSERT INTO dispute(attempt_id, reason, status, created_at) VALUES (?,?, 'open', ?)", arguments: [attemptId, reason, now.timeIntervalSince1970])
-        }
-        if let kp = catalog.knowledgePoint(id: rec.knowledgePointId) {
-            recomputeTarget(knowledgePoint: kp, now: now)
+            try recomputeAfterEvidenceChange(record, catalog: catalog, in: db, now: now)
         }
     }
 
-    public func deleteRecord(attemptId: String, catalog: ContentCatalog, now: Date = Date()) {
-        guard let rec = attempt(attemptId: attemptId) else { return }
-        try? userDB.queue.write { db in
+    public func deleteRecord(attemptId: String, catalog: ContentCatalog, now: Date = Date()) throws {
+        try userDB.queue.write { db in
+            guard let row = try Row.fetchOne(db, sql: "SELECT * FROM learning_record WHERE attempt_id = ? AND submitted_at IS NOT NULL", arguments: [attemptId]) else {
+                throw LearningError.attemptNotFound(attemptId)
+            }
+            let record = record(from: row)
             try db.execute(sql: "DELETE FROM assistance_event WHERE attempt_id = ?", arguments: [attemptId])
             try db.execute(sql: "DELETE FROM evaluation WHERE attempt_id = ?", arguments: [attemptId])
             try db.execute(sql: "DELETE FROM record_revision WHERE attempt_id = ?", arguments: [attemptId])
             try db.execute(sql: "DELETE FROM dispute WHERE attempt_id = ?", arguments: [attemptId])
+            try db.execute(sql: "DELETE FROM eos2_attempt_link WHERE namespace = ? AND attempt_id = ?", arguments: [V2Planner.namespace, attemptId])
+            try db.execute(sql: """
+                UPDATE eos2_step SET status = 'deferred', attempt_ns = NULL, attempt_id = NULL, updated_at = ?
+                WHERE attempt_ns = ? AND attempt_id = ?
+                """, arguments: [now.timeIntervalSince1970, V2Planner.namespace, attemptId])
             try db.execute(sql: "DELETE FROM learning_record WHERE attempt_id = ?", arguments: [attemptId])
+            if record.formal { try recomputeAfterEvidenceChange(record, catalog: catalog, in: db, now: now) }
         }
-        if let kp = catalog.knowledgePoint(id: rec.knowledgePointId) {
-            recomputeTarget(knowledgePoint: kp, now: now)
+    }
+
+    private func recomputeAfterEvidenceChange(_ record: AttemptRecord, catalog: ContentCatalog, in db: Database, now: Date) throws {
+        let key: TargetKey?
+        if let kp = catalog.knowledgePoint(id: record.knowledgePointId) {
+            let current = ReviewScheduler.targetKey(for: kp)
+            key = TargetKey(targetKind: current.targetKind, targetId: current.targetId, ability: record.ability.rawValue, difficulty: record.difficulty)
+        } else if let row = try Row.fetchOne(db, sql: """
+            SELECT target_kind, target_id FROM review_task
+            WHERE knowledge_point_id = ? AND ability = ? AND difficulty = ? AND origin = 'auto'
+            ORDER BY updated_at DESC, id DESC LIMIT 1
+            """, arguments: [record.knowledgePointId, record.ability.rawValue, record.difficulty]) {
+            key = TargetKey(targetKind: row["target_kind"], targetId: row["target_id"], ability: record.ability.rawValue, difficulty: record.difficulty)
+        } else {
+            key = nil
         }
+        if let key { try recomputeTarget(key, knowledgePointId: record.knowledgePointId, in: db, now: now) }
+        try db.execute(sql: "UPDATE eos2_plan SET rules_version = 'evidence-changed' WHERE day_key = ? AND status = 'active'", arguments: [DayClock.dayKey(for: now)])
     }
 
     // MARK: - Mastery & review queries
@@ -648,10 +694,21 @@ public final class LearningService {
         }) ?? []
     }
 
-    public func allRecords(limit: Int = 200) -> [AttemptRecord] {
-        (try? userDB.queue.read { db in
-            try Row.fetchAll(db, sql: "SELECT * FROM learning_record WHERE submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT ?", arguments: [limit]).map { self.record(from: $0) }
+    private static let submittedSQL = " WHERE submitted_at IS NOT NULL"
+    private static let mistakesSQL = " AND disputed = 0 AND classification = 'retry'"
+
+    public func allRecords(limit: Int = 200, mistakesOnly: Bool = false) -> [AttemptRecord] {
+        let whereClause = Self.submittedSQL + (mistakesOnly ? Self.mistakesSQL : "")
+        return (try? userDB.queue.read { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM learning_record" + whereClause + " ORDER BY submitted_at DESC, id DESC LIMIT ?", arguments: [limit]).map { self.record(from: $0) }
         }) ?? []
+    }
+
+    public func submittedCount(mistakesOnly: Bool = false) -> Int {
+        let whereClause = Self.submittedSQL + (mistakesOnly ? Self.mistakesSQL : "")
+        return (try? userDB.queue.read { db in
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM learning_record" + whereClause) ?? 0
+        }) ?? 0
     }
 
     // MARK: - Today plan / review queue

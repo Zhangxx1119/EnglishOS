@@ -108,13 +108,8 @@ struct V2DictionaryView: View {
     }
 
     private func search() {
-        let hits = store.engine.vocabulary.searchCandidates(query: query, domain: domain, catalog: store.engine.catalog)
-        let normalized = WordNormalizer.normalize(query)
-        candidates = hits.filter { $0.rank <= range }.sorted { a, b in
-            let left = WordNormalizer.normalize(a.headword) == normalized ? 0 : 1
-            let right = WordNormalizer.normalize(b.headword) == normalized ? 0 : 1
-            return (left, a.rank) < (right, b.rank)
-        }
+        let hits = store.engine.vocabulary.searchCandidates(query: query, domain: domain, exactHeadwordFirst: true, catalog: store.engine.catalog)
+        candidates = hits.filter { $0.rank <= range }
         limit = 25
         if let candidate = candidates.first { select(candidate) } else { selected = nil }
     }

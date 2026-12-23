@@ -76,6 +76,35 @@ final class V2Tests: XCTestCase {
         }
     }
 
+    func testCourseAvailabilityInvalidatesOnSameVersionRepairAndRollback() throws {
+        let engine = try EnglishOSEngine(root: makeRoot(), builtinPackURL: starterPackURL)
+        let curriculum = try V2Curriculum(manifestURL: manifestURL)
+        let graph = try LearningMapRepository(manifestURL: mapURL).graph()
+        let missing = curriculum.contentStatus(catalog: engine.catalog, graph: graph)
+        XCTAssertFalse(missing.packInstalled)
+        XCTAssertTrue(missing.issues.contains { $0.contains("未安装") })
+
+        let first = try engine.packs.installPack(from: previewPackURL)
+        let originalVersion = engine.catalog.versionSignature
+        let installed = curriculum.contentStatus(catalog: engine.catalog, graph: graph)
+        XCTAssertFalse(missing.isCurrent(in: engine.catalog))
+        XCTAssertTrue(installed.packInstalled)
+        XCTAssertTrue(installed.issues.isEmpty)
+        let duplicate = try engine.packs.installPack(from: previewPackURL)
+        XCTAssertEqual(duplicate.generation, first.generation)
+        XCTAssertTrue(installed.isCurrent(in: engine.catalog))
+
+        let repaired = try engine.packs.reinstallBuiltin(from: previewPackURL)
+        XCTAssertEqual(engine.catalog.versionSignature, originalVersion)
+        XCTAssertGreaterThan(repaired.generation, first.generation)
+        XCTAssertFalse(installed.isCurrent(in: engine.catalog))
+        let current = curriculum.contentStatus(catalog: engine.catalog, graph: graph)
+        XCTAssertTrue(current.issues.isEmpty)
+        XCTAssertEqual(engine.packs.rollbackLast(packId: first.packId)?.generation, first.generation)
+        XCTAssertFalse(current.isCurrent(in: engine.catalog))
+        XCTAssertTrue(installed.isCurrent(in: engine.catalog))
+    }
+
     func testKnowledgeMapStructureAndSearch() throws {
         let graph = try LearningMapRepository(manifestURL: mapURL).graph()
         XCTAssertEqual(graph.levels, ["L0", "A1", "A2", "B1", "B2", "C1", "C2"])
@@ -85,6 +114,16 @@ final class V2Tests: XCTestCase {
         XCTAssertNotNil(graph.module(ofTopic: "K05.22.01"))
         XCTAssertFalse(graph.search("会议").isEmpty)
         XCTAssertTrue(graph.search(" ").isEmpty)
+    }
+
+    func testPreviewPlacementDoesNotRecommendFromSkippedOrPreviouslySeenQuestions() throws {
+        let curriculum = try V2Curriculum(manifestURL: manifestURL)
+        XCTAssertEqual(curriculum.previewStartingLevel(results: [.independent, .independent, .independent], hasSeenAnswers: false), "B1")
+        XCTAssertEqual(curriculum.previewStartingLevel(results: [.independent, .retry, .independent], hasSeenAnswers: false), "A1")
+        XCTAssertNil(curriculum.previewStartingLevel(results: [.notEvaluated, .independent, .independent], hasSeenAnswers: false))
+        XCTAssertNil(curriculum.previewStartingLevel(results: [.notEvaluated, .notEvaluated, .notEvaluated], hasSeenAnswers: false))
+        XCTAssertNil(curriculum.previewStartingLevel(results: [.independent, .independent, .independent], hasSeenAnswers: true))
+        XCTAssertNil(curriculum.previewStartingLevel(results: [.independent], hasSeenAnswers: false))
     }
 
     // MARK: - 排课
@@ -290,6 +329,108 @@ final class V2Tests: XCTestCase {
         XCTAssertEqual(record.firstAnswer, answer.storedText)
     }
 
+    func testSubmitRollsBackReceiptAndInheritedStepsWhenLinkWriteFails() throws {
+        let fixture = try makeFixture()
+        let catalog = fixture.engine.catalog
+        let original = try fixture.planner.plan(day: fixture.day, minutes: 60, quiet: false, cannotSpeak: false, cannotListen: false, catalog: catalog, now: date())
+        let step = try XCTUnwrap(original.nextStep())
+        let started = try fixture.session.start(step: step, catalog: catalog, now: date())
+        let selected = try XCTUnwrap(started.question.payload.correctIndices)
+        let draft = V2Draft(selected: selected, playCount: 1, audioHeard: true)
+        fixture.session.saveDraft(question: started.question, sessionKind: started.sessionKind, attemptID: started.attemptID, draft: draft, now: date())
+        let revised = try fixture.planner.plan(day: fixture.day, minutes: 30, quiet: false, cannotSpeak: false, cannotListen: false, catalog: catalog, now: date())
+        let inherited = try XCTUnwrap(revised.steps.first { $0.attemptID == started.attemptID })
+        let resumed = try fixture.session.start(step: inherited, catalog: catalog, now: date())
+        XCTAssertEqual(resumed.draft, draft)
+
+        let queue = fixture.engine.userDB.queue
+        try queue.write { db in
+            try db.execute(sql: """
+                CREATE TRIGGER fixture_reject_link BEFORE INSERT ON eos2_attempt_link
+                BEGIN SELECT RAISE(ABORT, 'fixture rejects link'); END
+                """)
+        }
+        let answer = AttemptAnswer.choice(selected)
+        XCTAssertThrowsError(try fixture.session.submit(step: inherited, attemptID: started.attemptID, answer: answer, audioHeard: true, catalog: catalog, now: date())) {
+            XCTAssertTrue(String(describing: $0).contains("fixture rejects link"))
+        }
+        let open = try XCTUnwrap(fixture.engine.learning.attempt(attemptId: started.attemptID))
+        XCTAssertNil(open.submittedAt)
+        XCTAssertNil(open.classification)
+        XCTAssertEqual(fixture.engine.learning.submittedCount(), 0)
+        XCTAssertEqual(fixture.planner.step(stepID: step.stepID)?.status, "started")
+        XCTAssertEqual(fixture.planner.step(stepID: inherited.stepID)?.status, "started")
+        XCTAssertEqual(fixture.session.resume(planID: original.planID, catalog: catalog)?.draft, draft)
+        XCTAssertEqual(fixture.session.resume(planID: revised.planID, catalog: catalog)?.draft, draft)
+        XCTAssertTrue(fixture.session.attemptLinks().isEmpty)
+        XCTAssertFalse(fixture.planner.isExposed(family: step.family, variantGroup: step.variantGroup, eventKind: "answer"))
+        try queue.read { db in
+            XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM evaluation WHERE attempt_id = ?", arguments: [started.attemptID]), 0)
+            XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM record_revision WHERE attempt_id = ?", arguments: [started.attemptID]), 0)
+        }
+
+        try queue.write { db in try db.execute(sql: "DROP TRIGGER fixture_reject_link") }
+        let result = try fixture.session.submit(step: inherited, attemptID: started.attemptID, answer: answer, audioHeard: true, catalog: catalog, now: date())
+        XCTAssertFalse(result.idempotent)
+        XCTAssertEqual(fixture.planner.step(stepID: step.stepID)?.status, "done")
+        XCTAssertEqual(fixture.planner.step(stepID: inherited.stepID)?.status, "done")
+        XCTAssertNil(fixture.session.resume(planID: original.planID, catalog: catalog))
+        XCTAssertNil(fixture.session.resume(planID: revised.planID, catalog: catalog))
+        XCTAssertNil(fixture.session.loadDraft(attemptID: started.attemptID))
+        XCTAssertEqual(fixture.engine.learning.submittedCount(), 1)
+        XCTAssertEqual(fixture.session.attemptLinks().map(\.attemptID), [started.attemptID])
+    }
+
+    func testRepairUsesStoredReceiptAndDoesNotReevaluate() throws {
+        let fixture = try makeFixture()
+        let catalog = fixture.engine.catalog
+        let plan = try fixture.planner.plan(day: fixture.day, minutes: 60, quiet: false, cannotSpeak: false, cannotListen: false, catalog: catalog, now: date())
+        let step = try XCTUnwrap(plan.nextStep())
+        let started = try fixture.session.start(step: step, catalog: catalog, now: date())
+        let answer = AttemptAnswer.choice(try XCTUnwrap(started.question.payload.correctIndices))
+        fixture.session.saveDraft(question: started.question, sessionKind: started.sessionKind, attemptID: started.attemptID, draft: V2Draft(selected: [0]), now: date())
+        let receipt = try fixture.engine.learning.submit(attemptId: started.attemptID, answer: answer, catalog: catalog, now: date())
+        let stored = try XCTUnwrap(fixture.engine.learning.attempt(attemptId: started.attemptID))
+        let queue = fixture.engine.userDB.queue
+        let evaluationSQL = "SELECT COUNT(*) FROM evaluation WHERE attempt_id = ?"
+        let before = try queue.read { try Int.fetchOne($0, sql: evaluationSQL, arguments: [started.attemptID]) }
+        XCTAssertEqual(before, 1)
+        XCTAssertEqual(fixture.planner.step(stepID: step.stepID)?.status, "started")
+        XCTAssertTrue(fixture.session.attemptLinks().isEmpty)
+
+        XCTAssertEqual(try fixture.session.repairSubmittedProjections(now: date(dayOffset: 1)), 1)
+        XCTAssertEqual(try fixture.session.repairSubmittedProjections(now: date(dayOffset: 2)), 0)
+        XCTAssertEqual(fixture.planner.step(stepID: step.stepID)?.status, "done")
+        XCTAssertNil(fixture.session.resume(planID: plan.planID, catalog: catalog))
+        XCTAssertNil(fixture.session.loadDraft(attemptID: started.attemptID))
+        XCTAssertEqual(fixture.engine.learning.attempt(attemptId: started.attemptID), stored)
+        XCTAssertEqual(try queue.read { try Int.fetchOne($0, sql: evaluationSQL, arguments: [started.attemptID]) }, before)
+        XCTAssertEqual(fixture.session.attemptLinks().first?.submittedAt, date().timeIntervalSince1970)
+        let existing = try fixture.session.submit(step: step, attemptID: started.attemptID, answer: answer, audioHeard: false, catalog: catalog, now: date(dayOffset: 2))
+        XCTAssertTrue(existing.idempotent)
+        XCTAssertEqual(existing.receipt.feedbackBody, receipt.feedbackBody)
+    }
+
+    func testReplayingPreviousPracticePreservesNewAttemptAndDraft() throws {
+        let fixture = try makeFixture()
+        let catalog = fixture.engine.catalog
+        let step = try fixture.planner.practiceStep(key: "u02.s05", now: date())
+        let first = try fixture.session.start(step: step, catalog: catalog, now: date())
+        let answer = AttemptAnswer.text("Could you confirm the meeting time?")
+        _ = try fixture.session.submit(step: step, attemptID: first.attemptID, answer: answer, audioHeard: true, catalog: catalog, now: date())
+        let second = try fixture.session.start(step: step, catalog: catalog, now: date())
+        XCTAssertNotEqual(second.attemptID, first.attemptID)
+        let draft = V2Draft(assembly: [1, 0, 2])
+        fixture.session.saveDraft(question: second.question, sessionKind: second.sessionKind, attemptID: second.attemptID, draft: draft, now: date())
+
+        let replay = try fixture.session.submit(step: step, attemptID: first.attemptID, answer: answer, audioHeard: false, catalog: catalog, now: date())
+        XCTAssertTrue(replay.idempotent)
+        let resume = try XCTUnwrap(fixture.session.resume(planID: step.planID, catalog: catalog))
+        XCTAssertEqual(resume.attemptID, second.attemptID)
+        XCTAssertEqual(resume.draft, draft)
+        XCTAssertEqual(fixture.engine.learning.submittedCount(), 1)
+    }
+
     func testSelfCheckAndAudioGating() throws {
         let fixture = try makeFixture()
         let catalog = fixture.engine.catalog
@@ -363,7 +504,55 @@ final class V2Tests: XCTestCase {
         XCTAssertFalse(teacher.sendsLearnerText)
     }
 
+    func testTeacherAllowlistAndResponseValidation() throws {
+        let fixture = try makeFixture()
+        let step = try XCTUnwrap(fixture.curriculum.step("u02.s01"))
+        let payload = try XCTUnwrap(fixture.engine.catalog.question(id: step.questionID)?.payload)
+        let original = try XCTUnwrap(step.audioText)
+        let request = V2TeacherRequest(question: "PRIVATE-QUESTION", stepKey: step.stepKey, learnerText: "PRIVATE-DRAFT")
+        let restricted = V2Teacher.explanationBody(request, step: step, payload: payload, maySendText: false)
+        XCTAssertFalse(restricted.contains("PRIVATE"))
+        XCTAssertFalse(restricted.contains(original))
+        let allowed = V2Teacher.explanationBody(request, step: step, payload: payload, maySendText: true)
+        XCTAssertTrue(allowed.contains("PRIVATE-QUESTION"))
+        XCTAssertTrue(allowed.contains("PRIVATE-DRAFT"))
+        XCTAssertFalse(allowed.contains(original))
+        XCTAssertEqual(V2Teacher.validatedExplanation(#"{"explanation":"先留意对方是否提出变更。"}"#, step: step, payload: payload), "先留意对方是否提出变更。")
+        XCTAssertNil(V2Teacher.validatedExplanation(JSONCoding.encodeString(["explanation": "来看原句 \(original.uppercased().replacingOccurrences(of: " ", with: "　"))"]), step: step, payload: payload))
+        XCTAssertNil(V2Teacher.validatedExplanation(#"{"explanation":"先找时间线索。","score":100}"#, step: step, payload: payload))
+        XCTAssertNil(V2Teacher.validatedExplanation(#"{"explanation":"请选择 A。"}"#, step: step, payload: payload))
+        XCTAssertNil(V2Teacher.validatedExplanation(JSONCoding.encodeString(["explanation": String(repeating: "字", count: 201)]), step: step, payload: payload))
+
+        let teacher = V2Teacher(userDB: fixture.engine.userDB, curriculum: fixture.curriculum, catalog: fixture.engine.catalog, graph: fixture.graph, coordinator: fixture.engine.ai)
+        for material in fixture.curriculum.allSteps {
+            let offline = teacher.offlineExplanation(stepKey: material.stepKey, questionID: nil)
+            let question = try XCTUnwrap(fixture.engine.catalog.question(id: material.questionID))
+            for phrase in [material.audioText, material.audioZh, question.payload.modelAnswer, question.payload.passageEn].compactMap({ $0 }) {
+                XCTAssertFalse(offline.text.contains(phrase), "\(material.stepKey) 的离线讲解暴露了材料原句")
+            }
+        }
+        XCTAssertTrue(fixture.engine.learning.allRecords().isEmpty)
+    }
+
     // MARK: - 场景
+
+    func testSceneExtensionRejectsMalformedModelOutputAndHasOfflinePrompts() throws {
+        XCTAssertEqual(V2Teacher.validatedScenePrompts(#"{"prompts":["Could we meet later?","What time works for you?"]}"#), ["Could we meet later?", "What time works for you?"])
+        XCTAssertNil(V2Teacher.validatedScenePrompts(#"{"prompts":["Could we meet later?","could we meet later?"]}"#))
+        XCTAssertNil(V2Teacher.validatedScenePrompts(#"{"prompts":["Could we meet later?","Yes." ]}"#))
+        XCTAssertNil(V2Teacher.validatedScenePrompts(#"{"prompts":["Could we meet later?"]}"#))
+        XCTAssertNil(V2Teacher.validatedScenePrompts(#"{"prompts":["Could we meet later?","What time works for you?"],"feedback":"well done"}"#))
+        let fixture = try makeFixture()
+        for scene in fixture.curriculum.manifest.scenes {
+            let practice = try XCTUnwrap(V2Teacher.offlineScenePractice(sceneID: scene.id))
+            XCTAssertEqual(practice.prompts.count, 2)
+            XCTAssertEqual(practice.source, "offline")
+            XCTAssertFalse(practice.debrief.isEmpty)
+            XCTAssertTrue(Set(practice.prompts).isDisjoint(with: scene.rounds.map(\.prompt)))
+        }
+        XCTAssertNil(V2Teacher.offlineScenePractice(sceneID: "unknown"))
+        XCTAssertTrue(fixture.engine.learning.allRecords().isEmpty)
+    }
 
     func testScenesPersistProgressWithoutLearningRecords() throws {
         let fixture = try makeFixture()
@@ -410,7 +599,57 @@ final class V2Tests: XCTestCase {
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(rows.first?.objectiveID, step.objectiveID)
         XCTAssertEqual(rows.first?.attempts, 1)
+        XCTAssertEqual(rows.first?.practice, 1)
+        XCTAssertEqual(rows.first?.validSamples, 0, "预览中的答对只算练习，不增加独立证据")
+        XCTAssertEqual(rows.first?.independent, 0)
         XCTAssertEqual(progress.answerExposures().count, 1)
+        try fixture.engine.learning.deleteRecord(attemptId: started.attemptID, catalog: catalog, now: date())
+        XCTAssertEqual(progress.linkedAttemptCount(), 0)
+        XCTAssertTrue(progress.objectiveProgress().isEmpty)
+        XCTAssertEqual(fixture.planner.step(stepID: step.stepID)?.status, "deferred")
+        XCTAssertEqual(progress.answerExposures().count, 1, "删成绩不把已见的答案恢复成未见")
+    }
+
+    func testNineLessonStepsAndSilentSubstituteStayOutsideFormalEvidence() throws {
+        let fixture = try makeFixture()
+        let catalog = fixture.engine.catalog
+        let plan = try fixture.planner.plan(day: fixture.day, minutes: 60, quiet: false, cannotSpeak: false, cannotListen: false, catalog: catalog, now: date())
+        XCTAssertEqual(plan.queue.compactMap(\.stepKey), fixture.curriculum.lessonSteps.map(\.stepKey))
+        for item in plan.queue {
+            let key = try XCTUnwrap(item.stepKey)
+            let content = try XCTUnwrap(fixture.curriculum.step(key))
+            let start = try fixture.session.start(step: item, catalog: catalog, now: date())
+            let answer: AttemptAnswer
+            switch content.interaction {
+            case "choice": answer = .choice(try XCTUnwrap(start.question.payload.correctIndices))
+            case "assembly":
+                let chunks = try XCTUnwrap(content.chunks)
+                let order = try XCTUnwrap(content.correctOrder)
+                answer = .text(order.map { chunks[$0] }.joined(separator: " "))
+            case "speaking", "writing": answer = .selfAssess(true)
+            default: return XCTFail("未覆盖的交互 \(content.interaction)")
+            }
+            let result = try fixture.session.submit(step: item, attemptID: start.attemptID, answer: answer, audioHeard: content.requiresAudio, catalog: catalog, now: date())
+            XCTAssertFalse(result.receipt.isFormal, key)
+            XCTAssertEqual(result.stepStatus, "done", key)
+            if content.requiresSelfAssessment { XCTAssertEqual(result.receipt.classification, .notEvaluated, key) }
+        }
+        let finished = try XCTUnwrap(fixture.planner.activePlan(day: fixture.day))
+        XCTAssertNil(finished.nextStep())
+        XCTAssertTrue(finished.queue.allSatisfy { $0.status == "done" })
+        XCTAssertEqual(fixture.session.attemptLinks().count, 9)
+
+        let quiet = try fixture.planner.plan(day: DayClock.dayKey(for: date(dayOffset: 1)), minutes: 60, quiet: true, cannotSpeak: true, cannotListen: true, catalog: catalog, now: date(dayOffset: 1))
+        let substitute = try XCTUnwrap(quiet.queue.first { $0.sourceKind == "silent" })
+        XCTAssertEqual(substitute.substituteFor, "u02.s06")
+        XCTAssertFalse(quiet.queue.contains { $0.ability == Ability.speaking.rawValue || $0.ability == Ability.listening.rawValue })
+        let writing = try fixture.session.start(step: substitute, catalog: catalog, now: date(dayOffset: 1))
+        let rewritten = try fixture.session.submit(step: substitute, attemptID: writing.attemptID, answer: .selfAssess(true), audioHeard: false, catalog: catalog, now: date(dayOffset: 1))
+        XCTAssertEqual(rewritten.receipt.classification, .notEvaluated)
+        XCTAssertFalse(rewritten.receipt.isFormal)
+        XCTAssertEqual(fixture.engine.learning.submittedCount(), 10)
+        XCTAssertTrue(fixture.engine.learning.formalRecords().isEmpty)
+        XCTAssertTrue(fixture.engine.learning.allMasteryRows().isEmpty)
     }
 
     func testBackupRoundTripKeepsEos2PlanAndEvidence() throws {
@@ -430,7 +669,7 @@ final class V2Tests: XCTestCase {
         _ = try fixture.planner.plan(day: fixture.day, minutes: 30, quiet: true, cannotSpeak: false, cannotListen: false, catalog: catalog, now: date())
         XCTAssertEqual(fixture.planner.activePlan(day: fixture.day)?.minutes, 30)
 
-        let result = try fixture.engine.restoreBackup(url: summary.url, now: date())
+        let result = try BackupService.restoreBackup(url: summary.url, userDB: fixture.engine.userDB, packs: fixture.engine.packs, now: date(), clearOnlineKey: {})
         XCTAssertTrue(result.success)
         let restored = try XCTUnwrap(fixture.planner.activePlan(day: fixture.day))
         XCTAssertEqual(restored.planID, plan.planID)

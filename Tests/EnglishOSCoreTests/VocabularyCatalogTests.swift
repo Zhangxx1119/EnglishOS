@@ -143,6 +143,42 @@ final class VocabularyCatalogTests: XCTestCase {
         XCTAssertEqual(frozen.candidates.flatMap { $0.collocations }.count, 226)
     }
 
+    func testCandidateSearchPreservesSeparateFieldsFiltersAndOrder() throws {
+        let root = VocabTestSupport.tempRoot()
+        roots.append(root)
+        let data = Data("""
+        [
+            {"rank":3,"candidateId":"V0003","headword":"checked","domain":"软件开发","topic":"构建","stage":500,"gloss":"已检查","status":"释义草案"},
+            {"rank":1,"candidateId":"V0001","headword":"inspect","domain":"软件开发","topic":"构建","stage":500,"gloss":"核查","example":"  Check   the ‘artifact’  ","translation":"查看 制品","status":"课包待复核","collocations":[["audit a report","复核报告"]]},
+            {"rank":2,"candidateId":"V0002","headword":"Check","domain":"职场商务","topic":"沟通","stage":1000,"gloss":"确认","status":"释义草案"}
+        ]
+        """.utf8)
+        let service = VocabularyService(userDB: try UserDatabase(url: root.appendingPathComponent("user.db")), catalog: try VocabularyCatalog(data: data))
+        let uninstalled = ContentCatalog()
+        for query in ["V0001", "INSPECT", "核查", "CHECK  THE 'ARTIFACT'", "查看 制品", "AUDIT A REPORT", "复核报告"] {
+            XCTAssertEqual(service.searchCandidates(query: query, catalog: uninstalled).map(\.id), ["V0001"], query)
+        }
+        XCTAssertEqual(service.searchCandidates(query: "构建", catalog: uninstalled).map(\.id), ["V0001", "V0003"])
+        XCTAssertEqual(service.searchCandidates(query: "软件开发", catalog: uninstalled).map(\.id), ["V0001", "V0003"])
+        XCTAssertTrue(service.searchCandidates(query: "核查 构建", catalog: uninstalled).isEmpty)
+        XCTAssertEqual(service.searchCandidates(query: " \n ", domain: "", topic: "", status: "", catalog: uninstalled).map(\.id), ["V0001", "V0002", "V0003"])
+        XCTAssertEqual(service.searchCandidates(query: "check", catalog: uninstalled).map(\.id), ["V0001", "V0002", "V0003"])
+        XCTAssertEqual(service.searchCandidates(query: "check", exactHeadwordFirst: true, catalog: uninstalled).map(\.id), ["V0002", "V0001", "V0003"])
+        XCTAssertEqual(service.searchCandidates(query: "check", domain: "软件开发", topic: "构建", stage: 500, status: "释义草案", exactHeadwordFirst: true, catalog: uninstalled).map(\.id), ["V0003"])
+    }
+
+    func testCandidateSearchReadsWordFormsFromCurrentInstalledPacks() throws {
+        let eng = try engine()
+        let catalog = try VocabularyCatalog(data: Data("""
+        [{"rank":1,"candidateId":"V0001","headword":"check","legacyId":"check","domain":"基础沟通","topic":"确认","stage":500,"gloss":"检查"}]
+        """.utf8))
+        let service = VocabularyService(userDB: eng.userDB, catalog: catalog)
+        let uninstalled = ContentCatalog()
+        XCTAssertTrue(service.searchCandidates(query: "checked", catalog: uninstalled).isEmpty)
+        XCTAssertEqual(service.searchCandidates(query: "checked", catalog: eng.catalog).map(\.wordId), ["check"])
+        XCTAssertTrue(service.searchCandidates(query: "checked", catalog: uninstalled).isEmpty)
+    }
+
     func testBundledDictionaryPackInstallsAndDoesNotAddCourses() throws {
         let eng = try engine()
         XCTAssertTrue(eng.packs.startupWarnings.isEmpty, "\(eng.packs.startupWarnings)")

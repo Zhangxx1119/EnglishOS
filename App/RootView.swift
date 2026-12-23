@@ -47,7 +47,7 @@ struct RootView: View {
     }
 
     private var preferredScheme: ColorScheme? {
-        switch store.engine.appearance {
+        switch store.appearance {
         case "light": return .light
         case "dark": return .dark
         default: return nil

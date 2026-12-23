@@ -15,34 +15,23 @@ final class AudioPlayerService: NSObject, AVAudioPlayerDelegate {
     private var player: AVAudioPlayer?
     private var timer: Timer?
     private var completion: (() -> Void)?
-    private var token: String = ""
     var onState: ((AudioState) -> Void)?
     private(set) var state = AudioState()
 
     func play(url: URL, token: String, rate: Float, completion: (() -> Void)? = nil) throws {
-        stopSilently()
-        var lastError: Error?
-        for _ in 0..<6 {
-            do {
-                let p = try AVAudioPlayer(contentsOf: url)
-                p.enableRate = true
-                p.rate = rate
-                p.delegate = self
-                p.prepareToPlay()
-                player = p
-                self.token = token
-                self.completion = completion
-                state = AudioState(isPlaying: true, currentTime: 0, duration: p.duration, activeToken: token, rate: rate)
-                onState?(state)
-                p.play()
-                startTimer()
-                return
-            } catch {
-                lastError = error
-                Thread.sleep(forTimeInterval: 0.05)
-            }
+        stop()
+        let p = try AVAudioPlayer(contentsOf: url)
+        p.enableRate = true
+        p.rate = rate
+        p.delegate = self
+        guard p.prepareToPlay(), p.play() else {
+            throw NSError(domain: "EnglishOS.Audio", code: 1, userInfo: [NSLocalizedDescriptionKey: "音频无法播放"])
         }
-        throw lastError ?? NSError(domain: "EnglishOS.Audio", code: 1, userInfo: [NSLocalizedDescriptionKey: "音频无法播放"])
+        player = p
+        self.completion = completion
+        state = AudioState(isPlaying: true, currentTime: 0, duration: p.duration, activeToken: token, rate: rate)
+        onState?(state)
+        startTimer()
     }
 
     func pause() {
@@ -118,6 +107,7 @@ final class AudioPlayerService: NSObject, AVAudioPlayerDelegate {
 
     nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
         Task { @MainActor in
+            guard self.player === player else { return }
             self.stop()
         }
     }
@@ -128,6 +118,8 @@ final class RecordingService: NSObject, AVAudioRecorderDelegate, AVAudioPlayerDe
     private var recorder: AVAudioRecorder?
     private var player: AVAudioPlayer?
     private var timer: Timer?
+    private var startedAt: Date?
+    private var durationLimit: TimeInterval?
     private(set) var isRecording = false
     private(set) var elapsed: Double = 0
     private(set) var peakPower: Float = -160
@@ -135,6 +127,7 @@ final class RecordingService: NSObject, AVAudioRecorderDelegate, AVAudioPlayerDe
     private(set) var currentURL: URL?
     private(set) var isPlayingBack = false
     var onChange: (() -> Void)?
+    var onRecordingFailure: ((URL) -> Void)?
 
     static var microphoneAuthorization: AVAuthorizationStatus {
         AVCaptureDevice.authorizationStatus(for: .audio)
@@ -148,10 +141,10 @@ final class RecordingService: NSObject, AVAudioRecorderDelegate, AVAudioPlayerDe
         }
     }
 
-    func start(in directory: URL) throws -> URL {
+    func start(in directory: URL, maximumDuration: TimeInterval? = nil) throws -> URL {
         stopPlayback()
         stopRecorder(keepFile: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appendingPathComponent("rec-\(UUID().uuidString.prefix(8)).m4a")
         let settings: [String: Any] = [
             AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
@@ -159,13 +152,18 @@ final class RecordingService: NSObject, AVAudioRecorderDelegate, AVAudioPlayerDe
             AVNumberOfChannelsKey: 1,
             AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
         ]
+        var started = false
+        defer { if !started { try? FileManager.default.removeItem(at: url) } }
         let rec = try AVAudioRecorder(url: url, settings: settings)
         rec.isMeteringEnabled = true
         rec.delegate = self
-        guard rec.prepareToRecord(), rec.record() else {
+        guard rec.prepareToRecord(), maximumDuration.map({ rec.record(forDuration: $0) }) ?? rec.record() else {
             throw NSError(domain: "EnglishOS.Recording", code: 1, userInfo: [NSLocalizedDescriptionKey: "无法开始录音，请检查输入设备"])
         }
+        started = true
         recorder = rec
+        startedAt = Date()
+        durationLimit = maximumDuration
         currentURL = url
         detectedSignal = false
         peakPower = -160
@@ -182,12 +180,22 @@ final class RecordingService: NSObject, AVAudioRecorderDelegate, AVAudioPlayerDe
 
     private func tick() {
         guard let rec = recorder, isRecording else { return }
+        updateElapsed()
+        guard rec.isRecording else {
+            if let limit = durationLimit, elapsed >= limit - 0.25 { stopRecorder(keepFile: true) }
+            else { failRecording(rec) }
+            return
+        }
         rec.updateMeters()
         let power = rec.averagePower(forChannel: 0)
         peakPower = max(peakPower, power)
         if power > -42 { detectedSignal = true }
-        elapsed += 0.1
         onChange?()
+    }
+
+    private func updateElapsed() {
+        guard let startedAt else { return }
+        elapsed = min(max(0, Date().timeIntervalSince(startedAt)), durationLimit ?? .infinity)
     }
 
     @discardableResult
@@ -200,23 +208,35 @@ final class RecordingService: NSObject, AVAudioRecorderDelegate, AVAudioPlayerDe
     private func stopRecorder(keepFile: Bool) {
         timer?.invalidate()
         timer = nil
+        updateElapsed()
+        startedAt = nil
+        durationLimit = nil
         if let rec = recorder {
+            recorder = nil
+            rec.delegate = nil
             rec.stop()
             if !keepFile { try? FileManager.default.removeItem(at: rec.url) }
         }
-        recorder = nil
         isRecording = false
         onChange?()
+    }
+
+    private func failRecording(_ rec: AVAudioRecorder) {
+        let url = rec.url
+        currentURL = nil
+        stopRecorder(keepFile: false)
+        onRecordingFailure?(url)
     }
 
     func play(url: URL) throws {
         stopPlayback()
         let p = try AVAudioPlayer(contentsOf: url)
         p.delegate = self
-        p.prepareToPlay()
+        guard p.prepareToPlay(), p.play() else {
+            throw NSError(domain: "EnglishOS.Recording", code: 2, userInfo: [NSLocalizedDescriptionKey: "录音无法回听"])
+        }
         player = p
         isPlayingBack = true
-        p.play()
         onChange?()
     }
 
@@ -247,17 +267,32 @@ final class RecordingService: NSObject, AVAudioRecorderDelegate, AVAudioPlayerDe
         onChange?()
     }
 
-    func _audioPlayerDidFinish() {
-        isPlayingBack = false
-        onChange?()
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        Task { @MainActor in
+            guard self.player === player else { return }
+            self.stopPlayback()
+        }
     }
 
-    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        Task { @MainActor in self._audioPlayerDidFinish() }
+    nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        Task { @MainActor in
+            guard self.player === player else { return }
+            self.stopPlayback()
+        }
+    }
+
+    nonisolated func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {
+        Task { @MainActor in
+            guard self.recorder === recorder else { return }
+            if flag { self.stopRecorder(keepFile: true) } else { self.failRecording(recorder) }
+        }
     }
 
     nonisolated func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: Error?) {
-        Task { @MainActor in self.stop() }
+        Task { @MainActor in
+            guard self.recorder === recorder else { return }
+            self.failRecording(recorder)
+        }
     }
 }
 

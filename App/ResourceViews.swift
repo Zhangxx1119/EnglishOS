@@ -97,7 +97,7 @@ struct ResourceCenterView: View {
                 }
             }
             .buttonStyle(SecondaryButtonStyle())
-            .disabled(store.isInstallingPack)
+            .disabled(!store.canChangePacks)
             .accessibilityIdentifier("resources.importPack")
         }
         .padding(20)
@@ -290,7 +290,7 @@ struct ResourceCenterView: View {
                             StatusBadge(text: "缺失依赖 \(pack.missingDependencies.joined(separator: "、"))", foreground: Theme.danger, background: Theme.danger.opacity(0.12))
                         }
                     }
-                    Text("第 \(pack.generation) 代 · \(pack.status == "active" ? "当前活动" : (pack.status == "previous" ? "上一完整版本（可回退）" : pack.status)) · \(formatBytes(pack.resourceBytes))")
+                    Text("第 \(pack.generation) 代 · \(pack.status == "active" ? "当前活动" : (pack.status == "previous" ? "上一代（回退前校验）" : pack.status)) · \(formatBytes(pack.resourceBytes))")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -298,12 +298,14 @@ struct ResourceCenterView: View {
                 if pack.rollbackAvailable {
                     Button("回退到此版本") { store.rollbackPack(packId: pack.packId) }
                         .buttonStyle(SecondaryButtonStyle())
+                        .disabled(!store.canChangePacks)
                         .accessibilityIdentifier("resources.rollback.\(pack.packId).\(pack.generation)")
                 }
                 if pack.status == "active" {
                     if pack.isBuiltin {
                         Button(pack.updateAvailable ? "更新内置包" : "修复内置包") { store.repairBundledPack(packId: pack.packId) }
                             .buttonStyle(SecondaryButtonStyle())
+                            .disabled(!store.canChangePacks)
                             .accessibilityIdentifier("resources.repair.\(pack.packId)")
                     }
                     Button("查看系统课程") { store.navigate(to: .courses) }
@@ -1025,7 +1027,7 @@ struct BackupRestoreView: View {
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.amberText)
             }
-            Text("恢复时：暂停写入 → 保存当前档案的可回退副本 → 在一致事务中替换个人表 → 核对记录数并重建统计。恢复后外部服务保持关闭、权限重置、断点清除，课包指针按本机实际安装重建。")
+            Text("恢复时：保存当前档案的回退副本，在同一事务中恢复个人数据。备份内的草稿和断点会保留；外部服务关闭、相关授权重置，课包按本机已安装资源关联。")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -38,14 +38,19 @@ public enum PackManagerError: Error, LocalizedError {
 public final class PackManager {
     public let root: URL
     public let userDB: UserDatabase
-    public private(set) var catalog: ContentCatalog
+    private let catalogLock = NSLock()
+    private var activeCatalog = ContentCatalog()
+    public var catalog: ContentCatalog {
+        catalogLock.lock()
+        defer { catalogLock.unlock() }
+        return activeCatalog
+    }
     public private(set) var startupWarnings: [String] = []
     private let fm = FileManager.default
 
     public init(root: URL, userDB: UserDatabase) {
         self.root = root
         self.userDB = userDB
-        self.catalog = ContentCatalog()
         try? fm.createDirectory(at: packsDirectory, withIntermediateDirectories: true)
         try? fm.createDirectory(at: stagingDirectory, withIntermediateDirectories: true)
         try? fm.createDirectory(at: recordingsDirectory, withIntermediateDirectories: true)
@@ -108,7 +113,10 @@ public final class PackManager {
         for row in activationRows(status: "active") {
             if let pack = loadPack(row) { loaded.append(pack) }
         }
-        catalog = ContentCatalog(packs: loaded)
+        let snapshot = ContentCatalog(packs: loaded)
+        catalogLock.lock()
+        activeCatalog = snapshot
+        catalogLock.unlock()
     }
 
     /// 读取包内 manifest，不落盘；用于启动时比较内置包版本，避免覆盖用户已装的更新版本。
@@ -169,8 +177,8 @@ public final class PackManager {
         return LoadedPack(activation: row, database: db)
     }
 
-    /// 复用同版快照和手动回退前，核对磁盘上的文件，避免复用缺音频的快照。
-    private func verifiedSnapshot(_ row: PackActivationRow) -> LoadedPack? {
+    /// 离线检查、复用同版快照和手动回退共用的磁盘校验。
+    func verifiedSnapshot(_ row: PackActivationRow) -> LoadedPack? {
         guard let pack = loadPack(row) else { return nil }
         let dir = pack.database.mediaRoot
         guard let data = try? Data(contentsOf: dir.appendingPathComponent(PackFormat.manifestName)),
@@ -193,6 +201,7 @@ public final class PackManager {
     public static let builtinDictionaryPackId = "VOCAB-CORE"
     public static let builtinPlusPackId = "VOCAB-PLUS"
     public static let week1PackId = "WEEK1"
+    public static let v2PreviewPackId = "EOS2-PREVIEW"
     public static let clientVersion = "2.0.0"
 
     @discardableResult

@@ -16,6 +16,16 @@ struct V2SettingsView: View {
                         store.v2SetRate(rates[(index + 1) % rates.count])
                     }
                     setting("练习大字", store.v2LargeText ? "已开启" : "关闭", "textformat.size") { store.v2ToggleLargeText() }
+                    Toggle("现在不能听音频", isOn: Binding(get: { store.cannotListen }, set: { if $0 != store.cannotListen { store.toggleCannotListen() } }))
+                    Toggle("现在不便开口", isOn: Binding(get: { store.cannotSpeak }, set: { if $0 != store.cannotSpeak { store.toggleCannotSpeak() } }))
+                    HStack(spacing: 14) {
+                        IconTile(symbol: "circle.lefthalf.filled")
+                        Picker("外观", selection: Binding(get: { store.appearance }, set: store.v2SetAppearance)) {
+                            Text("跟随系统").tag("system")
+                            Text("浅色").tag("light")
+                            Text("深色").tag("dark")
+                        }.accessibilityIdentifier("v2.settings.appearance")
+                    }.padding(.vertical, 10)
                     setting("教材与词库", "本地数据覆盖和教材状态", "book") { store.navigate(to: .resources) }
                 }.cardStyle(padding: 24)
                 VStack(alignment: .leading, spacing: 18) {

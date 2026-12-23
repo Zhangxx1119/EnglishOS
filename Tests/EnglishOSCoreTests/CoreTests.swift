@@ -451,6 +451,44 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(resolved.sessionKind, .practice)
     }
 
+    func testDisputeRollsBackOnFailureThenReplaysRemainingReviewEvidence() throws {
+        let engine = try makeEngine()
+        let d0 = date(dayOffset: 0)
+        let d1 = date(dayOffset: 1)
+        let target = "kp.b01_05.listening"
+        let first = try submitQuestion(engine, "q.b01_05.l1", answer: .choice([0]), at: d0)
+        let second = try submitQuestion(engine, "q.b01_05.l3", answer: .choice([0]), at: d1)
+        let before = try XCTUnwrap(engine.learning.masteryRow(targetKind: "intent", targetId: target, ability: "listening"))
+        XCTAssertEqual(before.intervalDays, 7)
+        let review = try XCTUnwrap(engine.learning.activeReviewTasks().first { $0.targetId == target })
+        XCTAssertEqual(review.sourceAttemptId, second.attemptId)
+        try engine.userDB.queue.write { db in
+            try db.execute(sql: """
+                CREATE TRIGGER fixture_reject_review BEFORE UPDATE ON review_task
+                BEGIN SELECT RAISE(ABORT, 'fixture rejects review'); END
+                """)
+        }
+        XCTAssertThrowsError(try engine.learning.dispute(attemptId: second.attemptId, reason: "测试异议", catalog: engine.catalog, now: d1)) {
+            XCTAssertTrue(String(describing: $0).contains("fixture rejects review"))
+        }
+        XCTAssertEqual(engine.learning.attempt(attemptId: second.attemptId)?.effectiveClassification, .independent)
+        XCTAssertEqual(engine.learning.masteryRow(targetKind: "intent", targetId: target, ability: "listening"), before)
+        XCTAssertEqual(engine.learning.activeReviewTasks().first { $0.targetId == target }, review)
+        XCTAssertEqual(try engine.userDB.queue.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM dispute") }, 0)
+
+        try engine.userDB.queue.write { db in try db.execute(sql: "DROP TRIGGER fixture_reject_review") }
+        try engine.learning.dispute(attemptId: second.attemptId, reason: "测试异议", catalog: engine.catalog, now: d1)
+        let after = try XCTUnwrap(engine.learning.masteryRow(targetKind: "intent", targetId: target, ability: "listening"))
+        XCTAssertEqual(after.independentCount, 1)
+        XCTAssertEqual(after.intervalDays, 3)
+        XCTAssertEqual(after.dueDay, DayClock.addDays(3, to: DayClock.dayKey(for: d0)))
+        let recomputed = try XCTUnwrap(engine.learning.activeReviewTasks().first { $0.targetId == target })
+        XCTAssertEqual(recomputed.sourceAttemptId, first.attemptId)
+        XCTAssertEqual(recomputed.dueDay, after.dueDay)
+        XCTAssertEqual(engine.learning.attempt(attemptId: second.attemptId)?.classification, .independent)
+        XCTAssertEqual(engine.learning.attempt(attemptId: second.attemptId)?.effectiveClassification, .notEvaluated)
+    }
+
     func testNextInterval14And30() throws {
         let engine = try makeEngine()
         // 简化：直接验证 ReviewScheduler 的 3→7→14→30 推进
@@ -552,7 +590,14 @@ final class CoreTests: XCTestCase {
         var mastery = try XCTUnwrap(engine.learning.masteryRow(targetKind: "intent", targetId: "kp.b01_05.listening", ability: "listening"))
         XCTAssertEqual(mastery.level, .initialIndependent)
 
-        engine.learning.dispute(attemptId: receipt.attemptId, reason: "转写有误", catalog: engine.catalog, now: when)
+        try engine.learning.dispute(attemptId: receipt.attemptId, reason: "转写有误", catalog: engine.catalog, now: when)
+        try engine.learning.dispute(attemptId: receipt.attemptId, reason: "重复提交", catalog: engine.catalog, now: when)
+        XCTAssertEqual(try engine.userDB.queue.read { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM dispute") }, 1)
+        let marked = try XCTUnwrap(engine.learning.attempt(attemptId: receipt.attemptId))
+        let preserved = engine.learning.receipt(for: marked, catalog: engine.catalog, alreadyExisted: true)
+        XCTAssertEqual(preserved.classification, receipt.classification)
+        XCTAssertEqual(preserved.feedbackBody, receipt.feedbackBody)
+        XCTAssertEqual(preserved.effectiveClassification, .notEvaluated)
         XCTAssertNil(engine.learning.masteryRow(targetKind: "intent", targetId: "kp.b01_05.listening", ability: "listening"))
         XCTAssertTrue(engine.learning.activeReviewTasks().filter { $0.targetId == "kp.b01_05.listening" }.isEmpty)
         var report = engine.report(days: 7, difficulty: "basic", now: when)
@@ -561,7 +606,7 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(listening.notEvaluated, 1)
         XCTAssertTrue(report.evidences.first?.disputed ?? false)
 
-        engine.learning.deleteRecord(attemptId: receipt.attemptId, catalog: engine.catalog, now: when)
+        try engine.learning.deleteRecord(attemptId: receipt.attemptId, catalog: engine.catalog, now: when)
         report = engine.report(days: 7, difficulty: "basic", now: when)
         XCTAssertEqual(report.totalNotEvaluated, 0)
         XCTAssertEqual(report.evidences.count, 0)

@@ -67,7 +67,7 @@ public enum ReportService {
         var speakingNotEvaluated = 0
         for rec in records {
             let original = rec.classification ?? .notEvaluated
-            let effective: Classification = rec.disputed ? .notEvaluated : original
+            let effective = rec.effectiveClassification
             counts[rec.ability, default: [:]][effective, default: 0] += 1
             let question = catalog.question(id: rec.questionId)
             let lesson = catalog.lesson(id: rec.lessonId)

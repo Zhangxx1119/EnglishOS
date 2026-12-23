@@ -187,7 +187,7 @@ public struct V2SkillGraph: Equatable, Sendable {
     }
 }
 
-/// 清单读取与按内容摘要缓存。同一份清单只解析一次；文件变化后摘要不同，自动重新校验。
+/// 缓存只读知识地图；显式失效后才重新读取并校验清单。
 public final class LearningMapRepository {
     public let manifestURL: URL
     private let lock = NSLock()

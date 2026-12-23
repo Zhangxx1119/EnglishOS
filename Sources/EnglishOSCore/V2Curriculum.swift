@@ -1,5 +1,15 @@
 import Foundation
 
+public struct V2ContentStatus: Sendable {
+    fileprivate let activations: [PackActivationRow]
+    public let packInstalled: Bool
+    public let issues: [String]
+
+    public func isCurrent(in catalog: ContentCatalog) -> Bool {
+        activations == catalog.packs.map(\.activation)
+    }
+}
+
 /// 2.0 预览清单的只读结构。清单与预览课包由 Tools/build_v2_preview_pack.py 一起生成；
 /// 应用侧只做结构校验与查询。内容本体在课包里，题目必须能在已安装课包中解析，
 /// 否则该步骤按「未安装」处理，不得用占位内容顶替。
@@ -226,6 +236,13 @@ public struct V2Curriculum: Equatable, Sendable {
 
     public var placementSteps: [V2Step] { manifest.placement.steps.compactMap { stepByKey[$0] } }
 
+    public func previewStartingLevel(results: [Classification], hasSeenAnswers: Bool) -> String? {
+        let suggestions = ["L0", "A1", "A2", "B1"]
+        guard !hasSeenAnswers, results.count == placementSteps.count, results.count == suggestions.count - 1,
+              !results.contains(.notEvaluated) else { return nil }
+        return suggestions[results.firstIndex { $0 != .independent } ?? results.count]
+    }
+
     public var supportedBudgets: [Int] { manifest.budgets.keys.compactMap { Int($0) }.sorted() }
 
     /// 与已安装课包和知识地图交叉核对。返回问题列表；空数组表示全部可解析。
@@ -270,6 +287,15 @@ public struct V2Curriculum: Equatable, Sendable {
             }
         }
         return found
+    }
+
+    public func contentStatus(catalog: ContentCatalog, graph: V2SkillGraph?) -> V2ContentStatus {
+        let activations = catalog.packs.map(\.activation)
+        return V2ContentStatus(
+            activations: activations,
+            packInstalled: activations.contains { $0.packId == manifest.packId },
+            issues: issues(catalog: catalog, graph: graph)
+        )
     }
 
     static func validate(_ manifest: V2PreviewManifest) throws {

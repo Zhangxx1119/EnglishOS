@@ -40,7 +40,10 @@ public enum OfflineChecker {
 
         let courses = catalog.courseList()
         let installed = courses.filter { $0.installed }
-        for course in installed {
+        let previewPack = packs.activationRows(status: "active").first { $0.packId == PackManager.v2PreviewPackId }
+        let previewDatabase = catalog.packs.first { $0.activation.packId == PackManager.v2PreviewPackId }?.database
+        let previewCourses = Set(((try? previewDatabase?.courseList()) ?? []).map(\.id))
+        for course in installed where !previewCourses.contains(course.id) {
             var issues: [String] = []
             let lessons = course.lessons.filter { $0.installed }
             if lessons.isEmpty { issues.append("没有可用课时") }
@@ -83,6 +86,18 @@ public enum OfflineChecker {
                 if firstIssue == nil { firstIssue = "\(course.id) 的\(uniqueIssues[0])" }
                 items.append(OfflineItem(id: "course_\(course.id)", title: "\(course.id) \(course.title)", detail: detail, status: .needsRepair, symbol: "exclamationmark.circle"))
             }
+        }
+
+        // 编辑预览不要求正式检查题；使用与 PackManager 修复/回退一致的哈希校验。
+        if let previewPack {
+            let intact = packs.verifiedSnapshot(previewPack) != nil
+            if !intact {
+                missingRequired += 1
+                if firstIssue == nil { firstIssue = "2.0 预览包文件缺失或损坏" }
+            }
+            let detail = intact ? "预览包文件与音频已校验，仅供编辑预览" : "文件缺失或校验失败，可重新导入 2.0 预览包修复"
+            items.append(OfflineItem(id: "v2_preview", title: "2.0 编辑预览", detail: detail,
+                                     status: intact ? .ready : .needsRepair, symbol: intact ? "checkmark" : "exclamationmark.circle"))
         }
 
         // 未安装主题：给出下一个主题与汇总行

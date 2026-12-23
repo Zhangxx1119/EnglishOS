@@ -104,6 +104,7 @@ public final class VocabularyCatalog {
     private let candidateIndex: [String: Int]
     private let wordIndex: [String: [Int]]
     private let meaningIndex: [String: (candidate: Int, sense: Int)]
+    private let searchFields: [(headword: String, details: [String])]
 
     public static let posFixes: [String: String] = ["m.update.2": "v.", "m.work.2": "n."]
     private static let posMap: [String: String] = [
@@ -150,6 +151,19 @@ public final class VocabularyCatalog {
         self.candidateIndex = ci
         self.wordIndex = wi
         self.meaningIndex = mi
+
+        var normalizedTerms: [String: String] = [:]
+        func normalized(_ text: String) -> String {
+            if let cached = normalizedTerms[text] { return cached }
+            let value = WordNormalizer.normalize(text)
+            normalizedTerms[text] = value
+            return value
+        }
+        self.searchFields = self.candidates.map { candidate in
+            var details = [candidate.gloss, candidate.topic, candidate.domain, candidate.candidateId, candidate.example, candidate.translation]
+            for collocation in candidate.collocations { details.append(contentsOf: [collocation.text, collocation.cn]) }
+            return (normalized(candidate.headword), details.filter { !$0.isEmpty }.map(normalized))
+        }
     }
 
     public var isEmpty: Bool { candidates.isEmpty }
@@ -194,6 +208,31 @@ public final class VocabularyCatalog {
         let senses = candidate.senses
         guard entry.sense < senses.count else { return nil }
         return (candidate, senses[entry.sense])
+    }
+
+    fileprivate func matchingCandidates(
+        query: String, domain: String?, topic: String?, stage: Int?, status: String?,
+        installedMatches: Set<String>, exactHeadwordFirst: Bool
+    ) -> [VocabularyCandidate] {
+        var matches: [VocabularyCandidate] = []
+        var exact: [VocabularyCandidate] = []
+        for (index, candidate) in candidates.enumerated() {
+            if let domain, !domain.isEmpty, candidate.domain != domain { continue }
+            if let topic, !topic.isEmpty, candidate.topic != topic { continue }
+            if let stage, candidate.stage != stage { continue }
+            if let status, !status.isEmpty, candidate.status != status { continue }
+            if !query.isEmpty {
+                let fields = searchFields[index]
+                if exactHeadwordFirst && fields.headword == query {
+                    exact.append(candidate)
+                    continue
+                }
+                guard fields.headword.contains(query) || fields.details.contains(where: { $0.contains(query) })
+                    || installedMatches.contains(candidate.wordId) else { continue }
+            }
+            matches.append(candidate)
+        }
+        return exact.isEmpty ? matches : exact + matches
     }
 
     public func filtered(query: String = "", domain: String? = nil, topic: String? = nil, stage: Int? = nil, status: String? = nil) -> [VocabularyCandidate] {
@@ -723,29 +762,16 @@ public final class VocabularyService {
         return nil
     }
 
-    public func searchCandidates(query: String = "", domain: String? = nil, topic: String? = nil, stage: Int? = nil, status: String? = nil, catalog content: ContentCatalog) -> [VocabularyCandidate] {
-        let q = WordNormalizer.normalize(query)
-        var matchedWordIDs = Set<String>()
-        if !q.isEmpty {
-            for entry in content.lookup(query).entries { matchedWordIDs.insert(entry.id) }
-        }
-        return catalog.candidates.filter { c in
-            if let domain, !domain.isEmpty, c.domain != domain { return false }
-            if let topic, !topic.isEmpty, c.topic != topic { return false }
-            if let stage, c.stage != stage { return false }
-            if let status, !status.isEmpty, c.status != status { return false }
-            if q.isEmpty { return true }
-            if WordNormalizer.normalize(c.headword).contains(q) { return true }
-            if WordNormalizer.normalize(c.gloss).contains(q) { return true }
-            if WordNormalizer.normalize(c.topic).contains(q) { return true }
-            if WordNormalizer.normalize(c.domain).contains(q) { return true }
-            if WordNormalizer.normalize(c.candidateId).contains(q) { return true }
-            if WordNormalizer.normalize(c.example).contains(q) { return true }
-            if WordNormalizer.normalize(c.translation).contains(q) { return true }
-            if c.collocations.contains(where: { WordNormalizer.normalize($0.text).contains(q) || WordNormalizer.normalize($0.cn).contains(q) }) { return true }
-            if matchedWordIDs.contains(c.wordId) { return true }
-            return false
-        }
+    public func searchCandidates(
+        query: String = "", domain: String? = nil, topic: String? = nil, stage: Int? = nil,
+        status: String? = nil, exactHeadwordFirst: Bool = false, catalog content: ContentCatalog
+    ) -> [VocabularyCandidate] {
+        let normalized = WordNormalizer.normalize(query)
+        let installedMatches = normalized.isEmpty ? [] : Set(content.lookup(query).entries.map(\.id))
+        return catalog.matchingCandidates(
+            query: normalized, domain: domain, topic: topic, stage: stage, status: status,
+            installedMatches: installedMatches, exactHeadwordFirst: exactHeadwordFirst
+        )
     }
 
     // MARK: - Plans

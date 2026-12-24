@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 import EnglishOSCore
 
 enum AppPage: Hashable {
+    case guided(GuidedPage)
     case today
     case wordbook
     case customWordbook
@@ -55,12 +56,20 @@ enum NavMode: String, CaseIterable {
 }
 
 enum V2Section: String, CaseIterable, Identifiable {
+    case start, path, words, mistakes, library, history
+    static let visible: [Self] = [.start, .path, .words, .mistakes, .library, .teacher, .history]
     case today, courses, specialty, scenes, teacher, stageLearning, center, settings
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .today: return "今日学习"
+        case .start: return "今日学习"
+        case .path: return "我的课程"
+        case .words: return "单词学习"
+        case .mistakes: return "复习与错题"
+        case .library: return "学习资料"
+        case .history: return "学习记录"
+        case .today: return "原学习计划"
         case .courses: return "系统课程"
         case .specialty: return "专项训练"
         case .scenes: return "场景实战"
@@ -73,6 +82,12 @@ enum V2Section: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
+        case .start: return "house"
+        case .path: return "list.number"
+        case .words: return "character.book.closed"
+        case .mistakes: return "arrow.counterclockwise"
+        case .library: return "books.vertical"
+        case .history: return "chart.bar.xaxis"
         case .today: return "house"
         case .courses: return "book"
         case .specialty: return "square.grid.2x2"
@@ -86,6 +101,12 @@ enum V2Section: String, CaseIterable, Identifiable {
 
     var page: AppPage {
         switch self {
+        case .start: return .guided(.home)
+        case .path: return .guided(.course)
+        case .words: return .wordbook
+        case .mistakes: return .guided(.review)
+        case .library: return .guided(.library)
+        case .history: return .guided(.history)
         case .today: return .v2Today
         case .courses: return .v2Courses
         case .specialty: return .v2Specialty
@@ -625,7 +646,7 @@ final class AppStore: ObservableObject {
             self.navMode = mode
         }
         loadV2Preferences()
-        self.pages = [navMode == .v2 ? .v2Today : .today]
+        self.pages = [navMode == .v2 ? .guided(.home) : .today]
         refreshHome()
         loadModelsState()
         refreshFavoritesAndLookups()
@@ -650,6 +671,7 @@ final class AppStore: ObservableObject {
 
     var sidebarSelection: SidebarItem {
         switch currentPage {
+        case .guided: return .today
         case .today, .courses, .courseDetail, .review: return .today
         case .wordbook, .customWordbook: return .wordbook
         case .listening, .reading: return .listening
@@ -668,6 +690,7 @@ final class AppStore: ObservableObject {
 
     var v2SectionSelection: V2Section {
         switch currentPage {
+        case .guided(let page): return page.section
         case .stageLearning, .stageGate, .stageSection, .stageCheck, .stageQuick: return .stageLearning
         case .v2Courses, .v2Unit: return .courses
         case .v2Specialty: return .specialty
@@ -677,7 +700,7 @@ final class AppStore: ObservableObject {
         case .v2Settings: return .settings
         case .v2Practice: return .specialty
         case .v2Placement: return .courses
-        case .dictionary, .wordbook, .customWordbook: return .specialty
+        case .dictionary, .wordbook, .customWordbook: return .words
         case .resources, .models, .backup: return .settings
         case .v2Step, .v2Summary: return .today
         default: return .today
@@ -687,6 +710,7 @@ final class AppStore: ObservableObject {
     /// 当前页面是否属于经典视图。2.0 页面与经典页面共用侧栏时用它避免双高亮。
     var isClassicPage: Bool {
         switch currentPage {
+        case .guided: return false
         case .v2Today, .v2Courses, .v2Unit, .v2Specialty, .v2Scenes, .v2Scene, .v2Teacher, .v2Center, .v2Settings, .v2Step, .v2Practice, .v2Placement, .v2Summary,
              .stageLearning, .stageGate, .stageSection, .stageCheck, .stageQuick:
             return false
@@ -697,6 +721,7 @@ final class AppStore: ObservableObject {
 
     func breadcrumb() -> [String] {
         switch currentPage {
+        case .guided(let page): return [page.section.title]
         case .today: return ["学习", "今天"]
         case .wordbook: return ["学习", "记单词"]
         case .customWordbook: return ["学习", "记单词", "我的词书"]
@@ -717,7 +742,7 @@ final class AppStore: ObservableObject {
         case .courses: return ["课程", "系统课程"]
         case .courseDetail(let id): return ["课程", "系统课程", id]
         case .review: return ["巩固", "复习"]
-        case .v2Today: return ["今日学习"]
+        case .v2Today: return ["原学习计划"]
         case .v2Courses: return ["系统课程"]
         case .v2Unit(let id): return ["系统课程", id]
         case .v2Specialty: return ["专项训练"]
@@ -836,6 +861,7 @@ final class AppStore: ObservableObject {
 
     func handleAppear(_ page: AppPage) {
         switch page {
+        case .guided: refreshV2Notes()
         case .today:
             refreshHome()
         case .wordbook:
@@ -998,7 +1024,8 @@ final class AppStore: ObservableObject {
     // MARK: Clock
 
     func sessionIsActive() -> Bool {
-        v2Step.map { $0.submission == nil } == true || listening != nil || classroom != nil || writing != nil || reading != nil || wordSession != nil || vocabularySession != nil || week1SelectedDay != nil
+        if case .guided(.lesson) = currentPage { return true }
+        return v2Step.map { $0.submission == nil } == true || listening != nil || classroom != nil || writing != nil || reading != nil || wordSession != nil || vocabularySession != nil || week1SelectedDay != nil
     }
 
     func noteInteraction() {

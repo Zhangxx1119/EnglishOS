@@ -42,7 +42,7 @@ struct EnglishOSApp: App {
                 .keyboardShortcut("k", modifiers: .command)
             }
             CommandMenu("2.0") {
-                ForEach(V2Section.allCases) { section in
+                ForEach(V2Section.visible + [.settings]) { section in
                     Button(section.title) { store?.selectV2Section(section) }
                 }
                 Divider()
@@ -51,7 +51,7 @@ struct EnglishOSApp: App {
             }
             CommandMenu("学习") {
                 Button("继续学习") {
-                    if store?.navMode == .v2 { store?.selectV2Section(.today) } else { store?.selectSidebar(.today) }
+                    if store?.navMode == .v2 { store?.selectV2Section(.start) } else { store?.selectSidebar(.today) }
                 }
                 .keyboardShortcut("1", modifiers: .command)
                 Button("记单词") { store?.selectSidebar(.wordbook) }

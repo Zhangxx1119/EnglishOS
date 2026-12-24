@@ -81,6 +81,8 @@ struct RootView: View {
     @ViewBuilder
     private var pageContent: some View {
         switch store.currentPage {
+        case .guided(let page):
+            GuidedView(page: page).id(page)
         case .today:
             TodayView()
         case .wordbook:
@@ -228,8 +230,8 @@ struct SidebarView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     if store.navMode == .v2 {
                         sectionLabel("学 习")
-                        ForEach(V2Section.allCases.filter { $0 != .settings }) { item in
-                            if item == .center { Divider().padding(.vertical, 13).padding(.horizontal, 10) }
+                        ForEach(V2Section.visible) { item in
+                            if item == .library { Divider().padding(.vertical, 13).padding(.horizontal, 10) }
                             v2SidebarButton(item)
                         }
                     } else {
@@ -404,7 +406,7 @@ struct TopBarView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(store.breadcrumb().last ?? "今日学习").font(Theme.titleFont).foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
-                    Text(store.currentPage == .v2Today ? Date().formatted(.dateTime.month(.wide).day().weekday(.wide)) + " · 本地学习" : "EnglishOS / " + store.v2SectionSelection.title)
+                    Text(store.currentPage == .guided(.home) ? Date().formatted(.dateTime.month(.wide).day().weekday(.wide)) + " · 本地学习" : "EnglishOS / " + store.v2SectionSelection.title)
                         .font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
                         .lineLimit(1)
                 }

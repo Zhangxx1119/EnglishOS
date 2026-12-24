@@ -1,6 +1,6 @@
 # EnglishOS 开发文档
 
-拉取项目后，从下表选择迭代和模块，打开对应的需求与技术方案。当前任务从 [2.1 阶段学习执行单](v2.1.0/StageLearning/QODER.md) 开始，在 2.0.0（3）基础上增加独立学习路线，沿用既有词库、教材和统一笔记。目录版本表示规划迭代，文件名中的版本表示文档修订。客户端和课包按各自的版本号发布。
+当前试学迭代见 [2.2 表达主线](v2.2.0/Expression/README.md)，基于 2.1.0（5）。[2.1 阶段学习执行单](v2.1.0/StageLearning/QODER.md) 作为历史参考。目录版本表示规划迭代，客户端和课包按各自的版本号发布。
 
 | 迭代 | 模块 | 产品需求 | 技术方案 | 状态 |
 |---|---|---|---|---|
@@ -12,6 +12,7 @@
 | v1.2.3 | 5,000 词离线词典 | [词头核对表](v1.2.3/Vocabulary/EnglishOS-5000.csv) | [Qoder 接入说明](v1.2.3/Vocabulary/README.md) · [计划](v1.2.3/Vocabulary/Development-Plan.md) · [数据库](v1.2.3/Vocabulary/Database-Design.md) | B01–B08/B15 + VOCAB-CORE 1.2.3 + VOCAB-PLUS 1.2.3 + 完整清单接入，累计计划/七领域/离线检索/详情合并完成；86 项核心测试、Release 构建与隔离 UI 抽查通过，不发布/不改真实库；见 [进度](v1.2.3/Vocabulary/Development-Progress.md)、[测试报告](v1.2.3/Vocabulary/Test-Report.md)、[变更](v1.2.3/Vocabulary/ChangeLog.md)、[遗留](v1.2.3/Vocabulary/Pending-Issues.md) |
 | v2.0.0 | [学习体系与交互](v2.0.0/Overview/README.md) | [总体 PRD](v2.0.0/Overview/EnglishOS-Overview-PRD-v2.0.md) · [HTML 原型](v2.0.0/Overview/EnglishOS-2.0.html) | [技术与迁移](v2.0.0/Overview/EnglishOS-Overview-Technical-Design-v2.0.md) · [Qoder 执行单](v2.0.0/Overview/QODER.md) | 原生客户端 2.0.0（3）已完成本机正式版打包、替换启动与数据核对，未上架或公证；回执、异议、恢复、离线词库搜索与课包修复已通过隔离验收；八单元 120 步编辑预览教材与统一学习笔记随正式版交付，全量核心 133 项 0 失败。统一笔记复用 note 表，支持词义、课程、步骤、今日表达及学习中心搜索、类型筛选、编辑与删除，隔离界面走查通过；预览教材待审校与多课次界面走查。经典五档计划与词书已原生抽查。见[任务](v2.0.0/Overview/Backlog.csv)、[进度](v2.0.0/Overview/Development-Progress.md)、[验收](v2.0.0/Overview/Test-Report.md)、[变更](v2.0.0/Overview/ChangeLog.md)、[数据库](v2.0.0/Overview/Database-Design.md)、[遗留](v2.0.0/Overview/Pending-Issues.md) |
 | v2.1.0 | 阶段学习 | [PRD](v2.1.0/StageLearning/EnglishOS-StageLearning-PRD-v2.1.md) · [10 阶段 32 关](v2.1.0/StageLearning/Roadmap.json) · [基础 300 词](v2.1.0/StageLearning/Starter-300.csv) | [开发计划](v2.1.0/StageLearning/Development-Plan.md) · [数据库设计](v2.1.0/StageLearning/Database-Design.md) · [Qoder 执行单](v2.1.0/StageLearning/QODER.md) | 随客户端 **2.1.0（4）** 交付：SL01–SL06 与 G04/G28/G29–G32 按「先讲后练、计划步骤无缝接续、1060 pt 限宽与模块减负」改版；G04 起步 300 词全量内置离线词卡（`2.1.0-stage.2`，不污染五档词书）；个人库 schema 6 与统一笔记 `v2_stage_section` 保持兼容。题库仍为 `editorial-preview`（已审正式题 0/503）、G30 音频未交付，不授予正式验证或长期掌握。见[进度](v2.1.0/StageLearning/Development-Progress.md)、[验收报告](v2.1.0/StageLearning/Test-Report.md)、[变更](v2.1.0/StageLearning/ChangeLog.md)、[数据库](v2.1.0/StageLearning/Database-Design.md)、[遗留](v2.1.0/StageLearning/Pending-Issues.md) |
+| v2.2.0 | [表达主线（试学版）](v2.2.0/Expression/README.md) | [17 课表达教材源码](../Sources/EnglishOSCore/ExpressionLessons.swift) | [课程与后续路线源码](../Sources/EnglishOSCore/ExpressionCourse.swift) · [模块说明与验收](v2.2.0/Expression/README.md) | 基于 `83a021d`（2.1.0（5））合并：新首页与侧栏、17 课 54 题 17 自由造句、错题间隔复习、草稿与进度存 `preference`（schema 6 不变）；音标与旧教材保留在学习资料；Mac 端 `swift test` 178 项 0 失败（设环境变量 0 跳过）、Release 编译与隔离预览界面冒烟通过，其余走查边界见[模块 README](v2.2.0/Expression/README.md) M09 |
 
 **已有课包 1.1.0**　参见[仓库说明](../README.md)中的「离线课包 1.1.0」和[集成提交 a8b2413](https://github.com/Zhangxx1119/EnglishOS/commit/a8b24138d4432047861400ba6c99582342f2e36b)。单词模块沿用这批教材的词条 ID。
 

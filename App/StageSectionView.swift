@@ -136,7 +136,9 @@ struct StageSectionView: View {
     // MARK: - 顶部导航与小工具
 
     private func siblingNavigation(_ section: StageSection) -> some View {
-        let siblings = store.stageCatalog?.sections(gateID: section.gateId, requiredOnly: false) ?? []
+        let siblings = store.followingGuidedPath
+            ? store.guidedRoutes.joined().compactMap { store.stageCatalog?.section(id: $0) }
+            : (store.stageCatalog?.sections(gateID: section.gateId, requiredOnly: false) ?? [])
         let idx = siblings.firstIndex(where: { $0.id == section.id })
         return HStack(spacing: 10) {
             if let idx, idx > 0 {
@@ -449,6 +451,13 @@ struct StageSectionView: View {
     }
 
     private func goNextSection() {
+        if store.followingGuidedPath {
+            let ids = store.guidedRoutes.flatMap { $0 }
+            if let index = ids.firstIndex(of: sectionID), index + 1 < ids.count {
+                leaveAndRun { store.openStageSection(sectionID: ids[index + 1]) }
+            } else { leaveAndRun { store.selectV2Section(.start) } }
+            return
+        }
         guard let next = store.stageCatalog?.nextSection(after: sectionID, includeOptional: false) else {
             if let section { leaveAndRun { store.openStageGate(section.gateId) } }
             return
@@ -1008,7 +1017,7 @@ struct StageSectionCompletionCard: View {
                     .accessibilityIdentifier("stage.sectionSummary.next")
                 Button("去关卡看看") { onGoCheck() }
                     .buttonStyle(SecondaryButtonStyle())
-                Button("回今日学习") { store.goToRoot(.v2Today) }
+                Button("回今日学习") { store.selectV2Section(.start) }
                     .buttonStyle(LinkButtonStyle())
             }
         }

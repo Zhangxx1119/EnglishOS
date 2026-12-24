@@ -150,7 +150,7 @@ extension AppStore {
         engine.userDB.setPreference("nav_mode", mode.rawValue)
         if mode == .v2 {
             if v2?.contentStatus.packInstalled != true { loadV2(force: true) }
-            goToRoot(.v2Today)
+            goToRoot(.guided(.home))
         } else {
             goToRoot(.today)
         }

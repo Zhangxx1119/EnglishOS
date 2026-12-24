@@ -100,6 +100,9 @@ extension AppStore {
             }
             return V2NoteTarget(kind: kind, refID: refID, title: "词条 \(refID)", subtitle: "词条")
         case .lesson:
+            if let lesson = ExpressionLesson.firstStage.first(where: { "expression.\($0.id)" == refID }) {
+                return V2NoteTarget(kind: kind, refID: refID, title: lesson.title, subtitle: lesson.example)
+            }
             if let lesson = v2?.curriculum.lesson(id: refID) {
                 return V2NoteTarget(kind: kind, refID: refID, title: lesson.title, subtitle: lessonNoteSubtitle(lesson))
             }

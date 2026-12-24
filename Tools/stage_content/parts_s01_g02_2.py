@@ -1,4 +1,4 @@
-"""G02 section 2: 辅音 (consonants)."""
+'第 2 关 section 2: 辅音 (consonants).'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text
 
 G02_SEC_2 = [
@@ -58,7 +58,7 @@ G02_SEC_2 = [
         ],
         summary="辅音看阻碍部位与声带振动：十对清浊成对记，θ 清 ð 浊要咬舌，ʃ 是“嘘”ʒ 振动，tʃ 清 dʒ 浊；鼻音 m 闭嘴、n 抵齿龈、ŋ 抬舌根不加 g；r 悬空 l 抵齿，/j/ 是滑音不是 /dʒ/。",
         review_tip="隔天默写 10 对清浊辅音符号（每对左边清音右边浊音，各配一个单词），再单独默写 /h, m, n, ŋ, r, l, w, j/ 八个，并特别检查自己是否把 /j/ 写成了 /dʒ/。",
-        prerequisite="建议先完成 G02 第 1 小节“元音”，认识元音符号便于读完整单词音标。",
+        prerequisite='建议先完成第 2 关第 1 小节“元音”，认识元音符号便于读完整单词音标。',
         avoid_default="先想发音部位（嘴唇、牙齿还是舌根），再想清浊（声带是否振动）与符号写法。",
         practice=[
             q_choice(

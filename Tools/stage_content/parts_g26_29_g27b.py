@@ -1,4 +1,4 @@
-"""G27 常用句型：说明原因、礼貌催办（每文件不超过 5 个小节）。"""
+'第 27 关常用句型：说明原因、礼貌催办（每文件不超过 5 个小节）。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order
 
 
@@ -30,7 +30,7 @@ G27_B = [
         ],
         summary="口诀：有主有谓用 because，只有名词 of 来跟（because of / due to）；the reason 配 that，前果后因 This is because。",
         review_tip="把今天遇到的两个工作延期原因分别用 because 和 because of 各写一句，对照检查后面是否完整句。",
-        prerequisite="建议掌握 G06 主语、谓语的基本概念，能判断一个小句有没有谓语动词。",
+        prerequisite='建议掌握第 6 关主语、谓语的基本概念，能判断一个小句有没有谓语动词。',
         avoid_default="先找横线后面的动词，有谓语动词选 because，纯名词选 because of / due to。",
         practice=[
             q_choice("选择正确的连词或短语：The delivery was delayed ____ the truck broke down on the highway.", ["because", "because of", "due to", "because for"], 0, "横线后 the truck broke down 有主语 the truck 和谓语动词 broke down，是完整句子，所以用连词 because；because of 和 due to 后面只能接名词短语。", key_point="because 后接完整句"),
@@ -77,7 +77,7 @@ G27_B = [
         ],
         summary="口诀：问进展 update on，跟邮件 following up on；问时间 expect to 加原形，温柔提醒 gentle reminder that；少喊 Hurry up，别问 Why haven't you。",
         review_tip="写一条明天就能用到的真实催办消息，检查里面有没有明确事项和礼貌询问，删掉命令式口吻。",
-        prerequisite="建议已掌握 G27 请求小节的 Could you... 礼貌请求句型。",
+        prerequisite='建议已掌握第 27 关请求小节的 Could you... 礼貌请求句型。',
         avoid_default="把焦点放在事情和预期时间上：先点明事项，再礼貌询问进展或给出温馨提醒。",
         practice=[
             q_choice("你想礼貌地询问供应商“关于订单的最新进展”，下面哪句最得体？", ["Hurry up with my order!", "Why haven't you shipped my order?", "Could you give me an update on the order?", "Give me the order update immediately."], 2, "Could you give me an update on... 是礼貌询问进展的标准句型；A、B、D 都带有命令或质问意味，容易让合作方不适。", key_point="礼貌询问进展句型选择"),

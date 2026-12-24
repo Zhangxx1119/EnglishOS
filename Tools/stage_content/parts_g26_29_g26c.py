@@ -1,4 +1,4 @@
-"""G26 关卡检查题池（覆盖四个必修小节，情境全新，不含 passage 与音频）。"""
+'第 26 关关卡检查题池（覆盖四个必修小节，情境全新，不含 passage 与音频）。'
 from .schema import q_choice, q_multi, q_text, q_order
 
 

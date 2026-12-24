@@ -1,4 +1,4 @@
-"""G10 sections 1-4 (陈述、否定、一般问句、特殊问句)."""
+'第 10 关 sections 1-4 (陈述、否定、一般问句、特殊问句).'
 from .schema import (
     make_section, q_choice, q_multi, q_text, q_order, q_free,
 )
@@ -45,7 +45,7 @@ G10_SECTIONS_A = [
         ],
         summary="口诀：陈述句先找主语，be 后接表语说明“是怎样”，实义动词直接表动作（三单加 s/-es）；动词走中间，不跟 be 抢位置。",
         review_tip="复习时把本节 4 个例句抄一遍，圈出每句的主语，并在动词旁标注它是 be 动词还是普通实义动词。",
-        prerequisite="已学 G08 be 动词与 G09 实义动词的基本区别。",
+        prerequisite='已学第 8 关 be 动词与第 9 关实义动词的基本区别。',
         practice=[
             q_choice(
                 "选出空格处正确的动词形式：He ____ to work by bus every day.",
@@ -174,12 +174,7 @@ G10_SECTIONS_A = [
         "否定句：有 be 用 be，有情态用情态，否则请 do", order=2,
         objective="学完能按“有 be 用 be、有情态动词用情态动词、普通实义动词请 do/does/did”三步分流写出正确否定句，并让后面动词保持正确形式。",
         explanation=(
-            "要把一句肯定陈述句改成否定句，不要上来就乱塞 not 或 don't，先走“三步分流法”："
-            "第一步，看句子里有没有 be 动词（am/is/are/was/were）？有 be 用 be：直接在 be 后面加 not 就行！She is busy. → She is not busy.（缩写 She isn't busy.）；They are ready. → They aren't ready.。千万不要写 She doesn't is...。"
-            "第二步，句子里没有 be，但有像 can（能）、will（会）这样的情态动词（它们后面本来就跟动词原形，G21 会系统学，这里先记住它们的否定长相）？有情态用情态：直接在情态动词后加 not——cannot（常连写或缩写 can't）、will not（缩写 won't），后面的动词照样用原形：He can swim. → He can't swim.（不是 can't swims）。"
-            "第三步，既没有 be 也没有情态动词，只有普通实义动词（work、like、have“拥有”等）？那就请 do/does/did 来帮忙：现在时非三单用 don't（do not），三单 he/she/it 用 doesn't（does not），过去时所有人称用 didn't（did not）。"
-            "加上 don't/doesn't/didn't 之后，原来动词身上的 s 或过去式统统卸下来还原成原形！比如 She likes tea. → She doesn't like tea.（不是 doesn't likes）；He went home. → He didn't go home.（went 是 go 的过去式，否定里回到 go）。"
-            "另外注意区分 not 和 no：否定动词用 not（常贴在助动词后变成 n't）；no 常直接放在句首回答问题（No, she isn't.），或直接修饰名词（no time）。"
+            "要把一句肯定陈述句改成否定句，不要上来就乱塞 not 或 don't，先走“三步分流法”：第一步，看句子里有没有 be 动词（am/is/are/was/were）？有 be 用 be：直接在 be 后面加 not 就行！She is busy. → She is not busy.（缩写 She isn't busy.）；They are ready. → They aren't ready.。千万不要写 She doesn't is...。第二步，句子里没有 be，但有像 can（能）、will（会）这样的情态动词（它们后面本来就跟动词原形，第 21 关会系统学，这里先记住它们的否定长相）？有情态用情态：直接在情态动词后加 not——cannot（常连写或缩写 can't）、will not（缩写 won't），后面的动词照样用原形：He can swim. → He can't swim.（不是 can't swims）。第三步，既没有 be 也没有情态动词，只有普通实义动词（work、like、have“拥有”等）？那就请 do/does/did 来帮忙：现在时非三单用 don't（do not），三单 he/she/it 用 doesn't（does not），过去时所有人称用 didn't（did not）。加上 don't/doesn't/didn't 之后，原来动词身上的 s 或过去式统统卸下来还原成原形！比如 She likes tea. → She doesn't like tea.（不是 doesn't likes）；He went home. → He didn't go home.（went 是 go 的过去式，否定里回到 go）。另外注意区分 not 和 no：否定动词用 not（常贴在助动词后变成 n't）；no 常直接放在句首回答问题（No, she isn't.），或直接修饰名词（no time）。"
         ),
         why="工作沟通里一句否定的错写意思就差很远：把“他没发邮件”写成 He didn't sent 或 He doesn't sent，母语者看着别扭，你也容易自我怀疑。",
         scenarios=[
@@ -211,7 +206,7 @@ G10_SECTIONS_A = [
         ],
         summary="口诀：否定先看三种词——有 be 把 not 贴 be 后，有情态把 not 贴情态后，纯实义请 don't/doesn't/didn't，动词统统回原形。",
         review_tip="隔天把本节的 We have time.、She likes coffee.、He is ready. 各改写成否定句默写一遍，写完逐项检查有没有“残留 s”或“多加 do”。",
-        prerequisite="已学 G09 do/does/did 助动词和 G08 be 动词。",
+        prerequisite='已学第 9 关 do/does/did 助动词和第 8 关 be 动词。',
         practice=[
             q_text(
                 "sentenceTransform",
@@ -380,7 +375,7 @@ G10_SECTIONS_A = [
         ],
         summary="口诀：一般疑问句先找头牌助手——有 be 提 be、有情态提情态、纯动词句首加 Do/Does/Did；助手一到句首，后面动词定原形，回答跟它同一个姓。",
         review_tip="把本节四个转换各练一遍：写完 Is.../Does.../Did... 开头的句子后，顺手写出 Yes 和 No 两种简短回答。",
-        prerequisite="已完成 G10 否定小节，掌握 do/does/did 后接动词原形。",
+        prerequisite='已完成第 10 关否定小节，掌握 do/does/did 后接动词原形。',
         practice=[
             q_text(
                 "sentenceTransform",
@@ -541,7 +536,7 @@ G10_SECTIONS_A = [
         ],
         summary="口诀：疑问词先表意，后接一般疑问句语序；疑问词自己当主语，do/does/did 全退去；how many 跟复数，whose 后面跟名词。",
         review_tip="用 what、where、who 各写一对对比句（主语与非主语情形），并默背 10 个疑问词的中文意思，做到看中文三秒内说出英文。",
-        prerequisite="已掌握 G10 一般疑问句语序（Is she...? / Do you work...?）。",
+        prerequisite='已掌握第 10 关一般疑问句语序（Is she...? / Do you work...?）。',
         practice=[
             q_choice(
                 "你想问同事“你住在哪里？”，选出正确的英文问句：",

@@ -1,4 +1,4 @@
-"""G16 现在进行时：3 个必修小节与关卡检查题（Python 3.9 兼容）。"""
+'第 16 关现在进行时：3 个必修小节与关卡检查题（Python 3.9 兼容）。'
 from .schema import (
     make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free,
 )

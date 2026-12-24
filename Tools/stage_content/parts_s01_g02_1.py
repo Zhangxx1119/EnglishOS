@@ -1,4 +1,4 @@
-"""G02 section 1: 元音 (vowels)."""
+'第 2 关 section 1: 元音 (vowels).'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text
 
 G02_SEC_1 = [
@@ -54,7 +54,7 @@ G02_SEC_1 = [
         ],
         summary="元音发声气流畅通、每个音节有核心；本关 15 元音符号固定，/i/ 就是长 E 不带后缀，KK 的 /e/、/o/ 对应本关 /eɪ/、/oʊ/；记口型抓三招：嘴张多大、舌前舌后、唇圆唇扁，双元音前重后轻滑过去。",
         review_tip="第二天遮住单词只看 15 个元音符号默写它们各对应的一个例词及音标，再手写 5 组 KK 与本关换算（如 KK /e/ → 本关 /eɪ/），全部用 /i/、/u/ 不带后缀写法自查。",
-        prerequisite="认识 26 个英文字母即可；建议先学完 G01 区分字母名称与音素。",
+        prerequisite='认识 26 个英文字母即可；建议先学完第 1 关区分字母名称与音素。',
         avoid_default="先判断题目问的是哪个元音符号，再对照本关口型口诀与本关记音规定作答。",
         practice=[
             q_choice(

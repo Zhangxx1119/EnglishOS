@@ -1,4 +1,4 @@
-"""G06 句子成分：主语、谓语、宾语、表语（每文件不超过 5 个 make_section）。"""
+'第 6 关句子成分：主语、谓语、宾语、表语（每文件不超过 5 个 make_section）。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G06_SEC_1_4 = [
@@ -79,7 +79,7 @@ G06_SEC_1_4 = [
             q_text("constituentAnalysis", "句子「The train arrived on time.」中，【arrived】是什么句子成分？（填中文：主语/谓语/宾语/表语/定语/状语/补语）", ["谓语"], "The train 是主语，arrived 是核心谓语动词（过去式），on time 是状语，所以 arrived 标为谓语。", key_point="简单谓语动词识别"),
             q_multi("（多选）下面哪些表达整体可以作为句子的谓语动词组？", ["will arrive", "has finished", "didn't know", "the new plan"], [0, 1, 2], "前三个都含动词或助动词组合，可作谓语；the new plan 是名词短语，只能作主语或宾语。", key_point="谓语动词组构成"),
             q_text("posTagging", "指出句子 We build small tools 中单词 build 的词性（填中文：名词/动词/形容词/副词/代词/介词）", ["动词"], "build 表示“建造”这一动作，在句中作谓语核心，词性是动词；small 才是形容词。", key_point="动词词性识别"),
-            q_choice("句子 I am reading a book 里，am reading 这一串在句中主要起什么作用？", ["构成谓语动词组合（助动词 am + reading）", "充当主语", "充当宾语", "修饰名词 book"], 0, "am 在这里是构成进行结构的助动词，与 reading 合成谓语组合；现在进行时规则后面 G16 会细讲，这里只认它是谓语动词部分。", key_point="助动词+doing 是谓语组合"),
+            q_choice("句子 I am reading a book 里，am reading 这一串在句中主要起什么作用？", ["构成谓语动词组合（助动词 am + reading）", "充当主语", "充当宾语", "修饰名词 book"], 0, 'am 在这里是构成进行结构的助动词，与 reading 合成谓语组合；现在进行时规则后面第 16 关会细讲，这里只认它是谓语动词部分。', key_point="助动词+doing 是谓语组合"),
             q_tf("在 I will call you 中，will 和 call 合起来表达谓语动作，只写 call 就漏掉了将来时间信息。", True, "will 表示将来，call 是核心动词原形，will call 整体才完整说明“将要打（电话）”。", key_point="will 的作用"),
             q_text("errorCorrection", "改错：句子 He has finish the work. 的谓语动词形式写错了，请写出改正后的完整英文句子（保持 has）。", "He has finished the work.", "助动词 has 后面的核心动词要用过去分词 finished，构成 has finished；不能把 finish 原形直接接在 has 后。", key_point="助动词后接正确动词形式"),
         ],

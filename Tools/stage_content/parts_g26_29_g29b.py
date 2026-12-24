@@ -1,4 +1,4 @@
-"""G29 阅读专项：邮件、需求、技术文档（每文件不超过 5 个小节）。"""
+'第 29 关阅读专项：邮件、需求、技术文档（每文件不超过 5 个小节）。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text
 
 
@@ -29,7 +29,7 @@ G29_B = [
         ],
         summary="口诀：主题首句看目的，by/no later than 圈截止；行动项先认人，会议时间别当交件点。",
         review_tip="拿一封英文邮件模板，用三种颜色分别标出目的句、截止时间词和行动动词，一分钟内复述三个要点。",
-        prerequisite="已掌握 G29 短句与对话中的时间定位和人物区分能力。",
+        prerequisite='已掌握第 29 关短句与对话中的时间定位和人物区分能力。',
         avoid_default="先回原文找题干问的人名/角色对应的句子，再核对动词和时间。",
         practice=[
             q_choice("根据这封邮件，发件人写邮件的主要目的是什么？",
@@ -119,7 +119,7 @@ G29_B = [
         ],
         summary="口诀：must 硬杠杠，nice to have 不卡验收；If/Given 看前提，only 与上下限数字慢慢读。",
         review_tip="用一张简单需求列表标出 must 和 nice to have 各两条，并给每条数值规则举出“合法边界”和“违规边界”两个例子。",
-        prerequisite="已具备 G29 邮件细节定位能力，认识常见数字与比较词。",
+        prerequisite='已具备第 29 关邮件细节定位能力，认识常见数字与比较词。',
         avoid_default="回原文核对强度词（must/nice to have）与精确数字边界，不要凭常识推测。",
         practice=[
             q_choice("根据下面这份密码功能需求，一个长度为多少的密码是符合硬性验收标准的？",
@@ -210,7 +210,7 @@ G29_B = [
         ],
         summary="口诀：标题导航先定位，数字条件拿笔圈；default 非 max，Warning 里的 caveat 保命看。",
         review_tip="挑一段软件 README 的英文说明，找出三个小标题并各出一道“参数默认值/步骤先后/注意事项”自测题。",
-        prerequisite="已能读懂 G29 需求文档中的 must、only 和数字边界条件。",
+        prerequisite='已能读懂第 29 关需求文档中的 must、only 和数字边界条件。',
         avoid_default="回原文定位参数名或小标题，逐字核对 default、数字单位和条件词。",
         practice=[
             q_choice("阅读下面的部署文档节选，执行升级的正确步骤顺序是哪一组？",

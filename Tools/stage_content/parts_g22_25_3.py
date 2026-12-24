@@ -1,4 +1,4 @@
-"""G24 从句与复合句 sections 1-3 (Python 3.9)."""
+'第 24 关从句与复合句 sections 1-3 (Python 3.9).'
 from .schema import (
     make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free,
 )
@@ -39,7 +39,7 @@ G24_SEC_1 = make_section(
         ("Because he didn't study, so he failed the test.", "because 和 so 同时放在前后两句开头，缺少独立主句。", "二选一：写 Because he didn't study, he failed. 或 He didn't study, so he failed.")],
     summary="并列句口诀：and 顺 but 转，or 否则 so 结果；两完整句中间站，逗号连词排排看；because 不配 so，although 不配 but。",
     review_tip="找 5 句中文里带“因为所以/虽然但是”的话，翻译成英文时强迫自己只做二选一，各写一种正确版本。",
-    prerequisite="能识别简单句的主语和谓语（G06、G07）。",
+    prerequisite='能识别简单句的主语和谓语（第 6、7 关）。',
     avoid_default="写完并列或因果句，回头找一遍有没有 because/so 或 although/but 成对出现。",
     practice=[
         q_choice("选择正确的连词：The build passed, ____ we released it.（构建通过了，所以我们发布了它）", [
@@ -150,7 +150,7 @@ G24_SEC_2 = make_section(
         ("He said that he is very busy last night.", "主句 said 是过去时且从句有昨晚时间，从句谓语却还写现在时 is。", "主句过去时，从句无特殊真理含义就相应改成过去时 was。")],
     summary="宾从口诀：动词介词后站岗，that 可省 whether/if 表是否；从句语序陈述排（主在前谓在后），主过从过记心上；唯有真理不改变，一般现在永流传。",
     review_tip="拿 Where is he? / What time is it? / Why did they leave? 三句直接问句做 5 次宾语从句改写，逼自己把主语摆到谓语前。",
-    prerequisite="会写一般疑问句和特殊疑问句（G10），知道过去式变化（G17）。",
+    prerequisite='会写一般疑问句和特殊疑问句（第 10 关），知道过去式变化（第 17 关）。',
     avoid_default="写完宾语从句，用手指从左往右检查疑问词后面是不是紧跟主语。",
     practice=[
         q_text("errorCorrection", "改错：I don't know where is he.（写出正确的宾语从句部分或完整句子）",
@@ -265,7 +265,7 @@ G24_SEC_3 = make_section(
         ("This is the school that I studied last year.", "studied 在这里不带宾语，缺的是“在学校”的地点状语，用 that 不对。", "从句主谓完整、先行词是地点表“在那里学习”时用 where（the school where I studied）。")],
     summary="定从口诀：先行词来决定 who 人物 that 通吃，whose 后接名词物，地点 where 时间 when；关系代词作主语不能省，作宾语可省不再加 it。",
     review_tip="拿 who/which/whose/where 各造一句，分别把 who/which 换进“作主语”和“作宾语”两个位置，亲自试一次能不能省。",
-    prerequisite="学过句子主语、谓语、宾语的区分（G06）和非谓语基本意识。",
+    prerequisite='学过句子主语、谓语、宾语的区分（第 6 关）和非谓语基本意识。',
     avoid_default="用“后面紧跟动词还是紧跟主语”来判断关系代词能不能省。",
     practice=[
         q_text("fillBlank", "用 who 或 which 填空：The woman ____ called you just now is our new client.", "who",

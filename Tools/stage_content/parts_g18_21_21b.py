@@ -1,4 +1,4 @@
-"""G21 情态动词（第 5–8 节 must、should、would、shall）与本关检查题。"""
+'第 21 关情态动词（第 5–8 节 must、should、would、shall）与本关检查题。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G21_SECTIONS_B = [

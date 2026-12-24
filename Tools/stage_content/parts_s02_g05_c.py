@@ -1,4 +1,4 @@
-"""G05 sections 8-10: 冠词、数词、感叹词."""
+'第 5 关 sections 8-10: 冠词、数词、感叹词.'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 from .parts_s02_g05_a import ART, NUM, INT
 

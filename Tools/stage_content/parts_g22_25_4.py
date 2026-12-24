@@ -1,4 +1,4 @@
-"""G24 从句与复合句 sections 4-6 and check pool (Python 3.9)."""
+'第 24 关从句与复合句 sections 4-6 and check pool (Python 3.9).'
 from .schema import (
     make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free,
 )
@@ -40,7 +40,7 @@ G24_SEC_4 = make_section(
         ("He speaks slowly so that we can understand.", "句子本身正确，但如果想表达“他说得如此慢以至于……”误写 so that 就会混淆目的和结果。", "分清：so that + 完整句表“目的（以便）”；so + 形容词 + that 从句表“如此……以至于”。")],
     summary="状从口诀：时间条件 if/when，主句 will 从句现；原因 because 不搭 so，让步 although 不搭 but；目的 so that 后完整句，句首从句逗号跟。",
     review_tip="用 when、if、because、although、so that 各写一句与你明天计划有关的句子，写完专门圈出从句谓语看有没有误加 will。",
-    prerequisite="掌握一般现在时三单（G15）和 will 将来时（G18）。",
+    prerequisite='掌握一般现在时三单（第 15 关）和 will 将来时（第 18 关）。',
     avoid_default="见到 if 或 when 引导的句子谈将来，先检查从句里有没有乱加 will。",
     practice=[
         q_text("fillBlank", "主将从现填空：When he ____ (arrive), we will start the meeting.", "arrives",
@@ -262,7 +262,7 @@ G24_SEC_6 = make_section(
     ],
     summary="表从口诀：系动词后挂表语，陈述语序记牢固；that 陈述不省略，whether 表“是否”不用 if；why 后接结果 because 后接因，what 缺啥补啥最清楚。",
     review_tip="对比默写三句：The question is whether...、This is why...、The good news is that...，再用中文因果逻辑自测一遍 why/because。",
-    prerequisite="学过主语从句（本关第 5 节）和简单主系表结构（G06/G07）。",
+    prerequisite='学过主语从句（本关第 5 节）和简单主系表结构（第 6、7 关）。',
     avoid_default="先找系动词，再检查后面从句的语序是不是主语在前。",
     practice=[
         q_text("fillBlank", "连接词填空（填 whether 或 if）：The question is ____ we can finish the work today.（问题是我们今天能否完成工作）",

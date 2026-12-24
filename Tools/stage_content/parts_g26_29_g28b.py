@@ -1,4 +1,4 @@
-"""G28 翻译与自主造句：第 5–6 小目标（句型、复句）。每文件不超过 5 个小节。"""
+'第 28 关翻译与自主造句：第 5–6 小目标（句型、复句）。每文件不超过 5 个小节。'
 from .schema import make_section, q_choice, q_multi, q_text, q_order
 
 
@@ -30,7 +30,7 @@ G28_B = [
         ],
         summary="口诀：be 后 not、be 提前，无 be 请 do 动词还原；被动宾语当头 be 加分词；双宾加 to，there be 就近定单复。",
         review_tip="选三个时态不同的小句（She sends it / They sent it / It is ready），各做肯定、否定、疑问三种改写。",
-        prerequisite="已完成 G28 第 4 步（step-tense），熟悉一般现在/过去时动词形式与 will 将来结构。",
+        prerequisite='已完成第 28 关第 4 步，熟悉一般现在/过去时动词形式与 will 将来结构。',
         avoid_default="先看原句有没有 be 动词，再决定加 not/提前 be 还是用 do/did，动词形式跟着助动词还原。",
         practice=[
             q_choice("把句子 He checks the logs every day. 改成否定句，哪句正确？", ["He doesn't check the logs every day.", "He doesn't checks the logs every day.", "He isn't check the logs every day.", "He not checks the logs every day."], 0, "实义动词 checks 的否定要借助 doesn't（does not），后面的 check 还原成原形；isn't check 混淆了 be 动词句与实义动词句。", key_point="一般现在时否定转换"),
@@ -77,7 +77,7 @@ G28_B = [
         ],
         summary="口诀：because 不配 so；主句 will 从句现（主将从现）；从句语序主在前，which 代物不重复 it。",
         review_tip="把两句简单句分别用 because/so（互换位置）、if（主将从现）和 which 各合并一遍，检查有没有多写 it 或 so。",
-        prerequisite="已完成 G28 第 5 步（step-pattern），能准确写出简单句的时态、否定和主谓一致形式。",
+        prerequisite='已完成第 28 关第 5 步，能准确写出简单句的时态、否定和主谓一致形式。',
         avoid_default="先找逻辑关系选连接词，再检查 because/so 是否只留一个、if 从句是否用了一般现在时。",
         practice=[
             q_choice("把两个句子 The internet was down. We couldn't join the call. 用 because 合并成一句，哪句完全正确？", ["Because the internet was down, so we couldn't join the call.", "Because the internet was down, we couldn't join the call.", "We couldn't join the call because of the internet was down.", "So the internet was down, because we couldn't join the call."], 1, "because 后接完整原因小句 the internet was down，后面主句 we couldn't join... 前不再加 so；C 错在 because of 后接完整句，A 多加了 so。", key_point="because 合并因果句"),

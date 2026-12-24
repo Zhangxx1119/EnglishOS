@@ -1,4 +1,4 @@
-"""G21 情态动词（第 1–4 节）：can、could、may、might。"""
+'第 21 关情态动词（第 1–4 节）：can、could、may、might。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G21_SECTIONS_A = [
@@ -44,7 +44,7 @@ G21_SECTIONS_A = [
         ],
         summary="can 管能力、许可、请求；总口诀“情态动词后一律接动词原形（无人称三单 -s、不加 to、否定直接加 not、疑问直接提前）”，否定 can't、疑问 Can...?。",
         review_tip="复习时列出自己会做的三件事，分别写肯定句、can't 否定句和 Can you...? 提问句各一遍。",
-        prerequisite="前置知识：G14 动词原形、G09/G10 助动词与基本否定疑问概念。",
+        prerequisite='前置知识：第 14 关动词原形、第 9、10 关 助动词与基本否定疑问概念。',
         avoid_default="检查 can 后的动词：不加 -s、不加 to、不加 -ing。",
         practice=[
             q_choice(
@@ -181,7 +181,7 @@ G21_SECTIONS_A = [
         ],
         summary="could 三用：过去能力、更委婉请求（Could you...?）、可能性；不变形接动词原形（could 后动词不回到过去式），否定 couldn't，疑问提前。",
         review_tip="把 Can you help me? 改写成两种更客气的 Could you...? 句子，并各想一个自然的回答。",
-        prerequisite="前置知识：本关第 1 节 can 的用法与总口诀、G17 一般过去时间词。",
+        prerequisite='前置知识：本关第 1 节 can 的用法与总口诀、第 17 关一般过去时间词。',
         avoid_default="检查 could 后面是不是“裸”动词原形（没有 to、没有 -ed、没有 -s）。",
         practice=[
             q_choice(

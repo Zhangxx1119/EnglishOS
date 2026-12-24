@@ -1,4 +1,4 @@
-"""G20 其他时态与对比：唯一必修小节（过去进行时）与本关检查题池。"""
+'第 20 关其他时态与对比：唯一必修小节（过去进行时）与本关检查题池。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G20_REQUIRED_SECTION = make_section(
@@ -44,7 +44,7 @@ G20_REQUIRED_SECTION = make_section(
     ],
     summary="过去进行时 = was/were + doing 铺过去背景（横线），一般过去时 did 写打断它的短动作（点）；when 常接点、while 常接线，否定 was/were + not，疑问提前。",
     review_tip="画一条昨晚的时间线，标出 8 点正在做的事和 8 点半打断你的小事，用 was doing...when...did 连起来写两遍。",
-    prerequisite="前置知识：G16 现在进行时 -ing 变化规则、G17 一般过去时 was/were 与不规则过去式。",
+    prerequisite='前置知识：第 16 关现在进行时 -ing 变化规则、第 17 关一般过去时 was/were 与不规则过去式。',
     avoid_default="先分清“长背景”还是“短动作”：长背景用 was/were doing，短动作用过去式。",
     practice=[
         q_choice(

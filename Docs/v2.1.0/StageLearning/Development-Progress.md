@@ -1,13 +1,13 @@
 # 阶段学习 · 开发进度
 
-2026-12-23 初版实施，2026-12-24 SL-6 体验改版与正式发布 · [PRD](EnglishOS-StageLearning-PRD-v2.1.md) · [开发计划](Development-Plan.md) · [数据库设计](Database-Design.md) · [验收报告](Test-Report.md) · [变更记录](ChangeLog.md) · [遗留问题](Pending-Issues.md) · [Docs 索引](../../README.md)
+2026-12-23 初版实施，2026-12-24 SL-7 教材卫生收口与 2.1.0 (5) 发布 · [PRD](EnglishOS-StageLearning-PRD-v2.1.md) · [开发计划](Development-Plan.md) · [数据库设计](Database-Design.md) · [验收报告](Test-Report.md) · [变更记录](ChangeLog.md) · [遗留问题](Pending-Issues.md) · [Docs 索引](../../README.md)
 
 ## 1. 总体状态
 
-- **原生实现与 SL-6 体验改版**：SL-0 至 SL-5 完成 SL01–SL06、G04/G28/G29–G32 专项面板、检查、快练、小结与统一笔记接入；SL-6（2026-12-24）完成用户要求的「先讲后练 + 模块信息架构与排版整改 + G04 300 词全量离线词卡」重构。学习小节默认先展示完整讲义（双语例句、规则、正误对比、避坑与口诀），学完一键进入练习并无缝接续今日计划练习步骤（讲解 SQL 守卫只完成 `stage_teaching` 步骤）；复习、快练、检查、起步词回忆保持练习优先。练习页可展开「回顾本节讲解」。全模块统一 1060 pt 阅读宽度与自适应留白、修复右侧超宽裁切、去除重复巨型标题与 SL/英文审核术语铺屏，位置调整、审核统计与辅助工具折叠收纳；底层证据诚实规则全部保留。
+- **原生实现与 SL-6/SL-7 体验及内容收口**：SL-0 至 SL-5 完成 SL01–SL06、G04/G28/G29–G32 专项面板、检查、快练、小结与统一笔记接入；SL-6（2026-12-24）完成用户要求的「先讲后练 + 模块信息架构与排版整改 + G04 300 词全量离线词卡」重构。学习小节默认先展示完整讲义（双语例句、规则、正误对比、避坑与口诀），学完一键进入练习并无缝接续今日计划练习步骤（讲解 SQL 守卫只完成 `stage_teaching` 步骤）；复习、快练、检查、起步词回忆保持练习优先。练习页可展开「回顾本节讲解」。全模块统一 1060 pt 阅读宽度与自适应留白、修复右侧超宽裁切、去除重复巨型标题与 SL/英文审核术语铺屏，位置调整、审核统计与辅助工具折叠收纳；底层证据诚实规则全部保留。SL-7（同日继续收口）进一步清理教材散文中的内部代号/字段名/内部 slug 括号与 G04 过时「缺包」误导及包归属元问题题（改考真实英语题），修正学前预备范围与「从这里开始」真实新增略过提示、窄栏品牌防折行，并把内容卫生规则固化进 `validator.py` 与 `StageLearningTests`；**本轮因 Qoder 运行环境 MCP 全部断开（`node_repl`/Computer Use 不可用），未执行 CUA 界面点击走查**。
 - **个人库**：`english_user.db` 迁移至 `schema_version = 6`（`v6_stage_learning`，新增 5 张 `stage_*` 表，SL-6 无新增表或迁移），只读教学库 `english_content.db` 零改动。备份导出/恢复与 `< 6` 旧备份升级已接入 `BackupService`。
 - **内容状态（关键边界）**：`stage_learning_content.json`（`contentVersion = 2.1.0-stage.2`）顶层 `status = editorial-preview`、`formalEvidence = false`。10 阶段 32 关共 **179** 小节（176 必修 + 3 选修）、小节题 **2,253** 道、独立检查题 **503** 道；语言审校与正式题审定未完成，正式已审检查题 **0 / 503**。G30 缺音频题 13（小节）+ 6（检查）`audioId` 全空。G04 起步 300 词已 100% 内置离线词卡（`lexicon`：241 条课包例句 + 59 条标注来源的内置教学例句），未装扩展包也能学词并完成小批，且不写入用户五档词书。
-- **版本与发布**：SL-0 至 SL-5 保持 `2.0.0 (3)` 未发版；SL-6 按用户明确授权升至 **`2.1.0 (4)`**（`App/Info.plist`、`PackManager.clientVersion = "2.1.0"`、`README.md`），本地 ad-hoc 签名 Release（非 Apple 开发者证书、未公证）替换本机正式版（替换前完整备份 app / Application Support / zip / `before.sqlite`），并推送 GitHub `origin/main` 与 Gitee `gitee/main:master`（不创建 tag、不强推、不改签名团队）。实测数值与远端哈希见 [验收报告](Test-Report.md) 与最终交接说明。
+- **版本与发布**：SL-0 至 SL-5 保持 `2.0.0 (3)` 未发版；SL-6 按用户明确授权升至 `2.1.0 (4)`（提交 `b89f7312cb6dae62b7c5cc3a7a38c7df182f72c4` 已推送）；SL-7 将构建号升至 **`2.1.0 (5)`**（`App/Info.plist` `CFBundleVersion = 5`、`CFBundleShortVersionString` 仍为 `2.1.0`，`PackManager.clientVersion = "2.1.0"` 不变，`README.md` 版本行改为 `2.1.0（5）`），本地 ad-hoc 签名 Release（非 Apple 开发者证书、未公证）替换本机正式版（替换前完整备份 app / Application Support / 旧 zip / `before.sqlite` 到新独立回滚目录，不动 SL-6 回滚目录 `atkzL8`），并普通推送 GitHub `origin/main`（`git push origin main`）与 Gitee `master`（`git push gitee main:master`）（不创建 tag、不强推、不改签名团队、不 amend）。实测数值与远端哈希见 [验收报告](Test-Report.md) 与最终交接说明。
 - **三类口径分开报告**：可学习关数 **32/32**（编辑预览讲义/题与 300 离线词卡均可离线学习）；必修小节规划 **176**（另 3 选修）、已学按用户实际完成计算；可独立正式验证关数 **0/32**（真实内容已审题 0，正式检查如实进入「暂不能验证，可继续学习」；独立已审夹具下 5/4、10/8 与关键项规则已由单测验证）。
 
 ## 2. 里程碑记录（SL-0 至 SL-5）
@@ -21,6 +21,7 @@
 | SL-4 | 已完成 | 内容工具 `Tools/build_stage_learning_content.py` 与 `Tools/stage_content/` 生成 32 关 179 小节 2,253 题及 503 道独立检查题；G20 选修隔离、G28 八小目标面板、G29–G32 边界（阅读认读/缺音频替代与 TTS 不冒充听力/拒麦文字回退与自评待复核无发音分/A/B 对话阅读与自由表达自评对照）；SL05 `StageCheckView`、跳级验证、补弱推荐与 SL06 `StageTodayAndSummary`；SL-4 单测发现并修复关键项配额与换题缺陷（见第 3 节）。对应 SL-A05、A07–A13、A15。 |
 | SL-5 | 已完成（初版验收） | `validate.py`、30 项阶段核心单测与全量 `swift test`（`163 tests, 0 failures, 0 skipped` 见 `swift-test-final3.log`；后续复跑 `164 tests` 中 2 项因未设 `ENGLISHOS_5000_DIR` 跳过见 `swift-test-final4.log`）、真实 v5 副本迁移与故障回滚、QA ad-hoc 隔离包实机 CUA 走查（`com.xuexin.EnglishOS.stageqa231`）、无麦/无音频偏好路径、未签名 Release 构建。详见 [验收报告](Test-Report.md)。 |
 | SL-6 | 已完成（含 2.1.0 (4) 正式版替换与双远端推送，实测见验收报告） | 先讲后练与计划步骤无缝接续、`teaching` 提交 SQL 守卫、1060 pt 限宽与 `RootView` 超宽裁切修复、文案与折叠收纳减负、`contentVersion = 2.1.0-stage.2`（300 词全量 `lexicon` 离线词卡、241 课包例句 + 59 内置教学例句）、`canLearnOffline` 小批完成口径与五档词书零污染；Stage 单测 **38 项**（`StageLearningTests` 19 + `StagePlanAndCheckTests` 19）全部通过，全量 `swift test` **171 项 0 失败 0 跳过**；双隔离 bundle id（`com.xuexin.EnglishOS.stageqa231`、`com.xuexin.EnglishOS.stageqasl6fresh`）实机 CUA 走查；应用版本 `2.1.0 (4)`。实测、发布与未运行子项见 [验收报告](Test-Report.md)。 |
+| SL-7 | 代码与内容已完成（`2.1.0 (5)` 构建、备份替换与推送实测见验收报告；CUA 因 MCP 全断未运行） | 79 个教材内容源文件清理 `Gxx`/`Fxx`/`B0x` 代号、`audioId`/`audioScript`/`rubric` 字段名、11 个 slug 括号、G04 过时缺包误导与 5 道包归属元问题题、贬损选项与学前预备范围；`validator.py` 与 2 项新 XCTest 双层防回归（`StageLearningTests` 21 项、`StagePlanAndCheckTests` 19 项 = 40 项全过），全量 `swift test` **173 项 0 失败 0 跳过**；「从这里开始」toast 真实新增略过差集提示与起点弹窗/详情说明统一、窄栏 `EnglishOS` 品牌防折行；`2.1.0 (5)` Release 构建验签、回滚备份替换、zip 打包与 `origin/main` + `gitee/master` 推送。本轮 MCP 全断，未执行 CUA 界面走查。 |
 
 ## 3. 本轮测试驱动发现并修复的缺陷
 
@@ -49,7 +50,13 @@
 
 所有日志、迁移核对 JSON 与界面截图均保存在仓库外的 `/tmp/englishos-stage-evidence/`（不进 git；下文文件名均相对该目录）：
 
-- **SL-6 最终测试与脚本**：
+- **SL-7 本轮测试、构建与发布核对**：
+  - 全量单测：`swift-test-full-sl7.log`（**173 tests, 0 failures (0 unexpected), 0 skipped**，`SWIFT_TEST_EXIT=0`，含 `StageLearningTests` **21 项**（含新增 `testStageProseHasNoInternalCodesFieldNamesOrStalePackAttribution`、`testStartHereNewlySkippedDeltaMatchesActualNewlySkippedGates`）与 `StagePlanAndCheckTests` **19 项**）。
+  - 离线脚本与校验：`offline-scripts-sl7.log`（`CHECK1=PASS`–`CHECK4=PASS`，`prototype-test.cjs` 46 项 PASS）、`validate-sl7-final.log`（最终文档后复跑 `validate.py`）。
+  - 构建与签名：`sl7-builds-summary.txt`（`SIGNED_RELEASE_BUILD_EXIT=0`、`UNSIGNED_RELEASE_BUILD_EXIT=0`）、`signed_release_dd_sl7.txt` / `unsigned_release_dd_sl7.txt`、`release-sign-verify-sl7.log`（`2.1.0` / `5` / `com.xuexin.EnglishOS`、ad-hoc runtime、`codesign_verify_deep_strict_exit=0`、entitlements 4 项）。
+  - 正式版替换与真实库只读核对：`replace-release-sl7.log`、`rollback-dir-sl7.txt`（新独立回滚目录，SL-6 旧回滚目录 `EnglishOS-2.1.0-rollback.atkzL8` 保留未动）、`release-new-pid-sl7.txt`、`installed-entitlements-sl7.plist`、`real-db-baseline-pre-release-sl7.json`、`real-db-after-release-sl7.json`、`real-db-compare-sl7.json`；zip 信息 `zip-sl7-info.txt`、`zip-sl7-unzip-test.log` 与临时解压验签 `zip-sl7-codesign-verify.log`；未签名 Release 日志 `xcodebuild-release-unsigned-sl7.log`；双远端推送核对 `git-push-sl7.txt`（推送后生成）。
+  - **CUA 未运行说明**：本轮 Qoder MCP 全部断开（`No MCP servers are connected right now`），`node_repl` 与 Computer Use 不可用，SL-7 无新实机界面截图；SL-6 截图仍保留为 `2.1.0 (4)` 历史证据。
+- **SL-6 最终测试与脚本（历史记录）**：
   - 全量单测：`swift-test-full-sl6e.log`（171 tests, 0 failures, 0 skipped，`SWIFT_TEST_EXIT=0`，含 `StageLearningTests` 19 项与 `StagePlanAndCheckTests` 19 项）；单独复跑 `StageLearningTests` 见 `swift-test-stage-sl6e.log`（19/19 通过）。
   - 4 个离线脚本：`offline-scripts-sl6d.log`（`build_stage_learning_content.py --check`、`verify_curriculum.py`、`migration-test.py`、`prototype-test.cjs`，`CHECK1=PASS` … `CHECK4=PASS`）；静态与文档检查日志 `validate-sl6-final.log`。
   - 构建与签名核对：`sl6-builds-summary6.txt`（外观最终修复后 QA-A Debug、QA-B Debug、签名 Release、未签名 Release 四个退出码；前轮见 `sl6-builds-summary3.txt`、`sl6-builds-summary4.txt`）、`release-sign-verify-sl6f.log`（`2.1.0` / `4` / `com.xuexin.EnglishOS` / `codesign_verify_deep_strict_exit=0` / entitlements）。

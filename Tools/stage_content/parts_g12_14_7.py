@@ -59,7 +59,7 @@ G14_PAST_PARTICIPLE = make_section(
     ],
     summary="过去分词口诀：五形排第四，自己不作主（谓）；have/has/had 后接 done（过去分词），be 后接 done 表被动；规则加 -ed，不规则按组背，have 后绝不用 went/saw/wrote。",
     review_tip="每天挑 5 个不规则动词写“过去式→过去分词”对照，并用 have 和 yesterday 各造一句对比句（I wrote... / I have written...）。",
-    prerequisite="先掌握过去式（past-tense）和原形的位置概念。",
+    prerequisite='先掌握过去式和原形的位置概念。',
     avoid_default="看到空格前有 have/has/had，立刻想过去分词；没有它们时才考虑过去式独立作谓语。",
     practice=[
         q_text(
@@ -245,7 +245,7 @@ G14_PRESENT_PARTICIPLE = make_section(
     ],
     summary="现在分词口诀：动词加 ing，前面配 am/is/are；e 结尾多数去 e（being、seeing 要保留），y 结尾不动 y；重读闭音节双写尾字母（running），重音在前不双写（opening）。",
     review_tip="把 make、write、study、run、open、be 六个词排成一行默写 -ing 形式，再用 is 各造一句“正在……”的话。",
-    prerequisite="先掌握原形（base-form）和 be 动词 am/is/are 的用法。",
+    prerequisite='先掌握原形和 be 动词 am/is/are 的用法。',
     avoid_default="写完 -ing 形式先检查三件事：去没去掉不发音的 e、y 有没有误改、末尾辅音该不该双写。",
     practice=[
         q_text(

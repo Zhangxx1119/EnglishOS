@@ -1,4 +1,4 @@
-"""G01 section 1: 大小写 (case-forms)."""
+'第 1 关 section 1: 大小写 (case-forms).'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G01_SEC_1 = [

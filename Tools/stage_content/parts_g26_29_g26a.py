@@ -1,4 +1,4 @@
-"""G26 高频短语：动词短语、介词搭配（每文件不超过 5 个小节）。"""
+'第 26 关高频短语：动词短语、介词搭配（每文件不超过 5 个小节）。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order
 
 
@@ -31,7 +31,7 @@ G26_A = [
         ],
         summary="口诀：短语整块记意思；代词宾语塞中间，名词宾语两边行；after、for 不可拆，宾语跟在整块后。",
         review_tip="把 turn on the light / turn it on 和 look for my keys 各写一遍并盖住半边自测代词位置，重点回看错了哪一次。",
-        prerequisite="建议先掌握 G06 句子成分中的宾语概念和 G09 常见动词的基本用法。",
+        prerequisite='建议先掌握第 6 关句子成分中的宾语概念和第 9 关常见动词的基本用法。',
         avoid_default="先判断短语是否可拆，再看宾语是不是 it/them 这类代词，代词永远放中间。",
         practice=[
             q_choice("短语动词 turn off the monitor 最可能是什么意思？", ["打开显示器", "关闭显示器", "搬动显示器", "修理显示器"], 1, "turn on 是打开，turn off 是关闭；monitor 是显示器，所以 turn off the monitor 是关掉显示器，不是打开或搬动。", key_point="短语动词整体词义", hint="先回忆 turn on（打开），反方向的动作就是关闭。"),

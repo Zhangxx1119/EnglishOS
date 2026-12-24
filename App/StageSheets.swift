@@ -137,7 +137,7 @@ struct StageStartPickerSheet: View {
                     .labelStyle(.iconOnly).buttonStyle(.plain)
                     .accessibilityLabel("关闭")
             }
-            Text("只想先看看内容点「先浏览」；确定从某一关正式学起点「从这里开始」，前面的关会标为略过（不会算作已学会）。")
+            Text("只想先看看内容点「先浏览」；确定从某一关正式学起点「从这里开始」：前面未学且未验证的关会标为略过（不算已学会，可撤销），已学或已验证的关不受影响；从第 1 关开始则不略过任何关。")
                 .font(Theme.smallFont).foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             ScrollView {

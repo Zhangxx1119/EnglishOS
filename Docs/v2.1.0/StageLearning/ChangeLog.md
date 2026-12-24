@@ -1,10 +1,29 @@
 # 阶段学习 · 变更记录
 
-2026-12-23 初版实施，2026-12-24 SL-6 体验改版与正式发布 · [PRD](EnglishOS-StageLearning-PRD-v2.1.md) · [开发计划](Development-Plan.md) · [开发进度](Development-Progress.md) · [数据库设计](Database-Design.md) · [验收报告](Test-Report.md) · [遗留问题](Pending-Issues.md)
+2026-12-23 初版实施，2026-12-24 SL-7 教材卫生收口与 `2.1.0 (5)` 发布 · [PRD](EnglishOS-StageLearning-PRD-v2.1.md) · [开发计划](Development-Plan.md) · [开发进度](Development-Progress.md) · [数据库设计](Database-Design.md) · [验收报告](Test-Report.md) · [遗留问题](Pending-Issues.md)
 
-基线：`cde7162 docs(stage-learning): plan 10 stages and 32 gates with a 300-word starter list and Qoder acceptance criteria`。SL-0 至 SL-5 在工作区完成原生实现；SL-6（2026-12-24）按用户「先讲后练、模块与排版整改、补齐教材、自测后打包正式版并 push」指令将应用版本升至 **`2.1.0 (4)`**（`App/Info.plist`、`PackManager.clientVersion = "2.1.0"`、`README.md`），内容版本升至 **`2.1.0-stage.2`**，并执行正式版替换与双远端推送（不打 tag、不强推）。
+基线：`cde7162 docs(stage-learning): plan 10 stages and 32 gates with a 300-word starter list and Qoder acceptance criteria`。SL-0 至 SL-5 在工作区完成原生实现；SL-6（2026-12-24）按用户「先讲后练、模块与排版整改、补齐教材、自测后打包正式版并 push」指令将应用版本升至 `2.1.0 (4)`、内容版本升至 `2.1.0-stage.2`（提交 `b89f7312cb6dae62b7c5cc3a7a38c7df182f72c4`，已推 `origin/main` 与 `gitee/master`）。SL-7（2026-12-24 同日）将构建号升至 **`2.1.0 (5)`**（`CFBundleShortVersionString` 与 `PackManager.clientVersion` 仍为 `2.1.0`，`contentVersion` 仍为 `2.1.0-stage.2`，个人库 schema 仍为 6），再次执行备份后正式版替换、zip 打包与普通双远端推送（不打 tag、不强推、不 amend）。
 
-## 0. SL-6 体验重构与教材补充（2026-12-24，本轮最新）
+## SL-7 教材散文卫生与体验细节收口（2026-12-24，本轮最新）
+
+- **教材散文与误导题清理（79 个 `Tools/stage_content/*.py` 内容源写回 + AST 重载全等校验）**：
+  - 清除讲义/规则/小结/解析/提示/选项等学习者可见散文中的内部关卡代号 `Gxx`、批次代号 `Fxx`/`B0x`、内部字段名 `audioId`/`audioScript`/`rubric`（`rubric` 两处改为中文「自评对照要点」）、11 个 `prerequisite` 内部 slug 括号后缀，以及紧贴英文边界的误伤防护（正则 `(?<![A-Za-z0-9])G\d{2}(?![A-Za-z0-9])`，代码标识 `foundation.Gxx...` 与 JSON 结构字段名完全不动）。
+  - **G04 过时「缺扩展包」误导清零**：300 词卡在 SL-6 已 100% 内置离线词卡（`canLearnOffline` 全真、判分无包豁免），但部分讲义/解析仍残留「缺包不扣分 / 先用内置词代替 / 不是你的错」及 `VOCAB-CORE`/`VOCAB-PLUS` 包名归属说教。SL-7 将 G04 `focusNote` 改写为明确「300 词卡全部内置离线可学、正常判分」；将 5 道考「内置包 vs 扩展包归属」的元问题题与 `people.p08`/`people.t03`/`communication.p08`/`time.p06`/`actions.p07` 等改造为真实英语动词搭配、介词、系动词与代词题；清除 `time.t03` 贬损干扰项。
+  - **题目与学前预备事实修正**：全库仅 **3 道** 题 `correctOptionIds` 变化（`foundation.G04.time.t03` → `["B"]`、`foundation.G04.places.p07` → `["A","B","D"]`、`foundation.G04.communication.p06` → `["A","B","E"]`），对应 `sampleAnswer` 同步一致；`tokens`/`acceptedAnswers`、所有 ID/结构字段、`reviewStatus = editorial-preview`、`formalEvidence = false`、顶层 `status`/`formalEvidence` **100% 不变**。`itemVersion` 仅因上述题干/选项/正确答案变化而更新，未提交旧版草稿按既有换版机制自动只读并新建 attempt，已答对进度按 `item_id` 保留。另修正学前预备与场景表述：`G12`/`G22`/`G25.emphasis`/`G25.inversion` 学前预备范围改准、`G11.plural` 自指改为「本关后面的数量词小节」、`G15.negation-questions.why` 改为「在日常工作和产品需求（PRD）沟通中」（此处 `PRD` 为职场「产品需求文档」业务缩写，非内部规格引用）。
+  - **G30 音频边界文案如实化**：`G30` `focusNote` 明确正式音频未交付、开启文本辅助前不显示原文文本、辅助作答不计听力证据、美式 IPA/KK 对照与盲听边界；`audioScript` 结构字段保留（19/19 非空），19 道 G30 `audioChoice` 与 13+6 道 `requiresAudio` 题 `audioId` 仍全空，绝不使用 TTS 伪造正式听辨音频或证据。全库 `audioChoice` 55 题 `audioScript` 均非空。
+  - 规模口径复核不变：10 阶段、32 关、179 小节（176 必修 + 3 选修）、小节题 2,253（1,497 + 756）、检查题 503、正式已审 0/503、`selfCheck`（`freeSentence`）共 145（144 + 1）、词卡 300/300 离线可学（226 内置组合来源 + 74 扩展包来源仅作词源统计）。
+- **防回归双层固化**：
+  - `Tools/stage_content/validator.py` 新增 `_check_prose_hygiene` 与常量正则，覆盖 gate `prerequisiteText`/`focusNote`、section 全部散文（`objective`/`explanation`/`why`/`summary`/`reviewTip`/`prerequisite`/`scenarios`/`rules`/`examples[].note`/`contrasts[].why`/`mistakes` 三字段）与 item 的 `prompt`/`explanation`/`keyPoint`/`hint`/`avoidTip`/`sampleAnswer`/`options[].text`；新增 `singleChoice` 恰 1 个正确项时 `sampleAnswer == 正确选项 text` 断言。经真实全量数据 0 错误 + 7 项负向注入测试（全部拦截）验证。
+  - `Tests/EnglishOSCoreTests/StageLearningTests.swift` 新增 2 项测试（19 → **21** 项，未改任何既有断言）：`testStageProseHasNoInternalCodesFieldNamesOrStalePackAttribution`（全库散文代号/字段名/G04 过时包词零残留、证据标记不变、choice 正确答案子集与 `singleChoice.sampleAnswer` 一致）与 `testStartHereNewlySkippedDeltaMatchesActualNewlySkippedGates`（`startHere` 对 G01 新增略过 0、复杂已学/已略过/目标关已略过场景下差集恰好为真实新增略过关、保留原略过原因与时间和目标关 `startedHere`）。两份 `stage_learning_content.json` 与 `Content-Inventory.json` 重新生成，`--check` 通过且两份 JSON 内容全等。
+- **UI 文案与窄栏细节收口（4 个 Swift 文件）**：
+  - `App/StageStore.swift`：`startStageHere` toast 改用 `beforeSkipped`/`afterSkipped` 差集计算真实新增略过关数，有新增时提示「前面 N 个未学关卡标为略过（不计为已学会，可撤销）」、无新增时仅提示「已从「…」开始学习」（消除从第 1 关开始时误称「前面关卡标为略过」的误导）；`skipStageGate` 空原因 toast 统一为「请填写略过原因」。
+  - `App/StageGateDetailView.swift` 与 `App/StageSheets.swift`（`StageStartPickerSheet`）：起点说明统一明确「前面未学且未验证的关会标为略过（不算已学会，可撤销），已学或已验证的关不受影响；从第 1 关开始则不略过任何关」，与 `StageProgressService.startHere` 实际语义一致。
+  - `App/RootView.swift`：窄侧栏品牌文字 `EnglishOS` 增加 `.lineLimit(1).minimumScaleFactor(0.75)` 防止 175 pt 侧栏下折行（`applyAppAppearance` 与无 `.preferredColorScheme` 约束保持不变）。
+- **验证与边界**：全量 `swift test` **173 项、0 失败、0 跳过**（`StageLearningTests` 21/21、`StagePlanAndCheckTests` 19/19），4 个离线脚本全 PASS，`validate.py` PASS。**本轮因 Qoder MCP 服务全部断开（`node_repl`/Computer Use 不可用），未执行 CUA 界面点击走查**；验证依据为单测、离线脚本、静态全量内容审计、构建验签与真实库只读核对。Qoder 云端记忆未写入，仅更新本地 `memory/*.md`、`MEMORY.md` 与 `memory-docs/`。
+
+---
+
+## 0. SL-6 体验重构与教材补充（2026-12-24，历史发布记录）
 
 - **先讲后练流程（取代 SL-2 原「先答后解释」）**：
   - `StageModels.swift` 新增 `StageSectionEntryTarget`（`.teaching` / `.practice`）与 `StageLearningFlow.initialTarget(context:teachingCompleted:)`：学习小节与计划学习默认 `.teaching`；`.review`、`.quick`、`.check`、`.starter` 保持 `.practice` 练习/任务优先。

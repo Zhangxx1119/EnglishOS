@@ -1,4 +1,4 @@
-"""G08 be 动词（一）：am、is、are。"""
+'第 8 关 be 动词（一）：am、is、are。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G08_SEC_1_3 = [
@@ -50,7 +50,7 @@ G08_SEC_1_3 = [
     make_section(
         "G08", "is", "is", "is：第三人称单数、单数名词和不可数名词的搭档", order=2,
         objective="学完能为主语是 he/she/it、单数名词或不可数名词的句子选对 is，并初步区分 is 表状态与 is+doing 的进行结构。",
-        explanation="is 是 be 动词里的“单数第三人称专员”：跟 he（他）、she（她）、it（它）搭，也跟单个的人、物、机构（单数名词，如 my sister、this phone、the server）以及不可数名词（如 water、money、information、work）搭。最常见的结构是 is 后面接名词或形容词，说明主语的身份、位置或状态，比如 He is a developer.（他是一名开发者，is 在这里是系动词，像等号）或 The water is cold.（水是凉的）。这里要特别对比一个长得像的句子：He is working. 在这个句子里，is 后面接的是动词的 -ing 形式 working，它俩合起来表示“正在工作”，这里的 is 是构成进行时的助动词，working 才是动作核心（现在进行时规则 G16 会细讲，本关只要会看“is 后接名词/形容词表状态”和“is 后接 doing 表动作正在发生”这两种长相，不展开做题）。把含 is 的肯定句改否定，在 is 后加 not（isn't 是缩写）；改一般疑问句，把 Is 提到句首。",
+        explanation="is 是 be 动词里的“单数第三人称专员”：跟 he（他）、she（她）、it（它）搭，也跟单个的人、物、机构（单数名词，如 my sister、this phone、the server）以及不可数名词（如 water、money、information、work）搭。最常见的结构是 is 后面接名词或形容词，说明主语的身份、位置或状态，比如 He is a developer.（他是一名开发者，is 在这里是系动词，像等号）或 The water is cold.（水是凉的）。这里要特别对比一个长得像的句子：He is working. 在这个句子里，is 后面接的是动词的 -ing 形式 working，它俩合起来表示“正在工作”，这里的 is 是构成进行时的助动词，working 才是动作核心（现在进行时规则第 16 关会细讲，本关只要会看“is 后接名词/形容词表状态”和“is 后接 doing 表动作正在发生”这两种长相，不展开做题）。把含 is 的肯定句改否定，在 is 后加 not（isn't 是缩写）；改一般疑问句，把 Is 提到句首。",
         why="he/she/it、单数物品和不可数名词几乎占满日常生活描述，is 用错就会让句子听起来到处都是“第三人称错误”。",
         scenarios=["介绍他人或评价设备：She is a designer. / This laptop is fast.", "描述不可数事物的状态：The information is accurate. / Water is important."],
         rules=[

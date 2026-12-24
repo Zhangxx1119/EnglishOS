@@ -1,4 +1,4 @@
-"""G26 高频短语：固定搭配、常见语块（每文件不超过 5 个小节）。"""
+'第 26 关高频短语：固定搭配、常见语块（每文件不超过 5 个小节）。'
 from .schema import make_section, q_choice, q_multi, q_text, q_order
 
 
@@ -31,7 +31,7 @@ G26_B = [
         ],
         summary="口诀：决定犯错用 make，作业帮忙用 do；休息笔记行动 take，开会吃饭 have；注意后面跟 to。",
         review_tip="列一张四栏表（make/do/take/have），每栏默写三个搭配并各读一遍例句，隔天抽查中文意思。",
-        prerequisite="建议已学过 G11 名词单复数与冠词，知道可数名词单数前要加 a/an。",
+        prerequisite='建议已学过第 11 关名词单复数与冠词，知道可数名词单数前要加 a/an。',
         avoid_default="先判断名词属于“结果”“任务”“休息笔记”还是“活动三餐”，再选动词。",
         practice=[
             q_choice("我们需要尽快做一个决定。哪句英文搭配最地道？", ["We need to do a decision soon.", "We need to make a decision soon.", "We need to take a decision for soon.", "We need to have a decision doing soon."], 1, "做决定固定用 make a decision；do a decision 是中式搭配错误，take a decision 在英式正式语体偶见但日常通用规则是 make，其余选项结构不成立。", key_point="make a decision 搭配", hint="想一想 decision（决定）属于“创造结果”，用哪个动词？"),
@@ -78,7 +78,7 @@ G26_B = [
         ],
         summary="口诀：尽快 ASAP 全称写，观点 opinion 单数记；on the other hand 表对比，by the way 补一句；terms 带 s，least 非 last，a kind of 接名词。",
         review_tip="把九个语块做成中文提示卡，看到“尽快、另一方面、顺便、至少、一种”三秒内说出英文整块。",
-        prerequisite="建议掌握 G26 前面三节的常见短语，并具备基本的逗号停顿意识。",
+        prerequisite='建议掌握第 26 关前面三节的常见短语，并具备基本的逗号停顿意识。',
         avoid_default="语块整体记拼写和逗号，不要凭中文逐词拼凑或增减 s。",
         practice=[
             q_choice("客户问什么时候能收到报价，你想表达“我们会尽快回复”，最地道的是哪句？", ["We will reply as soon as possible.", "We will reply as possible as soon.", "We will reply at soon as possible.", "We will reply as last as possible."], 0, "尽快固定结构是 as soon as possible，三个词的位置不能调换，介词是 as 不是 at。", key_point="as soon as possible 结构", hint="两个 as 包住 soon，最后用 possible 收尾。"),

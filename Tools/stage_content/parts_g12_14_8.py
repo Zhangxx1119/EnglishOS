@@ -57,7 +57,7 @@ G14_IRREGULAR = make_section(
     ],
     summary="不规则口诀：AAA 全不变（cut/cut/cut），ABB 后相同（find/found/found、have/had/had、make/made/made、send/sent/sent），ABC 各不同（go/went/gone、write/wrote/written、see/saw/seen、do/did/done）；过去独立用第二列，have/be 后面用第三列。",
     review_tip="做一张三列表格（AAA/ABB/ABC），每天遮住后两列默写 8 个动词，写错的单独抄进错题本第二天重默。",
-    prerequisite="先学完过去式（past-tense）与过去分词（past-participle）两节，明白两列各自的用途。",
+    prerequisite='先学完过去式与过去分词两节，明白两列各自的用途。',
     avoid_default="填空前先判断这是要过去式还是过去分词，再去对应的那一列找词形。",
     practice=[
         q_text(
@@ -240,7 +240,7 @@ G14_ED_AND_S = make_section(
     ],
     summary="对比口诀：三单加 s（特殊加 es）绝不双写；过去加 ed，闭音节双写、辅音 y 变 ied；open 重音在前全都不双写，run 只 running 双写（过去式 ran）；-ed 读 /t/、/d/、/ɪd/ 都写 -ed，-s 读 /s/、/z/、/ɪz/ 都写 -s/es。",
     review_tip="画一张四列小表（动词、三单、过去式、现在分词），填进 work、watch、study、stop、run、open、make、live 八个词，重点核对双写和 e/y 的处理。",
-    prerequisite="先学完三单（third-person-form）、过去式（past-tense）和现在分词（present-participle）。",
+    prerequisite='先学完三单、过去式和现在分词。',
     avoid_default="先确认句子要三单还是过去式，再套用对应后缀规则；读音只帮你判断读什么，不改写后缀拼写。",
     practice=[
         q_text(

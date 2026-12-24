@@ -1,4 +1,4 @@
-"""G23 非谓语动词 sections and check pool (Python 3.9)."""
+'第 23 关非谓语动词 sections and check pool (Python 3.9).'
 from .schema import (
     make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free,
 )
@@ -41,7 +41,7 @@ G23_SEC_1 = make_section(
     ],
     summary="不定式口诀：一句一个谓语坐，二动前面戴 to 帽；want plan hope 后接 to do，目的“为了”也用 to；重要是 It to do，疑问词后 how to do。",
     review_tip="把 want、plan、decide、hope 各配一个你常用的动作写 4 个 to do 短语，再造一句 how to + 动词 + it。",
-    prerequisite="知道句子的谓语动词和动词原形是什么（G06、G09）。",
+    prerequisite='知道句子的谓语动词和动词原形是什么（第 6、9 关）。',
     avoid_default="写完句子数一数谓语，第二个动词检查有没有戴上 to 或变成 -ing。",
     practice=[
         q_text("fillBlank", "用括号动词的正确形式填空（写不定式）：We plan ____ (test) the app tomorrow.",
@@ -374,7 +374,7 @@ G23_SEC_4 = make_section(
         ("We ate the food eating on the table.", "food 是“被吃”的，误用了主动形式 eating，变成食物在吃别的东西。", "表被动用过去分词 eaten，写 the food eaten...。")],
     summary="过去分词口诀：被动完成用 done，主动正在才 doing；单个 done 放名词前，短语带尾放名词后；wrote/broke 是过去式，修饰名词用 written/broken。",
     review_tip="写出 write、break、make、send、take 的过去分词，并各配一个名词组成 done 短语（如 a letter written by...）。",
-    prerequisite="学过 G14 过去分词和 G22 被动语态 be + done。",
+    prerequisite='学过第 14 关过去分词和第 22 关被动语态 be + done。',
     avoid_default="先看被修饰名词是主动做还是被动承受，再选 doing 或 done。",
     practice=[
         q_text("fillBlank", "用括号动词的正确形式填空（写过去分词）：This is a photo ____ (take) by my father ten years ago.",

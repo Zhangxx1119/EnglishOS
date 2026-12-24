@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""G25 sections 1-3: 条件句, 虚拟语气, 强调."""
+'第 25 关 sections 1-3: 条件句, 虚拟语气, 强调.'
 
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
@@ -8,7 +8,7 @@ G25_SEC_1 = make_section(
     "G25", "条件句", "conditionals", "条件句：真实条件与三种虚拟时间轴",
     order=1,
     objective="学完能准确区分真实条件句与现在、过去虚拟条件句，熟练写出 If 从句与主句的时态配对（主将从现、were/did + would do、had done + would have done）。",
-    explanation="条件句的核心是“If（如果）+ 条件状语从句 + 主句”。G24 我们学过真实条件里的“主将从现”，这一关把它升级成一张完整的时间与真假对照表，只要抓住两个判断步骤就不会乱。第一步：问这件事“真不真实、发生概率大不大”；第二步：如果是假想的（虚拟），问它假想的是“现在/将来”还是“过去”。三类公式如下：① 真实条件句（很可能发生）：If + 一般现在时，主句用 will do（或 can/may do 或祈使句），这就是“主将从现”。例：If it rains tomorrow, we will take the subway.（如果明天下雨，我们就坐地铁——从句用 rains，不能写 will rain；祈使句例子：If you are tired, take a break.）。② 现在或将来虚拟条件句（与现在事实相反，或将来基本不可能）：If + 一般过去时（be 动词一律用 were），主句用 would do（也可 could/might do）。例：If I were you, I would accept the offer.（如果我是你，我会接受这个提议——事实上我不是你；注意无论 I/he/she/it 全部用 were，正式考试和书面语里别写 was）。为什么用过去时却表示现在？因为虚拟语气把动词往过去“推退一步”来拉远与现实的距离（这叫时态后退），过去式在这里不代表过去时间！③ 过去虚拟条件句（与过去已经发生的事相反，常用来后悔或复盘）：If + had done（过去完成时），主句用 would have done（would have + 过去分词）。例：If we had left earlier, we would have caught the train.（如果我们当时早点出发，就赶上火车了——事实上没早出发，也没赶上）。额外小拓展：unless（除非）相当于 if...not，如 You won't pass unless you study.（你不学习就过不了），它属于真实条件句，从句同样用一般现在时。",
+    explanation="条件句的核心是“If（如果）+ 条件状语从句 + 主句”。第 24 关我们学过真实条件里的“主将从现”，这一关把它升级成一张完整的时间与真假对照表，只要抓住两个判断步骤就不会乱。第一步：问这件事“真不真实、发生概率大不大”；第二步：如果是假想的（虚拟），问它假想的是“现在/将来”还是“过去”。三类公式如下：① 真实条件句（很可能发生）：If + 一般现在时，主句用 will do（或 can/may do 或祈使句），这就是“主将从现”。例：If it rains tomorrow, we will take the subway.（如果明天下雨，我们就坐地铁——从句用 rains，不能写 will rain；祈使句例子：If you are tired, take a break.）。② 现在或将来虚拟条件句（与现在事实相反，或将来基本不可能）：If + 一般过去时（be 动词一律用 were），主句用 would do（也可 could/might do）。例：If I were you, I would accept the offer.（如果我是你，我会接受这个提议——事实上我不是你；注意无论 I/he/she/it 全部用 were，正式考试和书面语里别写 was）。为什么用过去时却表示现在？因为虚拟语气把动词往过去“推退一步”来拉远与现实的距离（这叫时态后退），过去式在这里不代表过去时间！③ 过去虚拟条件句（与过去已经发生的事相反，常用来后悔或复盘）：If + had done（过去完成时），主句用 would have done（would have + 过去分词）。例：If we had left earlier, we would have caught the train.（如果我们当时早点出发，就赶上火车了——事实上没早出发，也没赶上）。额外小拓展：unless（除非）相当于 if...not，如 You won't pass unless you study.（你不学习就过不了），它属于真实条件句，从句同样用一般现在时。",
     why="写假设方案（如果测试通过我们就上线）、委婉提建议（如果我是你会先备份）、复盘事故（如果当时回滚就不会宕机）都离不开条件句，时态一错意思就从“计划”变成“不可能发生的幻想”。",
     scenarios=[
         "技术方案讨论中谈真实预案：“如果构建失败，我们就回滚版本”。",
@@ -41,7 +41,7 @@ G25_SEC_1 = make_section(
     ],
     summary="条件句三步判：先判真假再看时态。真实主将从现（If...do, will do）；现在虚拟退一步（If...did/were, would do）；过去虚拟退到底（If...had done, would have done）。be 虚拟永远 were，主句永远别忘 would。",
     review_tip="遮住讲义把三条时间轴公式默写一遍，再各造一个和明天计划、现在遗憾、上周失误有关的例句。",
-    prerequisite="掌握一般现在、一般过去、过去分词与主将从现（G15–G22 及 G24 状语从句）。",
+    prerequisite='掌握一般现在、一般过去、过去分词与主将从现（第 15–22 关及第 24 关状语从句）。',
     avoid_default="先圈出主句动词：will 配一般现在从句，would 配过去式从句，would have 配 had done 从句。",
     practice=[
         q_text("verbForm", "用括号内动词 come 的适当形式填空（真实条件句，注意主将从现，横线处只填动词形式）：If he ____ (come) tomorrow, we will discuss the plan together.",
@@ -122,7 +122,7 @@ G25_SEC_2 = make_section(
     "G25", "虚拟语气", "subjunctive", "虚拟语气：should do 家族与 wish、It's time",
     order=2,
     objective="学完掌握建议/要求/重要类 that 从句中的 (should) do 虚拟式，正确运用 wish 与 It's time 句型的退时态规则，并能区分 suggest doing 与表“表明”的 suggest that 陈述语气。",
-    explanation="上一节学了 if 条件句里的虚拟，这一节学另外三个高频虚拟家族，它们的共同点就是“在从句或固定句型里用特殊的动词形式表达假想、愿望或要求”，千万别和普通时态混用。第一大家族叫 **“should + 动词原形”（should 可以省略，省了之后动词照样用原形）**：用在表示建议、要求、命令、重要性的 `that` 从句里。哪些词触发？动词记五个：`suggest`（建议）、`advise`（建议）、`demand`（要求）、`request`（请求）、`require`（要求）；形容词句型记 `It is important that...`、`It is necessary that...`。比如 `I suggest that he (should) check the log first.`（我建议他先查看日志）——注意括号里 should 去掉后，`he` 后面直接跟动词原形 `check`，绝不能写三单 `checks`！如果是 be 动词，不管主语是 he 还是 they，一律写原形 `be`（`It is important that everyone be on time.`）。`should` 在这里不是“应该”的意思，也不表过去，它只是一个可拆卸的虚拟语气标志，带上也只能写 `should check`，不能写 `should checks`。这里有两个极重要的“长得像但不是”的对比：第一，如果 suggest 后面不接 that 从句、直接接动作，要用 `suggest doing`（`I suggest checking the log.`，G23 的动名词规则），不能说 `suggest to do` 或 `suggest him to do`；第二，`suggest` 只有表示“建议”时才用虚拟式，当它表示“表明、暗示”时，后面 that 从句用**正常陈述时态**（`The data suggests that the server is overloaded.` 数据表明服务器过载了——用 is，不能用 be！）。第二大家族是 **wish（要是……就好了）**，规则和 if 虚拟一样“把时态往过去退一步”：与现在事实相反用 `wish + 一般过去时（be 用 were）`（`I wish I knew the answer.` 我要是知道答案就好了——可惜现在不知道）；与过去事实相反（后悔）用 `wish + had done`（`I wish I had checked my bag.` 真希望我检查过包——可惜当时没检查）。第三小家族一句话记牢：**`It's (high) time + 主语 + 一般过去时`** 表示“早该做……了”（动作其实还没做），如 `It's time we left.`（我们该走了），从句动词用过去式 left，不能写 go 或 will go。",
+    explanation="上一节学了 if 条件句里的虚拟，这一节学另外三个高频虚拟家族，它们的共同点就是“在从句或固定句型里用特殊的动词形式表达假想、愿望或要求”，千万别和普通时态混用。第一大家族叫 **“should + 动词原形”（should 可以省略，省了之后动词照样用原形）**：用在表示建议、要求、命令、重要性的 `that` 从句里。哪些词触发？动词记五个：`suggest`（建议）、`advise`（建议）、`demand`（要求）、`request`（请求）、`require`（要求）；形容词句型记 `It is important that...`、`It is necessary that...`。比如 `I suggest that he (should) check the log first.`（我建议他先查看日志）——注意括号里 should 去掉后，`he` 后面直接跟动词原形 `check`，绝不能写三单 `checks`！如果是 be 动词，不管主语是 he 还是 they，一律写原形 `be`（`It is important that everyone be on time.`）。`should` 在这里不是“应该”的意思，也不表过去，它只是一个可拆卸的虚拟语气标志，带上也只能写 `should check`，不能写 `should checks`。这里有两个极重要的“长得像但不是”的对比：第一，如果 suggest 后面不接 that 从句、直接接动作，要用 `suggest doing`（`I suggest checking the log.`，第 23 关的动名词规则），不能说 `suggest to do` 或 `suggest him to do`；第二，`suggest` 只有表示“建议”时才用虚拟式，当它表示“表明、暗示”时，后面 that 从句用**正常陈述时态**（`The data suggests that the server is overloaded.` 数据表明服务器过载了——用 is，不能用 be！）。第二大家族是 **wish（要是……就好了）**，规则和 if 虚拟一样“把时态往过去退一步”：与现在事实相反用 `wish + 一般过去时（be 用 were）`（`I wish I knew the answer.` 我要是知道答案就好了——可惜现在不知道）；与过去事实相反（后悔）用 `wish + had done`（`I wish I had checked my bag.` 真希望我检查过包——可惜当时没检查）。第三小家族一句话记牢：**`It's (high) time + 主语 + 一般过去时`** 表示“早该做……了”（动作其实还没做），如 `It's time we left.`（我们该走了），从句动词用过去式 left，不能写 go 或 will go。",
     why="写工作建议邮件（建议某人处理某事）和表达个人愿望、后悔时使用率极高；把 should check / be 和 wish 的过去式写准，能立刻体现语法专业度，避免中式英语 suggest him to do。",
     scenarios=[
         "给同事写评审建议：“我建议他在发布前再跑一次测试”（I suggest that he run...）。",
@@ -155,7 +155,7 @@ G25_SEC_2 = make_section(
     ],
     summary="虚拟三大块：建议要求重要句，(should) do 用原形（be 永远写 be，三单不加 s）；wish 许愿退一步（现在 did/were，过去 had done）；早该做事 It's time 配过去式。注意：suggest doing 不接人，suggest 表“表明”用陈述语气。",
     review_tip="把 suggest 的三种正确写法（suggest doing / suggest that he do / suggest that he should do）和两种错误写法对比写一遍。",
-    prerequisite="学过动词原形、一般过去时、过去分词以及 G23 的动名词（suggest doing）。",
+    prerequisite='学过动词原形、一般过去时、过去分词以及第 23 关的动名词（suggest doing）。',
     avoid_default="先判断 suggest 是“建议”还是“表明”：建议才用 (should) do，表明用正常时态。",
     practice=[
         q_text("verbForm", "用括号内动词 check 的正确形式填空（横线处只填动词原形，不加 should）：I suggest that he ____ (check) the log first.（我建议他先查看日志）",
@@ -264,7 +264,7 @@ G25_SEC_3 = make_section(
     ],
     summary="强调句口诀：It is/was 开头先搭台，要强调谁（或啥/何时/何地）中间摆；人后用 who 或 that，其余一律用 that（时间不用 when、地点不用 where）；后半句陈述语序不颠倒，去掉 It 和 that 原句完整错不了。",
     review_tip="用“去掉法”把本节 examples 里前四句各拆一遍，确认拆完后每一句都是完整的普通句子。",
-    prerequisite="掌握简单句主谓宾/主系表成分、基本时态（G06–G15）以及 G24 状语从句基础。",
+    prerequisite='掌握简单句主谓宾/主系表成分（第 6 关）、基本时态（第 15–19 关）以及第 24 关状语从句基础。',
     avoid_default="想用 when 或 where 之前停一下：先问自己是在写强调句还是定语从句。",
     practice=[
         q_text("fillBlank", "连接词填空（填 that 或 where 中的一个）：It was in the library ____ we first met Professor Wang.（句意：我们第一次见到王教授是在图书馆——强调句强调地点）",

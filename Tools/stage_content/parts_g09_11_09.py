@@ -1,4 +1,4 @@
-"""G09 sections (实义动词与助动词)."""
+'第 9 关 sections (实义动词与助动词).'
 from .schema import (
     make_section, q_choice, q_multi, q_text, q_order, q_free,
 )
@@ -44,7 +44,7 @@ G09_SECTIONS = [
         ],
         summary="口诀：及物伸手拿宾语（send the file），不及物说完就停住（arrive / happen）；要接地点或对象，中间垫介词桥（at / to / for）。",
         review_tip="第二天复习时盖住讲解，自己默写 arrive at、listen to、wait for，再把 He arrived the office 写在纸上改对三遍。",
-        prerequisite="已学 G08 be 动词与 G06 句子成分，知道主语和动作大概是什么。",
+        prerequisite='已学第 8 关 be 动词与第 6 关句子成分，知道主语和动作大概是什么。',
         practice=[
             q_choice(
                 "选出空格处正确的词：The train arrived ____ the station at eight.",
@@ -214,7 +214,7 @@ G09_SECTIONS = [
         ],
         summary="口诀：do/does/did 是助手不是“做”，疑问句首站、否定加 not、强调放动前；人称时间它来扛，后面动词必还原。",
         review_tip="隔天用 do、does、did 各造一句疑问和一句否定，再写一句带 do 或 did 的强调句，检查每个助动词后面的动词是不是原形。",
-        prerequisite="已学 G08 be 动词，知道一般现在时的第三人称单数概念。",
+        prerequisite='已学第 8 关 be 动词，知道一般现在时的第三人称单数概念。',
         practice=[
             q_text(
                 "fillBlank",
@@ -349,12 +349,7 @@ G09_SECTIONS = [
         "have：是“拥有/吃”，还是完成时帮手？", order=3,
         objective="学完能区分 have/has 作实义动词（表示拥有、吃）和作完成时助动词（如 has finished）的不同作用，并写出 Does she have...? 等正确形式。",
         explanation=(
-            "have 是英语里最忙的词之一，先学会看它的两张脸。第一张脸是实义动词，意思很具体：表示“拥有”（I have a car. 我有一辆车。She has two brothers. 她有两个哥哥。），"
-            "或者表示“吃、喝”（have breakfast 吃早饭、have lunch 吃午饭、have coffee 喝咖啡）。have 的第三人称单数是 has（不是 haves），过去式是 had。"
-            "第二张脸是助动词，用来帮忙搭“完成时”这座桥：have/has 后面跟一个过去分词（常带 -ed，如 finished、worked、checked，也有 sent 这样不规则的形式），"
-            "比如 He has finished the report.（他已经把报告写完了。）这里的 has 千万不要翻译成“他拥有完成”，它只是在帮 finished 表达“已经完成了”，具体完成时的规则我们 G19 会细学，现在先会认。"
-            "还有一个特别实用的点：当 have 作实义动词表示“拥有”时，变一般疑问句和否定句通常请 do/does 帮忙——Do you have a pen?（你有笔吗？）、Does she have a car? / She doesn't have a car.，"
-            "注意用了 does 之后，后面的 have 要用原形，不能写 Does she has！"
+            "have 是英语里最忙的词之一，先学会看它的两张脸。第一张脸是实义动词，意思很具体：表示“拥有”（I have a car. 我有一辆车。She has two brothers. 她有两个哥哥。），或者表示“吃、喝”（have breakfast 吃早饭、have lunch 吃午饭、have coffee 喝咖啡）。have 的第三人称单数是 has（不是 haves），过去式是 had。第二张脸是助动词，用来帮忙搭“完成时”这座桥：have/has 后面跟一个过去分词（常带 -ed，如 finished、worked、checked，也有 sent 这样不规则的形式），比如 He has finished the report.（他已经把报告写完了。）这里的 has 千万不要翻译成“他拥有完成”，它只是在帮 finished 表达“已经完成了”，具体完成时的规则我们第 19 关会细学，现在先会认。还有一个特别实用的点：当 have 作实义动词表示“拥有”时，变一般疑问句和否定句通常请 do/does 帮忙——Do you have a pen?（你有笔吗？）、Does she have a car? / She doesn't have a car.，注意用了 does 之后，后面的 have 要用原形，不能写 Does she has！"
         ),
         why="分不清 has a car 和 has finished，就会把“他有一台电脑”和“他已经做完测试”搅在一起；把 Does he have 写成 Does he has 也是高频扣分点。",
         scenarios=[
@@ -386,7 +381,7 @@ G09_SECTIONS = [
         ],
         summary="口诀：has 后跟名词是“有/吃”（三单用 has），has 后接分词（finished）是完成时帮手；表示“有”问与否，请 do/does 来、has 还原成 have。",
         review_tip="复习时找五句含 have 或 has 的英文短句，逐一标注它是实义动词（写出中文意思）还是助动词（圈出后面的过去分词）。",
-        prerequisite="已学 G08 be 动词，了解动词原形和三单的基本概念。",
+        prerequisite='已学第 8 关 be 动词，了解动词原形和三单的基本概念。',
         practice=[
             q_choice(
                 "选出空格处正确的词：My sister ____ a small cat.",
@@ -515,13 +510,7 @@ G09_SECTIONS = [
         "be 的两张面孔：系动词与助动词", order=4,
         objective="学完能根据 be 后面跟的是什么（名词/形容词/介词短语，还是 -ing 或过去分词）判断 be 是系动词还是助动词，并正确理解和改写简单句子。",
         explanation=(
-            "be 动词（am/is/are/was/were）在句子里经常坐两个位置，判断它的身份不用猜，口诀就一句：看 be 后面跟谁！"
-            "第一种是系动词（像一座桥，把主语和它的身份、状态连起来）：be 后面跟的是名词（a teacher 一名老师）、形容词（ready 准备好了 / happy 开心）或介词短语（at home 在家）。"
-            "比如 She is a teacher. 里 is 后面是名词 a teacher，这里的 is 带“是”的意思，它是系动词；She is ready.（她准备好了）is 后面是形容词 ready，也是系动词。"
-            "第二种是助动词（给后面的动作动词当帮手，be 本身不翻译“是”）：be 后面跟动词 -ing 形式（working / cleaning），是在帮忙表达“正在做”（She is working now. 她现在正在工作，这叫进行时，G16 细学）；"
-            "be 后面跟动词的过去分词（made / cleaned，很多以 -ed 结尾），是在帮忙表达“被……”，比如 These bags are made in China.（这些包是中国制造的）或 The window is cleaned.（窗户被打扫了），这叫被动语态，G22 细学。"
-            "初学的你只要先做到：看到 is working 知道 is 是帮手（不是“是”），看到 is made 知道是“被制造”，看到 is a teacher 知道是系动词“是一名老师”。"
-            "而且只要句子里有 be（不管是系动词还是助动词），变一般疑问句都是把 be 直接提到主语前面（Is she a teacher? / Is she working?），不用请 do 来！"
+            'be 动词（am/is/are/was/were）在句子里经常坐两个位置，判断它的身份不用猜，口诀就一句：看 be 后面跟谁！第一种是系动词（像一座桥，把主语和它的身份、状态连起来）：be 后面跟的是名词（a teacher 一名老师）、形容词（ready 准备好了 / happy 开心）或介词短语（at home 在家）。比如 She is a teacher. 里 is 后面是名词 a teacher，这里的 is 带“是”的意思，它是系动词；She is ready.（她准备好了）is 后面是形容词 ready，也是系动词。第二种是助动词（给后面的动作动词当帮手，be 本身不翻译“是”）：be 后面跟动词 -ing 形式（working / cleaning），是在帮忙表达“正在做”（She is working now. 她现在正在工作，这叫进行时，第 16 关细学）；be 后面跟动词的过去分词（made / cleaned，很多以 -ed 结尾），是在帮忙表达“被……”，比如 These bags are made in China.（这些包是中国制造的）或 The window is cleaned.（窗户被打扫了），这叫被动语态，第 22 关细学。初学的你只要先做到：看到 is working 知道 is 是帮手（不是“是”），看到 is made 知道是“被制造”，看到 is a teacher 知道是系动词“是一名老师”。而且只要句子里有 be（不管是系动词还是助动词），变一般疑问句都是把 be 直接提到主语前面（Is she a teacher? / Is she working?），不用请 do 来！'
         ),
         why="如果把 She is a teacher 和 She is working 里的 is 都当成“是”，就会把正在工作的句子翻成“她是一名工作”；疑问句里写成 Does she is... 也是典型错误。",
         scenarios=[
@@ -552,7 +541,7 @@ G09_SECTIONS = [
         ],
         summary="口诀：be 后名词形容介词短语，be 就是系动词“是”；be 后 -ing 是“正在”、过去分词是“被”，be 变身助动词；问句提 be 不加 do。",
         review_tip="隔一天各抄一句 is a teacher、is working、is made 结构的句子，在旁边标上“系”或“助”，并各改成一般疑问句检验一遍。",
-        prerequisite="已学 G08 be 动词 am/is/are 的基本搭配与缩写。",
+        prerequisite='已学第 8 关 be 动词 am/is/are 的基本搭配与缩写。',
         practice=[
             q_choice(
                 "句子 She is a teacher. 中，is 是什么身份？",

@@ -210,7 +210,7 @@ struct StageGateDetailView: View {
                 if confirmStartHere {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("从「\(gate.title)」开始？").font(Theme.sectionFont)
-                        Text("前面未学且未验证的关会标为「略过」（不计为已学会），之后仍可逐关撤销。")
+                        Text(gate.order <= 1 ? "从第 1 关开始不会略过任何关卡，直接定位到第 1 关并保留已有进度。" : "前面未学且未验证的关会标为「略过」（不计为已学会，之后仍可逐关撤销）；已学或已验证的关不受影响。")
                             .font(Theme.smallFont).foregroundStyle(Theme.textSecondary).fixedSize(horizontal: false, vertical: true)
                         V2Wrap(spacing: 12) {
                             Button("确认从这里开始") { confirmStartHere = false; store.startStageHere(gate.id) }

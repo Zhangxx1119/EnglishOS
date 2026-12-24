@@ -1,4 +1,4 @@
-"""G01 section 2: 字母名称 (letter-names)."""
+'第 1 关 section 2: 字母名称 (letter-names).'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order
 
 G01_SEC_2 = [

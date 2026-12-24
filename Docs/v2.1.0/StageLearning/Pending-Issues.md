@@ -1,6 +1,8 @@
 # 阶段学习 · 遗留问题与未验证边界
 
-2026-12-23 初版，2026-12-24 SL-6 更新 · [PRD](EnglishOS-StageLearning-PRD-v2.1.md) · [验收报告](Test-Report.md) · [数据库设计](Database-Design.md) · [开发进度](Development-Progress.md)
+2026-12-23 初版，2026-12-24 SL-7 更新（当前正式版 `2.1.0 (5)`） · [PRD](EnglishOS-StageLearning-PRD-v2.1.md) · [验收报告](Test-Report.md) · [数据库设计](Database-Design.md) · [开发进度](Development-Progress.md)
+
+> **SL-7 环境限制说明**：本轮收口时 Qoder 运行环境的 MCP 服务全部断开（`node_repl`、Computer Use、chrome-devtools 等工具不可用），因此 SL-7 整轮**未执行 CUA 界面点击走查**；验证依据为全量 `swift test`、4 个离线脚本、`validate.py`、静态全量内容审计、`validator.py` 负向注入测试、构建与签名/entitlements 验签及真实库只读核对。同理 Qoder 云端记忆工具不可用，记忆只落本地 `memory/*.md` 与 git 跟踪的 `memory-docs/`。
 
 ## P0 · 正式检查证据链未解锁（内容侧阻塞，非代码缺陷）
 
@@ -46,7 +48,7 @@
   - `AGENTS.md` 未签名 Release 构建（`CODE_SIGNING_ALLOWED=NO`）用于验证 Release 编译通过，不代表签名分发或可直接双击运行的安装包；
   - 隔离实机界面走查使用**构建期** `PRODUCT_BUNDLE_IDENTIFIER = com.xuexin.EnglishOS.stageqa<唯一后缀>` 覆盖并采用 Xcode 默认本地 ad-hoc 签名（不传 `CODE_SIGNING_ALLOWED=NO`），沙盒容器落在 `~/Library/Containers/<唯一 bundle id>/`，与真实用户容器 `com.xuexin.EnglishOS` 完全隔离，不替换、不修改真实应用与数据库。
 - 本机未测试外接麦克风硬件故障与真实扬声器无声（软件层通过 `cannot_listen`/`cannot_speak` 偏好、跳过、设备异常回执与模拟 `audioAvailable = false` 覆盖）。
-- SL-0 至 SL-5 阶段未修改版本号；SL-6（2026-12-24）按用户明确授权将应用版本升至 **`2.1.0 (4)`**，构建本机 ad-hoc 签名 Release（非 Apple Developer 证书签名、未公证、无 `get-task-allow`），走「先整份备份 app + Application Support + 旧 zip + `before.sqlite` 回退目录 → `ps` 核实 PID 退出旧正式版 → 替换并启动 → `sqlite3 -readonly` / 只读连接核对真实库」流程替换正式版，并推送 GitHub `origin/main` 与 Gitee `gitee/main:master`（不打 tag、不强推）。SL-6 的具体实测与未运行子项以 [验收报告](Test-Report.md) 为准。
+- SL-0 至 SL-5 阶段未修改版本号；SL-6（2026-12-24）按用户明确授权将应用版本升至 `2.1.0 (4)`，SL-7（2026-12-24 同日收口）将构建号升至 **`2.1.0 (5)`**（`CFBundleShortVersionString` 保持 `2.1.0`、`PackManager.clientVersion` 保持 `"2.1.0"`、`contentVersion` 保持 `"2.1.0-stage.2"`），构建本机 ad-hoc 签名 Release（非 Apple Developer 证书签名、未公证、无 `get-task-allow`），走「先整份备份 app + Application Support + 旧 zip + `before.sqlite` 回退目录 → `ps` 核实 PID 退出旧正式版 → 替换并启动 → `mode=ro` 只读连接核对真实库」流程替换正式版，并普通推送 GitHub `git push origin main` 与 Gitee `git push gitee main:master`（远端分支为 `main` 与 `master`，不打 tag、不强推）。SL-7 的具体实测与未运行子项以 [验收报告](Test-Report.md) 为准。
 - **本轮明确未实跑或受环境限制的子项（详见验收报告对应行）**：
   - 物理断网（拔网线/关 Wi-Fi）与物理拔掉麦克风未执行：以「仅本机」开关、`cannot_listen`/`cannot_speak` 软件偏好、模型权限关闭与单测覆盖替代验证；
   - VoiceOver 实际语音朗读未开启实听：仅核对 AX 标签、`accessibilityIdentifier` 与键盘焦点可达性；
@@ -54,4 +56,5 @@
   - 真实跨自然日等待后重新打开未实跑：跨日/跨场景掌握门槛由单测 `testLongTermMasteryRequiresCrossDayAndCrossScenarioFormalReceipts` 验证；
   - G31 系统麦克风权限弹窗未触发「允许」（按安全红线不授予未批准权限，录音按钮 `stage.g31.record.start` 在 SL-6 新二进制复验中未点击；拒麦路径以 `cannot_speak` 文字替代与 SL-5 拒麦走查证据覆盖）；
   - 系统文件选择面板（`NSOpenPanel`）按隐私规则不截图、不记录面板内私人文件名，备份导出/恢复与损坏包拒绝由单测与 SL-5 隔离夹具证据覆盖；
-  - 内容文本层面：少量讲义散文/小节标题仍含教学语境的 `G04`/`G05` 字样或「第 1 步 · 词」类重复修饰（属生成内容文案而非 UI 框架标签，后续内容审校时统一润色）；窄窗口（< 1160 pt）侧栏宽度降为 175 pt 时左上角 `EnglishOS` 品牌文字可能出现折行（轻微外观现象，不影响功能与主内容区）。
+  - **SL-7 整轮未运行 CUA 界面点击走查**：因 Qoder 运行环境 MCP 全部断开（`node_repl`/Computer Use 不可用），SL-7 的 UI 文案与窄栏品牌防折行改动（`RootView` `lineLimit(1).minimumScaleFactor(0.75)`、「从这里开始」toast 按真实新增略过数提示、起点弹窗与详情页提示统一）与清理后教材散文**未经 SL-7 新包实机界面截图复跑**，验证依据为单测（含新增 2 项回归测试）、离线脚本与静态全量审计；SL-6 已测的界面结果仅代表 SL-6 `2.1.0 (4)` 二进制。
+  - 内容文本与窄栏品牌项的 SL-7 处置状态：讲义/解析/题干/选项中的内部 `Gxx` 代号、`Fxx`/`B0x` 批次代号、`audioId`/`audioScript`/`rubric` 字段名、11 个内部 slug 括号、G04 过时「缺包/扩展包归属」误导文案已在 **SL-7 源内容与 JSON 中清零**（含 5 道考「内置包 vs 扩展包归属」元问题的题目改造为真实英语题、G04 贬损选项清除、4 处学前预备范围/自指/场景表述修正），并固化进 `validator.py` 与 `StageLearningTests` 防回归；窄窗口 175 pt 侧栏 `EnglishOS` 品牌文字已加 `lineLimit(1).minimumScaleFactor(0.75)` 防折行（未做 CUA 截图复跑，列入后续 MCP 恢复后的目视确认项）。

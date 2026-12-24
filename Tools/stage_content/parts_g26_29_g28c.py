@@ -1,4 +1,4 @@
-"""G28 翻译与自主造句：第 7–8 小目标（段落、自由表达）。每文件不超过 5 个小节。"""
+'第 28 关翻译与自主造句：第 7–8 小目标（段落、自由表达）。每文件不超过 5 个小节。'
 from .schema import make_section, q_choice, q_multi, q_text, q_order, q_free
 
 
@@ -29,7 +29,7 @@ G28_C = [
         ],
         summary="口诀：先定主题再排队，起因在前果在后；First、Then、Finally 挂句首，段落读起来不费劲。",
         review_tip="用中文写出自己昨天做的三件小事，再按“起因→经过→结果”配三个英文衔接词排成四句小段落。",
-        prerequisite="已完成 G28 第 6 步（step-clause），能正确使用 because、so、when 等连接词造单句复合句。",
+        prerequisite='已完成第 28 关第 6 步，能正确使用 because、so、when 等连接词造单句复合句。',
         avoid_default="先按中文时间线或“起因—处理—结果”定顺序，再用衔接词把相邻句子粘起来。",
         practice=[
             q_order(
@@ -110,7 +110,7 @@ G28_C = [
         ],
         summary="口诀：先点问题哪个坏，再写影响谁受阻；最后一句报下次（by 钟点或 in 分钟），三句成信心里稳。",
         review_tip="今天下班前挑一件手头的真实小延误，按问题、影响、下次更新时间三句模板写一条英文消息并自查三要素是否齐全。",
-        prerequisite="已完成 G28 第 1–7 步，能拼写常用词、写正确时态短句并用连接词组织两三句话。",
+        prerequisite='已完成第 28 关第 1–7 步，能拼写常用词、写正确时态短句并用连接词组织两三句话。',
         avoid_default="写完逐句对照检查：有没有具体故障对象？有没有受影响的人/事？有没有明确的下次更新时间点？",
         practice=[
             q_choice("半开放拼装·第 1 步写“问题”。情境：从上午十点起，登录服务一直返回错误。下面哪句问题描述最清楚准确？", ["Something is wrong somewhere.", "The login service has been returning errors since 10 a.m.", "Users are sad today.", "The weather is bad for servers."], 1, "B 明确写出具体对象 The login service 和异常 has been returning errors 及起始时间 since 10 a.m.；A 太笼统，C 说用户心情不好不是故障本身，D 谈天气跑题。", key_point="问题要素句式选择"),
@@ -147,7 +147,7 @@ G28_C = [
                     "允许合理表达：只要意思准确覆盖三要素且英文自然，用词和句型不必与示例逐字相同",
                 ],
                 "这是一道自评对照题（不计客观唯一字符串分）。对照示例看自己有没有把三件事各用一句完整英文说清楚：第一句答“什么坏了/怎么了”，第二句答“影响了谁、影响多大”，第三句答“下一次什么时候再同步”。如果你的句子更简洁但三要素齐全、语法通顺，同样优秀；不要为了追求复杂句型而漏掉三要素之一。",
-                key_point="G28 自由消息综合应用：问题+影响+下次更新时间",
+                key_point='第 28 关自由消息综合应用：问题+影响+下次更新时间',
                 difficulty=3,
             ),
         ],

@@ -1,4 +1,4 @@
-"""G05 sections 5-7: 代词、介词、连词."""
+'第 5 关 sections 5-7: 代词、介词、连词.'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 from .parts_s02_g05_a import PRON, PREP, CONJ
 
@@ -40,7 +40,7 @@ G05_SEC_B = [
         ],
         summary="代词替名词：主格在动词前（I/she），宾格在动词或介词后（me/her），my 后接名词、mine 单飞；单复数要与指代的名词对齐。",
         review_tip="写 5 句话先用名词再用代词替换它，检查每次替换后格位（主/宾/物主）有没有跟着位置改变。",
-        prerequisite="认识基础名词和人称词（G04、G05 第 1 节）。",
+        prerequisite='认识基础名词和人称词（第 4、5 关 第 1 节）。',
         avoid_default="看空格后面有没有名词，以及空格是在动词前还是动词/介词后。",
         practice=[
             q_text("posTagging", "句中【She】一词是什么词性？完整句子：She works in our office.（用中文、英文全称或缩写作答）",
@@ -95,7 +95,7 @@ G05_SEC_B = [
             q_free("写一组对话共两句：A 用 Is this your…? 提问某物归属，B 用 Yes, it's mine 或 No, it's his/hers 回答。",
                    "Is this your bag? — Yes, it is mine.",
                    ["问句中 your 后面紧跟一个名词", "答句中 mine 或 hers 后面不接名词", "两句代词与指代对象逻辑一致"],
-                   "对照 rubric 检查 mine 后有没有多写名词。",
+                   '对照「自评对照要点」检查 mine 后有没有多写名词。',
                    key_point="物主代词对话运用"),
         ],
     ),
@@ -136,7 +136,7 @@ G05_SEC_B = [
         ],
         summary="介词搭桥连名词：后面紧跟名词、宾格代词或 -ing 宾语；时间 at 点 on 天 in 月年，方位 in 内 on 面 at 点；后面没宾语的小词可能是副词而非介词。",
         review_tip="画出一张书桌与房间的简图，用 in/on/under/near/at 写 5 个介词短语（每个都带名词宾语）。",
-        prerequisite="认识常见场所名词与宾格人称代词（G04 及本节前置代词小节）。",
+        prerequisite='认识常见场所名词与宾格人称代词（第 4 关及本节前置代词小节）。',
         avoid_default="检查介词后面有没有宾语，宾语是代词时用了宾格没有。",
         practice=[
             q_text("posTagging", "句中【under】一词是什么词性？完整句子：The cat is under the table.（用中文、英文全称或缩写作答）",

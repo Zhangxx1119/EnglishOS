@@ -1,20 +1,13 @@
-"""G04 sections 1-3: 人称、动作、时间."""
+'第 4 关 sections 1-3: 人称、动作、时间.'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G04_SEC_A = [
     make_section(
         "G04", "人称", "people", "人称词：谁在做、属于谁（含 300 词分批方法）",
         order=1,
-        objective="学完能用 I/you/he/she/it/we/they 指出做事的人，用 my/your/their 表达归属，并说出 300 词按 F01–F15 分批、每次 5 词小步滚动的方法。",
+        objective='学完能用 I/you/he/she/it/we/they 指出做事的人，用 my/your/their 表达归属，并说出 300 词按 15 个主题批、每批 20 词、每次 5 词小步滚动的方法。',
         explanation=(
-            "Starter-300 这 300 个起步词不是让你一天硬背的清单，而是分成 F01–F15 共 15 个主题小批，每批 20 个词。"
-            "比如 F01 是“人称与指代”（I、you、he、she、it、we、they、my、their 等），F07 是“日常动作”，F10 是“工作沟通”。"
-            "首次学习每批先取前 5 个词小步滚动：看词义、放进短语和短句里记，再盖住中文回忆英文；5 个稳了再拿下一组 5 个。"
-            "完成一次小批次的学习和回忆就能继续往后学，不用先把 300 词全部背完才准进下一关，剩下的词会在后续关卡反复遇到。"
-            "这 300 词里有 226 个来自内置包组合（B01、VOCAB-CORE、VOCAB-PLUS，分别是 37、161、28 个），另外 74 个来自 B02–B08 等扩展包。"
-            "如果你的设备没有安装某个扩展包，暂时缺那 74 个词里的若干词不是你的错，系统也不把这种缺失当作你的答错；本关拼写练习也优先考内置包里的词。"
-            "人称词记法：I/you/he/she/it/we/they 放在句子开头做“谁在做”（如 I need help.）；me/him/her/us/them 放在动作后面做“对谁做”（如 help me）；"
-            "my/your/his/her/our/their 后面要紧跟一个名词，表示“谁的什么”（如 my team、their report）。把人称和后面的搭配一起记，比单背“我、你、他”更牢。"
+            '起步 300 词不是让你一天硬背的清单，而是分成 15 个主题小批，每批 20 个词。比如第 1 批是“人称与指代”（I、you、he、she、it、we、they、my、their 等），第 7 批是“日常动作”，第 10 批是“工作沟通”。首次学习每批先取前 5 个词小步滚动：看词义、放进短语和短句里记，再盖住中文回忆英文；5 个稳了再拿下一组 5 个。完成一次小批次的学习和回忆就能继续往后学，不用先把 300 词全部背完才准进下一关，剩下的词会在后续关卡反复遇到。这 300 个词的词卡（音标、释义、双语例句和搭配）已经全部内置在应用里，不用安装额外课包就能离线学习，练习题目也按正常答案判分。人称词记法：I/you/he/she/it/we/they 放在句子开头做“谁在做”（如 I need help.）；me/him/her/us/them 放在动作后面做“对谁做”（如 help me）；my/your/his/her/our/their 后面要紧跟一个名词，表示“谁的什么”（如 my team、their report）。把人称和后面的搭配一起记，比单背“我、你、他”更牢。'
         ),
         why="写消息或开会时如果连“谁负责、是谁的文件”都说不清，很容易把责任或对象搞错；人称词用错（比如把 their 写成 they）会让对方看不懂归属。",
         scenarios=[
@@ -26,7 +19,7 @@ G04_SEC_A = [
             "句首表示“谁做事”用 I、you、he、she、it、we、they，句中动词前先看主语是谁。",
             "表示“谁的”时，my、your、his、her、our、their 后面必须紧跟一个名词（如 my report）。",
             "动作后面接“某人”时用宾格 me、him、her、us、them（如 call me、help us）。",
-            "记 300 词按 F01–F15 每批 20 词、首批先学 5 词滚动，放在短句里记，不靠孤立中文表死背。",
+            '记 300 词按 15 个主题批、每批 20 词、首批先学 5 词滚动，放在短句里记，不靠孤立中文表死背。',
         ],
         examples=[
             ("I need help.", "我需要帮助。", "I 是句首做事的人；need help 是需要帮助这件事，整句一起记。"),
@@ -41,11 +34,11 @@ G04_SEC_A = [
         ],
         mistakes=[
             ("把 their 和 they 混用", "their 是“他们的”，后面要有名词；they 是“他们”，后面直接接动作。", "看空格后有没有名词，有名词优先想 their。"),
-            ("一次背完 20 词导致记混", "F01 一批有 20 个词，一口气全塞容易把 he/she/him/her 混淆。", "先取前 5 个词滚动，配上 my name、he works 等短语再推进。"),
+            ("一次背完 20 词导致记混", '一个主题批有 20 个词，一口气全塞容易把 he/she/him/her 混淆。', "先取前 5 个词滚动，配上 my name、he works 等短语再推进。"),
         ],
-        summary="人称三步看：句首谁做事用 I/he/she/they 主格；动作后对谁做用 me/him/them 宾格；名词前表归属用 my/their。300 词按 F01–F15 分批、每批先 5 词在短句里滚动记。",
-        review_tip="隔天用 F01 前 5 词各造一句 5 词以内短句，再盖住英文看中文默回，错词放进下一批前 5 词里一起滚。",
-        prerequisite="建议先完成 G01–G03，认识 26 个字母并能按字母组合读出简单单词。",
+        summary='人称三步看：句首谁做事用 I/he/she/they 主格；动作后对谁做用 me/him/them 宾格；名词前表归属用 my/their。300 词按 15 个主题批分批、每批先 5 词在短句里滚动记。',
+        review_tip='隔天用第 1 批“人称与指代”的前 5 词各造一句 5 词以内短句，再盖住英文看中文默回，错词放进下一批前 5 词里一起滚。',
+        prerequisite='建议先完成第 1–3 关，认识 26 个字母并能按字母组合读出简单单词。',
         avoid_default="先判断空格后面有没有名词，再选主格、宾格或物主代词。",
         practice=[
             q_text("spelling", "根据中文写英文单词：他们（首字母 t，5 个字母）", ["they"],
@@ -69,11 +62,11 @@ G04_SEC_A = [
             q_order("按中文意思排列英文词块：我们早上检查他们的房间。", "We check their room in the morning",
                     "主格 We 放句首，动词 check 紧跟其后；their 修饰 room；in the morning 表示时间放在句末。",
                     extra=["In the morning we check their room"]),
-            q_choice("关于 Starter-300 词表的分批学习，下面哪种做法符合课程建议？",
-                     ["必须一天背完全部 300 词才能学 G05", "没装扩展包导致少 74 个词时，记为用户答错 74 题", "只背每个词的中文意思，不看短语和例句", "把 300 词分成 F01–F15 共 15 批、每批 20 词，先每次学 5 词滚动"],
+            q_choice('关于起步 300 词的分批学习，下面哪种做法符合课程建议？',
+                     ['必须一天背完全部 300 词才能学下一关', '背完一组就再也不回头看前面的词', '只背每个词的中文意思，不看短语和例句', '把 300 词分成 15 个主题批、每批 20 词，先每次学 5 词滚动'],
                      3,
-                     "课程把 300 词分成 F01–F15 十五个主题批，每批 20 词，首批建议每次 5 词小步滚动，在短语短句里记。226 词来自内置包组合，74 词来自扩展包，缺扩展包不是用户的错、不当作答错。",
-                     key_point="300 词分批学习策略"),
+                     '起步 300 词分为 15 个主题小批、每批 20 词，建议先每次学 5 个词，结合短语和短句理解意思、盖住中文回忆英文，一组稳了再学下一组。不需要一天背完 300 词，也不建议只背孤立中文或学完不再复习。',
+                     key_point='300 词分批滚动学习策略', hint='回想“15 个主题批、每批 20 词、每次先学 5 词滚动”的节奏。', avoid='背单词要结合短语和例句并回头复习，不必一天硬背完 300 个。'),
             q_text("translation", "翻译成英文短句（用主格 He 开头，动词用 works，地点用 at home）：他在家工作。",
                    ["He works at home", "He works at home."],
                    "主格 He 放句首，第三人称单数动作 work 加 s 成 works，地点短语 at home 放后面。不能用 Him 或 His 开头。",
@@ -86,10 +79,10 @@ G04_SEC_A = [
             q_text("fillBlank", "情境：同事让你把邮件发给“他们”，填空：Please send the email to ____.（用“他们”的宾格形式）",
                    "them", "to 是介词，后面接宾格 them（他们）。they 是主格不能跟在 to 后，their 是物主代词后面要接名词。",
                    template="Please send the email to ____.", key_point="介词后接宾格 them"),
-            q_multi("下面哪些词来自 Starter-300 中 F01「人称与指代」批次？（多选）",
+            q_multi('下面哪些词在句中用来指代人、事物或其归属（属于代词），而不是名词？（多选）',
                     ["I", "their", "schedule", "these", "deadline"], [0, 1, 3],
-                    "F01 包含 I、you、he、she、it、we、they、my、your、their、this、that、these 等人称与指代词。schedule 和 deadline 属于 F12「日期与安排」。",
-                    key_point="F01 批次词表识别"),
+                    'I（我）是人称代词，their（他们的）是物主代词，these（这些）是指示代词，都能用来指代或限定人或事物；schedule（日程）和 deadline（截止日期）都是名词。',
+                    key_point='人称、物主与指示代词的识别'),
             q_text("translation", "翻译成英文（用 We 开头，动作 help 用原形，宾语用宾格“他们”）：我们帮助他们。",
                    ["We help them", "We help them."],
                    "We（我们）做主格放句首，help 用原形，动作后的“他们”用宾格 them。不要写成 We help they 或 Our help them。",
@@ -106,12 +99,7 @@ G04_SEC_A = [
         order=2,
         objective="学完能识别并拼写 go/come/get/make/take/see/work/help/send/check/update/test/fix 等常用动作词，并能用“动作 + 对象”短语造简单句。",
         explanation=(
-            "动作词（动词）表示“做什么”或“发生什么”。记动作词最忌讳只背一个中文词：比如 make 不只背“做”，而是记 make a plan（定计划）、make dinner（做晚饭）；"
-            "check 记 check the email / check the code（检查邮件/代码）；send 记 send a message（发消息）；take 记 take a bus / take the file（坐车/拿文件）。"
-            "动作词还有一个重要习惯：位置。主语是 I/you/we/they 时，一般现在时里动作直接用原形，如 I work、they help；主语是 he/she/it 时，动作词尾巴常加 s，如 she works、he checks。"
-            "starter 300 词里动作词分布在 F07（日常动作 go/come/get/give/take/make/see/read/write 等）和 F10（工作沟通 work/help/send/reply 等）、F14（确认与处理 check/update/test/fix 等）。"
-            "注意 read（B03 扩展包）和 write（B03 扩展包）虽然属于常用动作，但来自扩展包；go/come/get/make/take/see 来自 VOCAB-CORE，work/help/send/check/update/test/fix 来自内置 B01。"
-            "小步滚动时可以把 5 个动作各配一个 2–4 词的小搭配一起滚，例如 go home、make a plan、take time、see the problem、check the list。"
+            '动作词（动词）表示“做什么”或“发生什么”。记动作词最忌讳只背一个中文词：比如 make 不只背“做”，而是记 make a plan（定计划）、make dinner（做晚饭）；check 记 check the email / check the code（检查邮件/代码）；send 记 send a message（发消息）；take 记 take a bus / take the file（坐车/拿文件）。动作词还有一个重要习惯：位置。主语是 I/you/we/they 时，一般现在时里动作直接用原形，如 I work、they help；主语是 he/she/it 时，动作词尾巴常加 s，如 she works、he checks。起步 300 词里动作词集中在日常动作（go/come/get/give/take/make/see/read/write 等）、工作沟通（work/help/send/reply 等）和确认处理（check/update/test/fix 等）三类场景，这些动作词的词卡都已内置，可以直接离线学习、正常练习判分。小步滚动时可以把 5 个动作各配一个 2–4 词的小搭配一起滚，例如 go home、make a plan、take time、see the problem、check the list。'
         ),
         why="一句英文少了动作就像中文只说“我 邮件”不知道要干什么；而动作后面搭配错（比如把 send 写成 sent 乱用）会让请求或进度描述变含糊。",
         scenarios=[
@@ -146,11 +134,11 @@ G04_SEC_A = [
         avoid_default="先看主语是不是 he/she/it，再看有没有 can 或 please。",
         practice=[
             q_text("spelling", "根据中文写英文单词：检查（首字母 c，5 个字母）", ["check"],
-                   "check 拼作 c-h-e-c-k，5 个字母，常见搭配 check the code / check the email。来自内置 B01 包。", key_point="check 拼写"),
+                   'check 拼作 c-h-e-c-k，5 个字母，常见搭配 check the code / check the email。', key_point="check 拼写"),
             q_text("spelling", "根据中文写英文单词：发送（首字母 s，4 个字母）", ["send"],
                    "send 拼作 s-e-n-d，常见搭配 send a message / send an email。注意与 send 的过去式 sent 区分，现在时原形是 send。", key_point="send 拼写"),
             q_text("spelling", "根据中文写英文单词：帮助（首字母 h，4 个字母）", ["help"],
-                   "help 拼作 h-e-l-p，常用搭配 help me / help us / help with the work。属于内置 B01 包。", key_point="help 拼写"),
+                   'help 拼作 h-e-l-p，常用搭配 help me / help us / help with the work。', key_point="help 拼写"),
             q_text("spelling", "根据中文写英文单词：修理、修复（首字母 f，3 个字母）", ["fix"],
                    "fix 拼作 f-i-x，只有 3 个字母，常见搭配 fix a bug / fix the problem。不要多写一个字母成 fiks。", key_point="fix 拼写"),
             q_choice("完成短句：make a ___（定一个计划），横线上最合适的搭配是？",
@@ -161,10 +149,10 @@ G04_SEC_A = [
                      ["He check the test every day.", "He checks the test every day.", "He checking the test every day.", "He to check the test every day."], 1,
                      "主语 He 是第三人称单数，一般现在时的动作 check 要加 s 变 checks。A 漏了 s，C 用了 -ing 缺 be 动词，D 多了 to。",
                      key_point="第三人称单数动词加 s"),
-            q_multi("下面哪些动作词在 Starter-300 里来自内置包（B01/VOCAB-CORE/VOCAB-PLUS），而不依赖扩展包？（多选）",
-                    ["go", "check", "update", "read", "write"], [0, 1, 2],
-                    "go 来自 VOCAB-CORE，check 和 update 来自 B01，都属于内置包组合。read 和 write 在词表中属于 B03 扩展包，未装扩展包时暂缺它们不算用户答错。",
-                    key_point="动作词的内置包来源"),
+            q_multi('下面哪些英文句子用了正确的动作表达？（多选）',
+                    ['Please check the file.', 'I read the report today.', 'She writes an email.', 'I am read the file.', 'He write an email.'], ['A', 'B', 'C'],
+                    'check、read、write 都是实义动作动词：一般现在时肯定句里，主语是 I/you/we/they 用原形（I read），主语是 he/she/it 用三单形式（She writes）；实义动词前面不加 am/is/are，所以 I am read 和 He write 都是错的。',
+                    key_point='动作词谓语句不加 am/is/are，三单动作词加 -s', hint='先看句子里有没有 am/is/are，再看主语是不是 he/she/it（三单动作词要加 -s）。', avoid='please 后用动词原形；一般现在时主语是 he/she/it 时动作词要加 -s。'),
             q_order("按中文意思排列英文词块：你能帮我修这个问题吗？", "Can you help me fix this problem",
                     "Can 开头的一般疑问句后接主语 you，再接动词原形 help；help me fix this problem 中两个动作 help 和 fix 都用原形。",
                     extra=[]),
@@ -175,7 +163,7 @@ G04_SEC_A = [
         ],
         transfer=[
             q_text("spelling", "根据中文写英文单词：更新（首字母 u，6 个字母）", ["update"],
-                   "update 拼作 u-p-d-a-t-e，共 6 个字母，可记 update the plan / update the software。来自内置 B01 包。", key_point="update 拼写"),
+                   'update 拼作 u-p-d-a-t-e，共 6 个字母，可记 update the plan / update the software。', key_point="update 拼写"),
             q_text("fillBlank", "根据中文补全句子：我们昨天没做测试，今天我们测试一下。→ We ____ the app today.（用“测试”的原形填空，首字母 t）",
                    "test", "today 提示现在动作，主语 We 后接动词原形 test（测试）。不要填 tests 或 testing。",
                    template="We ____ the app today.", key_point="test 在句中作原形动词"),
@@ -195,27 +183,21 @@ G04_SEC_A = [
     make_section(
         "G04", "时间", "time", "时间词：什么时候做、先后顺序怎样",
         order=3,
-        objective="学完能正确使用 today/tomorrow/yesterday/morning/time/now/early/late 等时间词，并理解 schedule/deadline 等扩展包时间词的含义与位置。",
+        objective='学完能正确使用 today/tomorrow/yesterday/morning/time/now/early/late 等时间词，并理解 schedule/deadline 等日程词的含义与位置。',
         explanation=(
-            "时间词回答“什么时候”。最常见的 today（今天）、tomorrow（明天）、yesterday（昨天）、morning（早上）在 F04 批次。"
-            "英语里地点一般放在时间前面，时间词 often 放在句子末尾：I work at home today.（我今天在家工作。）不要把中文语序照搬成 I today at home work。"
-            "如果要把时间放句首强调，也可以写成 Today we check the report.，句首第一个字母大写。"
-            "morning 常和 in 搭配成 in the morning（在早上），但 today、tomorrow、yesterday 前面不加 in，直接说 today morning 也不对，要说 this morning（今天早上）。"
-            "schedule（日程）和 deadline（截止日期）都在 F12「日期与安排」批次，但它们属于 B07 扩展包；同理 later 在 B04 扩展包。缺扩展包时你可以先认常见中文意思，"
-            "系统不会因为扩展包没装而把相关词判成你的错。核心内置包的时间词 time、today、tomorrow、morning、now 已经足够先搭出很多短句。"
-            "记时间词同样放进搭配：today's plan（今天的计划）、meet on time（准时见面）、get up early（早起）、be late for work（上班迟到）。"
+            "时间词回答“什么时候”。最常见的 today（今天）、tomorrow（明天）、yesterday（昨天）、morning（早上）都在第 4 批“时间与顺序”里。英语里地点一般放在时间前面，时间词 often 放在句子末尾：I work at home today.（我今天在家工作。）不要把中文语序照搬成 I today at home work。如果要把时间放句首强调，也可以写成 Today we check the report.，句首第一个字母大写。morning 常和 in 搭配成 in the morning（在早上），但 today、tomorrow、yesterday 前面不加 in，直接说 today morning 也不对，要说 this morning（今天早上）。schedule（日程）和 deadline（截止日期）都在第 12 批「日期与安排」里，later（稍后）在第 4 批，这些词的词卡同样已全部内置，会和 today、tomorrow 一样按词义和搭配正常考查。先把 time、today、tomorrow、morning、now 用熟，就能搭出很多日常短句。记时间词同样放进搭配：today's plan（今天的计划）、meet on time（准时见面）、get up early（早起）、be late for work（上班迟到）。"
         ),
         why="约会议、交任务时说错时间词（比如把 yesterday 当 tomorrow）会直接错过截止日期；语序乱放也会让外国同事误解你指的是哪一天。",
         scenarios=[
             "回复消息说明任务今天完成还是明天完成",
             "安排早上的会议并确认对方是否准时",
-            "在扩展包未安装时识别常见日程词含义而不焦虑",
+            '看懂工作日程里的常见时间词与截止日期表达',
         ],
         rules=[
             "today、tomorrow、yesterday、now 前面不加介词 in 或 on，直接放在句末或句首。",
             "表示“在早上/下午/晚上”用 in the morning / afternoon / evening，但“今天晚上”常说 tonight 或 this evening。",
             "一般现在时的时间状语常放句末：主语 + 动作 + 地点 + 时间；句首放时间时用逗号隔开更清楚。",
-            "schedule 和 deadline 属于 F12 的 B07 扩展包词，认意思即可，不强制在未装扩展包时默写。",
+            'schedule（日程）和 deadline（截止日期）连同搭配一起记，如 check the schedule（查看日程）、meet the deadline（赶上截止日期）。',
         ],
         examples=[
             ("We have a meeting today.", "我们今天有个会。", "today 放句末，前面不加 on。"),
@@ -230,29 +212,29 @@ G04_SEC_A = [
         ],
         mistakes=[
             ("给 today 加上 on 或 in", "受中文“在今天”影响多加了介词，英语 today 本身直接作时间状语。", "记住 today/tomorrow/yesterday/now 前面裸用，不加介词。"),
-            ("把 schedule 当成必须内置默写的词", "schedule 属于 B07 扩展包，没装扩展包时词库里暂时没有它。", "先用内置的 time、plan、meeting（meeting 在 B01）表达时间相关意思。"),
+            ('只背 schedule 的中文却不看搭配', 'schedule 既可作名词“日程”，也可作动词“安排”，脱离短语单背容易用错场景。', '放进短语里记：check the schedule（查看日程）、be scheduled for Monday（安排在周一）。'),
         ],
-        summary="时间词放句末最稳：主语+动作+地点+today/tomorrow；today 前不加介词，“在早上”说 in the morning，“今天早上”说 this morning；扩展包日程词认得意思即可。",
+        summary='时间词放句末最稳：主语+动作+地点+today/tomorrow；today 前不加介词，“在早上”说 in the morning，“今天早上”说 this morning；schedule 和 deadline 放进日程短语里一起记。',
         review_tip="每天用 today、tomorrow、this morning 各写一句自己的真实安排，注意 today 前面不加 on。",
         prerequisite="认识基础动作词（go/work/check/send）和地点短语（at home）。",
         avoid_default="检查 today/tomorrow 前面是否多加了 on 或 in。",
         practice=[
             q_text("spelling", "根据中文写英文单词：今天（首字母 t，5 个字母）", ["today"],
-                   "today 拼作 t-o-d-a-y，共 5 个字母，前面不加介词 on。来自 VOCAB-CORE 内置包。", key_point="today 拼写"),
+                   'today 拼作 t-o-d-a-y，共 5 个字母，前面不加介词 on。', key_point="today 拼写"),
             q_text("spelling", "根据中文写英文单词：明天（首字母 t，8 个字母）", ["tomorrow"],
-                   "tomorrow 拼作 t-o-m-o-r-r-o-w，共 8 个字母，注意中间是 mo 后接双写 r 的 rrow 部分（tomor+row）。来自内置 B01 包。", key_point="tomorrow 拼写"),
+                   'tomorrow 拼作 t-o-m-o-r-r-o-w，共 8 个字母，注意中间是 mo 后接双写 r 的 rrow 部分（tomor+row）。', key_point="tomorrow 拼写"),
             q_text("spelling", "根据中文写英文单词：早上、上午（首字母 m，7 个字母）", ["morning"],
-                   "morning 拼作 m-o-r-n-i-n-g，共 7 个字母，常用搭配 in the morning。属于 VOCAB-PLUS 内置包。", key_point="morning 拼写"),
+                   'morning 拼作 m-o-r-n-i-n-g，共 7 个字母，常用搭配 in the morning。', key_point="morning 拼写"),
             q_text("spelling", "根据中文写英文单词：昨天（首字母 y，9 个字母）", ["yesterday"],
-                   "yesterday 拼作 y-e-s-t-e-r-d-a-y，共 9 个字母，可分成 yes-ter-day 三块记。属于 VOCAB-CORE 内置包。", key_point="yesterday 拼写"),
+                   'yesterday 拼作 y-e-s-t-e-r-d-a-y，共 9 个字母，可分成 yes-ter-day 三块记。', key_point="yesterday 拼写"),
             q_choice("句子 We will check the report ___.（我们明天会检查报告。）横线上填哪个最自然且不用介词？",
                      ["on tomorrow", "tomorrow", "at tomorrow", "in tomorrow"], 1,
                      "tomorrow 直接作时间状语放句末，前面不加 on/at/in。其余三项都多加了介词。",
                      key_point="tomorrow 前不加介词"),
-            q_multi("下面哪些时间词在 Starter-300 里属于内置包（B01/VOCAB-CORE/VOCAB-PLUS）？（多选）",
-                    ["today", "tomorrow", "morning", "schedule", "deadline"], [0, 1, 2],
-                    "today（VOCAB-CORE）、tomorrow（B01）、morning（VOCAB-PLUS）都在内置包组合里。schedule 和 deadline 属于 B07 扩展包。",
-                    key_point="时间词内置包与扩展包区分"),
+            q_multi('下面哪些时间短语可以不加介词直接用在句中？（多选）',
+                    ['today', 'tomorrow', 'this morning', 'morning', 'afternoon'], ['A', 'B', 'C'],
+                    'today 和 tomorrow 是时间副词，前面不加 in 或 on；this morning 前面也不加介词。单独说“在早上/在下午”要用固定短语 in the morning / in the afternoon，句中表示时间只写 morning 或 afternoon 不够完整。',
+                    key_point='today/tomorrow 直接说，“在早上”固定说 in the morning'),
             q_choice("表示“在早上”的正确英文短语是？",
                      ["on the morning", "at the morning", "in the morning", "the morning in"], 2,
                      "固定搭配用 in the morning（在早上）；具体某一天早上才用 on，如 on Monday morning。",
@@ -266,15 +248,15 @@ G04_SEC_A = [
         ],
         transfer=[
             q_text("spelling", "根据中文写英文单词：时间（首字母 t，4 个字母）", ["time"],
-                   "time 拼作 t-i-m-e，4 个字母，常见搭配 on time（准时）、have time（有时间）。来自内置 B01 包。", key_point="time 拼写"),
+                   'time 拼作 t-i-m-e，4 个字母，常见搭配 on time（准时）、have time（有时间）。', key_point="time 拼写"),
             q_text("fillBlank", "根据中文补全句子：请准时来（请填入两个词组成的固定短语）。",
                    ["on time"], "on time 是固定短语“准时”，介词用 on 而不是 in。句子其余部分 Please come 保持不变。",
                    template="Please come ____.", key_point="on time 短语"),
-            q_choice("如果用户的设备只安装了内置包（B01、VOCAB-CORE、VOCAB-PLUS），关于 F12 中的 schedule 和 deadline，正确的学习态度是？",
-                     ["这是用户太笨所以背不到", "说明 Starter-300 只有 226 词", "必须把这两个词加入黑名单永远不学", "这两个词属于扩展包，暂时缺词不是用户的错，可以先在语境里认意思，不当作答错"],
-                     3,
-                     "Starter-300 共 300 词，其中 226 词来自内置包组合，74 词来自扩展包。schedule 和 deadline 属于 B07 扩展包，未安装扩展包不是用户过错，也不当作答错，可在后续遇到时学习。",
-                     key_point="扩展包缺失不归咎用户"),
+            q_choice('想表达“截止日期是周五”，下面哪句英文正确？',
+                     ['The deadline on Friday.', 'The deadline is Friday.', 'The deadline in Friday.', 'Deadline at Friday is.'],
+                     'B',
+                     'deadline 意思是“截止日期”，The deadline is Friday. 中 deadline 作主语、is 作系动词；A 句只有介词短语缺少谓语，C 介词 in 使用不当，D 语序混乱且缺少谓语动词。',
+                     key_point='deadline 作主语谓语用 is', hint='先找主语（截止日期）和系动词（是），“星期五”是 Friday。', avoid='英文陈述句要有完整的“主语 + be 动词”结构，不要照搬中文语序。'),
             q_text("translation", "翻译成英文（用 We 开头，动作 have，宾语 a meeting，时间词 today 放句末）：我们今天有一个会。",
                    ["We have a meeting today", "We have a meeting today."],
                    "We have a meeting 是“我们有一个会”，today 直接放句末不加介词。不要写成 We today have a meeting 或 on today。",

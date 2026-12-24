@@ -1,4 +1,4 @@
-"""G11 sections 5-7 (物主与反身代词、冠词、数量词)."""
+'第 11 关 sections 5-7 (物主与反身代词、冠词、数量词).'
 from .schema import (
     make_section, q_choice, q_multi, q_text, q_order, q_free,
 )
@@ -50,7 +50,7 @@ G11_SECTIONS_B = [
         ],
         summary="口诀：形物代（my/her/their）后面必须有名词，名物代（mine/hers/theirs）后头光光不接名；it's 是“它是”、its 是“它的”；反身跟主语，-self 单数 -selves 复数。",
         review_tip="画一张三行对照表（人称 | 形物代 | 名物代/反身），盖住其中两列互相默写；再用 its 和 it's 各造一个句子对比。",
-        prerequisite="已学 G11 主宾格小节，知道人称代词主格与宾格。",
+        prerequisite='已学第 11 关主宾格小节，知道人称代词主格与宾格。',
         practice=[
             q_choice(
                 "选出空格处正确的词：This is ____ book.（这是我的书，book 是名词）",
@@ -209,7 +209,7 @@ G11_SECTIONS_B = [
         ],
         summary="口诀：a/an 不看字母看首音，/juː/ 开头用 a（user/university/useful）、h 哑元音开头用 an（hour）；特指双方都知道用 the，泛指复数、不可数和人名用零冠词。",
         review_tip="把 an hour、a university、a user、an app、a useful app、the sun 六组写在纸上，盖住英文看中文默写，再解释每一组为什么选它。",
-        prerequisite="已学 G11 单复数与可数性小节，知道可数单数与不可数的区别。",
+        prerequisite='已学第 11 关单复数与可数性小节，知道可数单数与不可数的区别。',
         practice=[
             q_choice(
                 "选出正确的词：It takes ____ hour to finish this task.（完成这项任务要花一个小时，task 任务）",
@@ -355,7 +355,7 @@ G11_SECTIONS_B = [
         ],
         summary="口诀：many/few 跟复数，much/little 跟不可数，some/any/a lot of 两头顾；some 肯定 any 否疑，带 a 有剩不带 a 无；each/every 后面永远单数名词。",
         review_tip="画一张 2×3 表格（可数复数 / 不可数 两列；肯定多、肯定有一点、否定几乎没有 三行），把 11 个词填进各自格子里，隔一天默填一遍。",
-        prerequisite="已学 G11 可数性小节（能分清复数可数名词和不可数名词），以及 G10 一般疑问句与否定句。",
+        prerequisite='已学第 11 关可数性小节（能分清复数可数名词和不可数名词），以及第 10 关一般疑问句与否定句。',
         practice=[
             q_choice(
                 "选出正确的词：We don't have ____ time before the meeting starts.（会议开始前我们没多少时间了，time 时间不可数）",

@@ -18,13 +18,13 @@ G04_CHECK = [
 
     # actions (动作)
     q_text("spelling", "根据中文写英文单词：拿、带（首字母 t，4 个字母）", ["take"],
-           "take 拼作 t-a-k-e，4 个字母，结尾 e 不发音。常见搭配 take a bus、take the file。来自 VOCAB-CORE 内置包。",
+           'take 拼作 t-a-k-e，4 个字母，结尾 e 不发音。常见搭配 take a bus、take the file。',
            sec="actions", key_point="take 的拼写"),
     q_text("fillBlank", "情境：同事请你下午发报告。填空：Please ____ the report this afternoon.",
            "send", "Please 后面接动词原形 send（发送），宾语是 the report。不要填 sends 或 sent。",
            template="Please ____ the report this afternoon.",
            sec="actions", key=True, key_point="Please 后接 send 原形"),
-    q_multi("下面哪些是 Starter-300 里自然正确的英文搭配？（多选）",
+    q_multi('下面哪些是自然正确的英文搭配？（多选）',
             ["make a plan", "check the code", "fix a problem", "make a homework", "go to home"], [0, 1, 2],
             "make a plan（定计划）、check the code（查代码）、fix a problem（修问题）都是正确搭配。homework 应搭配 do（do homework），home 前不加 to（go home）。",
             sec="actions", key_point="动作搭配整体记忆"),
@@ -35,7 +35,7 @@ G04_CHECK = [
              "tomorrow 直接放句末作时间状语，前面不加 on；地点短语 to the office 放在时间 tomorrow 前面。",
              sec="time", key_point="tomorrow 位置与零介词"),
     q_text("spelling", "根据中文写英文单词：年、岁（首字母 y，4 个字母）", ["year"],
-           "year 拼作 y-e-a-r，4 个字母，来自 VOCAB-PLUS 内置包。注意与 ear（耳朵）拼写区分。",
+           'year 拼作 y-e-a-r，4 个字母。注意与 ear（耳朵）拼写区分。',
            sec="time", key_point="year 拼写"),
     q_text("errorCorrection", "改错：句子 I will call you on tomorrow morning. 中多了一个介词，请写出改正后的完整英文句子。",
            ["I will call you tomorrow morning", "I will call you tomorrow morning.",
@@ -47,7 +47,7 @@ G04_CHECK = [
     # places (场所)
     q_choice("— Where is my bag? — ___.（—我的包在哪？—在桌子底下。）空格处最佳回答是？",
              ["On my room", "Under the table", "In home", "At the morning"], 1,
-             "under the table 表示“在桌子底下”，under 在 F05 批次。on my room 介词不对，in home 应为 at home，at the morning 应为 in the morning。",
+             'under the table 表示“在桌子底下”。on my room 介词不对，in home 应为 at home，at the morning 应为 in the morning。',
              sec="places", key_point="方位介词短语回答 Where"),
     q_text("fillBlank", "根据中文补全句子：我们住在一座大城市里。→ We live in a big ____.（4 个字母，首字母 c）",
            "city", "city 是“城市”，c-i-t-y 共 4 个字母，前面用 in a big city 表示“在一座大城市里”。",
@@ -60,7 +60,7 @@ G04_CHECK = [
 
     # descriptions (描述)
     q_text("spelling", "根据中文写英文单词：新的（首字母 n，3 个字母）", ["new"],
-           "new 拼作 n-e-w，3 个字母，和 old（旧的）是一对反义词，都属于内置包。",
+           'new 拼作 n-e-w，3 个字母，和 old（旧的）是一对反义词。',
            sec="descriptions", key_point="new 拼写"),
     q_multi("下面哪些英文句子结构完整、be 动词使用正确？（多选）",
             ["The room is big.", "The task ready.", "This idea is important.", "They are right.", "It wrong."],
@@ -75,7 +75,7 @@ G04_CHECK = [
 
     # communication (沟通)
     q_text("spelling", "根据中文写英文单词：什么（用来提问的疑问词，首字母 w，4 个字母）", ["what"],
-           "what 拼作 w-h-a-t，4 个字母，wh 开头、结尾是 t。What is this? 意思是“这是什么？”。属于 VOCAB-CORE 内置包。",
+           'what 拼作 w-h-a-t，4 个字母，wh 开头、结尾是 t。What is this? 意思是“这是什么？”。',
            sec="communication", key_point="what 拼写"),
     q_choice("你想问同事“你现在在哪里？”，下面哪句英文最正确？",
              ["Where you are now?", "Where are you now?", "What are you now?", "When you are now?"], 1,

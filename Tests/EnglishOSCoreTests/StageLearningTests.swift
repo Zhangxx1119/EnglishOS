@@ -988,4 +988,124 @@ final class StageLearningTests: StageTestCase {
         let teachingDraft = try f.progress.startOrResumeAttempt(item: item, context: .plan, contextRef: item.sectionId, stepID: newPrac.stepID, resumeExisting: true)
         XCTAssertNotEqual(teachingDraft.attemptID, adHoc1.attemptID, "自由练习草稿不应混入指定 stepID 的计划步骤")
     }
+
+    // MARK: - SL-7 教材散文卫生与 startHere 新增略过差集回归
+
+    func testStageProseHasNoInternalCodesFieldNamesOrStalePackAttribution() throws {
+        let catalog = try StageCatalog.loadBundled()
+        XCTAssertEqual(catalog.contentVersion, "2.1.0-stage.2")
+        XCTAssertTrue(catalog.isEditorialPreview)
+        XCTAssertEqual(catalog.gates.flatMap(\.checkItems).count, 503)
+        XCTAssertEqual(catalog.gates.flatMap(\.sections).flatMap(\.allItems).count, 2253)
+        XCTAssertEqual(catalog.gates.flatMap(\.checkItems).filter(\.isApprovedForFormalCheck).count, 0)
+
+        let gCodeRegex = try NSRegularExpression(pattern: #"(?<![A-Za-z0-9])G[0-9]{2}(?![A-Za-z0-9])"#)
+        let fCodeRegex = try NSRegularExpression(pattern: #"(?<![A-Za-z0-9])F[0-9]{2}(?![A-Za-z0-9])"#)
+        let bPackRegex = try NSRegularExpression(pattern: #"(?<![A-Za-z0-9])B0[1-8](?![A-Za-z0-9])"#)
+        let slugParens = [
+            "（base-form）", "（past-tense）", "（past-participle）", "（third-person-form）",
+            "（present-participle）", "（step-word）", "（step-phrase）", "（step-sentence）",
+            "（step-tense）", "（step-pattern）", "（step-clause）"
+        ]
+
+        func matches(_ text: String, _ regex: NSRegularExpression) -> Bool {
+            regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+        }
+        func assertClean(_ text: String, _ label: String, gateID: String, isPrerequisite: Bool = false) {
+            XCTAssertFalse(matches(text, gCodeRegex), "\(label) 散文泄露内部关卡代号: \(text)")
+            XCTAssertFalse(text.contains("audioId") || text.contains("audioScript"), "\(label) 散文泄露 audioId/audioScript 字段名")
+            if isPrerequisite {
+                for sp in slugParens {
+                    XCTAssertFalse(text.contains(sp), "\(label) 学前预备泄露内部 slug: \(sp)")
+                }
+            }
+            if gateID == "G04" {
+                XCTAssertFalse(matches(text, fCodeRegex) || matches(text, bPackRegex), "\(label) 泄露 F/B 批次包代号: \(text)")
+                for kw in ["缺包", "扩展包", "内置包", "VOCAB-CORE", "VOCAB-PLUS"] {
+                    XCTAssertFalse(text.contains(kw), "\(label) 残留过时包归属/缺包误导文案「\(kw)」: \(text)")
+                }
+            }
+        }
+
+        for gate in catalog.gates {
+            assertClean(gate.prerequisiteText, "\(gate.id).prerequisiteText", gateID: gate.id)
+            assertClean(gate.focusNote, "\(gate.id).focusNote", gateID: gate.id)
+            for sec in gate.sections {
+                assertClean(sec.objective, "\(sec.id).objective", gateID: gate.id)
+                assertClean(sec.explanation, "\(sec.id).explanation", gateID: gate.id)
+                assertClean(sec.why, "\(sec.id).why", gateID: gate.id)
+                assertClean(sec.summary, "\(sec.id).summary", gateID: gate.id)
+                assertClean(sec.reviewTip, "\(sec.id).reviewTip", gateID: gate.id)
+                assertClean(sec.prerequisite, "\(sec.id).prerequisite", gateID: gate.id, isPrerequisite: true)
+                for s in sec.scenarios { assertClean(s, "\(sec.id).scenarios", gateID: gate.id) }
+                for r in sec.rules { assertClean(r, "\(sec.id).rules", gateID: gate.id) }
+                for e in sec.examples { assertClean(e.note ?? "", "\(sec.id).examples.note", gateID: gate.id) }
+                for c in sec.contrasts { assertClean(c.why, "\(sec.id).contrasts.why", gateID: gate.id) }
+                for m in sec.mistakes {
+                    assertClean(m.error, "\(sec.id).mistakes.error", gateID: gate.id)
+                    assertClean(m.reason, "\(sec.id).mistakes.reason", gateID: gate.id)
+                    assertClean(m.avoid, "\(sec.id).mistakes.avoid", gateID: gate.id)
+                }
+            }
+            let items = gate.sections.flatMap(\.allItems) + gate.checkItems
+            for it in items {
+                assertClean(it.prompt, "\(it.id).prompt", gateID: gate.id)
+                assertClean(it.explanation, "\(it.id).explanation", gateID: gate.id)
+                assertClean(it.keyPoint, "\(it.id).keyPoint", gateID: gate.id)
+                assertClean(it.hint, "\(it.id).hint", gateID: gate.id)
+                assertClean(it.avoidTip, "\(it.id).avoidTip", gateID: gate.id)
+                assertClean(it.sampleAnswer, "\(it.id).sampleAnswer", gateID: gate.id)
+                for o in it.options { assertClean(o.text, "\(it.id).options.\(o.id)", gateID: gate.id) }
+                XCTAssertEqual(it.reviewStatus, "editorial-preview")
+                XCTAssertFalse(it.formalEvidence)
+                if ["singleChoice", "multiChoice", "audioChoice"].contains(it.type) {
+                    let optIDs = Set(it.options.map(\.id))
+                    XCTAssertFalse(it.correctOptionIds.isEmpty)
+                    XCTAssertTrue(Set(it.correctOptionIds).isSubset(of: optIDs), "\(it.id) correctOptionIds 越界")
+                }
+                if it.type == "singleChoice", let cid = it.correctOptionIds.first {
+                    XCTAssertEqual(it.correctOptionIds.count, 1)
+                    XCTAssertEqual(it.sampleAnswer, it.options.first(where: { $0.id == cid })?.text, "\(it.id) sampleAnswer 应与正确选项文本一致")
+                }
+            }
+        }
+    }
+
+    func testStartHereNewlySkippedDeltaMatchesActualNewlySkippedGates() throws {
+        let f1 = try makeFixture()
+        let beforeG01 = f1.progress.skippedGateIDs()
+        try f1.progress.startHere(gateID: "G01", reason: "从第 1 关开始")
+        let afterG01 = f1.progress.skippedGateIDs()
+        XCTAssertEqual(afterG01.subtracting(beforeG01).count, 0, "从第 1 关开始不新增任何略过关")
+        XCTAssertTrue(afterG01.isEmpty)
+        XCTAssertEqual(f1.progress.profile().currentGateID, "G01")
+
+        let f2 = try makeFixture()
+        for sec in f2.catalog.sections(gateID: "G02", requiredOnly: true) {
+            try learnSection(sec, in: f2)
+        }
+        XCTAssertTrue(f2.progress.gateProgress(gateID: "G02")?.isLearned == true)
+        try f2.progress.skipGate(gateID: "G03", reason: "已在前司学过")
+        try f2.progress.skipGate(gateID: "G05", reason: "曾计划略过目标关")
+        try f2.progress.skipGate(gateID: "G06", reason: "后面的关先略过")
+
+        let before = f2.progress.skippedGateIDs()
+        XCTAssertEqual(before, Set(["G03", "G05", "G06"]))
+        let g03SkippedAtBefore = f2.progress.gateProgress(gateID: "G03")?.skippedAt
+
+        try f2.progress.startHere(gateID: "G05", reason: "从这里开始")
+        let after = f2.progress.skippedGateIDs()
+        let newlySkipped = after.subtracting(before)
+
+        XCTAssertEqual(newlySkipped, Set(["G01", "G04"]), "本次真正新增的略过只有 G01、G04（G03 原已略过、G02 已学）")
+        XCTAssertEqual(newlySkipped.count, 2)
+        XCTAssertEqual(after, Set(["G01", "G03", "G04", "G06"]))
+        XCTAssertFalse(after.contains("G05"), "目标关自身的略过标记被清除")
+        XCTAssertFalse(after.contains("G02"), "已学前关不被略过")
+        XCTAssertEqual(f2.progress.gateProgress(gateID: "G03")?.skipReason, "已在前司学过", "原已略过关保留原因不被覆盖")
+        XCTAssertEqual(f2.progress.gateProgress(gateID: "G03")?.skippedAt, g03SkippedAtBefore)
+        XCTAssertEqual(f2.progress.gateProgress(gateID: "G05")?.startedHere, true)
+        XCTAssertFalse(f2.progress.gateProgress(gateID: "G05")?.isLearned ?? true, "从这里开始不计已学会")
+        XCTAssertEqual(f2.progress.profile().currentGateID, "G05")
+    }
 }

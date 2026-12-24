@@ -10,10 +10,38 @@ from .schema import (
 FORBIDDEN_FOUNDATION_PROMPT = re.compile(r"(听录音|听音频|听写|听完|请听|录音|朗读并|跟读|口头回答|开口说)")
 FORBIDDEN_G31_PROMPT = re.compile(r"(录音|录下来)")
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+PROSE_GATE_CODE_RE = re.compile(r"(?<![A-Za-z0-9])G\d{2}(?![A-Za-z0-9])")
+PROSE_RUBRIC_KEY_RE = re.compile(r"\brubric\b")
+G04_BATCH_CODE_RE = re.compile(r"(?<![A-Za-z0-9])F\d{2}(?![A-Za-z0-9])")
+G04_PACK_CODE_RE = re.compile(r"(?<![A-Za-z0-9])B0[1-8](?![A-Za-z0-9])")
+PREREQ_SLUG_PARENS = (
+    "（base-form）", "（past-tense）", "（past-participle）", "（third-person-form）",
+    "（present-participle）", "（step-word）", "（step-phrase）", "（step-sentence）",
+    "（step-tense）", "（step-pattern）", "（step-clause）",
+)
+G04_STALE_PACK_PHRASES = ("缺包", "扩展包", "内置包", "VOCAB-CORE", "VOCAB-PLUS")
 
 
 def _has_cjk(s):
     return bool(re.search(r"[\u4e00-\u9fff]", s or ""))
+
+
+def _check_prose_hygiene(text, where, errors, gid="", is_prerequisite=False):
+    if not isinstance(text, str) or not text:
+        return
+    if PROSE_GATE_CODE_RE.search(text):
+        errors.append("%s prose leaks internal gate code (Gxx): %r" % (where, text[:60]))
+    if "audioId" in text or "audioScript" in text:
+        errors.append("%s prose leaks internal field name audioId/audioScript" % where)
+    if PROSE_RUBRIC_KEY_RE.search(text):
+        errors.append("%s prose leaks internal field name rubric" % where)
+    if is_prerequisite and any(p in text for p in PREREQ_SLUG_PARENS):
+        errors.append("%s prerequisite leaks internal slug parentheses" % where)
+    if gid == "G04" and (
+        G04_BATCH_CODE_RE.search(text) or G04_PACK_CODE_RE.search(text)
+        or any(k in text for k in G04_STALE_PACK_PHRASES)
+    ):
+        errors.append("%s G04 prose leaks F-batch code or stale built-in/extension pack attribution" % where)
 
 
 def _validate_item(it, where, errors, seen_ids, seen_eg, seen_prompts, demo_prompts):
@@ -113,6 +141,16 @@ def _validate_item(it, where, errors, seen_ids, seen_eg, seen_prompts, demo_prom
         if k != normalize_answer(k):
             err("%s wrongAnswers key not normalized: %r" % (iid, k))
 
+    item_gid = iid.split(".")[1] if iid.startswith("foundation.") and len(iid.split(".")) > 2 else ""
+    for f in ("prompt", "explanation", "keyPoint", "hint", "avoidTip", "sampleAnswer"):
+        _check_prose_hygiene(it.get(f, ""), where + "/" + iid + "." + f, errors, gid=item_gid)
+    for o in opts:
+        _check_prose_hygiene(o.get("text", ""), where + "/" + iid + ".option." + str(o.get("id")), errors, gid=item_gid)
+    if t == "singleChoice" and len(cids) == 1 and all(c in opt_ids for c in cids):
+        expected_sa = next(o["text"] for o in opts if o["id"] == cids[0])
+        if it.get("sampleAnswer") != expected_sa:
+            err("%s singleChoice sampleAnswer differs from correct option text" % iid)
+
 
 def validate_gates(gates, require_all=True):
     errors = []
@@ -137,6 +175,8 @@ def validate_gates(gates, require_all=True):
             errors.append("%s gate id mismatch" % gid)
         if gate["topics"] != rg["topics"] or gate["title"] != rg["title"]:
             errors.append("%s topics/title differ from Roadmap" % gid)
+        _check_prose_hygiene(gate.get("prerequisiteText", ""), gid + ".prerequisiteText", errors, gid=gid)
+        _check_prose_hygiene(gate.get("focusNote", ""), gid + ".focusNote", errors, gid=gid)
         secs = gate["sections"]
         if not secs:
             errors.append("%s has no sections" % gid)
@@ -185,6 +225,18 @@ def validate_gates(gates, require_all=True):
                 errors.append("%s summary too short" % sw)
             if len(s["reviewTip"]) < 15:
                 errors.append("%s reviewTip too short" % sw)
+            for f in ("objective", "explanation", "why", "summary", "reviewTip", "prerequisite"):
+                _check_prose_hygiene(s.get(f, ""), sw + "." + f, errors, gid=gid, is_prerequisite=(f == "prerequisite"))
+            for f in ("scenarios", "rules"):
+                for idx, txt in enumerate(s.get(f) or []):
+                    _check_prose_hygiene(txt, "%s.%s[%d]" % (sw, f, idx), errors, gid=gid)
+            for idx, e in enumerate(s.get("examples") or []):
+                _check_prose_hygiene(e.get("note") or "", "%s.examples[%d].note" % (sw, idx), errors, gid=gid)
+            for idx, c in enumerate(s.get("contrasts") or []):
+                _check_prose_hygiene(c.get("why", ""), "%s.contrasts[%d].why" % (sw, idx), errors, gid=gid)
+            for idx, m in enumerate(s.get("mistakes") or []):
+                for mk in ("error", "reason", "avoid"):
+                    _check_prose_hygiene(m.get(mk, ""), "%s.mistakes[%d].%s" % (sw, idx, mk), errors, gid=gid)
             if len(s["practice"]) < 8:
                 errors.append("%s needs >=8 practice items (has %d)" % (sw, len(s["practice"])))
             if len(s["transfer"]) < 4:

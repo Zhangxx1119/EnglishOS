@@ -1,4 +1,4 @@
-"""Check items for G11 (名词、代词与冠词)."""
+'Check items for 第 11 关 (名词、代词与冠词).'
 from .schema import (
     q_choice, q_multi, q_text, q_order,
 )

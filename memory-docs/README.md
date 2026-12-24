@@ -6,6 +6,7 @@
 
 ## 最近更新
 
+- **2026-12-24**：完成阶段学习 SL-7 教材卫生收口并发布本机正式版 **2.1.0 (5)**（`CFBundleVersion` 4→5，`CFBundleShortVersionString=2.1.0`、`clientVersion="2.1.0"`、`contentVersion=2.1.0-stage.2`、schema 6 均不变）：清理 79 个内容源文件散文中的 `Gxx`/`Fxx`/`B0x` 代号、`audioId`/`audioScript`/`rubric` 字面字段名与 11 个 slug 括号，清除 G04 过时「缺包」误导、改写 5 道包归属元问题题（全库仅 3 题 `correctOptionIds` 变更）与贬损干扰项，修正学前预备范围；`validator.py` 与 2 项新 XCTest 双层防回归，`swift test` **173 项 0 失败 0 跳过**；「从这里开始」toast 按真实新增略过差集提示，窄栏品牌文字防折行。本轮 **Qoder MCP 全部断开**，未执行 CUA 界面走查、未用脚本绕过、未写云端记忆（仅更新本地既有 `source:auto` MD、`MEMORY.md` 与 `memory-docs/`）；`ditto` 未重签替换正式版（新回滚目录 `EnglishOS-2.1.0-b5-rollback.9SK7DR`，SL-6 `atkzL8` 保留），旧进程退出后静止库基线核对 43 张表行数**全部零变化**，zip 51,306,570 字节、SHA-256 `37d2fb48…`（解压验签通过）。
 - **2026-12-24**：完成阶段学习 SL-6 改版并发布本机正式版 **2.1.0 (4)**（内容 `2.1.0-stage.2`、个人库 schema 6）：信息架构重排去代号铺屏、小节先讲后练并复用计划 `stepID`（SQL 守卫隔离 `teaching` 提交）、`RootView` 固定 `contentW` 与 1060 pt 限宽排版整改、Starter 300 词全量离线词卡（241 课包例句 + 59 标注内置教学例句）与五档词书零污染、深色切回跟随系统移除 `.preferredColorScheme` 修复；`swift test` 171 项 0 失败 0 跳过、4 构建 exit 0、`validate.py` PASS，双隔离 QA CUA 走查通过；`ditto` 未重签替换正式版并只读核对真实库（仅 3 项预期差异、35 表零变化、5 张 `stage_*` 表浏览后仍 0 行），zip 51,303,493 字节，SHA-256 `64bc9d53…`；回滚目录 `~/Library/Application Support/EnglishOS-2.1.0-rollback.atkzL8`；SL-A05/A12 与 SL-A16 部分人工子项如实标跳过。
 - **2026-12-24**：同步更新 4 条项目记忆并落盘本目录：个人库迁移链升至 v6 三处联动与真实库升级实测、统一笔记扩为 6 类（新增 `stageSection`）与「回到原小节」、版本号四处同步（2.1.0 / 4 / `clientVersion="2.1.0"`）与签名实测、隔离 QA 构建期 bundle id 覆盖（禁拷贝后手工 codesign）与 CUA 铁律及 WAL 快照 `immutable=1` 核对法。
 - **2026-12-23**：发布本机正式版 2.0.0（3）并推送 GitHub `main` 与 Gitee `master`：`App/Info.plist` 构建号 2→3、ad-hoc hardened runtime 签名与沙盒/联网/文件/麦克风权限校验通过；全量核心 133 项 0 失败 0 跳过；zip 47,583,106 字节，SHA-256 `05472299…`；替换前备份旧应用、整份学习档案与旧安装包至 `~/Library/Application Support/EnglishOS-2.0.0-b2-rollback.L5UJsi/`；正式版启动显示新首页与“记笔记”入口，真实库学习记录 3、词书 74 逐行一致，`note/favorite/review_task/eos2_resume` 保持，`EOS2-PREVIEW` 升 0.2.0 第 2 代，`eos2_plan` r1 归档、r2 active；未做 Developer ID 公证/商店发布，未在真实库做笔记写入或破坏性操作。
@@ -25,9 +26,9 @@
 
 | 文档 | 内容 |
 |---|---|
-| [EnglishOS v2.1 阶段学习先讲后练改版与离线词卡](EnglishOS_v2_1_阶段学习先讲后练改版与离线词卡.md) | 2.1.0 (4) 信息架构重排、先讲后练与 SQL 守卫、1060 pt 限宽、300 词离线词卡与词书零污染、外观三轮修复、正式版替换实测与边界 |
+| [EnglishOS v2.1 阶段学习先讲后练改版与离线词卡](EnglishOS_v2_1_阶段学习先讲后练改版与离线词卡.md) | 2.1.0 (5) 教材散文卫生与 G04 误导题收口、防回归校验、起点略过差集提示；2.1.0 (4) 先讲后练/离线词卡/外观修复历史；无 MCP/CUA 边界与正式版替换只读核对 |
 | [EnglishOS 个人学习库迁移版本链与三处联动约定](EnglishOS_个人学习库迁移版本链与三处联动约定.md) | schema 6 迁移链（v6 五张 stage_* 表）、UserDatabase / BackupService / 测试断言三处联动与真实库 v5→v6 核对 |
-| [EnglishOS 应用版本号声明位置与发版同步联动](EnglishOS_应用版本号声明位置与发版同步联动.md) | Info.plist、PackManager.clientVersion、BackupManifest 引用与 README 四处同步，2.1.0 (4) 签名与 entitlements 实测 |
+| [EnglishOS 应用版本号声明位置与发版同步联动](EnglishOS_应用版本号声明位置与发版同步联动.md) | Info.plist、PackManager.clientVersion、BackupManifest 引用与 README 同步规则；2.1.0 (4)→(5) 仅升构建号时 clientVersion 不变及签名实测 |
 | [EnglishOS 统一学习笔记核心与界面接入](EnglishOS_统一学习笔记核心与界面接入.md) | NoteService 核心规则、6 类 NoteKind（含 stageSection）、应用内删除卡、阶段小节入口与「回到原小节」 |
 | [EnglishOS v2 统一学习笔记设计与实现](EnglishOS_v2_统一学习笔记设计与实现.md) | NoteService 复用 note 表、六类目标（v2.1.0 起含 stageSection）与规范规则、旧数据兼容、页面入口、学习中心管理、隔离 QA 走查、2.0.0（3）与 2.1.0（4）发布核对 |
 | [EnglishOS v2 八课多课次编辑预览教材与课次切换](EnglishOS_v2_八课多课次编辑预览教材与课次切换.md) | 八单元 120 步、schema/2、课包 0.2.0、课次切换与偏好、排课隔离、验证、正式版装载与未走查边界 |
@@ -42,7 +43,7 @@
 | [职场英语 74 词个人词表与真实导入](EnglishOS_职场英语_74_词个人词表与真实导入.md) | 用户背景与水平、74 词四主题词表、真实用户库备份与导入结果 |
 | [记单词与我的词书模块机制](EnglishOS_记单词与我的词书模块机制.md) | 用户库 v2 迁移、WordbookService、CSV/TSV 导入预览、卡片作答与调度、界面入口、验证结果 |
 | [记单词词书模块结构与复习复用约定](EnglishOS_记单词词书模块结构与复习复用约定.md) | 记单词模块与既有复习 / 掌握度体系的复用约定 |
-| [隔离 QA 副本应用做界面实机验证](EnglishOS_隔离_QA_副本应用做界面实机验证.md) | 构建期覆盖 bundle id（勿改 PRODUCT_NAME）、ENGLISHOS_DATA_ROOT 限制、禁手工重签、CUA 单次点击/菜单同 cell/禁 paste 铁律与正式版备份（immutable=1）替换核对 |
+| [隔离 QA 副本应用做界面实机验证](EnglishOS_隔离_QA_副本应用做界面实机验证.md) | 构建期覆盖 bundle id（勿改 PRODUCT_NAME）、ENGLISHOS_DATA_ROOT 限制、禁手工重签、CUA 铁律、静止库基线与 immutable=1 备份核对、MCP 全断时禁脚本绕过 |
 | [完成同步记忆 MD 约定](EnglishOS_完成后同步记忆_MD_到本地_memory-docs_目录.md) | 每次任务完成后更新本目录对应记忆文档的约定 |
 | [SwiftPM 核心包与离线依赖构建方式](EnglishOS_SwiftPM_核心包与离线依赖构建方式.md) | EnglishOSCore 包结构、测试与 Release 构建命令、内置 GRDB 依赖 |
 | [仓库 Git 远端与双端推送约定](EnglishOS_仓库_Git_远端与双端推送约定.md) | origin（GitHub）与 gitee（Gitee）分支映射、提交身份 |

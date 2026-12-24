@@ -1,4 +1,4 @@
-"""G27 常用句型：请求、确认、建议（每文件不超过 5 个小节）。"""
+'第 27 关常用句型：请求、确认、建议（每文件不超过 5 个小节）。'
 from .schema import make_section, q_choice, q_multi, q_text, q_order, q_free
 
 
@@ -29,7 +29,7 @@ G27_A = [
         ],
         summary="口诀：Could you please 加原形，Would you mind 加 doing；语气要软句末问号，千万别把 to 往里塞。",
         review_tip="把今天最想请别人帮的三个忙分别用 Could you please... 和 Would you mind... 各写一遍，检查动词形式。",
-        prerequisite="建议先掌握 G09 动词原形与 -ing 形式的基本区别。",
+        prerequisite='建议先掌握第 9 关动词原形与 -ing 形式的基本区别。',
         avoid_default="先背句型骨架：Could you 后原形、mind 后 ing，再往里填具体动作。",
         practice=[
             q_choice("用 Would you mind... 礼貌地请同事开门，哪句完全正确？", ["Would you mind to open the door?", "Would you mind open the door?", "Would you mind opening the door?", "Would you mind opens the door?"], 2, "Would you mind 后接动词 -ing 形式 opening；to open 和原形 open、三单 opens 都不符合 mind doing 的结构。", key_point="Would you mind doing", hint="mind 后面跟的是 doing，去掉 to。"),
@@ -76,7 +76,7 @@ G27_A = [
         ],
         summary="口诀：Just to confirm 后可直接问；that 和 whether 后不倒装；Do you mean 问指代，确认用对最省心。",
         review_tip="拿刚才确认过的 3 个信息（时间、地点、范围），分别用 Just to confirm 和 Did I get it right that 改写核对。",
-        prerequisite="建议熟悉 G09/G10 的一般疑问句语序，并能区分陈述句语序。",
+        prerequisite='建议熟悉 第 9、10 关 的一般疑问句语序，并能区分陈述句语序。',
         avoid_default="先判断开头是 Just to confirm 还是 that/whether 从句，再决定要不要倒装。",
         practice=[
             q_choice("你想确认“我们是不是真的改到周五开会”，Just to confirm 开头哪句最自然？", ["Just to confirm, do we change to meet on Friday?", "Just to confirm, are we meeting on Friday instead?", "Just to confirm, that we meet on Friday?", "Just to confirm, whether we meet on Friday?"], 1, "Just to confirm 后直接接一般疑问句 are we meeting on Friday instead（instead 表示改为周五）；A 动词表达别扭，C 缺谓语，D whether 不宜直接这样跟在逗号后。"),

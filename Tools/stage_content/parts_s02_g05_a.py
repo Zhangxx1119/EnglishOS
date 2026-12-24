@@ -1,4 +1,4 @@
-"""G05 sections 1-4: 名词、动词、形容词、副词."""
+'第 5 关 sections 1-4: 名词、动词、形容词、副词.'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 N = ["名词", "noun", "n."]
@@ -49,7 +49,7 @@ G05_SEC_A = [
         ],
         summary="名词管“人、事、物、地点”：前面有 a/the/my/形容词，后面有位置在动词前（主语）或后（宾语）；记住 work 既可以是动作也可以是“工作”这件事，看句中位置定身份。",
         review_tip="拿一段 3 句话的英文小邮件，用下划线标出所有名词，再用“前面有没有 the/my/形容词”自查一遍。",
-        prerequisite="认识基础 300 词中的常见人、物、场所词（来自 G04）。",
+        prerequisite='认识基础 300 词中的常见人、物、场所词（来自第 4 关）。',
         avoid_default="先找空格前后的冠词、物主代词或动词，用位置判断是不是名词。",
         practice=[
             q_text("posTagging", "句中【report】一词是什么词性？完整句子：I read the report today.（用中文词性名、英文全称或缩写作答）",
@@ -147,7 +147,7 @@ G05_SEC_A = [
         ],
         summary="动词管“做与发生”：位置在主语后、助动词后；can/will/did 后接原形，he/she 现在时加 s；同一个 update/check 作主语后带宾语是动词，在 the/my 后是名词。",
         review_tip="找 5 个含 update/check/report 的英文句子，圈出动词并核对是否用了正确时态或原形。",
-        prerequisite="了解名词在句中作主语和宾语的基本位置（G05 第 1 节）。",
+        prerequisite='了解名词在句中作主语和宾语的基本位置（第 5 关第 1 节）。',
         avoid_default="先找主语和情态/助动词，再看动词要不要变形。",
         practice=[
             q_text("posTagging", "句中【work】一词是什么词性？完整句子：They work in the city.（注意对比 my work 的区别，用中文或英文词性名作答）",
@@ -246,7 +246,7 @@ G05_SEC_A = [
         ],
         summary="形容词画模样：名词前修饰（a quick reply）或 be 后说状态（The reply is quick）；副词管动作做得怎样（reply quickly）。good 修饰名词，well 修饰动作。",
         review_tip="找 5 个形容词，分别造一个“名词前”短语和一个“be 后”句子，再试着把其中 3 个变成副词描述动作。",
-        prerequisite="认识名词和 be 动词的基本位置（G05 前两节）。",
+        prerequisite='认识名词和 be 动词的基本位置（第 5 关前两节）。',
         avoid_default="看后面跟的是不是名词，或前面是不是 be 动词。",
         practice=[
             q_text("posTagging", "句中【important】一词是什么词性？完整句子：This is an important decision.（用中文、英文全称或缩写作答）",

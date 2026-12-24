@@ -1,4 +1,4 @@
-"""G28 翻译与自主造句：第 1–4 小目标（词、短语、短句、时态）。每文件不超过 5 个小节。"""
+'第 28 关翻译与自主造句：第 1–4 小目标（词、短语、短句、时态）。每文件不超过 5 个小节。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order
 
 
@@ -29,7 +29,7 @@ G28_A = [
         ],
         summary="口诀：先定意思再找词性，动作名词分清楚；双写拼写看仔细，单词稳了再组块。",
         review_tip="用十张“中文意思+场景”卡片遮住英文，三秒内写出单词并说出词性，错的词抄三遍。",
-        prerequisite="建议完成 G05 常见词性和 G04 基础 300 词的第一批学习。",
+        prerequisite='建议完成第 5 关常见词性和第 4 关基础 300 词的第一批学习。',
         avoid_default="先判断要动词还是名词，再逐字母核对双写与词尾 e。",
         practice=[
             q_choice("在工单里看到中文“截止日期”，对应的英文单词是哪一个？", ["address", "deadline", "message", "meeting"], 1, "deadline 是截止日期；address 是地址，message 是消息，meeting 是会议，意思完全不同。", key_point="根据中文选准确名词"),
@@ -75,7 +75,7 @@ G28_A = [
         ],
         summary="口诀：动词带宾成一块，名词前面加限定；on time 不拆开，整块组装最痛快。",
         review_tip="用十个动词配五个不同宾语（the file/the bug/the logs/the email/the ticket）随机拼短语并拼写。",
-        prerequisite="已完成 G28 第 1 步（step-word），能准确拼写常见动作和事物单词。",
+        prerequisite='已完成第 28 关第 1 步，能准确拼写常见动作和事物单词。',
         avoid_default="按“动词+限定词+名词”组装动宾块，on time 整块用不要加 the。",
         practice=[
             q_order("按中文意思排列英文词块：检查这些日志。（用 check，日志写 the logs）", "Check the logs", "check 是动词放最前，the 是指定限定词，logs 是复数宾语；三块顺序为 check → the → logs。", key_point="动宾短语组装"),
@@ -121,7 +121,7 @@ G28_A = [
         ],
         summary="口诀：先定主语找谓语；状态用 be 接表语，动作用实义；三单动词加 s，is 后不接原形动词。",
         review_tip="拿五个主语（I, She, The server, They, This app）分别配 work 和 be ready 写十个小短句核对一致。",
-        prerequisite="已完成 G28 第 2 步（step-phrase），能准确拼出动宾和介词短语块。",
+        prerequisite='已完成第 28 关第 2 步，能准确拼出动宾和介词短语块。',
         avoid_default="先圈主语看单复数，再判断谓语是 be 系动词还是实义动词，二者不叠用原形。",
         practice=[
             q_choice("句子 The new feature works well. 属于哪一种基本句型骨架？", ["主谓（主语+不及物动词）", "主谓宾（主语+动词+宾语）", "主系表（主语+系动词+表语）", "双宾句"], 0, "The new feature 是主语，works 是实义动词“起作用、运转”，well 是副词修饰 works 说明干得怎么样，后面没有宾语名词，也不是 be 动词，所以是主谓结构（带状语修饰）。", key_point="主谓结构识别"),
@@ -168,7 +168,7 @@ G28_A = [
         ],
         summary="口诀：每天原形三单变，正在 is doing 添；昨天过去式、did 后原，明天 will 加原形不添乱。",
         review_tip="拿同一句 I send the file 换 four 个时间词（every Friday / right now / yesterday / next Monday）各写一遍并自查。",
-        prerequisite="已完成 G28 第 3 步（step-sentence），能写出正确的主谓宾和主系表短句。",
+        prerequisite='已完成第 28 关第 3 步，能写出正确的主谓宾和主系表短句。',
         avoid_default="先圈出句中的时间词，再决定动词用原形/三单、is doing、过去式还是 will do。",
         practice=[
             q_choice("句子 We review the logs every Friday. 如果换成“此刻正在”的句意，正确改写是哪句？", ["We reviewed the logs every Friday.", "We are reviewing the logs right now.", "We will review the logs right now yesterday.", "We are review the logs right now."], 1, "“此刻正在”对应 right now 和现在进行时 am/is/are + doing，We 配 are reviewing；A 是过去式，C 时间词自相矛盾，D 漏了 -ing。", key_point="一般现在转现在进行时"),

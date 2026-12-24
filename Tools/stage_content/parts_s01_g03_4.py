@@ -1,4 +1,4 @@
-"""G03 section 4: 音节划分 (syllable-division)."""
+'第 3 关 section 4: 音节划分 (syllable-division).'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order
 
 G03_SEC_4 = [
@@ -49,7 +49,7 @@ G03_SEC_4 = [
         ],
         summary="数音节看发音元音核心（哑巴 e 不算、组合合一算）；VCCV 两辅音中间切（rab·bit），组合不劈开（tea·cher），VCV 先归后长音（ti·ger）再归前短音（lem·on），词尾 -C-le 归末块（ta·ble、ap·ple）；computer 三音节 com·pu·ter 重音在中。",
         review_tip="把 rabbit、tiger、table、teacher、computer 五个词抄在一张纸上，遮住下面的答案，自己写出音标、元音核心个数、中点切分和主重音位置，再对照批改。",
-        prerequisite="建议先学完 G03 前三个小节（字母组合、闭音节、尾 e）并掌握 G02 重音符号 ˈ 与懒音 /ə/。",
+        prerequisite='建议先学完第 3 关前三个小节（字母组合、闭音节、尾 e）并掌握第 2 关重音符号 ˈ 与懒音 /ə/。',
         avoid_default="先用笔圈出发音的元音核心确定音节数，再检查两元音之间有没有不能拆的字母组合。",
         practice=[
             q_choice(

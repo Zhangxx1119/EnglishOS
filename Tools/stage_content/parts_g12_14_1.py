@@ -50,7 +50,7 @@ G12_COMPARATIVE = make_section(
     ],
     summary="比较级口诀：两者相比用 -er 或 more，y 变 i、短词双写别忘记；句中连接用 than，前后比较同品类。",
     review_tip="第二天复习时盖住比较级列，只看原词（big, happy, beautiful, good, far）口头想出变化并各写一句含 than 的新句子。",
-    prerequisite="建议先掌握 G11 名词单复数与基本形容词，知道句子里的主语是谁。",
+    prerequisite='建议先掌握第 11 关名词单复数与基本形容词，知道句子里的主语是谁。',
     avoid_default="比较级检查两步：先看词形拼写对不对，再看前面有没有多写 more、than 两边是否同类。",
     practice=[
         q_choice(

@@ -64,13 +64,21 @@ extension AppStore {
 
     func startStageHere(_ gateID: String) {
         do {
+            let beforeSkipped = stageProgress?.skippedGateIDs() ?? []
             try stageProgress?.startHere(gateID: gateID, reason: "用户在关卡详情选择「从这里开始」")
             if stagePlanAdapter?.isFoundationMainline == true {
                 _ = try? stagePlanAdapter?.activateFoundationMainline(minutes: nil)
             }
+            let afterSkipped = stageProgress?.skippedGateIDs() ?? beforeSkipped
+            let newlySkipped = afterSkipped.subtracting(beforeSkipped).count
             refreshStageState()
             refreshV2Today()
-            showToast("已从「\(stageCatalog?.gate(id: gateID)?.title ?? "该关")」开始学习；前面的关卡标为略过，不计为已学会")
+            let title = stageCatalog?.gate(id: gateID)?.title ?? "该关"
+            if newlySkipped > 0 {
+                showToast("已从「\(title)」开始学习；前面 \(newlySkipped) 个未学关卡标为略过（不计为已学会，可撤销）")
+            } else {
+                showToast("已从「\(title)」开始学习")
+            }
         } catch {
             alertMessage = error.localizedDescription
         }
@@ -80,7 +88,7 @@ extension AppStore {
     func skipStageGate(_ gateID: String, reason: String) -> Bool {
         let trimmed = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            showToast("请填写跳过原因")
+            showToast("请填写略过原因")
             return false
         }
         do {

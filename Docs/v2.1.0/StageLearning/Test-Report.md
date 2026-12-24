@@ -1,30 +1,53 @@
 # 阶段学习 · 设计检查与开发验收
 
-2026-12-23 设计基线，2026-12-24 SL-6 实施与发布验收 · [需求说明](EnglishOS-StageLearning-PRD-v2.1.md) · [开发计划](Development-Plan.md) · [开发进度](Development-Progress.md) · [变更记录](ChangeLog.md) · [数据库设计](Database-Design.md) · [遗留问题](Pending-Issues.md) · [Docs 索引](../../README.md)
+2026-12-23 设计基线，2026-12-24 SL-7 收口与发布验收（含 SL-6 历史实测保留） · [需求说明](EnglishOS-StageLearning-PRD-v2.1.md) · [开发计划](Development-Plan.md) · [开发进度](Development-Progress.md) · [变更记录](ChangeLog.md) · [数据库设计](Database-Design.md) · [遗留问题](Pending-Issues.md) · [Docs 索引](../../README.md)
 
 ## 1. 验收口径与环境说明
 
-- **应用版本与内容版本**：客户端 **`2.1.0 (4)`**（`App/Info.plist` `CFBundleShortVersionString = 2.1.0`、`CFBundleVersion = 4`，`PackManager.clientVersion = "2.1.0"`），内容版本 **`2.1.0-stage.2`**（`status = editorial-preview`、`formalEvidence = false`），个人库 schema **6**（迁移 `v6_stage_learning`）。
-- **验收环境**：Mac arm64，`macOS 27.2.1 (26B131)`，`Xcode 27.2 (27B52)`；`security find-identity -v -p codesigning` 为 **0 个有效开发者签名身份**，所有可运行包均使用 `xcodebuild` 构建期默认本地 **ad-hoc + hardened runtime** 签名（未公证、非 Apple Developer 证书签名；拷贝后绝不手工 `codesign --force` 重签）。
-- **隔离与真实库边界**：界面写操作只在两个隔离 bundle id 的 QA 副本中进行——QA-A `com.xuexin.EnglishOS.stageqa231`（已有 v5 数据升级而来）、QA-B `com.xuexin.EnglishOS.stageqasl6fresh`（全新首次启动沙盒）。真实库 `~/Library/Containers/com.xuexin.EnglishOS/Data/Library/Application Support/EnglishOS/database/english_user.db` 全程只用 `sqlite3 -readonly` / Python `mode=ro` 或 `.backup` 读取；正式版替换严格走「先整份备份 → 退出旧进程 → `ditto` 替换 → 启动 → 只读核对」流程。
-- **结果分类与证据分级**：结果列区分 `通过`、`失败`、`跳过`、`阻塞`、`未运行`；含未实跑子项的条目以 `跳过` 标明并写清未运行范围，绝不批量写成全通过。证据列与实测列中标注 **SL-5 基线**（`SL-Axx-*` 截图，2026-12-23 构建）与 **SL-6 本轮**（`SL6-*` / `SL6-new-QAA-*` 截图与 171 项全量测试，2026-12-24 构建）的区别。所有 `/tmp/...` 路径均指向仓库外证据目录 `/tmp/englishos-stage-evidence/`（不进 git），下表省略公共前缀只写文件名或 `screenshots/` 相对名。
+- **应用版本与内容版本**：当前客户端 **`2.1.0 (5)`**（`App/Info.plist` `CFBundleShortVersionString = 2.1.0`、`CFBundleVersion = 5`，`PackManager.clientVersion = "2.1.0"`，`README.md` 版本行 `2.1.0（5）`），内容版本 **`2.1.0-stage.2`**（`status = editorial-preview`、`formalEvidence = false`），个人库 schema **6**（迁移 `v6_stage_learning`）。SL-6 历史发布版本为 `2.1.0 (4)`。
+- **验收环境**：Mac arm64，`macOS 27.2`（Darwin 27.2.0），`Xcode 27.2`；`security find-identity -v -p codesigning` 为 **0 个有效开发者签名身份**，所有可运行包均使用 `xcodebuild` 构建期默认本地 **ad-hoc + hardened runtime** 签名（未公证、非 Apple Developer 证书签名；拷贝后绝不手工 `codesign --force` 重签）。
+- **隔离与真实库边界**：SL-5/SL-6 的界面写操作只在两个隔离 bundle id 的 QA 副本中进行——QA-A `com.xuexin.EnglishOS.stageqa231`（已有 v5 数据升级而来）、QA-B `com.xuexin.EnglishOS.stageqasl6fresh`（全新首次启动沙盒）。真实库 `~/Library/Containers/com.xuexin.EnglishOS/Data/Library/Application Support/EnglishOS/database/english_user.db` 全程只用 `sqlite3 -readonly` / Python `mode=ro` 或 `.backup` 读取（静态 `before.sqlite` 用 `immutable=1`）；正式版替换严格走「先整份备份 → 退出旧进程 → `ditto` 替换 → 启动 → 只读核对」流程。
+- **SL-7 环境硬边界（如实声明）**：SL-7 收口与发布时 Qoder 运行环境的 MCP 服务全部断开（`No MCP servers are connected right now`），`node_repl`、Computer Use、chrome-devtools 均不可用。因此 **SL-7 整轮未执行 CUA 界面点击走查、未截取 SL-7 新二进制界面截图**，也绝不使用 AppleScript/osascript/CGEvent 替代。SL-7 验证依据为：全量 `swift test`（173 项）、4 个离线脚本与 `validate.py`、静态全量内容卫生审计与 `validator.py` 负向注入测试、构建签名与 entitlements 验签、zip 解压验签及真实库只读核对。同理 Qoder 云端记忆工具不可用，云端记忆未写入，仅更新本地 `memory/*.md`、`MEMORY.md` 与 git 跟踪的 `memory-docs/`。
+- **结果分类与证据分级**：结果列区分 `通过`、`失败`、`跳过`、`阻塞`、`未运行`；含未实跑子项的条目以 `跳过` 标明并写清未运行范围，因环境工具断开而未执行的独立条目明确标 `未运行（环境限制）`，绝不批量写成全通过。证据列与实测列中标注 **SL-5 基线**（`SL-Axx-*` 截图，2026-12-23 构建）、**SL-6**（`SL6-*` / `SL6-new-QAA-*` 截图与 171 项全量测试，`2.1.0 (4)`）与 **SL-7 本轮**（`2.1.0 (5)`，173 项全量测试、静态审计、验签与真实库只读核对，无 CUA 截图）的区别。所有 `/tmp/...` 路径均指向仓库外证据目录 `/tmp/englishos-stage-evidence/`（不进 git），下表省略公共前缀只写文件名或 `screenshots/` 相对名。
 - **三类口径分开报告**：可学习关数 **32/32**（179 个小节讲义/题与 G04 300 离线词卡均可离线学习）；可独立正式验证关数 **0/32**（正式已审检查题 **0/503**，正式检查如实进入「暂不能验证，可继续学习」；4/5、8/10、3/5 与关键项规则由独立已审测试夹具单测验证）；内容审校完成数 **0**（不冒充已审校教材）。
 
 ## 2. 自动化测试与离线脚本汇总
 
 | 检查项 | 命令 / 脚本 | 实测结果 | 证据文件（均在 `/tmp/englishos-stage-evidence/`） |
 |---|---|---|---|
-| 全量核心单测 | `swift test` | **171 项，0 失败，0 跳过**，耗时 202.9 s，`SWIFT_TEST_EXIT=0`（2026-12-24 01:21:45 结束） | `swift-test-full-sl6e.log` |
-| 阶段学习核心单测 | `StageLearningTests`（19 项）+ `StagePlanAndCheckTests`（19 项） | **38 项全部通过**（全量日志内两套件各 19/19 通过；另单独复跑 `StageLearningTests` 19/19 通过） | `swift-test-full-sl6e.log`、`swift-test-stage-sl6e.log` |
-| 内容生成一致性 | `python3 Tools/build_stage_learning_content.py --check` | PASS（32 关、176 必修 + 3 选修、1497+756 小节题、503 检查题、已审 0、300 词 226+74） | `offline-scripts-sl6d.log`（`CHECK1=PASS`） |
-| 课包完整性与导入校验 | `python3 Tools/verify_curriculum.py --packs ...` | PASS（B01–B08、B15 课包 SQLite 与音频计数核对通过） | `offline-scripts-sl6d.log`（`CHECK2=PASS`）、`verify_curriculum.log` |
-| 数据库迁移测试脚本 | `python3 Docs/v2.0.0/Overview/migration-test.py` | PASS（v1–v4 DDL、模拟数据、回滚、扩展、唯一性、外键、完整性、恢复通过） | `offline-scripts-sl6d.log`（`CHECK3=PASS`） |
-| 2.0 原型/内容契约脚本 | `node Docs/v2.0.0/Overview/prototype-test.cjs` | PASS（46 项断言全部 PASS，含快练单项结束回首页、地图返回等） | `offline-scripts-sl6d.log`（`CHECK4=PASS`） |
-| 文档与静态资产校验 | `python3 Docs/v2.1.0/StageLearning/validate.py` | `PASS: 10 stages, 32 preview gates, linked skills, 300 words (226 + 74), 16 checks, links`（退出码 0） | `validate-sl6-final.log` |
+| SL-7 全量核心单测 | `ENGLISHOS_PACK_DIR="$PWD/Tools/out" ENGLISHOS_5000_DIR="$PWD/Tools/out/handoff-5000" swift test --package-path .` | **173 项，0 失败，0 跳过**（日志 173 条 `passed`、0 条测试 skipped），耗时 167.456 s，`SWIFT_TEST_EXIT=0`（2026-12-24 10:37:46 结束） | `swift-test-full-sl7.log` |
+| SL-7 阶段学习核心单测 | `StageLearningTests`（21 项）+ `StagePlanAndCheckTests`（19 项） | **40 项全部通过**（全量日志内 `StageLearningTests` 21/21 通过 22.645 s、`StagePlanAndCheckTests` 19/19 通过，含新增 2 项卫生与起点略过差集测试） | `swift-test-full-sl7.log` |
+| SL-7 内容源 AST 写回与重载一致性 | `/tmp/sl7-work/patch_content.py --write`（内置白名单 diff + 全新子进程重载比对 + 失败自动回滚保护） | PASS：79 个内容源文件写回，`remaining diffs = 0`，`SOURCE WRITE + RELOAD VERIFY ALL PASS`；`tokens`/`acceptedAnswers`/ID/证据标记零改动，仅 3 题 `correctOptionIds` 变更 | 任务内执行日志（写回脚本在 `/tmp/sl7-work/`，源备份校验通过） |
+| SL-7 `validator.py` 正反向验证 | `Tools/stage_content/validator.py` 全量校验 + 7 项定向负向注入 | 真实全量数据 **0 errors**；7 项负向注入（`Gxx` 代号、`audioId`、`audioScript`、`rubric`、`prerequisite` slug 括号、G04 过时缺包词/`Fxx` 代号、`singleChoice.sampleAnswer` 不一致）**7/7 全部 CAUGHT** | `StageLearningTests` 同步断言 + 注入脚本实测输出 |
+| SL-7 内容生成一致性 | `python3 Tools/build_stage_learning_content.py --check` | PASS（32 关、176 必修 + 3 选修、1497+756 小节题、503 检查题、已审 0、300 词 226+74）；两份 bundle JSON 字节级 `==` 全等 | `offline-scripts-sl7.log`（`CHECK1=PASS`） |
+| SL-7 课包完整性与导入校验 | `python3 Tools/verify_curriculum.py --packs "$PWD/Tools/out"` | PASS（B01–B08、B15 课包 SQLite 与音频计数核对通过） | `offline-scripts-sl7.log`（`CHECK2=PASS`） |
+| SL-7 数据库迁移测试脚本 | `python3 Docs/v2.0.0/Overview/migration-test.py` | PASS（v1–v4 DDL、模拟数据、回滚、扩展、唯一性、外键、完整性、恢复通过） | `offline-scripts-sl7.log`（`CHECK3=PASS`） |
+| SL-7 2.0 原型/内容契约脚本 | `node Docs/v2.0.0/Overview/prototype-test.cjs` | PASS（46 项断言全部 PASS，退出码 0） | `offline-scripts-sl7.log`（`CHECK4=PASS`）、`prototype-test-sl7.out` |
+| SL-7 文档与静态资产校验 | `python3 Docs/v2.1.0/StageLearning/validate.py` | `PASS: 10 stages, 32 preview gates, linked skills, 300 words (226 + 74), 16 checks, links`（退出码 0；最终文档定稿后复跑结果一致） | `validate-sl7-final.log` |
+| SL-6 历史全量核心单测（基线参考） | `swift test`（`2.1.0 (4)` 源码状态） | 171 项，0 失败，0 跳过，耗时 202.9 s，`SWIFT_TEST_EXIT=0`（SL-6 时测得，仅作历史对比） | `swift-test-full-sl6e.log` |
 
-> 本轮最后一次 `RootView.swift`（`RootView` 移除 `.preferredColorScheme`、改由 `applyAppAppearance` 单点同步 `NSApp.appearance` 与 `NSWindow.appearance` 的最终外观修复）仅改 App 层 Swift 视图，`Sources/` 与 `Tests/` 自 171 项全量测试结束后零改动，故上述 171 项结果对本版核心逻辑完全有效；App 层改动由 4 个 `xcodebuild` target 重新构建与隔离实机走查覆盖。
+> SL-7 全量 `swift test`（173 项）运行时的 `Sources/`、`Tests/` 与最终发布源码一致；其后未再改动 `Sources/` 或 `Tests/`，App 层 Swift 与资源改动由签名 Release 与未签名 Release 两个独立 `derivedDataPath` 的 `xcodebuild` 完整编译及 bundle 内 JSON 核对覆盖。SL-7 未运行 CUA 界面走查（MCP 全断），App 层 UI 改动的视觉/点击效果未做 SL-7 实机复验。
 
 ## 3. 目标机验收（SL-A01–SL-A16）
+
+> **阅读说明**：下表 SL-A01–SL-A16 的界面实测描述与截图均为 **SL-5 基线或 SL-6（`2.1.0 (4)`）历史二进制**实测结果（保留原证据，不回改历史事实）。**SL-7（`2.1.0 (5)`）因 Qoder 运行环境 MCP 全部断开（`node_repl`/Computer Use 不可用），未运行任何 CUA 界面点击走查**；SL-7 本版的增量验收逐项见下方 **3.1 节 SL-7 专项验收表**，SL-6 界面结论不得直接等同于 SL-7 新包已实机走查通过。
+
+### 3.1 SL-7 专项验收记录（本轮 `2.1.0 (5)`）
+
+| 编号 | 操作与输入 | 期望 | 实测 | 结果 | 证据 |
+|---|---|---|---|---|---|
+| SL7-01 | 全量内容卫生静态审计：遍历 32 关 gate `prerequisiteText`/`focusNote`、179 小节全部散文与 2,756 题题干/解析/要点/提示/避坑/参考答案/选项文本 | 学习者可见散文无独立 `Gxx` 内部关卡代号、`audioId`/`audioScript`/`rubric` 字段名；`prerequisite` 无 11 个内部 slug 括号；G04 无 `Fxx`/`B0x` 批次代号与 `缺包`/`扩展包`/`内置包`/`VOCAB-CORE`/`VOCAB-PLUS` 过时包归属词；不误伤 `foundation.Gxx...` 标识 | Python 全量 JSON 扫描命中 **0** 处违规；`validator.py` 全量 `validate_gates` 返回 **0 errors**；`testStageProseHasNoInternalCodesFieldNamesOrStalePackAttribution` 单测通过 | 通过 | `swift-test-full-sl7.log`、`App/Resources/stage_learning_content.json` |
+| SL7-02 | G04 误导题与内容事实改造核对：5 道原「内置包 vs 扩展包归属」元问题题、`people.p08`/`people.t03`/`communication.p08`/`time.p06`/`actions.p07` 等、`time.t03` 贬损干扰项 | 改为考察真实英语词汇/语法/句意的题目，不再考内部包归属或传播缺包误解；干扰项无贬损误导；解析与正确项一致 | 5 道包归属题与点名题目均已改写为真实英语题；`time.t03` 正确项改为 `B`（`["B"]`），另 `places.p07`→`["A","B","D"]`、`communication.p06`→`["A","B","E"]`；全库仅这 **3 道** 题 `correctOptionIds` 变化，`sampleAnswer` 与正确选项文本一致（`singleChoice` 全库断言 0 例外）；`tokens`/`acceptedAnswers` 不变 | 通过 | `swift-test-full-sl7.log`、`Tools/stage_content/parts_s02_g04_a.py`、`parts_s02_g04_b.py`、`parts_s02_g04_check.py` 等源文件 diff |
+| SL7-03 | 证据诚实与规模口径防篡改核对 | 顶层 `status=editorial-preview`、`formalEvidence=false` 不变；`reviewStatus=editorial-preview`、`formalEvidence=false` 不变；正式已审检查题 0/503、可独立正式验证 0/32；小节题 2,253、检查题 503；G30 `requiresAudio` 13+6 题 `audioId` 全空、19 道 `audioChoice` 的 `audioScript` 保留且不冒充已交付音频 | 全部核对符合：`approvedCheckItems=0`、`isApprovedForFormalCheck` 0 题；`contentVersion="2.1.0-stage.2"` 不变；`selfCheck` 共 145（144 小节 transfer + 1 G28 check）不变；G04 300 词卡全部 `canLearnOffline` 正常判分 | 通过 | `swift-test-full-sl7.log`（`testStageProseHasNoInternalCodesFieldNamesOrStalePackAttribution` 等）、`offline-scripts-sl7.log` |
+| SL7-04 | `startHere` 「从这里开始」toast 差集逻辑与说明文案一致性 | `G01` 起点不略过任何关且 toast 不提示「标为略过」；目标关已略过/部分前关已略过/部分已学场景下 toast 数字等于真实新增略过关数，保留已有略过原因与 `skipped_at`，目标关自身清略过并记 `startedHere` | 新增单测 `testStartHereNewlySkippedDeltaMatchesActualNewlySkippedGates` 通过：`G01` `newlySkipped=0`；复杂场景 `before=["G03","G05","G06"]` → `startHere("G05")` 后 `newlySkipped=["G01","G04"]`（count=2）、`after=["G01","G03","G04","G06"]`、不含 G05 与已学的 G02，G03 原因「已在前司学过」与 `skippedAt` 保留、G05 `startedHere=true`；UI 层 `StageStore.swift`、`StageGateDetailView.swift`、`StageSheets.swift` 文案与之一致（UI 点击未实跑） | 通过（服务与差集逻辑单测通过；toast 弹出的界面视觉效果未做 CUA 走查，见 SL7-11） | `swift-test-full-sl7.log`、`App/StageStore.swift`、`App/StageGateDetailView.swift`、`App/StageSheets.swift` |
+| SL7-05 | 全量核心单测回归 | 173 项全部通过，0 失败 0 跳过，不删用例不降断言 | `Executed 173 tests, with 0 failures (0 unexpected)`，`StageLearningTests` 21/21、`StagePlanAndCheckTests` 19/19，日志 173 条 `passed`、0 条 `skipped`，`SWIFT_TEST_EXIT=0` | 通过 | `swift-test-full-sl7.log` |
+| SL7-06 | 4 个离线脚本与 `validate.py` | `--check`、`verify_curriculum.py`、`migration-test.py`、`prototype-test.cjs` 与 `validate.py` 全部 PASS | `CHECK1=PASS`–`CHECK4=PASS`（原型脚本 46 条 PASS、退出码 0）；`validate.py` 输出 `PASS: 10 stages, 32 preview gates, linked skills, 300 words (226 + 74), 16 checks, links`（退出码 0） | 通过 | `offline-scripts-sl7.log`、`prototype-test-sl7.out`、`validate-sl7-final.log` |
+| SL7-07 | 签名 Release 独立构建与签名/权限/bundle 资源核对 | 全新 `mktemp -d` `derivedDataPath`（不覆盖运行中的 `DerivedData`）默认构建期签名构建 exit 0；版本 `2.1.0`/`5`、bundle id `com.xuexin.EnglishOS`；`codesign --verify --deep --strict` exit 0；ad-hoc + runtime；entitlements 恰 4 项且无 `get-task-allow`；bundle 内 `contentVersion=2.1.0-stage.2` | `SIGNED_RELEASE_BUILD_EXIT=0`；`shortVersion=2.1.0`、`buildVersion=5`、`bundleID=com.xuexin.EnglishOS`；`codesign_verify_deep_strict_exit=0`；`Signature=adhoc`、`flags=0x10002(adhoc,runtime)`、`CDHash=467ff8346b8c357384b963340b7daf208c144000`；entitlements 恰为 `app-sandbox`/`device.audio-input`/`files.user-selected.read-write`/`network.client` 4 项 true、无 `get-task-allow`；`bundled_contentVersion=2.1.0-stage.2` | 通过 | `sl7-builds-summary.txt`、`release-sign-verify-sl7.log`、`signed_release_dd_sl7.txt`（`/tmp/englishos-stage-signed-release-sl7.MJG9cG`）、`xcodebuild-release-signed-sl7.log` |
+| SL7-08 | 正式版 `2.1.0 (5)` 备份替换、启动、真实库只读核对与 zip 打包 | 新独立回滚目录完整备份（不删 SL-6 旧回滚目录）；旧进程精确 `ps` 核实后 `SIGTERM` 退出；`ditto` 安装不手工重签；新进程从正式路径运行；真实库 `mode=ro`/`immutable=1` 核对完整性与行数；zip 用 `ditto` 打包且解压验签通过 | 回滚目录 `/Users/xuexin/Library/Application Support/EnglishOS-2.1.0-b5-rollback.9SK7DR`（含 `EnglishOS-before.app`、`original-location/EnglishOS.app` 原包 `mv` 备份、`AppSupport-before/`、旧 1.0.0/2.0.0/2.1.0 三个 zip、`before.sqlite`）；SL-6 旧回滚目录 `atkzL8` 保留未动。旧正式版 PID 62661 `kill -TERM` 干净退出；`before.sqlite`（`immutable=1`）`integrity_check=ok`、6 条迁移、43 表行数与静止库基线零差异。`ditto` 安装后验签通过、entitlements 精确 4 项、`contentVersion` 正确。新正式版 **PID 4628** 从 `DerivedData/Build/Products/Release/EnglishOS.app/Contents/MacOS/EnglishOS` 运行并保持运行（未做任何界面写入点击）。替换后真实库 `integrity_check=ok`、外键违规 0、`schema_version='6'`、迁移 6 条、业务表 43 张，**43 张表行数差异 `{}`（零变化）**，列定义与 `packs/` 15 目录完全一致（`user_word=74`、`vocabulary_plan_item=60`、`knowledge_mastery=0`、`learning_record=9`（submitted 4）、`note=0`、`favorite=0`、`review_task=0`、`pack_activation=15`、5 张 `stage_*` 表均为 0）。`build/EnglishOS-2.1.0.zip` 为 **51,306,570** 字节，SHA-256 `37d2fb481f64fe74123fbf04355663065001bb6dbce12d7b4fa1b97b74a50e76`，`unzip -t` 无错误，临时解压后 `codesign --verify --deep --strict` 通过且 `CFBundleVersion=5`（临时解压目录已删，未运行） | 通过 | `replace-release-sl7.log`、`rollback-dir-sl7.txt`、`installed-entitlements-sl7.plist`、`real-db-baseline-pre-release-sl7.json`、`real-db-after-release-sl7.json`、`real-db-compare-sl7.json`、`release-new-pid-sl7.txt`、`zip-sl7-info.txt`、`zip-sl7-unzip-test.log`、`zip-sl7-codesign-verify.log` |
+| SL7-09 | 未签名 Release 独立编译核对（AGENTS.md 编译检查口径） | 独立 `mktemp -d` `derivedDataPath` 执行 `CODE_SIGNING_ALLOWED=NO` Release 构建 exit 0，产物 `2.1.0` / `5` / `com.xuexin.EnglishOS`、bundle 内 `contentVersion=2.1.0-stage.2`；仅验证编译，不用于安装或分发 | `UNSIGNED_RELEASE_BUILD_EXIT=0`（`sl7-builds-summary.txt` 末尾 `ALL_BUILDS_DONE`），日志末尾 `** BUILD SUCCEEDED **`；产物位于 `/tmp/englishos-stage-unsigned-release-sl7.Kkj9NT/Build/Products/Release/EnglishOS.app`，`CFBundleShortVersionString=2.1.0`、`CFBundleVersion=5`、`CFBundleIdentifier=com.xuexin.EnglishOS`、bundle 内 `contentVersion=2.1.0-stage.2`；未用于安装或替换正式版 | 通过（仅编译验证口径，不代表签名分发验收） | `sl7-builds-summary.txt`、`unsigned_release_dd_sl7.txt`、`xcodebuild-release-unsigned-sl7.log` |
+| SL7-10 | Git 提交与双远端普通推送（`main` → GitHub `origin/main`、Gitee `gitee/master`） | 按明确文件路径暂存（不用 `git add -A` / 目录暂存，不改 git config，不 amend、不强推、不打 tag、不切换分支），`git diff --check` 与 `git diff --cached --check` 通过；`git push origin main` 与 `git push gitee main:master` 普通推送成功，推送后本地 `HEAD`、`origin/main`、`gitee/master` 三者哈希一致，工作区干净 | 提交与推送记录（含本地 `HEAD` 与 `git ls-remote origin main`、`git ls-remote gitee master` 三方哈希核对输出）完整保存在仓库外 `/tmp/englishos-stage-evidence/git-push-sl7.txt` 并在最终交接说明中列出；提交哈希不自引用写入本提交内文档 | 通过 | `/tmp/englishos-stage-evidence/git-push-sl7.txt`（仓库外证据文件）及最终交接汇报 |
+| SL7-11 | SL-7 新包 CUA 界面点击走查（窄栏品牌防折行截图、toast 实机弹出、清理后讲义页渲染、深浅色切换） | 在隔离 QA 沙盒中对 `2.1.0 (5)` 界面实际操作并截图核对 | **未执行**：本轮 Qoder 运行环境 MCP 全部断开（`No MCP servers are connected right now`），`node_repl` 与 Computer Use 工具不可用；按安全红线不使用 AppleScript/osascript/CGEvent 替代界面自动化，也未对正式版做写入点击 | 未运行（环境限制：Qoder MCP 全部断开） | 本报告第 1 节环境说明；无 SL-7 界面截图（不拿 SL-6 截图冒充） |
+| SL7-12 | Qoder 云端记忆写入（记忆 MCP / 内置记忆工具） | 按用户长期约定同步 Qoder 项目记忆 | **未执行云端写入**：本轮记忆相关 MCP 服务断开，`UpdateMemory`/`SearchMemory` 等云端记忆工具不在可用工具列表；已改为更新本地既有 `source:auto` 记忆 MD（未新建 `source:auto`、未改 `source:user`）、本地 `MEMORY.md` 与 git 跟踪的 `memory-docs/`（含 `README.md` 索引）并随代码提交 | 未运行（环境限制：云端记忆工具不可用；本地 MD 与 memory-docs 已同步） | `memory-docs/README.md`、`memory-docs/EnglishOS_v2_1_阶段学习先讲后练改版与离线词卡.md` 等 diff |
 
 | 编号 | 操作与输入 | 期望 | 实测 | 结果 | 证据 |
 |---|---|---|---|---|---|
@@ -47,7 +70,22 @@
 
 ## 4. 正式版打包、替换、只读核对与双远端发布记录
 
-以下为本轮用户明确授权的执行项（覆盖目录内旧 `QODER.md` 的历史不发版约束）：
+### 4.1 SL-7 本轮发布记录（`2.1.0 (5)`，当前生效）
+
+以下为本轮用户明确授权（「做完进行自测…最后打包正式版本后 push 上去」及后续「继续」「continue」）的执行项：
+
+- **构建与验签**：签名 Release 构建于 `/tmp/englishos-stage-signed-release-sl7.MJG9cG`（路径存 `signed_release_dd_sl7.txt`），退出码 0，验签日志 `release-sign-verify-sl7.log`（`2.1.0` / `5` / `com.xuexin.EnglishOS`、ad-hoc + runtime、`codesign --verify --deep --strict` 通过、entitlements 恰 4 项无 `get-task-allow`、`contentVersion=2.1.0-stage.2`）；未签名 Release 构建结果见 SL7-09 与 `sl7-builds-summary.txt`。
+- **回滚备份目录**：`/Users/xuexin/Library/Application Support/EnglishOS-2.1.0-b5-rollback.9SK7DR`（新建独立目录，SL-6 回滚目录 `EnglishOS-2.1.0-rollback.atkzL8` 原样保留），包含旧应用双份备份（`EnglishOS-before.app` 与原路径 `mv` 至 `original-location/EnglishOS.app`）、整份 `AppSupport-before/`、旧 `EnglishOS-1.0.0.zip`/`2.0.0.zip`/`2.1.0.zip` 与 `before.sqlite`（`integrity_check=ok`、6 迁移、行数与基线零差异）。
+- **进程与替换**：`ps` 精确匹配旧正式版可执行路径后仅对 PID `62661` 执行 `kill -TERM`（未用 `killall`/`pkill`），确认退出后才备份与替换；新包用 `ditto` 拷贝（绝不手工 `codesign`），安装后再次通过 `codesign --verify --deep --strict` 与 entitlements 精确 4 键断言；`open` 启动后新 **PID `4628`** 从正式安装路径运行，保持运行未杀。
+- **真实库只读核对**：替换前静止库基线（`mode=ro` + `PRAGMA query_only=ON`）与替换后只读采集对比，`integrity_check=ok`、外键违规 0、`schema_version='6'`、`grdb_migrations` 6 条、业务表 43 张；**全部 43 张表行数差异为空 `{}`**（无新增计划/步骤或学习写入），`columns_by_table` 完全一致，`packs/` 15 目录一致；5 张 `stage_*` 表均为 0 行。核对文件：`real-db-baseline-pre-release-sl7.json`、`real-db-after-release-sl7.json`、`real-db-compare-sl7.json`。
+- **正式版界面说明**：本轮因 Qoder MCP 全部断开（`node_repl`/Computer Use 不可用），**未对运行中的正式版 `2.1.0 (5)` 做 CUA 界面点击或截图**，也未做任何数据写入点击、设置修改或主线切换；正式版仅完成启动运行与数据库只读核对。
+- **未签名 Release 编译核对**：独立 `derivedDataPath`（`/tmp/englishos-stage-unsigned-release-sl7.Kkj9NT`）以 `CODE_SIGNING_ALLOWED=NO` 构建 exit 0（`** BUILD SUCCEEDED **`），产物 `2.1.0` / `5`、bundle 内 `contentVersion=2.1.0-stage.2`；仅作 AGENTS.md 编译检查，不用于安装。
+- **分发压缩包（本地 gitignored，不入提交）**：`/Users/xuexin/Documents/study/project/EnglishOS/build/EnglishOS-2.1.0.zip`，大小 `51306570` 字节，SHA-256 `37d2fb481f64fe74123fbf04355663065001bb6dbce12d7b4fa1b97b74a50e76`；`ditto -c -k --sequesterRsrc --keepParent` 生成，`unzip -t` 无错误（`zip-sl7-unzip-test.log`），`ditto -x -k` 临时解压副本 `codesign --verify --deep --strict` exit 0、entitlements 恰 4 键、`CFBundleVersion=5`（`zip-sl7-codesign-verify.log`；临时解压目录已删，未运行）。
+- **Git 提交与双远端推送**：分支 `main`（未打 tag、未强推、未改 git config、未切换分支、未 amend），按明确文件路径 `git add`（未用 `git add -A` 或目录暂存）并通过 `git diff --check` 与 `git diff --cached --check`；`git push origin main` 与 `git push gitee main:master` 均为普通推送，推送后实测本地 `HEAD` 与 `git ls-remote` 的 `origin/main`、`gitee/master` 三者哈希完全一致（具体提交哈希与远端核对输出记录在仓库外 `/tmp/englishos-stage-evidence/git-push-sl7.txt` 及最终交接汇报中）。
+
+### 4.2 SL-6 历史发布记录（`2.1.0 (4)`，保留历史事实）
+
+以下为 SL-6 时用户明确授权执行项的历史记录（当时的回滚目录与 zip 哈希对应 `2.1.0 (4)`，不代表 SL-7 当前 zip）：
 
 - **签名 Release 构建目录与校验**：构建输出目录记录在 `/tmp/englishos-stage-evidence/signed_release_dd.txt`，核对日志 `/tmp/englishos-stage-evidence/release-sign-verify-sl6f.log`；未签名 Release 构建目录记录在 `/tmp/englishos-stage-evidence/unsigned_release_dd.txt`（仅验证编译，不用于安装）。正式安装位置：`/Users/xuexin/Documents/study/project/EnglishOS/DerivedData/Build/Products/Release/EnglishOS.app`。
 - **替换前备份（回滚目录）**：``/Users/xuexin/Library/Application Support/EnglishOS-2.1.0-rollback.atkzL8``（包含旧 `EnglishOS-before.app` / 原路径移出的应用目录、整份 `Application Support/EnglishOS` 备份、旧 zip 备份、`before.sqlite` 快照且 `PRAGMA integrity_check` 为 `ok`）。
@@ -57,9 +95,18 @@
 - **分发压缩包（本地 gitignored）**：`/Users/xuexin/Documents/study/project/EnglishOS/build/EnglishOS-2.1.0.zip`（`ditto -c -k --sequesterRsrc --keepParent` 生成，`build/` 已被 `.gitignore` 忽略不进提交），大小 `51303493` 字节，SHA-256 `64bc9d536efb6196e8ff5c2846f9d073de5d9ba1c926d08463aa9047976d6599`。
 - **Git 提交与双远端推送**：分支 `main`（未打 tag、未强推、未改 git config、未切换分支），按明确文件路径 `git add`（未用 `git add -A`）并通过 `git diff --check` 与 `git diff --cached --check`；`git push origin main` 与 `git push gitee main:master` 均为普通推送成功，推送后实测本地 `HEAD` 与 `git ls-remote` 的 `origin/main`、`gitee/master` 三者哈希完全一致（具体提交哈希与远端核对输出记录在仓库外 `/tmp/englishos-stage-evidence/git-push-sl6.txt` 及最终交接汇报中）。
 
-## 5. SL-6 本轮修复问题总览与遗留边界
+## 5. SL-7 / SL-6 修复问题总览与遗留边界
 
-### 5.1 本轮测试与实机走查发现并修复的问题（均已回归）
+### 5.0 SL-7 收口修正与防回归清单（本轮）
+
+1. **G04 讲义与题目过时「缺包」误导**：300 词卡已 100% 内置离线可学且正常判分，但散文仍写「缺包不扣分/先用内置词代替」并考 5 道「内置包 vs 扩展包归属」元问题；已清理全部过时包归属说教、改写 5 道包归属题及点名题考真实英语、清除 `time.t03` 贬损干扰项，改写 G04 `focusNote`。
+2. **内部代号、字段名与内部 slug 泄露给学习者**：散文含 `Gxx` 代号、`Fxx`/`B0x` 批次代号、`audioId`/`audioScript`/`rubric` 字面字段名及 `prerequisite` 内部 slug 括号；已全部清理（仅改中文散文不改结构字段名），并用 `validator.py`（含 7 项负向注入验证）与 `StageLearningTests` 双层防回归。
+3. **学前预备范围与自指错误**：修正 `G12`/`G22`/`G25.emphasis`/`G25.inversion` 学前预备范围、`G11.plural` 自指表述与 `G15.negation-questions` 场景表述；G30 `focusNote` 明确正式音频未交付、文本辅助前不显示原文与辅助不计听力证据的边界。
+4. **`startHere` toast 与弹窗说明不精确**：从第 1 关开始也会弹出「前面的关卡标为略过」字样、说明文案未区分已学/已验证关不受影响；现 toast 按 `beforeSkipped`/`afterSkipped` 差集显示真实新增略过数（0 时不提略过），弹窗与详情说明统一，附 `testStartHereNewlySkippedDeltaMatchesActualNewlySkippedGates` 回归。
+5. **窄侧栏 `EnglishOS` 品牌文字折行隐患**：`RootView` 品牌文字加 `.lineLimit(1).minimumScaleFactor(0.75)`（SL-7 未做 CUA 截图复验，列后续目视确认项）。
+6. **版本文档笔误修正**：文档中 Gitee 推送分支写法 `gitee/main:master` 统一更正为实际执行的 `git push gitee main:master`。
+
+### 5.1 SL-6 测试与实机走查发现并修复的问题（历史记录，均已回归）
 
 1. 关键项配额失控（`makePlan` 普通补位污染 `keyItemIDs`、`replaceSlotItem` 扩张关键集）：首轮配额封顶后快照关键集、普通补位优先非关键题、`wasKey` 只看 `snapshot.keyItemIDs`（单测 `testStageCheckEightOfTenThresholdAndKeyRuleFixtures` 回归）。
 2. `.confirmationDialog` 在 macOS AX 树不稳定：改为 `.sheet` 与页面内联确认卡。
@@ -79,7 +126,7 @@
 - **正式题库未审校**：503 道检查题全部 `editorial-preview`、已审 0（其中 G20 有 4 道挂在选修小节不进必修池、G28 有 1 道 `selfCheck` 不进正式池），正式验证解锁依赖后续语言审校与 `approved`/`formalEvidence=true` 数据发布，代码不伪造通过。
 - **G30 音频未交付**：小节 13 道 + 检查 6 道 `requiresAudio` 题 `audioId` 全空；检查池自动排除，学习页走文字辅助或手动 TTS 示范且不计听辨证据。
 - **未运行子项**：物理断网/物理拔麦、VoiceOver 实听、真实中文 IME 手工组合态逐键模拟、真实跨自然日等待、G28 全部八目标逐题答完、G31 在 SL-6 新包重复触发系统麦克风权限框（SL-5 已测拒绝路径，本轮未重复弹框）、`NSOpenPanel` 面板截图（隐私规则禁止）均如实标注在对应行结果中。
-- **轻微既有文案/外观现象**：少量讲义正文仍含教学语境的 `G04/G05` 或「第 1 步 · 词」类重复修饰（属内容源文案，后续审校润色）；窄窗 175 pt 侧栏品牌字 `EnglishOS` 折行（不影响功能与点击）。
+- **SL-7 已处理但未经 SL-7 CUA 目视复验项**：讲义/题干/解析/选项中的 `Gxx` 代号与 G04 过时包归属文案已在 SL-7 源内容和 JSON 清零并有防回归测试；窄栏 `EnglishOS` 品牌字已加防折行约束。但因 SL-7 整轮 MCP 全断未跑 CUA 界面走查，这些界面呈现效果未在 SL-7 新包截图确认，遗留至 MCP 恢复后的隔离 QA 目视确认（不影响正式版只读运行与真实库零变化事实）。
 
 ## 6. 32 关内容、审校与媒体矩阵
 

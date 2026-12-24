@@ -1,4 +1,4 @@
-"""G27 关卡检查题池（五个必修小节均有覆盖，全新情境，passage 留空）。"""
+'第 27 关关卡检查题池（五个必修小节均有覆盖，全新情境，passage 留空）。'
 from .schema import q_choice, q_multi, q_text, q_order
 
 

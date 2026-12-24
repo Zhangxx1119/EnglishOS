@@ -60,7 +60,7 @@ G14_BASE_FORM = make_section(
     ],
     summary="口诀：五种形式记成一行——原形、三单、过去式、过去分词、现在分词；助动词 do/does/did、情态动词 can/will 和祈使句后面，动词统统回到原形。",
     review_tip="把 work、go、write、send、be 的五形表抄在卡片上每天默写一遍，再各造一句带 doesn't 和 can 的句子检查还原是否正确。",
-    prerequisite="建议先掌握 G13 主谓一致里第三人称单数的基本概念，知道三单指什么。",
+    prerequisite='建议先掌握第 13 关主谓一致里第三人称单数的基本概念，知道三单指什么。',
     avoid_default="做题先找助动词或情态动词，它们后面一律接动词原形。",
     practice=[
         q_choice(
@@ -244,7 +244,7 @@ G14_THIRD_PERSON = make_section(
     ],
     summary="三单口诀：一般加 s，s/x/ch/sh/o 后加 es，辅音加 y 变 ies；have 变 has，be 变 is；Does 或 doesn't 一出场，动词立刻还原形。",
     review_tip="复习时拿 10 个动词做“原形→三单”快写，再写 3 个 Does 开头的问句检查动词是否还原。",
-    prerequisite="建议先掌握本节关联的原形（base-form）概念，知道什么是动词原形。",
+    prerequisite='建议先掌握本节关联的原形概念，知道什么是动词原形。',
     avoid_default="先判断主语是不是第三人称单数，再看动词词尾该加 -s 还是 -es。",
     practice=[
         q_text(

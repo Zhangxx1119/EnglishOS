@@ -1,4 +1,4 @@
-"""G06 句子成分：定语、状语、补语。"""
+'第 6 关句子成分：定语、状语、补语。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G06_SEC_5_7 = [
@@ -95,7 +95,7 @@ G06_SEC_5_7 = [
     make_section(
         "G06", "补语", "complement", "补语（宾语补足语）：补充说明宾语“成了什么/怎么样了”", order=7,
         objective="学完能理解并找出宾语补足语（名词、形容词或动词原形），用“宾语+be+补语”法区分宾语与补语。",
-        explanation="补语是“补全意思、缺了它句子就不完整”的成分。本关把重点放在最常见的宾语补足语（简称宾补）上：它紧跟在宾语后面，补充说明这个宾语变成了什么、叫什么名字或处于什么状态。例如 We call him Tom（我们叫他汤姆）：him 是被称呼的人（宾语），Tom 补充说明 him 的名字，所以 Tom 是补语。又如 The news made us happy：us 是宾语，happy 补充说明 us 变得开心，是补语。这里讲一个金标准检验法：在“宾语”和“补语”之间心里加个 is/are（变成“宾语是……”）——We call him Tom 变成 He is Tom，通顺且意思一致，就是宾补。对比 She gave me a book：me 和 a book 是两个人（“我”和“一本书”），不能说 I am a book，所以那是两个宾语（双宾语，G07 细讲）。另外像 Let me try 里，me 后接动词原形 try 也叫宾语补足语（说明宾语做的动作）。补充说明口径：有些教材把表语称为主语补足语，本课程把“表语”和“补语（宾补）”分开标注，考试填空按本课口径作答。",
+        explanation='补语是“补全意思、缺了它句子就不完整”的成分。本关把重点放在最常见的宾语补足语（简称宾补）上：它紧跟在宾语后面，补充说明这个宾语变成了什么、叫什么名字或处于什么状态。例如 We call him Tom（我们叫他汤姆）：him 是被称呼的人（宾语），Tom 补充说明 him 的名字，所以 Tom 是补语。又如 The news made us happy：us 是宾语，happy 补充说明 us 变得开心，是补语。这里讲一个金标准检验法：在“宾语”和“补语”之间心里加个 is/are（变成“宾语是……”）——We call him Tom 变成 He is Tom，通顺且意思一致，就是宾补。对比 She gave me a book：me 和 a book 是两个人（“我”和“一本书”），不能说 I am a book，所以那是两个宾语（双宾语，第 7 关细讲）。另外像 Let me try 里，me 后接动词原形 try 也叫宾语补足语（说明宾语做的动作）。补充说明口径：有些教材把表语称为主语补足语，本课程把“表语”和“补语（宾补）”分开标注，考试填空按本课口径作答。',
         why="宾补让 make/call/let/see 这类句子的意思完整落地；漏掉补语，只说 The news made us 或 We call him 就会让人一头雾水。",
         scenarios=["表达感受变化：The good result made everyone excited.（结果让大家兴奋）。", "称呼、命名或安排事项：We named our dog Lucky.（我们把狗取名为 Lucky）。"],
         rules=[

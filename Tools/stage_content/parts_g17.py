@@ -1,4 +1,4 @@
-"""G17 一般过去时样板关：7 个必修小节数据与关卡检查题（纯数据，由 gates 模块组装）。"""
+'第 17 关一般过去时样板关：7 个必修小节数据与关卡检查题（纯数据，由 gates 模块组装）。'
 from .schema import (
     q_choice, q_multi, q_tf, q_text, q_order, q_free,
 )
@@ -1032,7 +1032,7 @@ G17_SECTION_SPECS.append(
                     "两句语义分别对应“我昨天没发报告”和“询问对方是否发送”，前后指代清楚、逻辑连贯。",
                     "允许缩写（didn't）与合理的时间词位置（如 yesterday 放句首或句末、或用 Did you send it yesterday?），不要求与参考答案逐字相同。",
                 ],
-                "自主表达不用唯一字符串比对：对照上面四条 rubric 逐条打勾，重点检查两个 send 是不是都保持了原形。",
+                '自主表达不用唯一字符串比对：按上面「自评对照要点」逐条打勾，重点检查两个 send 是不是都保持了原形。',
             ),
             q_text(
                 "translation",

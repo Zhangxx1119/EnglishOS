@@ -1,4 +1,4 @@
-"""G22 被动语态 sections and check pool (Python 3.9)."""
+'第 22 关被动语态 sections and check pool (Python 3.9).'
 from .schema import (
     make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free,
 )
@@ -39,7 +39,7 @@ G22_SEC_1 = make_section(
     ],
     summary="一般现在被动口诀：宾语提前当主角，单 is 复 are 别记错，时态全在 be 身上变，过去分词后面坐。",
     review_tip="隔一天用 am/is/are + checked/fixed/sent 各写一句主动与被动对照句，重点检查 be 的单复数。",
-    prerequisite="学过 G08 be 动词、G14 过去分词和 G15 一般现在时。",
+    prerequisite='学过第 8 关 be 动词、第 14 关过去分词和第 15 关一般现在时。',
     avoid_default="写完句子先圈主语定 be 的单复数，再把后面动词换成过去分词。",
     practice=[
         q_text("fillBlank", "用 is 或 are 填空：The report ____ checked every day.", "is",
@@ -147,7 +147,7 @@ G22_SEC_2 = make_section(
     ],
     summary="过去被动记口诀：was 管单 were 管复，过去分词跟在后；见到 wrote 要换成 written，见到 yesterday 别用 is。",
     review_tip="复习时把 write/send/take/make/do/go 五个不规则动词的过去式和过去分词各默写一遍，再造过去被动句。",
-    prerequisite="学过 G14 不规则动词变化和 G17 一般过去时。",
+    prerequisite='学过第 14 关不规则动词变化和第 17 关一般过去时。',
     avoid_default="见到被动先写过去分词，再按主语单复数配 was 或 were。",
     practice=[
         q_text("verbForm", "写出括号动词的正确过去分词：The email was ____ (write) by Anna yesterday.",
@@ -223,7 +223,7 @@ G22_SEC_3 = make_section(
     "G22", "完成时被动", "perfect-passive", "完成时被动与情态动词被动：have/has been done",
     order=3,
     objective="学完能写出现在完成时被动 have/has been done、过去完成时被动 had been done 和情态动词被动 can be done，并讲清它们的排列顺序。",
-    explanation="现在完成时说“已经被做完了”，被动怎么说？把 G19 的完成时公式 have/has + 过去分词 和被动公式 be + 过去分词 套在一起：be 也要变成过去分词 been，动作动词再变成自己的过去分词 done，于是得到 have/has + been + done。比如 The report has been checked.（这份报告已经被检查过了）。别被两个“过去分词”吓到：been 永远是 be 的过去分词，管“被动”，拼写永远不变；done 代表动作动词的过去分词（如 checked、fixed、written），管“做哪个动作”。三个位置各司其职：has 或 have 看主语单复数，been 雷打不动，最后的过去分词跟着动作走。主动 We have checked the report. 里的 checked 只有一个过去分词；改成被动 The report has been checked.，中间多出来的 been 就是被动标记。补充两个同族结构：过去完成时被动 had been done（过去的过去就被做完了，如 The server had been restarted before we arrived.），had 不分人称单复数；情态动词被动更简单，情态动词后面固定接原形 be + 过去分词，如 can be fixed（能被修好）、must be reviewed（必须被复查）。",
+    explanation='现在完成时说“已经被做完了”，被动怎么说？把第 19 关的完成时公式 have/has + 过去分词 和被动公式 be + 过去分词 套在一起：be 也要变成过去分词 been，动作动词再变成自己的过去分词 done，于是得到 have/has + been + done。比如 The report has been checked.（这份报告已经被检查过了）。别被两个“过去分词”吓到：been 永远是 be 的过去分词，管“被动”，拼写永远不变；done 代表动作动词的过去分词（如 checked、fixed、written），管“做哪个动作”。三个位置各司其职：has 或 have 看主语单复数，been 雷打不动，最后的过去分词跟着动作走。主动 We have checked the report. 里的 checked 只有一个过去分词；改成被动 The report has been checked.，中间多出来的 been 就是被动标记。补充两个同族结构：过去完成时被动 had been done（过去的过去就被做完了，如 The server had been restarted before we arrived.），had 不分人称单复数；情态动词被动更简单，情态动词后面固定接原形 be + 过去分词，如 can be fixed（能被修好）、must be reviewed（必须被复查）。',
     why="汇报进度时，“已经修好”和“正在修”完全不同。会说 has been fixed 能准确告诉客户问题已经处理完；说 must be reviewed 能说明上线前必须被审核。顺序一乱（写成 has checked been 或 can is fixed），对方就很难明白。",
     scenarios=[
         "在项目群里同步进展：“问题已经修好”The issue has been fixed.（不用 Roadmap 原句当考题，这里学结构）。",
@@ -255,7 +255,7 @@ G22_SEC_3 = make_section(
     ],
     summary="完成被动口诀：has/have 看主语，been 永远不变身，末尾再跟过去分词；情态动词更简单，情态加 be 加 done。",
     review_tip="把 checked 换成 fixed、written、sent 各造一句 has been 被动，再改写成 can be 和 must be 各一句。",
-    prerequisite="学过 G19 现在完成时和 G21 情态动词后接动词原形。",
+    prerequisite='学过第 19 关现在完成时和第 21 关情态动词后接动词原形。',
     avoid_default="按“has/have → been → 过去分词”三个格子逐个核对。",
     practice=[
         q_text("fillBlank", "用 been 或 being 填空：The report has ____ checked already.", "been",

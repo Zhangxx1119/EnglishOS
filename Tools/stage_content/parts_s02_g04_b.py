@@ -1,18 +1,13 @@
-"""G04 sections 4-6: 场所、描述、沟通."""
+'第 4 关 sections 4-6: 场所、描述、沟通.'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G04_SEC_B = [
     make_section(
         "G04", "场所", "places", "场所词：说清在哪里，连介词一起记",
         order=4,
-        objective="学完能用 home/room/school/city/place 及 in/on/at/to 说出人或物在哪里，理解 office 来自扩展包，并正确搭配地点介词。",
+        objective='学完能用 home/room/school/city/place 及 in/on/at/to 说出人或物在哪里，掌握 office（办公室）等常见场所词并正确搭配地点介词。',
         explanation=(
-            "场所词（地点名词）告诉我们“在哪里”或“去哪里”。Starter-300 里它们在 F08「人和地点」批次：home（家）、room（房间）、school（学校）、city（城市）、place（地方）都在其中，"
-            "office（办公室）也在这批，但它属于 B03 扩展包；如果扩展包没装，词库里暂时没有 office 不怪你，也不会因此被算答错，你可以先用内置词 room、place 代替着说。"
-            "场所词最重要的一点是“跟介词一起记”：at home（在家）、in my room（在我的房间里）、in the city（在城里）、at school（在学校）、go to school（去学校）。"
-            "特别注意 home 的习惯用法：表示“回家”说 go home，中间不加 to；但表示“在我家”要说 at home 或 at my home，不能只说 I am home 之外随便加介词。"
-            "描述位置关系时，F05「方位与关系」批次的 in（在……里）、on（在……上）、at（在某点）、near（在……附近）、under（在……下面）就是场所词最好的搭档。"
-            "记法示范：不要只背 room=房间，而是记 in the meeting room（在会议室里）、clean my room（打扫我的房间），把“介词 + 场所”当成一个整块。"
+            '场所词（地点名词）告诉我们“在哪里”或“去哪里”。起步 300 词的「人和地点」主题批里就有它们：home（家）、room（房间）、school（学校）、city（城市）、place（地方），以及 office（办公室），这些词的词卡都已内置，可以一起离线学习。场所词最重要的一点是“跟介词一起记”：at home（在家）、in my room（在我的房间里）、in the city（在城里）、at school（在学校）、go to school（去学校）。特别注意 home 的习惯用法：表示“回家”说 go home，中间不加 to；但表示“在我家”要说 at home 或 at my home，不能只说 I am home 之外随便加介词。描述位置关系时，「方位与关系」主题批里的 in（在……里）、on（在……上）、at（在某点）、near（在……附近）、under（在……下面）就是场所词最好的搭档。记法示范：不要只背 room=房间，而是记 in the meeting room（在会议室里）、clean my room（打扫我的房间），把“介词 + 场所”当成一个整块。'
         ),
         why="别人问你“在哪儿碰头”或“电脑放哪了”，如果说不出 at home 还是 to home、in the room 还是 on the room，对方就会跑错地方或找不到东西。",
         scenarios=[
@@ -24,7 +19,7 @@ G04_SEC_B = [
             "小地点或具体地点前常用 at（at home、at school），封闭空间内部用 in（in the room、in the city）。",
             "go home 中间不加 to（home 在这里直接表示“到家”）；但 go to school / go to my room 要加 to。",
             "回答 Where…? 问句时，用“介词短语”直接回应最稳：In my room. / At home.",
-            "office 属于 F08 的 B03 扩展包词，未装扩展包时先掌握内置的 home/room/school/place/city。",
+            'office 前面常加定冠词 the（in the office / go to the office），而 home 表示“回家”直接说 go home 不加 to。',
         ],
         examples=[
             ("I am at home today.", "我今天在家。", "at home 是固定搭配，表示在家这个状态。"),
@@ -41,17 +36,17 @@ G04_SEC_B = [
             ("给 home 乱加 to", "go to school 有 to，就顺手把 go home 也写成 go to home。", "把 go home 当作一个完整词块整体背下来。"),
             ("in 和 on 混淆", "看到 flat surface 的中文“上面”只会用 on，忘记房间是立体空间。", "记空间内部用 in，贴在平面表面才用 on。"),
         ],
-        summary="场所词绑着介词记：at home、in the room、at school、go to school、go home（home 前不加 to）；office 是扩展包词，缺包不扣分、先用 room/place 表达。",
+        summary='场所词绑着介词记：at home、in the room、at school、go to school、go home（home 前不加 to）；办公室说 in the office / go to the office（要加 the），和 go home 不加 to 区分开。',
         review_tip="复习时画一张自己的家或办公室简图，在图上标 5 个介词短语（如 in my room、on the desk、at home）。",
         prerequisite="掌握人称词和常见动作词（go/work/be）。",
         avoid_default="先看是 go home 还是 at home，再决定加不加 to。",
         practice=[
             q_text("spelling", "根据中文写英文单词：家、在家（首字母 h，4 个字母）", ["home"],
-                   "home 拼作 h-o-m-e，结尾有不发音的 e，常见短语 go home、at home。来自 VOCAB-CORE 内置包。", key_point="home 拼写"),
+                   'home 拼作 h-o-m-e，结尾有不发音的 e，常见短语 go home、at home。', key_point="home 拼写"),
             q_text("spelling", "根据中文写英文单词：房间（首字母 r，4 个字母）", ["room"],
-                   "room 拼作 r-o-o-m，中间是双写 o，常见短语 in the room。属于内置 B01 包。", key_point="room 拼写"),
+                   'room 拼作 r-o-o-m，中间是双写 o，常见短语 in the room。', key_point="room 拼写"),
             q_text("spelling", "根据中文写英文单词：学校（首字母 s，6 个字母）", ["school"],
-                   "school 拼作 s-c-h-o-o-l，共 6 个字母，开头是 sch 组合，常见短语 at school、go to school。属于 VOCAB-PLUS 内置包。", key_point="school 拼写"),
+                   'school 拼作 s-c-h-o-o-l，共 6 个字母，开头是 sch 组合，常见短语 at school、go to school。', key_point="school 拼写"),
             q_text("spelling", "根据中文写英文单词：地方、场所（首字母 p，5 个字母）", ["place"],
                    "place 拼作 p-l-a-c-e，5 个字母，末尾也有不发音的 e。go to this place 意思是“去这个地方”。", key_point="place 拼写"),
             q_choice("完成短语：___ home（在家办公时的“在家”），空格处应选？",
@@ -62,10 +57,10 @@ G04_SEC_B = [
                      ["in", "at", "on", "to"], 2,
                      "文件放在桌子的“表面”上，用 on。in 表示在内部（比如抽屉里），at 偏指某个位置点，to 表示方向。",
                      key_point="on 与 in 的区别"),
-            q_multi("下面哪些是 Starter-300 中属于内置包的场所或地点词？（多选）",
-                    ["home", "room", "school", "office", "city"], [0, 1, 2, 4],
-                    "home、city（VOCAB-CORE/VOCAB-PLUS）、room（B01）、school（VOCAB-PLUS）都在内置包。office 属于 B03 扩展包，未装扩展包暂缺不怪用户。",
-                    key_point="场所词内置包识别"),
+            q_multi('下面哪些场所短语与介词搭配正确？（多选）',
+                    ['at home', 'in the room', 'go to home', 'go to school', 'in home'], ['A', 'B', 'D'],
+                    'home 表示“回家”时直接说 go home，不加 to，所以 go to home 是错的；表示“在家”要说 at home，不说 in home。school 表示去上学说 go to school，要加 to。',
+                    key_point='go home 不加 to，at home 要加 at'),
             q_order("按中文意思排列英文词块：我的钥匙在房间里。（主语为复数“我的钥匙”，be 动词用复数形式）", "My keys are in the room",
                     "My keys 是复数主语，be 动词用 are；in the room 是介词短语放句末表示位置。注意 room 前用 in。",
                     extra=[]),
@@ -75,7 +70,7 @@ G04_SEC_B = [
         ],
         transfer=[
             q_text("spelling", "根据中文写英文单词：城市（首字母 c，4 个字母）", ["city"],
-                   "city 拼作 c-i-t-y，4 个字母，常用搭配 in the city。属于 VOCAB-PLUS 内置包。", key_point="city 拼写"),
+                   'city 拼作 c-i-t-y，4 个字母，常用搭配 in the city。', key_point="city 拼写"),
             q_text("fillBlank", "根据中文补全句子：她每天早上八点去学校。→ She goes ____ school at eight every morning.（填一个介词）",
                    "to", "go to school 表示“去学校”，中间要加介词 to；注意如果是 home（go home）才不加 to。",
                    template="She goes ____ school at eight every morning.", key_point="go to school 中的 to"),
@@ -95,14 +90,9 @@ G04_SEC_B = [
     make_section(
         "G04", "描述", "descriptions", "描述词：把状态、好坏和大小说清楚",
         order=5,
-        objective="学完能用 good/bad/big/ready/important/right/wrong/new/old/easy/hard 描述名词状态，掌握 be + 描述词和描述词 + 名词两种位置，理解 small 为扩展包词。",
+        objective='学完能用 good/bad/big/ready/important/right/wrong/new/old/easy/hard 描述名词状态，掌握 be + 描述词和描述词 + 名词两种位置，并掌握反义词 small（小的）。',
         explanation=(
-            "描述词（形容词）用来给名词或状态“涂颜色、贴标签”：good（好）、bad（坏）、big（大）、ready（准备好了）、important（重要）、right（对）、wrong（错）都在 F09「状态与程度」批次。"
-            "F09 里还有一个描述词 small（小）属于 B06 扩展包，和 big 正好是一对；如果暂时没装扩展包，先用 big 的反义说法或短语描述也能凑合表达，缺 small 不是你的问题。"
-            "描述词最常待的两个位置：一是放在名词前面“画模样”，如 a good idea（一个好主意）、an important meeting（一个重要的会）、a big room（一个大房间）；"
-            "二是放在 be 动词（am/is/are）后面说状态，如 The report is ready.（报告准备好了。）/ I am busy.（我很忙。）注意：is ready 里的 is 不能丢，初学者常写成 The report ready. 就少了动词。"
-            "程度词 very（非常）、too（太……了）放在描述词前面加强语气：very good（非常好）、too hard（太难）。但 very 不能直接放在名词前代替冠词，修饰名词还是用形容词本身。"
-            "把这些词和名词搭配记最省力：right answer（正确答案）、wrong number（错误号码）、easy question（简单问题）、important task（重要任务）。"
+            '描述词（形容词）用来给名词或状态“涂颜色、贴标签”：good（好）、bad（坏）、big（大）、ready（准备好了）、important（重要）、right（对）、wrong（错）都在「状态与程度」主题批里，同批还有 small（小），和 big（大）正好是一对反义词，两个词的词卡都已内置，可以成对对比记。描述词最常待的两个位置：一是放在名词前面“画模样”，如 a good idea（一个好主意）、an important meeting（一个重要的会）、a big room（一个大房间）；二是放在 be 动词（am/is/are）后面说状态，如 The report is ready.（报告准备好了。）/ I am busy.（我很忙。）注意：is ready 里的 is 不能丢，初学者常写成 The report ready. 就少了动词。程度词 very（非常）、too（太……了）放在描述词前面加强语气：very good（非常好）、too hard（太难）。但 very 不能直接放在名词前代替冠词，修饰名词还是用形容词本身。把这些词和名词搭配记最省力：right answer（正确答案）、wrong number（错误号码）、easy question（简单问题）、important task（重要任务）。'
         ),
         why="写进度汇报或评价方案时，只会说 good 或 bad 太笼统，而且漏掉 be 动词（写 The task ready）会让句子结构残缺、对方读起来别扭。",
         scenarios=[
@@ -137,17 +127,17 @@ G04_SEC_B = [
         avoid_default="看描述词是放在名词前还是单独说明状态；单独说明状态要有 be。",
         practice=[
             q_text("spelling", "根据中文写英文单词：好的（首字母 g，4 个字母）", ["good"],
-                   "good 拼作 g-o-o-d，中间双写 o。常用搭配 a good idea / be good at。属于 VOCAB-CORE 内置包。", key_point="good 拼写"),
+                   'good 拼作 g-o-o-d，中间双写 o。常用搭配 a good idea / be good at。', key_point="good 拼写"),
             q_text("spelling", "根据中文写英文单词：大的（首字母 b，3 个字母）", ["big"],
-                   "big 拼作 b-i-g，3 个字母。反义词 small 属于 B06 扩展包，big 本身在 VOCAB-CORE 内置包里。", key_point="big 拼写"),
+                   'big 拼作 b-i-g，3 个字母。它的反义词 small 意思是“小的”，两个词常成对出现。', key_point="big 拼写"),
             q_text("spelling", "根据中文写英文单词：准备好了的（首字母 r，5 个字母）", ["ready"],
-                   "ready 拼作 r-e-a-d-y，5 个字母，常和 be 动词搭配 be ready。属于内置 B01 包。", key_point="ready 拼写"),
+                   'ready 拼作 r-e-a-d-y，5 个字母，常和 be 动词搭配 be ready。', key_point="ready 拼写"),
             q_text("spelling", "根据中文写英文单词：重要的（首字母 i，共 9 个字母，3 个音节 im-por-tant）", ["important"],
                    "important 按音节记 im-por-tant，合起来 i-m-p-o-r-t-a-n-t 共 9 个字母。前面用 an important…。",
                    key_point="important 分音节拼写"),
             q_choice("句子 This test is ___.（这次测试很容易。）“容易的”用哪个词？",
                      ["hard", "easy", "early", "only"], 1,
-                     "easy 是“容易的”，在 F09 批次且属于内置 B01 包。hard 是“难的”（也可作副词），early 是“早的”，only 是“仅仅”。",
+                     'easy 是“容易的”，属于常见的状态形容词。hard 是“难的”（也可作副词），early 是“早的”，only 是“仅仅”。',
                      key_point="easy 词义"),
             q_choice("选择正确的短语：“一个坏主意”用英语怎么说？",
                      ["a bad idea", "an bad idea", "a badly idea", "bad an idea"], 0,
@@ -155,7 +145,7 @@ G04_SEC_B = [
                      key_point="描述词修饰名词的位置"),
             q_multi("下面哪些描述词可以直接放在 be 动词后说明状态？（多选）",
                     ["ready", "important", "wrong", "their", "yesterday"], [0, 1, 2],
-                    "ready（准备好的）、important（重要的）、wrong（错的）都是 F09 描述词，能放在 be 后如 It is wrong.。their 是物主代词，yesterday 是时间词。",
+                    'ready（准备好的）、important（重要的）、wrong（错的）都是常见描述词，可以放在 be 动词后，如 It is wrong.。their 是物主代词，yesterday 是时间词。',
                     key_point="描述词在 be 后作表语"),
             q_order("按中文意思排列英文词块：这个报告很重要。（用“这个报告”作主语，程度副词 very 修饰后面的描述词）", "This report is very important",
                     "This report 作主语，be 动词用 is；very 修饰 important，整体放在 is 后面作表语。",
@@ -166,7 +156,7 @@ G04_SEC_B = [
         ],
         transfer=[
             q_text("spelling", "根据中文写英文单词：错的、错误的（首字母 w，5 个字母）", ["wrong"],
-                   "wrong 拼作 w-r-o-n-g，开头字母 w 不发音但要写出来，共 5 个字母。属于 VOCAB-CORE 内置包。", key_point="wrong 拼写"),
+                   'wrong 拼作 w-r-o-n-g，开头字母 w 不发音但要写出来，共 5 个字母。', key_point="wrong 拼写"),
             q_text("fillBlank", "根据中文补全句子：完成这项工作不难（很容易）。→ The work is ____.（提示：4 个字母，首字母 e）",
                    "easy", "is 后接描述词 easy（容易的），4 个字母 e-a-s-y，反义词是 hard。",
                    template="The work is ____.", key_point="easy 作表语"),
@@ -187,14 +177,9 @@ G04_SEC_B = [
     make_section(
         "G04", "沟通", "communication", "沟通词：提问、发消息、请求与确认",
         order=6,
-        objective="学完能用 ask/answer/question/report/check/reply/confirm（理解扩展包词归属）及 what/who/why/how/please/thank 等进行基本提问、请求与确认。",
+        objective='学完能用 ask/answer/question/report/check/reply/confirm 以及 what/who/why/how/please/thank 等进行基本提问、请求与确认。',
         explanation=(
-            "沟通词帮你把“想问什么、想确认什么、想请对方做什么”说清楚。提问词集中在 F03「提问与回应」：what（什么）、who（谁）、where（哪里）、when（什么时候）、why（为什么）、how（怎么），"
-            "加上 please（请）、thank（感谢）、sorry（抱歉）、ask（问）、answer（回答）。消息与文件类在 F13：question（问题）、message（消息）、email（邮件）、report（报告）等。"
-            "确认与处理类在 F14：check（检查）、confirm（确认）等。这里同样要看清包归属：ask、report、check、sorry 来自 B01 内置包，answer 来自 VOCAB-CORE，thank、please、what、who、when、why、how 来自 VOCAB-CORE；"
-            "而 reply（B04）、question（B03）、message（B07）、email（B02）、confirm（B02）属于扩展包。没有装扩展包时，你可以先用内置词替代表达：比如用 report（B01 内置包）代替消息文件类词，或先用 check / ask / answer 把意思说出来。"
-            "总之缺扩展包里的 74 个词不是你的错，本关不会把缺包词当作你拼错或答错的依据。核心句型：I need help.（我需要帮助。）把 help 换成 time、information 之外的本批名词也通顺；"
-            "Ask a question.（问个问题。）reply to an email（回复邮件）注意 reply 后面跟宾语时常加介词 to。沟通时加上 please 和 thank you（thank 的名词常用语）会让语气礼貌很多。"
+            '沟通词帮你把“想问什么、想确认什么、想请对方做什么”说清楚。提问词集中在「提问与回应」主题批：what（什么）、who（谁）、where（哪里）、when（什么时候）、why（为什么）、how（怎么），加上 please（请）、thank（感谢）、sorry（抱歉）、ask（问）、answer（回答）。消息与文件类在「消息与文件」主题批：question（问题）、message（消息）、email（邮件）、report（报告）等。确认与处理类在「确认与处理」主题批：check（检查）、confirm（确认）等。这一批的沟通词卡同样全部内置，不装额外课包也能离线学习。记这些词时按场景成组搭配更省力：提问用 ask a question（问个问题），回应确认用 answer a question（回答问题）、confirm the time（确认时间），消息文件类把 message、email、report 放在一起记。核心句型：I need help.（我需要帮助。）把 help 换成 time、information 之外的本批名词也通顺；Ask a question.（问个问题。）reply to an email（回复邮件）注意 reply 后面跟宾语时常加介词 to。沟通时加上 please 和 thank you（thank 的名词常用语）会让语气礼貌很多。'
         ),
         why="不会用 ask/what/where 就没办法澄清需求，不会用 report/check/please 就没法礼貌地请求确认；把 reply 直接当及物动词写 reply me 也不地道。",
         scenarios=[
@@ -206,13 +191,13 @@ G04_SEC_B = [
             "特殊疑问词放句首构成提问：What…? Who…? Where…? When…? Why…? How…?，后面再接 be 动词或助动词。",
             "礼貌请求用 Please + 动词原形开头，或用 Can you + 动词原形 …?（如 Can you check…?）。",
             "reply 作“回复”时常搭 reply to + 消息/人（如 reply to the email）；answer 后面直接接宾语（answer the question），不加 to。",
-            "区分内置与扩展沟通词：ask/answer/report/check/please/thank 是内置词，message/email/reply/confirm/question 属扩展包，缺包不当作答错。",
+            '分清动词的固定搭配：ask a question（不加 to）、answer a question（直接接宾语）、reply to an email（要加 to）、confirm the time（直接接名词）。',
         ],
         examples=[
             ("Please answer my question.", "请回答我的问题。", "Please 后接动词原形 answer，answer 后直接接 question 不加 to。"),
             ("Can you check the report and reply to me?", "你能检查一下报告并回复我吗？", "Can you 后用原形 check 和 reply；reply to me 用了介词 to。"),
             ("Why is the test result wrong?", "为什么测试结果是错的？", "Why 放句首提问原因，后面紧跟 be 动词 is。"),
-            ("I need help. Please send me the details.", "我需要帮助。请把细节发给我。", "I need + 名词 是基础句型，details 是 F13 内置词（VOCAB-CORE）。"),
+            ("I need help. Please send me the details.", "我需要帮助。请把细节发给我。", 'I need + 名词 是基础句型，details 在这里作复数名词，表示“细节信息”。'),
         ],
         contrasts=[
             ("Please reply my email.", "Please reply to my email. / Please answer my email.", "reply 接宾语通常要加介词 to（reply to the email）；如果用 answer 则直接加宾语不加 to。"),
@@ -223,42 +208,42 @@ G04_SEC_B = [
             ("reply 后面漏 to", "把 reply 当成和 answer 一样直接跟宾语，写出 reply my message。", "成对记：reply to the message，answer the question。"),
             ("疑问句里动词位置不变", "受中文语序影响写 What you want? 或 Where it is?。", "记住疑问词后紧跟 is/are 或 can/do/does，再接主语。"),
         ],
-        summary="沟通三招：提问词（what/where/why/how）放句首接 is/can；请求用 Please + 原形；reply to 要加 to 而 answer 不加 to。扩展包沟通词（email/message/confirm 等）认得意思即可，缺包不怪你。",
+        summary='沟通三招：提问词（what/where/why/how）放句首接 is/can；请求用 Please + 原形；reply to 要加 to 而 answer 不加 to。email/message/confirm 等沟通词连同搭配（send an email、confirm the time）一起记。',
         review_tip="用 I need…、Can you…?、What is…? 三个句型各写一句你今天真实会发的英文消息。",
         prerequisite="掌握人称代词、常见动作词与时间词。",
         avoid_default="检查是 reply to 还是 answer，再看疑问句动词有没有提前。",
         practice=[
             q_text("spelling", "根据中文写英文单词：问、询问（首字母 a，3 个字母）", ["ask"],
-                   "ask 拼作 a-s-k，3 个字母，常用搭配 ask a question / ask for help。来自内置 B01 包。", key_point="ask 拼写"),
+                   'ask 拼作 a-s-k，3 个字母，常用搭配 ask a question / ask for help。', key_point="ask 拼写"),
             q_text("spelling", "根据中文写英文单词：回答、答复（首字母 a，6 个字母）", ["answer"],
-                   "answer 拼作 a-n-s-w-e-r，共 6 个字母，注意 sw 组合中 w 不发音。来自 VOCAB-CORE 内置包。", key_point="answer 拼写"),
+                   'answer 拼作 a-n-s-w-e-r，共 6 个字母，注意 sw 组合中 w 不发音。', key_point="answer 拼写"),
             q_text("spelling", "根据中文写英文单词：报告（首字母 r，6 个字母）", ["report"],
-                   "report 拼作 r-e-p-o-r-t，6 个字母，既可作动词“汇报”也可作名词“报告”，如 write a report。来自内置 B01 包。", key_point="report 拼写"),
+                   'report 拼作 r-e-p-o-r-t，6 个字母，既可作动词“汇报”也可作名词“报告”，如 write a report。', key_point="report 拼写"),
             q_text("spelling", "根据中文写英文单词：请（首字母 p，6 个字母）", ["please"],
-                   "please 拼作 p-l-e-a-s-e，6 个字母，后面接动词原形，如 please check。属于 VOCAB-CORE 内置包。", key_point="please 拼写"),
+                   'please 拼作 p-l-e-a-s-e，6 个字母，后面接动词原形，如 please check。', key_point="please 拼写"),
             q_choice("句子 Please reply ___ my email.（请回复我的邮件。）空格处应填哪个介词？",
                      ["at", "for", "on", "to"], 3,
                      "reply to 是固定搭配“回复（邮件/消息）”。answer 后面才不加介词，所以不能说 reply at/on/for。",
                      key_point="reply to 搭配"),
-            q_multi("下面哪些沟通相关词来自 Starter-300 的内置包（B01/VOCAB-CORE/VOCAB-PLUS）？（多选）",
-                    ["ask", "answer", "report", "message", "email"], [0, 1, 2],
-                    "ask、report 属于 B01，answer 属于 VOCAB-CORE，都在内置包里。message 属于 B07 扩展包，email 属于 B02 扩展包；未装扩展包缺它们不怪用户。",
-                    key_point="沟通词内置与扩展来源"),
+            q_multi('关于 reply、answer 和 ask 的用法，下面哪些句子是正确的？（多选）',
+                    ['Please reply to my email.', 'Please answer my question.', 'Please reply my email.', 'Please answer to my email.', 'May I ask a question?'], ['A', 'B', 'E'],
+                    'reply 表示“回复”时接宾语要加介词 to（reply to my email），漏了 to 不对；answer 是及物动词，直接接宾语（answer my question）不加 to；ask a question 表示“问个问题”，用法正确。',
+                    key_point='reply to 加 to，answer 直接加宾语', hint='先分清动词搭配：reply 后面跟宾语时常带 to，answer 后面直接跟宾语。', avoid='检查是 reply to 还是 answer，不要给 reply 漏 to 或给 answer 多加 to。'),
             q_choice("你想问“我们明天什么时候见面？”，哪一句英文最正确？",
                      ["What time we meet tomorrow?", "When we do meet tomorrow?", "What time do we meet tomorrow?", "Where time we meet tomorrow?"], 2,
                      "特殊疑问句用 What time 开头表“什么时间”，后面接助动词 do + 主语 we + 动词原形 meet，时间 tomorrow 放句末。",
                      key_point="What time 疑问句语序"),
-            q_order("按中文意思排列英文词块：请确认你的邮箱地址。（句首用 Please 后接动词原形；表示“确认”和“邮箱”的词来自扩展包，未装包时专注句型即可）",
+            q_order('按中文意思排列英文词块：请确认你的邮箱地址。（句首用 Please，后接动词原形）',
                     "Please confirm your email address",
-                    "Please 开头后接动词原形 confirm，your email address 是名词短语整体放在 confirm 后面作宾语。未装扩展包时认识句型结构即可。",
-                    extra=[]),
+                    'Please 开头后接动词原形 confirm，your email address 是名词短语整体放在 confirm 后面作宾语，confirm 与宾语之间不加介词。',
+                    extra=[], avoid='注意 confirm 后面直接接宾语，不要加介词。', hint='先找句首礼貌词 Please，再接动词原形 confirm。'),
             q_text("fillBlank", "根据中文补全句子：你能帮我一下吗？→ Can you ____ me?（填“帮助”，4 个字母，首字母 h）",
                    "help", "Can you 后面接动词原形 help（帮助），help me 即“帮我”。不能填 helps 或 helping。",
                    template="Can you ____ me?", key_point="Can you 后接 help 原形"),
         ],
         transfer=[
             q_text("spelling", "根据中文写英文单词：谢谢、感谢（动词，首字母 t，5 个字母）", ["thank"],
-                   "thank 拼作 t-h-a-n-k，开头 th 组合，5 个字母，常用搭配 thank you。属于 VOCAB-CORE 内置包。", key_point="thank 拼写"),
+                   'thank 拼作 t-h-a-n-k，开头 th 组合，5 个字母，常用搭配 thank you。', key_point="thank 拼写"),
             q_choice("同事发来一封很长的英文邮件，你想请对方把重点“确认一下”或“再解释一遍”，用哪一句英文句型最礼貌自然？",
                      ["You explain again now.", "Can you explain the main point again, please?", "Why you not explain?", "Explain me now please to."], 1,
                      "Can you + 动词原形 + please 是最常用的礼貌请求句型。A 是命令句缺礼貌，C 语序错误，D 词序混乱。",

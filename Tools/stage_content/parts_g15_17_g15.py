@@ -1,4 +1,4 @@
-"""G15 一般现在时：5 个必修小节与关卡检查题（Python 3.9 兼容）。"""
+'第 15 关一般现在时：5 个必修小节与关卡检查题（Python 3.9 兼容）。'
 from .schema import (
     make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free,
 )
@@ -616,7 +616,7 @@ G15_SECTIONS += [
         order=5,
         objective="学完能把一般现在时实义动词句改成否定句和一般疑问句，并保证 does/doesn't 后面的动词还原成不带 s 的原形。",
         explanation="一般现在时里，实义动词（work、check、like、play 等）自己不会“说否定、提问题”，要请助动词 do 或 does 来帮忙。否定句用 do not（缩写 don't）或 does not（缩写 doesn't），放在主语后面、动词前面；一般疑问句把 Do 或 Does 提到句首，句末用问号。这里有一条最重要的铁律：**do/does/did 一出场，后面的实义动词立刻还原成原形**。因为“第三人称单数”这个标记已经由 does/doesn't 背在身上了，后面的动词不能再背第二次 s。所以写 Does he work...? 而不是 Does he works...?，写 He doesn't work... 而不是 He doesn't works...。主语怎么选 do/does？只有 he/she/it 和单数名词用 does，其余 I/you/we/they 和复数名词都用 do。简短回答也呼应助动词：Yes, he does. / No, he doesn't.。注意别把这套规则和 be 动词混了：句子里有 am/is/are 时，否定和提问直接动 be（Is she...? / She isn't...），不用 do/does。",
-        why="PRD 和实际工作沟通中，确认需求、否认问题、询问同事是否完成某事都离不开一般疑问句和否定句。最常见的扣分点就是 Does he works? 和 He doesn't works，把三单 s 重复加了两次，一句话里就能听出基础漏洞。",
+        why="在日常工作和产品需求（PRD）沟通中，确认需求、否认问题、询问同事是否完成某事都离不开一般疑问句和否定句。最常见的扣分点就是 Does he works? 和 He doesn't works，把三单 s 重复加了两次，一句话里就能听出基础漏洞。",
         scenarios=[
             "向同事确认某个服务平时是否自动重启",
             "说明自己平时不使用某个工具或某功能默认不开",

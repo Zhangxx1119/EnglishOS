@@ -1,4 +1,4 @@
-"""G06、G07、G08 关卡组装与独立检查题库。"""
+'第 6、7、8 关 关卡组装与独立检查题库。'
 from .schema import make_gate, q_choice, q_multi, q_tf, q_text, q_order, q_free  # noqa: F401
 from .parts_g06_08_g06a import G06_SEC_1_4
 from .parts_g06_08_g06b import G06_SEC_5_7
@@ -62,7 +62,7 @@ GATES = {
         "G06",
         G06_SEC_1_4 + G06_SEC_5_7,
         G06_CHECK,
-        prerequisite_text="已学过 G01–G05 的基础词汇、词性与基本简单句认读，认识常见动词和名词。",
+        prerequisite_text='已学过第 1–5 关的基础词汇、词性与基本简单句认读，认识常见动词和名词。',
         prerequisite_gate_ids=["G05"],
         focus_note="统一口径：表语单独归类；补语专指宾语补足语；谓语动词组含时态/否定助动词与核心动词，谓语部分口径见小节讲解。所有成分填空用【】框定明确短语。",
     ),
@@ -70,7 +70,7 @@ GATES = {
         "G07",
         G07_SECTIONS,
         G07_CHECK,
-        prerequisite_text="已完成 G06 句子成分学习，能分辨主语、谓语动词、宾语、表语、定语、状语和宾语补足语。",
+        prerequisite_text='已完成第 6 关句子成分学习，能分辨主语、谓语动词、宾语、表语、定语、状语和宾语补足语。',
         prerequisite_gate_ids=["G06"],
         focus_note="用五大核心骨架判断句型，附加时间/地点状语不改变句型身份；双宾与宾补用“宾语+be+补语”测试区分。",
     ),
@@ -78,8 +78,8 @@ GATES = {
         "G08",
         G08_SEC_1_3 + G08_SEC_4_6,
         G08_CHECK,
-        prerequisite_text="已完成 G07 五大基本句型学习，理解主系表（系动词+表语）句子的基本结构。",
+        prerequisite_text='已完成第 7 关五大基本句型学习，理解主系表（系动词+表语）句子的基本结构。',
         prerequisite_gate_ids=["G07"],
-        focus_note="聚焦 be 动词一般现在与过去时的人称/单复数/时间匹配及肯定、否定缩写；is 后接 doing 只作结构辨认点到为止，现在进行时细则留到 G16。",
+        focus_note='聚焦 be 动词一般现在与过去时的人称/单复数/时间匹配及肯定、否定缩写；is 后接 doing 只作结构辨认点到为止，现在进行时细则留到第 16 关。',
     ),
 }

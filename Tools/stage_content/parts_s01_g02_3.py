@@ -1,4 +1,4 @@
-"""G02 section 3: 易混音 (confusing-sounds)."""
+'第 2 关 section 3: 易混音 (confusing-sounds).'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order
 
 G02_SEC_3 = [
@@ -51,7 +51,7 @@ G02_SEC_3 = [
         ],
         summary="易混音靠口型不靠猜：/i/ 紧咧 /ɪ/ 松（羊 ship 不对，是羊 sheep 船 ship），/æ/ 比 /ɛ/ 嘴张大，/θ/ 咬舌尖分 /s/ 和 /t/，l 抵腭 r 悬空，v 咬唇 w 圆唇，n 抵齿龈 ŋ 抬舌根。",
         review_tip="隔天把 6 组对子各默写一对最小对立词及音标（sheep/ship、bed/bad、mouse/mouth、right/light、west/vest、thin/thing），并用一句话写出每组最容易错的口型点。",
-        prerequisite="建议先学完 G02 前两个小节（元音与辅音符号）。",
+        prerequisite='建议先学完第 2 关前两个小节（元音与辅音符号）。',
         avoid_default="先在音标里圈出两个易混符号，再用“舌位、开口度、唇形、声带”四项要领逐项核对。",
         practice=[
             q_choice(

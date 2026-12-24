@@ -1,4 +1,4 @@
-"""G08 be 动词（二）：was、were、缩写。"""
+'第 8 关 be 动词（二）：was、were、缩写。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G08_SEC_4_6 = [

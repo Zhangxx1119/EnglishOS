@@ -1,4 +1,4 @@
-"""G19 现在完成时（第 1–3 节）：have/has + 过去分词、already、yet。"""
+'第 19 关现在完成时（第 1–3 节）：have/has + 过去分词、already、yet。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G19_SECTIONS_A = [
@@ -44,7 +44,7 @@ G19_SECTIONS_A = [
         ],
         summary="现在完成时 = have（非三单）/ has（三单）+ 过去分词（done，不是过去式）；表结果影响或持续到现在；有 yesterday 等死时间就用一般过去时。",
         review_tip="整理 10 个高频不规则动词的“过去式 vs 过去分词”小卡片（go/went/gone 等），每天抽查一遍。",
-        prerequisite="前置知识：G14 动词五种形式（重点区分过去式与过去分词）、G17 一般过去时。",
+        prerequisite='前置知识：第 14 关动词五种形式（重点区分过去式与过去分词）、第 17 关一般过去时。',
         avoid_default="检查两点：主语是不是三单（决定 have/has），动词有没有写成过去分词。",
         practice=[
             q_choice(

@@ -154,12 +154,7 @@ G12_TIME_PREP = make_section(
     order=5,
     objective="学完能按时间范围大小选用 in/on/at（含 on Monday morning、at noon/night），并区分 since/for、until/by 的基础用法。",
     explanation=(
-        "in、on、at 可以按“时间跨度从大到小”来记：in 管大范围——年（in 2026）、月（in December）、季节（in winter），以及**泛指的**早上、下午、晚上（in the morning, in the afternoon, in the evening）；"
-        "on 管具体某一天——星期几（on Monday）、几月几号（on December 23），只要早中晚被具体某天限定了，也用 on：on Monday morning（星期一早上）；"
-        "at 管精确的时间点——几点几分（at 3:00 p.m., at 8:30），还有固定搭配 at noon（中午十二点）和 at night（在夜里）。特别注意：in the evening 用 in，但 at night 用 at，这是固定搭配。"
-        "另外四个介词：since 后接时间**起点**（since Monday, since 2022，“自……以来”），for 后接时间**长度**（for two hours, for three years，“持续多久”），两者常和 have/has 连用表示持续到现在（G19 会细讲现在完成时，这里先抓介词后的词是起点还是长度）；"
-        "until 表示“一直持续到某一刻才停”（The shop is open until 9 p.m. 一直开到九点才关门），by 表示“不迟于、最晚在……之前完成”（Please reply by Friday. 最晚周五前回复，不用等到周五）。"
-        "小提醒：this morning、tomorrow、next Monday 前面不用介词（写 next Monday，不写 on next Monday）。"
+        'in、on、at 可以按“时间跨度从大到小”来记：in 管大范围——年（in 2026）、月（in December）、季节（in winter），以及**泛指的**早上、下午、晚上（in the morning, in the afternoon, in the evening）；on 管具体某一天——星期几（on Monday）、几月几号（on December 23），只要早中晚被具体某天限定了，也用 on：on Monday morning（星期一早上）；at 管精确的时间点——几点几分（at 3:00 p.m., at 8:30），还有固定搭配 at noon（中午十二点）和 at night（在夜里）。特别注意：in the evening 用 in，但 at night 用 at，这是固定搭配。另外四个介词：since 后接时间**起点**（since Monday, since 2022，“自……以来”），for 后接时间**长度**（for two hours, for three years，“持续多久”），两者常和 have/has 连用表示持续到现在（第 19 关会细讲现在完成时，这里先抓介词后的词是起点还是长度）；until 表示“一直持续到某一刻才停”（The shop is open until 9 p.m. 一直开到九点才关门），by 表示“不迟于、最晚在……之前完成”（Please reply by Friday. 最晚周五前回复，不用等到周五）。小提醒：this morning、tomorrow、next Monday 前面不用介词（写 next Monday，不写 on next Monday）。'
     ),
     why=(
         "约会议、定截止时间、跨时区沟通全靠时间介词。把 on Monday morning 写成 in Monday morning、把 deadline（截止时间）的 by Friday 写成 until Friday，都可能让别人错过截止期限或扑空。"

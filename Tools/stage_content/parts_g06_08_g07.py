@@ -1,4 +1,4 @@
-"""G07 五大基本句型：主谓、主谓宾、主系表、双宾、宾补（5 个必修小节）。"""
+'第 7 关五大基本句型：主谓、主谓宾、主系表、双宾、宾补（5 个必修小节）。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G07_SECTIONS = [

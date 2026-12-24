@@ -272,6 +272,8 @@ struct SidebarView: View {
             Text("EnglishOS")
                 .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
             Spacer(minLength: 0)
         }
     }

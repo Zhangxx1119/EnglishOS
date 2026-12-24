@@ -1,4 +1,4 @@
-"""G01 check items (关卡检查题池)."""
+'第 1 关 check items (关卡检查题池).'
 from .schema import q_choice, q_multi, q_tf, q_text, q_order
 
 G01_CHECK = [

@@ -969,15 +969,7 @@ G32_SEC_B = [{'id': 'foundation.G32.incident',
   'title': '工作会议实战：开场、插话、澄清、确认结论与行动项',
   'isRequired': True,
   'objective': '学完能在英文工作会议中承担主持或活跃参与者角色：开场定议程、礼貌插话补充、澄清模糊表述、并把讨论收束为明确结论与行动项。',
-  'explanation': 'G30 我们练的是“听懂会议”，G32 这里换成“亲自下场开会和推动会议”：你不仅要听，还要开场、控场、插话、追问和拍板收尾。四个场景的实用句型支架：① 开场定目标：Let’s get '
-                 'started. Today’s goal is to align on the Q3 launch scope.（我们开始吧，今天目标是就 Q3 发布范围达成一致）或 Let’s keep '
-                 'this meeting to 30 minutes.（控制在 30 分钟）；② 礼貌插话（不抢话打断但不错过时机）：Sorry to jump in, could I add one quick '
-                 'point?（抱歉插一句，能补充一点吗）或 Before we move on, can I clarify one thing?（进入下一项前，我能澄清一点吗）；③ '
-                 '澄清模糊表达：英文会议里“soon”“by end of week”“we’ll handle it”都是雷区，要追问 Just to clarify, when you say “by end '
-                 'of week,” do you mean Friday 5 p.m.?（确认一下，你说这周末前是指周五下午五点吗）或 What exactly does “handle it” '
-                 'cover?（具体包含哪些工作）；④ 收束结论与行动项：To wrap up / Let me summarize what we agreed on...（我总结一下我们达成的共识）+ 负责人 '
-                 '+ 截止时间 + We’ll review progress on '
-                 'Thursday.（周四检查进度）。练习从句型填空和情境选择起步，进入两轮会议对话选择下一步发言，最后写一段能直接照着念的英文会议收尾发言。',
+  'explanation': '第 30 关我们练的是“听懂会议”，第 32 关这里换成“亲自下场开会和推动会议”：你不仅要听，还要开场、控场、插话、追问和拍板收尾。四个场景的实用句型支架：① 开场定目标：Let’s get started. Today’s goal is to align on the Q3 launch scope.（我们开始吧，今天目标是就 Q3 发布范围达成一致）或 Let’s keep this meeting to 30 minutes.（控制在 30 分钟）；② 礼貌插话（不抢话打断但不错过时机）：Sorry to jump in, could I add one quick point?（抱歉插一句，能补充一点吗）或 Before we move on, can I clarify one thing?（进入下一项前，我能澄清一点吗）；③ 澄清模糊表达：英文会议里“soon”“by end of week”“we’ll handle it”都是雷区，要追问 Just to clarify, when you say “by end of week,” do you mean Friday 5 p.m.?（确认一下，你说这周末前是指周五下午五点吗）或 What exactly does “handle it” cover?（具体包含哪些工作）；④ 收束结论与行动项：To wrap up / Let me summarize what we agreed on...（我总结一下我们达成的共识）+ 负责人 + 截止时间 + We’ll review progress on Thursday.（周四检查进度）。练习从句型填空和情境选择起步，进入两轮会议对话选择下一步发言，最后写一段能直接照着念的英文会议收尾发言。',
   'why': '开会最容易陷入“讨论很热烈、散会零产出”：如果大家离会时对“到底定没定、谁来做”理解不一致，下周必然互相扯皮。',
   'scenarios': ['主持一场 30 分钟的英文需求评审会，按时控场并确认结论', '在跨部门会议上插话纠正一个被误解的上线时间，并当场确认分工'],
   'rules': ['开场一句话讲清会议目标（Today we need to decide on...）和预期时长，让所有人带着共同靶子讨论。',

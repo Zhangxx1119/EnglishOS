@@ -1,4 +1,4 @@
-"""G18 将来表达：will、be going to、已安排的将来事项。"""
+'第 18 关将来表达：will、be going to、已安排的将来事项。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G18_SECTIONS = [
@@ -44,7 +44,7 @@ G18_SECTIONS = [
         ],
         summary="will 后接动词原形（不加 to、不变三单）；否定用 won't（= will not），疑问把 will 提前到主语前，常用于临时决定、预测和承诺。",
         review_tip="隔天用“临时决定、预测、承诺”各写一句话，再口头默念一遍对应的 won't 否定句和 Will...? 疑问句。",
-        prerequisite="前置知识：G14 动词原形、G08 be 动词与主语搭配、G10 肯定否定疑问的基本语序。",
+        prerequisite='前置知识：第 14 关动词原形、第 8 关 be 动词与主语搭配、第 10 关肯定否定疑问的基本语序。',
         avoid_default="检查 will 后面是不是动词原形：不带 to、不加 -s。",
         practice=[
             q_choice(
@@ -190,7 +190,7 @@ G18_SECTIONS = [
         ],
         summary="be going to 公式：am/is/are + going to + 动词原形；表事先打算和眼前迹象；否定把 not 放 be 后，疑问把 be 提到句首。",
         review_tip="复习时先指着窗外或房间物品说一句“有迹象要发生”，再写一句自己下周的计划，最后把两句改成否定句。",
-        prerequisite="前置知识：G08 be 动词随人称变化、G14 动词原形与现在分词。",
+        prerequisite='前置知识：第 8 关 be 动词随人称变化、第 14 关动词原形与现在分词。',
         avoid_default="先检查 am/is/are 有没有写，再看 going to 后面是不是动词原形。",
         practice=[
             q_choice(
@@ -325,7 +325,7 @@ G18_SECTIONS = [
         ],
         summary="已敲定时间/对象的安排用 am/is/are + doing + 将来时间词；火车航班等固定时刻表用一般现在时（The train leaves at 8.）。",
         review_tip="翻出自己的日历，挑明天的两件安排各写一句 am/is/are doing 句子，再写一句你知道的公交或火车时刻。",
-        prerequisite="前置知识：G16 现在进行时 am/is/are + doing 的构成与否定疑问。",
+        prerequisite='前置知识：第 16 关现在进行时 am/is/are + doing 的构成与否定疑问。',
         avoid_default="检查 be 动词有没有漏，以及后面的动词是不是 -ing 形式。",
         practice=[
             q_choice(

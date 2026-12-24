@@ -1,4 +1,4 @@
-"""G11 sections 1-4 (单复数、可数性、所有格、主宾格)."""
+'第 11 关 sections 1-4 (单复数、可数性、所有格、主宾格).'
 from .schema import (
     make_section, q_choice, q_multi, q_text, q_order, q_free,
 )
@@ -9,15 +9,9 @@ G11_SECTIONS_A = [
         "名词单复数：规则四条与不规则常客", order=1,
         objective="学完能按 -s、-es、-y→-ies、f/fe→-ves 四条规则写出可数名词复数，记牢 man/men、child/children、person/people，并避开 datas 这个坑。",
         explanation=(
-            "英语里超过一个的东西，名词通常要变成“复数形式”，不能像中文那样只写“两本书”而 book 不变样。可数名词复数分两大类记："
-            "第一类：规则变化（4 条，占大多数）。① 一般直接加 -s：book→books，file→files，app→apps。"
-            "② 以 s、x、ch、sh 结尾（发音有“嘶嘶”的摩擦音）加 -es：bus→buses（公交车），box→boxes（盒子），class→classes（班级），watch→watches（手表）。注意是加 -es 不是只加 s，写 boxs 就错了。"
-            "③ 结尾是“辅音字母 + y”（比如 t+y, r+y, b+y）时，把 y 改成 i 再加 -es：city→cities（城市），story→stories（故事），baby→babies（婴儿）；如果是“元音字母（a, e, i, o, u）+ y”就直接加 -s：day→days（日子），key→keys（钥匙），boy→boys（男孩）。记不住的就把元音字母五个 a/e/i/o/u 写在手背上对照！"
-            "④ 一些以 f 或 fe 结尾的常见名词，把 f/fe 变成 v 再加 -es：knife→knives（刀），wife→wives（妻子），leaf→leaves（树叶，leaf 叶子）。先记这几个高频词就行，不用贪多。"
-            "第二类：不规则变化（没有规律，只能当成新词整体背）。最重要的三个：man（男人）→ men（男人们，元音 a 变 e）；child（孩子）→ children（孩子们，后面加 -ren，千万不要画蛇添足写成 childrens）；person（一个人）→ people（人们，people 本身就已经是复数了，写“三个人”是 three people，绝不写 peoples）。另外 woman（女人）→ women（女人们）。"
-            "还有一个科技/工作场景天天见的坑：data（数据）！在日常生活和科技英语里，data 通常被当作一个整体的不可数概念用：绝不加 s 写成 datas（datas 是错误拼写），也不说 a data，前面用 the / this / some，搭配 be 动词常用 The data is...（这些数据/这份数据……）。如果想说“几条数据”，后面接别的可数单位词（如 items 条目，G11 后续也会学量化表达）。"
+            '英语里超过一个的东西，名词通常要变成“复数形式”，不能像中文那样只写“两本书”而 book 不变样。可数名词复数分两大类记：第一类：规则变化（4 条，占大多数）。① 一般直接加 -s：book→books，file→files，app→apps。② 以 s、x、ch、sh 结尾（发音有“嘶嘶”的摩擦音）加 -es：bus→buses（公交车），box→boxes（盒子），class→classes（班级），watch→watches（手表）。注意是加 -es 不是只加 s，写 boxs 就错了。③ 结尾是“辅音字母 + y”（比如 t+y, r+y, b+y）时，把 y 改成 i 再加 -es：city→cities（城市），story→stories（故事），baby→babies（婴儿）；如果是“元音字母（a, e, i, o, u）+ y”就直接加 -s：day→days（日子），key→keys（钥匙），boy→boys（男孩）。记不住的就把元音字母五个 a/e/i/o/u 写在手背上对照！④ 一些以 f 或 fe 结尾的常见名词，把 f/fe 变成 v 再加 -es：knife→knives（刀），wife→wives（妻子），leaf→leaves（树叶，leaf 叶子）。先记这几个高频词就行，不用贪多。第二类：不规则变化（没有规律，只能当成新词整体背）。最重要的三个：man（男人）→ men（男人们，元音 a 变 e）；child（孩子）→ children（孩子们，后面加 -ren，千万不要画蛇添足写成 childrens）；person（一个人）→ people（人们，people 本身就已经是复数了，写“三个人”是 three people，绝不写 peoples）。另外 woman（女人）→ women（女人们）。还有一个科技/工作场景天天见的坑：data（数据）！在日常生活和科技英语里，data 通常被当作一个整体的不可数概念用：绝不加 s 写成 datas（datas 是错误拼写），也不说 a data，前面用 the / this / some，搭配 be 动词常用 The data is...（这些数据/这份数据……）。如果想说“几条数据”，后面接别的可数单位词（如 items 条目，本关后面的数量词小节也会学量化表达）。'
         ),
-        why="写邮件说“我有三个孩子在等你回复”或列数据时写出 childs、datas，既显生硬又暴露基础漏洞；复数还是后面主谓一致（G13）的地基。",
+        why='写邮件说“我有三个孩子在等你回复”或列数据时写出 childs、datas，既显生硬又暴露基础漏洞；复数还是后面主谓一致（第 13 关）的地基。',
         scenarios=[
             "报人数、写家庭成员（一个小孩 child、两个小孩 children）",
             "列举办公室物品、包裹盒子（一个箱子 box、几个箱子 boxes）",
@@ -47,7 +41,7 @@ G11_SECTIONS_A = [
         ],
         summary="口诀：复数先分规则与不规则——s/x/ch/sh 加 es，辅音 y 变 ies、元音 y 加 s，f/fe 变 ves；men/children/people 硬记牢，data 永远不加 s。",
         review_tip="第二天用纸遮住中文，把 rules 里的 8 个代表词（bus/box/city/day/knife/man/child/person/data）的复数默写一遍，错一个词抄三遍。",
-        prerequisite="已学基础名词与数字 one, two, three（G04/G05），以及 G10 的 there be 句型。",
+        prerequisite='已学基础名词与数字 one, two, three（第 4、5 关），以及第 10 关的 there be 句型。',
         practice=[
             q_choice(
                 "选出名词 box（盒子）的正确复数形式：",
@@ -196,7 +190,7 @@ G11_SECTIONS_A = [
         ],
         summary="口诀：水、建议、信息、家具和活儿（work），不加 an 不加数也不加 s；想数数请 piece/bottle 来帮忙，pieces 变、后面名词不变。",
         review_tip="用五个词 water/advice/information/furniture/work 各造一个含 some 或 a piece of 的短语写在卡片上，第二天看中文脱口而出。",
-        prerequisite="已学 G11 单复数小节，理解名词单数、复数与 be 动词搭配。",
+        prerequisite='已学第 11 关单复数小节，理解名词单数、复数与 be 动词搭配。',
         practice=[
             q_choice(
                 "选出空格处正确的搭配：I have ____ to do today.（我今天有很多工作要做，work 作“工作”讲）",
@@ -353,7 +347,7 @@ G11_SECTIONS_A = [
         ],
         summary="口诀：单数人名加 's，复数有 s 只加撇（teachers'），没 s 照加 's（children's）；无生命用 of 记公式——the A of B 就是 B 的 A。",
         review_tip="把 teacher's / teachers' / teachers、children's、the name of the file 写在一张纸上，用不同颜色的笔圈出撇号的位置，隔一天默写对比。",
-        prerequisite="已学 G11 名词单复数（teachers、children 等复数形式）。",
+        prerequisite='已学第 11 关名词单复数（teachers、children 等复数形式）。',
         practice=[
             q_choice(
                 "选出正确的英文短语（表达“房间的门”）：",
@@ -503,7 +497,7 @@ G11_SECTIONS_A = [
         ],
         summary="口诀：动词前面站主格（I/he/she/we/they），动词后、介词后用宾格（me/him/her/us/them）；you 和 it 不变脸，其余五个要换装。",
         review_tip="默画一张七行两列的小表（左列主格、右列宾格），再盖住右列凭记忆把 me 到 them 默出来，随机抽五个造句。",
-        prerequisite="已学 G06 句子成分（主语和宾语的位置）与 G04 基础人称词。",
+        prerequisite='已学第 6 关句子成分（主语和宾语的位置）与第 4 关基础人称词。',
         practice=[
             q_choice(
                 "选出空格处正确的代词：My teacher is kind to ____.（我的老师对我很好，be kind to 表示“对……友好”，to 是介词）",

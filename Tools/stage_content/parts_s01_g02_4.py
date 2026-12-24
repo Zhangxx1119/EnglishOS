@@ -1,4 +1,4 @@
-"""G02 section 4: 重音符号 (stress-marks)."""
+'第 2 关 section 4: 重音符号 (stress-marks).'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text
 
 G02_SEC_4 = [

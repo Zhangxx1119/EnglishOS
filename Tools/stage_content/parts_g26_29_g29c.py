@@ -1,4 +1,4 @@
-"""G29 关卡检查题池：14 题全部带非空 passage（阅读测试有材料可读），六个必修小节全覆盖。"""
+'第 29 关关卡检查题池：14 题全部带非空 passage（阅读测试有材料可读），六个必修小节全覆盖。'
 from .schema import q_choice, q_multi, q_tf, q_text
 
 

@@ -1,4 +1,4 @@
-"""G19 现在完成时（第 4–5 节 since、for）与本关检查题。"""
+'第 19 关现在完成时（第 4–5 节 since、for）与本关检查题。'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G19_SECTIONS_B = [
@@ -45,7 +45,7 @@ G19_SECTIONS_B = [
         ],
         summary="since 管“起点”：since + 时间点（Monday/2024）或过去式小句；主句用 have/has + 过去分词（延续动词），一路连到今天。",
         review_tip="用 since 写三句自己的真实信息（住在这座城市、用这台电脑、认识某位朋友），每句配一个具体年份或日期。",
-        prerequisite="前置知识：本关第 1 节 have/has + 过去分词、G17 一般过去时。",
+        prerequisite='前置知识：本关第 1 节 have/has + 过去分词、第 17 关一般过去时。',
         avoid_default="检查 since 后面是不是一个时间点，主句有没有用 have/has。",
         practice=[
             q_choice(

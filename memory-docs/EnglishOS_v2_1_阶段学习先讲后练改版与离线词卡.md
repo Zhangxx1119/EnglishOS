@@ -1,6 +1,6 @@
 ---
 name: EnglishOS v2.1 阶段学习先讲后练改版与离线词卡
-description: EnglishOS 2.1.0 (4) 阶段学习模块信息架构重排、先讲后练流程与 SQL 守卫、排版限宽整改、Starter 300 词全量离线词卡与词书零污染、外观跟随系统三轮定位修复、隔离 QA 与正式版替换实测结论
+description: EnglishOS 2.1.0 (5) 阶段学习先讲后练与排版整改、教材散文卫生清理与误导题改写、防回归校验、Starter 300 词离线词卡、外观修复、无 MCP/CUA 环境边界与正式版替换只读核对结论
 metadata:
   type: project
   category: project_architecture
@@ -12,7 +12,7 @@ metadata:
 
 ## 版本与内容基线
 
-- 应用版本 `2.1.0 (4)`（`App/Info.plist` `2.1.0`/`4`、`PackManager.clientVersion = "2.1.0"`、`README.md` 版本行同步），内容版本 `contentVersion = 2.1.0-stage.2`，个人库 schema 6（`v6_stage_learning` 新增 5 张 `stage_*` 表与 7 个索引）。
+- 当前应用版本 **`2.1.0 (5)`**（`App/Info.plist` `CFBundleShortVersionString=2.1.0`、`CFBundleVersion=5`，`PackManager.clientVersion = "2.1.0"` 不变，`README.md` 版本行 `2.1.0（5）`），内容版本 `contentVersion = 2.1.0-stage.2` 不变，个人库 schema 6 不变。历史发布：SL-6 为 `2.1.0 (4)`（commit `b89f7312cb6dae62b7c5cc3a7a38c7df182f72c4`）。
 - 顶层 `status = editorial-preview`、`formalEvidence = false`：10 阶段 32 关共 **179** 小节（176 必修 + 3 选修）、小节题 **2,253** 道、独立检查题 **503** 道；正式已审检查题 **0 / 503**，正式可独立验证 **0/32**，正式检查如实提示「暂不能验证，可继续学习」，预览/自测不冒充正式认证。G30 缺音频题 13（小节）+ 6（检查）`audioId` 为空，不进听辨检查池，TTS/文字辅助不计听辨证据。32/32 关可离线学习。
 
 ## 模块信息架构与文案减负
@@ -29,7 +29,15 @@ metadata:
 
 ## 排版整改与外观修复
 
-- `RootView` 固定 `contentW` 防止右侧超宽裁切（⚡ 按钮完整可见）；`StageScaffold` 1060 pt 限宽居中；去重标题、`V2Wrap` 自动换行、`stageRichText` 渲染粗体不显示字面 `**`、界面文案去 `PRD`、当前关不与「已略过」并列。1024/1440/1512 宽窄窗与大字模式实测通过（175 pt 极窄侧栏品牌名折行为已知轻微现象）。
+- `RootView` 固定 `contentW` 防止右侧超宽裁切（⚡ 按钮完整可见）；`StageScaffold` 1060 pt 限宽居中；去重标题、`V2Wrap` 自动换行、`stageRichText` 渲染粗体不显示字面 `**`、界面文案去 `PRD`、当前关不与「已略过」并列。SL-6 实测 1024/1440/1512 宽窄窗与大字模式通过。SL-7 给窄栏品牌文字 `EnglishOS` 加 `.lineLimit(1).minimumScaleFactor(0.75)` 防 175 pt 侧栏折行（SL-7 未做 CUA 截图复验）。
+
+## SL-7 教材散文卫生与起点提示收口（2026-12-24）
+
+- **教材散文清理（79 个 `Tools/stage_content/*.py` 写回，AST 写回后全新子进程重载全等校验）**：清除学习者可见散文中的独立 `Gxx` 代号、`Fxx`/`B0x` 批次代号、`audioId`/`audioScript`/`rubric` 字面字段名（`rubric` 改中文「自评对照要点」）、11 个 `prerequisite` 内部 slug 括号；防误伤正则用 `(?<![A-Za-z0-9])G\d{2}(?![A-Za-z0-9])`，不动 JSON 结构字段与 `foundation.Gxx...` 标识。`rubric` 是合法 JSON 键名，**清理只针对散文文本中的字面泄露**。
+- **G04 过时缺包误导与包归属题清零**：300 词卡已全内置离线可学（`canLearnOffline` 全真、判分无 `packReady` 豁免），原讲义/解析却残留「缺包不扣分/先用内置词代替」说教及 5 道「内置包 vs 扩展包归属」元问题题；SL-7 改写 G04 `focusNote` 明确全内置正常判分，5 道包归属题与 `people.p08`/`people.t03`/`communication.p08`/`time.p06`/`actions.p07` 等改考真实英语动词搭配/介词/系动词/代词，清除 `time.t03` 贬损干扰项。全库仅 **3 道** 题 `correctOptionIds` 变化：`foundation.G04.time.t03`→`["B"]`、`foundation.G04.places.p07`→`["A","B","D"]`、`foundation.G04.communication.p06`→`["A","B","E"]`，`sampleAnswer` 同步一致。`itemVersion` 含 `prompt`/`options`/`correctOptionIds`/`sampleAnswer` 但不含 `explanation`/`hint` 等解析字段：改题干/选项/答案触发换版时，未提交旧版草稿在 `startOrResumeAttempt` 自动只读并新建 attempt，已答对进度按 `item_id` 统计不受影响。
+- **学前预备与 G30 边界**：修正 `G12`/`G22`/`G25.emphasis`/`G25.inversion` 学前预备范围、`G11.plural` 自指为「本关后面的数量词小节」、`G15.negation-questions.why` 为「产品需求（PRD）沟通」职场语境（此处 `PRD` 为业务缩写非规格引用）。G30 `focusNote` 明确正式音频未交付、文本辅助前不显示原文、辅助作答不计听力证据；`audioScript` 结构字段保留（G30 `audioChoice` 19/19 非空，全库 `audioChoice` 共 **55** 题 `audioScript` 全非空），G30 `requiresAudio` 13（小节）+6（检查）题 `audioId` 仍全空，绝不用 TTS 冒充正式听力音频/证据。
+- **防回归双层固化**：`validator.py` 新增 `_check_prose_hygiene`（覆盖 gate/section/item 全部散文）与 `singleChoice` 恰 1 正确项时 `sampleAnswer == 正确选项 text` 断言（真实数据 0 错误 + 7 项负向注入全部拦截）；`StageLearningTests` 新增 `testStageProseHasNoInternalCodesFieldNamesOrStalePackAttribution` 与 `testStartHereNewlySkippedDeltaMatchesActualNewlySkippedGates`（19→21 项，未改既有断言）。`StageLearningTests` 21 + `StagePlanAndCheckTests` 19 = 40 项，全量 `swift test` **173 项 0 失败 0 跳过**（须设 `ENGLISHOS_PACK_DIR` 与 `ENGLISHOS_5000_DIR`）。
+- **`startHere` toast 精确差集**：底层 `startHere` 只跳过未学未验证且未略过的前关（已略过保留原原因与 `skipped_at`、已学/已验证不标、目标关自身清略过并 `startedHere=1`）。`StageStore.startStageHere` 用 `afterSkipped.subtracting(beforeSkipped).count` 计算真实新增略过数：>0 提示「前面 N 个未学关卡标为略过（不计为已学会，可撤销）」，=0 只提示「已从「…」开始学习」。起点弹窗/详情说明统一为「前面未学且未验证的关会标为略过…已学或已验证不受影响；从第 1 关开始不略过」。
 
 ### 深色切回「跟随系统」不恢复（三轮定位最终结论）
 
@@ -46,18 +54,27 @@ metadata:
 
 ## 验证、正式版替换与数据核对（2026-12-24）
 
-- 自动化：`swift test` **171 项 0 失败 0 跳过**（Stage 38 项：`StageLearningTests` 19 + `StagePlanAndCheckTests` 19），4 个离线脚本 PASS，`python3 Docs/v2.1.0/StageLearning/validate.py` 输出 `PASS: 10 stages, 32 preview gates, linked skills, 300 words (226 + 74), 16 checks, links`（退出码 0）。
-- 构建：第 6 轮最终源码统一重编 QA-A Debug、QA-B Debug、签名 Release、未签名 Release 四个 target 全部 exit 0。签名 Release 为 `xcodebuild` 构建期默认 ad-hoc + hardened runtime（`Signature=adhoc`、`flags=0x10002(adhoc,runtime)`），`codesign --verify --deep --strict` 通过，CDHash `61f9ed348c10d39666e07bba63fc544f4ab08cc5`，entitlements 恰为 `app-sandbox`/`device.audio-input`/`files.user-selected.read-write`/`network.client` 4 项且无 `get-task-allow`。
-- 双隔离 QA（`com.xuexin.EnglishOS.stageqa231`、`com.xuexin.EnglishOS.stageqasl6fresh`）CUA 走查：外观跟随系统往返、宽窄窗、新手三入口、先浏览 SQL 隔离核对、首小节默认讲解页均实测通过。
-- 正式版替换：替换前备份旧 app 双重保留（`ditto` 副本 `EnglishOS-before.app` 与 `mv` 原路径 `original-location/EnglishOS.app`）、整份 `AppSupport-before/`、旧 zip（1.0.0/2.0.0）与 `before.sqlite` 至回滚目录 `/Users/xuexin/Library/Application Support/EnglishOS-2.1.0-rollback.atkzL8`；`before.sqlite` 因继承 WAL 头用 `immutable=1` 只读核验 `integrity_check=ok`、5 条迁移、38 表行数与基线零差异。`ps` 核实旧正式版 PID 79323 完整路径后 `kill -TERM` 退出，`ditto` 安装新包（**绝不手工 codesign 重签**），启动后 PID 62661 约 3 秒完成 v5→v6 迁移。
-- 真实库只读核对：`integrity_check=ok`、`schema_version='6'`、`grdb_migrations` 6 条（含 `v6_stage_learning`）、业务表 43 张（原 38 + 5 张 `stage_*`）；原 38 张表仅 3 项预期差异（`grdb_migrations` 5→6，跨日启动自动建 `2026-12-24` 当日计划导致 `eos2_plan` 3→4、`eos2_step` 27→32），其余 35 张行数逐一不变（`user_word=74`、`vocabulary_plan_item=60`、`knowledge_mastery=0`、`learning_record=9`（submitted 4）、`note=0`、`favorite=0`、`review_task=0`、`pack_activation=15`），`packs/` 15 目录一致；正式版仅切侧边栏浏览「阶段学习」页后 5 张 `stage_*` 表仍全 0 行。
-- zip：`build/EnglishOS-2.1.0.zip`（gitignored，不入库），**51,303,493** 字节，SHA-256 `64bc9d536efb6196e8ff5c2846f9d073de5d9ba1c926d08463aa9047976d6599`。
+### SL-7（`2.1.0 (5)`）本轮实测
+
+- 自动化与脚本：全量 `swift test` **173 项 0 失败 0 跳过**（`StageLearningTests` 21 + `StagePlanAndCheckTests` 19 = 40 项全过），`CHECK1`–`CHECK4` 离线脚本 PASS（原型 46 断言 PASS），`validate.py` PASS。
+- 签名 Release 构建与验签：全新 `/tmp` 独立 `derivedDataPath` 构建 exit 0，`2.1.0`/`5`/`com.xuexin.EnglishOS`，`codesign --verify --deep --strict` exit 0，`Signature=adhoc`、`flags=0x10002(adhoc,runtime)`、CDHash `467ff8346b8c357384b963340b7daf208c144000`，entitlements 恰 4 项无 `get-task-allow`，bundle 内 `contentVersion=2.1.0-stage.2`。
+- 正式版替换与真实库只读核对：新建回滚目录 `/Users/xuexin/Library/Application Support/EnglishOS-2.1.0-b5-rollback.9SK7DR`（旧 SL-6 回滚目录 `atkzL8` 未动）。`ps` 精确匹配可执行路径后 `kill -TERM` 旧 PID `62661` 干净退出；**旧进程退出后对静止库采集 `mode=ro` 基线**，再做 `.backup` `before.sqlite` 并用 `immutable=1` 核对（`integrity_check=ok`、6 迁移、43 表行数零差异，消除运行中 WAL 时间差竞争）。备份 `ditto` 旧 app + `mv` 原路径包 + 整份 `AppSupport-before` + 旧三个 zip。`ditto` 安装新包（绝不手工 codesign）并复核 entitlements 精确 4 键后启动，新 **PID 4628** 保持运行。替换后真实库 `integrity_check=ok`、`schema_version='6'`、迁移 6 条、业务表 43 张，**43 张表行数差异 `{}`（全部零变化）**，列定义与 `packs/` 15 目录一致；5 张 `stage_*` 表均 0 行。
+- zip：`build/EnglishOS-2.1.0.zip`（gitignored），**51,306,570** 字节，SHA-256 `37d2fb481f64fe74123fbf04355663065001bb6dbce12d7b4fa1b97b74a50e76`，`unzip -t` 通过、临时解压后 `codesign --verify --deep --strict` 通过（验签后删除临时解压副本，不运行）。
+- **CUA 与云端记忆边界**：本轮 Qoder MCP 全部断开（`No MCP servers are connected right now`），`node_repl`/Computer Use/云端记忆工具不可用 → **SL-7 未执行任何 CUA 界面走查与正式版界面截图**，也未写 Qoder 云端记忆；只更新本地既有 `source:auto` MD、`MEMORY.md` 与 `memory-docs/`。
+
+### SL-6（`2.1.0 (4)`）历史实测（保留备查）
+
+- SL-6 时 `swift test` 171 项 0 失败 0 跳过（Stage 38 项）；QA-A Debug、QA-B Debug、签名 Release、未签名 Release 四构建 exit 0；签名 CDHash `61f9ed348c10d39666e07bba63fc544f4ab08cc5`。
+- 双隔离 QA（`com.xuexin.EnglishOS.stageqa231`、`com.xuexin.EnglishOS.stageqasl6fresh`）CUA 走查通过（外观跟随系统往返、宽窄窗、新手三入口、先浏览 SQL 隔离核对、首小节默认讲解页）。
+- SL-6 回滚目录 `/Users/xuexin/Library/Application Support/EnglishOS-2.1.0-rollback.atkzL8`（旧 PID 79323 退出后替换，启动 PID 62661 完成 v5→v6 迁移，当时仅 `grdb_migrations` 5→6 与跨日建当日计划 `eos2_plan` 3→4、`eos2_step` 27→32 三项预期差异）。
+- SL-6 zip 为 51,303,493 字节、SHA-256 `64bc9d536efb6196e8ff5c2846f9d073de5d9ba1c926d08463aa9047976d6599`（已备份进 SL-7 回滚目录，现 `build/` 下为 SL-7 zip）。
 
 ## 未验证与已知边界
 
-- `Test-Report.md` 中如实标 `跳过` 的项：SL-A05（物理断网/拔麦硬件操作未做）、SL-A12（G28 八目标未全量逐题答完、未真实跨日等待）、SL-A16 部分子项（VoiceOver 实际语音朗读与真实中文输入法手工组合态逐键模拟未运行；其自动化与构建/签名/外观/宽窄窗/大字/快捷键子项均已通过）。
-- 其他边界：G31 新包未重复触发系统麦克风权限框（绝不点「允许」，也未点 `stage.g31.record.start`）；系统 `NSOpenPanel` 按隐私规则不截图不记私人文件名，由单测与 SL-5 覆盖；本机 0 开发者证书，正式版为 ad-hoc 本地签名，未做 Developer ID 公证或商店分发；个别讲义散文仍含 `G04/G05` 或「第 1 步 · 词」既有内容文案；175 pt 极窄侧栏品牌折行；G01「从这里开始」toast 复用通用「前面的关卡标为略过」文案但实测跳过数为 0。
+- **SL-7 未运行项**：SL-7 新包 CUA 界面点击走查（含窄栏品牌防折行目视确认、toast 实机弹出、清理后讲义页渲染）与 Qoder 云端记忆写入，均因 Qoder MCP 全部断开而未运行，不得写成已通过；待 MCP 恢复后在隔离 QA bundle id 下补做界面目视确认。
+- 历史已标 `跳过` 的子项（SL-6 遗留，SL-7 同样未做）：SL-A05 物理断网/拔麦硬件操作、SL-A12 G28 八目标未全量逐题答完与未真实跨自然日等待、SL-A16 VoiceOver 实际语音朗读与真实中文输入法手工组合态逐键模拟。
+- 其他边界：G31 不点 `stage.g31.record.start`、不点系统麦克风「允许」；`NSOpenPanel` 不截图不记私人文件名；本机 0 开发者证书，正式版为 ad-hoc 本地签名，未做 Developer ID 公证或商店分发；正式已审检查题 0/503、可独立正式验证 0/32、G30 正式音频缺口均保持不变。
 
 ## 来源
 
-EnglishOS 阶段学习 SL-6 改版、自测与 2.1.0 (4) 正式版发布（2026-12-24），详见 `Docs/v2.1.0/StageLearning/Test-Report.md`、`ChangeLog.md`、`Development-Progress.md`。
+EnglishOS 阶段学习 SL-6 改版与 `2.1.0 (4)` 发布、SL-7 教材卫生收口与 `2.1.0 (5)` 发布（2026-12-24），详见 `Docs/v2.1.0/StageLearning/Test-Report.md`、`ChangeLog.md`、`Development-Progress.md`。

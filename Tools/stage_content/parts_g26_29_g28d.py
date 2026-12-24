@@ -1,4 +1,4 @@
-"""G28 关卡检查题池：覆盖八个必修小节（slug 对应），16 题，不含音频与 passage。"""
+'第 28 关关卡检查题池：覆盖八个必修小节（slug 对应），16 题，不含音频与 passage。'
 from .schema import q_choice, q_multi, q_text, q_order, q_free
 
 

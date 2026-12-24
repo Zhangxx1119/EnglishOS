@@ -1,7 +1,4 @@
-"""G20 拓展小节（required=False，order 2–4）：过去完成、完成进行、将来进行/完成与过去将来。
-
-所有拓展小节都是选学内容，不计必修分母、不阻塞进入下一关。
-"""
+'第 20 关拓展小节（required=False，order 2–4）：过去完成、完成进行、将来进行/完成与过去将来。\n\n所有拓展小节都是选学内容，不计必修分母、不阻塞进入下一关。\n'
 from .schema import make_section, q_choice, q_multi, q_tf, q_text, q_order, q_free
 
 G20_EXTENSIONS = [
@@ -48,7 +45,7 @@ G20_EXTENSIONS = [
         ],
         summary="【拓展口诀】had + 过去分词（done）表“过去的过去”：句中先找一个过去的参照点，比它更早完成的动作用 had done。本节选学，不影响进入下一关。",
         review_tip="拓展复习时只需画两条时间轴：一条标参照动作（过去时），一条在它左侧画一个更早的动作（had done）。",
-        prerequisite="建议先掌握本关必修的过去进行时和 G19 的过去分词概念，再来自愿学习本拓展。",
+        prerequisite='建议先掌握本关必修的过去进行时和第 19 关的过去分词概念，再来自愿学习本拓展。',
         avoid_default="拓展题提示：检查 had 后是不是过去分词，以及有没有更早的参照点。",
         practice=[
             q_choice(
@@ -190,7 +187,7 @@ G20_EXTENSIONS = [
         ],
         summary="【拓展口诀】完成进行一串糖葫芦：have/has/had + been + doing；现在连到今用 have/has been doing，过去某点前用 had been doing，重点在“持续过程与时长”。",
         review_tip="把 have done 与 have been doing 各配同一句中文对比读三遍，感受“看结果”与“看过程”的差别即可，不必死抠。",
-        prerequisite="建议先掌握 G19 的 have/has + 过去分词和本关的过去进行时 was/were doing。",
+        prerequisite='建议先掌握第 19 关的 have/has + 过去分词和本关的过去进行时 was/were doing。',
         avoid_default="拓展题提示：先数词数，完整结构应有 have/has/had + been + doing 三段。",
         practice=[
             q_choice(
@@ -293,11 +290,7 @@ G20_EXTENSIONS = [
         required=False,
         objective="拓展选学：学完能初步识别 will be doing（将来进行）、will have done（将来完成）和 would do（过去将来）三种结构的基本意思。",
         explanation=(
-            "【拓展选学，不影响进入下一关】本节是将来表达的拓展地图，练到眼熟能选即可，不作为进入下一关的门槛，也不计入必修分母。"
-            "用 G18 学过的 will 把地图铺开：1）将来进行时 will be doing——will be + 动词 -ing，预测或计划“将来某个时刻正在做什么”，比如 At this time tomorrow, we will be flying over the ocean.（明天这个时候我们正在海上飞）。"
-            "2）将来完成时 will have done——will have + 过去分词，表示“到将来某个时间点之前会已经完成”，常配 by Friday / by the end of this month，比如 I will have finished the book by Sunday.（到周日我会读完这本书）。"
-            "3）过去将来时 would do——把 will 往后退一格变成 would，常用于转述或主句为过去时的从句里，比如 He said he would call me later.（他说他晚点会打给我——“说”在过去，打电话在说的当时看是未来）。"
-            "全景地图再补一句（了解即可）：过去完成进行 had been doing 和将来完成进行 will have been doing（如 By June, I will have been working here for 20 years. 到六月我在这儿就满 20 年了）只是把“完成”和“进行”再叠在一起，看见能认出结构就行，不用急着背难题。"
+            '【拓展选学，不影响进入下一关】本节是将来表达的拓展地图，练到眼熟能选即可，不作为进入下一关的门槛，也不计入必修分母。用第 18 关学过的 will 把地图铺开：1）将来进行时 will be doing——will be + 动词 -ing，预测或计划“将来某个时刻正在做什么”，比如 At this time tomorrow, we will be flying over the ocean.（明天这个时候我们正在海上飞）。2）将来完成时 will have done——will have + 过去分词，表示“到将来某个时间点之前会已经完成”，常配 by Friday / by the end of this month，比如 I will have finished the book by Sunday.（到周日我会读完这本书）。3）过去将来时 would do——把 will 往后退一格变成 would，常用于转述或主句为过去时的从句里，比如 He said he would call me later.（他说他晚点会打给我——“说”在过去，打电话在说的当时看是未来）。全景地图再补一句（了解即可）：过去完成进行 had been doing 和将来完成进行 will have been doing（如 By June, I will have been working here for 20 years. 到六月我在这儿就满 20 年了）只是把“完成”和“进行”再叠在一起，看见能认出结构就行，不用急着背难题。'
         ),
         why="看项目计划、邮件截止节点或英文影视转述句时，会遇到“周五前必将完成”“当时说会推迟”这类说法，先认识骨架就不会被长句子吓住。",
         scenarios=[
@@ -330,7 +323,7 @@ G20_EXTENSIONS = [
         ],
         summary="【拓展全景】将来某刻正在做：will be doing；将来某时前做完：will have done；站在过去看将来：would do；完成进行两兄弟 had been doing 和 will have been doing 只作了解。",
         review_tip="拓展复习只看三张卡片：will be + doing、will have + done、said + would do，每张配一个例句即可。",
-        prerequisite="建议先学完 G18（will、be going to）与本关必修的过去进行时，再浏览本拓展。",
+        prerequisite='建议先学完第 18 关（will、be going to）与本关必修的过去进行时，再浏览本拓展。',
         avoid_default="拓展题提示：看空格前后的 be 和 have，分别对应 -ing 和过去分词。",
         practice=[
             q_choice(

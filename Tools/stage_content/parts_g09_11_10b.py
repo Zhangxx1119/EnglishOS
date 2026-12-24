@@ -1,4 +1,4 @@
-"""G10 sections 5-7 (祈使、感叹、there be)."""
+'第 10 关 sections 5-7 (祈使、感叹、there be).'
 from .schema import (
     make_section, q_choice, q_multi, q_text, q_order, q_free,
 )
@@ -46,7 +46,7 @@ G10_SECTIONS_B = [
         ],
         summary="口诀：祈使动词原形当头站，客气加个 Please 在旁边；否定开头 Don't 加原形（be 也用 Don't be），咱们一起 Let's 加原形。",
         review_tip="复习时对着家里的物品说 5 条英文指令（开、关、拿、放），再各配一句 Don't... 和一句 Let's...，检查动词全是原形。",
-        prerequisite="已掌握动词原形的概念（G09）和一般现在时基本结构。",
+        prerequisite='已掌握动词原形的概念（第 9 关）和一般现在时基本结构。',
         practice=[
             q_choice(
                 "选出正确的祈使句（你想让朋友把门打开）：",
@@ -201,7 +201,7 @@ G10_SECTIONS_B = [
         ],
         summary="口诀：名词短语找 What（单数带 a/an，复数不可数光着它），形副单独找 How；后面跟主谓不倒装，句末一个感叹号！",
         review_tip="隔天看三张图片或窗外景象，各用 What a/an、What（无 a）、How 写一句感叹句，写完检查名词数和倒装问题。",
-        prerequisite="已学名词单复数与形容词、副词的基本概念（冠词 a/an 在 G11 还会细练读音规则）。",
+        prerequisite='已学名词单复数与形容词、副词的基本概念（冠词 a/an 在第 11 关还会细练读音规则）。',
         practice=[
             q_choice(
                 "选出空格处应填的词组：____ good idea!（多么好的一个主意啊！idea 是可数名词单数）",
@@ -358,7 +358,7 @@ G10_SECTIONS_B = [
         ],
         summary="口诀：某地存在用 there be，后面单数或不可数用 is、复数用 are（并列名词就近看）；只认 be 不认 have，否定加 not 疑问提 be。",
         review_tip="复习时看一眼自己的书桌，用 There is 和 There are 各写两句实话，再把你写的句子改成一般疑问句自问自答一遍。",
-        prerequisite="已掌握 G08 be 动词单复数（is/are）与 G10 的 be 否定、疑问规则。",
+        prerequisite='已掌握第 8 关 be 动词单复数（is/are）与第 10 关的 be 否定、疑问规则。',
         practice=[
             q_choice(
                 "选出空格处正确的词：There ____ a book and two pens on the desk.",

@@ -1,4 +1,4 @@
-"""Check items for G09 (实义动词与助动词) and G10 (肯定、否定与疑问)."""
+'Check items for 第 9 关 (实义动词与助动词) and 第 10 关 (肯定、否定与疑问).'
 from .schema import (
     q_choice, q_multi, q_text, q_order,
 )
